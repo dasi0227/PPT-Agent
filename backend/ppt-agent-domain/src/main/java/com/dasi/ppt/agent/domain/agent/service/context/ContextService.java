@@ -2,8 +2,7 @@ package com.dasi.ppt.agent.domain.agent.service.context;
 
 import com.dasi.ppt.agent.domain.agent.model.entity.InstructionReference;
 import com.dasi.ppt.agent.domain.agent.model.entity.Message;
-import com.dasi.ppt.agent.domain.agent.repository.IRunRepository;
-import com.dasi.ppt.agent.domain.agent.repository.ISessionRepository;
+import com.dasi.ppt.agent.domain.agent.repository.IAgentRepository;
 import com.dasi.ppt.agent.domain.agent.service.context.assembler.AskPromptAssembler;
 import com.dasi.ppt.agent.domain.agent.service.context.assembler.ChatPromptAssembler;
 import com.dasi.ppt.agent.domain.agent.service.context.assembler.CreatePromptAssembler;
@@ -26,8 +25,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ContextService {
 
-    private final IRunRepository runRepository;
-    private final ISessionRepository sessionRepository;
+    private final IAgentRepository agentRepository;
     private final DeckService deckService;
     private final AssetService assetService;
     private final ChatPromptAssembler chatPromptAssembler;

@@ -1,14 +1,14 @@
 package com.dasi.ppt.agent.infrastructure.repository;
 
-import com.dasi.ppt.agent.domain.agent.model.entity.Plan;
+import com.dasi.ppt.agent.domain.agent.model.entity.ActionExecution;
+import com.dasi.ppt.agent.domain.agent.model.entity.Checkpoint;
 import com.dasi.ppt.agent.domain.agent.model.entity.Message;
+import com.dasi.ppt.agent.domain.agent.model.entity.Plan;
+import com.dasi.ppt.agent.domain.agent.model.entity.Run;
 import com.dasi.ppt.agent.domain.agent.model.entity.Session;
 import com.dasi.ppt.agent.domain.agent.model.enumeration.RunStatus;
-import com.dasi.ppt.agent.domain.agent.repository.ISessionRepository;
+import com.dasi.ppt.agent.domain.agent.repository.IAgentRepository;
 import com.dasi.ppt.agent.infrastructure.persistence.mapper.CheckpointMapper;
-import com.dasi.ppt.agent.infrastructure.persistence.mapper.ActionMapper;
-import com.dasi.ppt.agent.infrastructure.persistence.mapper.MessageMapper;
-import com.dasi.ppt.agent.infrastructure.persistence.mapper.RunMapper;
 import com.dasi.ppt.agent.infrastructure.persistence.mapper.SessionMapper;
 import com.dasi.ppt.agent.infrastructure.persistence.po.SessionPo;
 import lombok.RequiredArgsConstructor;
@@ -19,12 +19,9 @@ import java.util.List;
 
 @Repository
 @RequiredArgsConstructor
-public class SessionRepository implements ISessionRepository {
+public class AgentRepository implements IAgentRepository {
 
     private final SessionMapper sessionMapper;
-    private final MessageMapper messageMapper;
-    private final RunMapper runMapper;
-    private final ActionMapper actionMapper;
     private final CheckpointMapper checkpointMapper;
     private final ObjectMapper objectMapper;
 
@@ -44,11 +41,6 @@ public class SessionRepository implements ISessionRepository {
     }
 
     @Override
-    public List<Message> listMessages(String sessionId) {
-        throw new UnsupportedOperationException();
-    }
-
-    @Override
     public List<Session> listProjectSessions(String projectId) {
         return sessionMapper.listProjectSessions(projectId)
                 .stream()
@@ -64,6 +56,41 @@ public class SessionRepository implements ISessionRepository {
     @Override
     public void updateSessionTitle(String sessionId, String title, long updatedAt) {
         sessionMapper.updateSessionTitle(sessionId, title, updatedAt);
+    }
+
+    @Override
+    public int advanceSessionRevision(String sessionId, long expectedRevision) {
+        return sessionMapper.advanceSessionRevision(sessionId, expectedRevision);
+    }
+
+    @Override
+    public List<Message> listMessages(String sessionId) {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public Run findRun(String runId) {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public ActionExecution findAction(String actionId) {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public List<Checkpoint> listCheckpoints(String sessionId) {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public boolean hasReturnCheckpoint(String sessionId) {
+        return checkpointMapper.hasReturnCheckpoint(sessionId);
+    }
+
+    @Override
+    public void deleteReturnAndDetachedCheckpoints(String sessionId) {
+        checkpointMapper.deleteReturnAndDetachedCheckpoints(sessionId);
     }
 
     private static SessionPo toPo(Session session) {

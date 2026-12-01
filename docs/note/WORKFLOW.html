@@ -298,8 +298,8 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <g id="loop-accept-write" class="node plain" transform="translate(465 316)">
 <rect width="310" height="98" rx="10"/>
 <text class="node-tag" x="16" y="25">repository</text>
-<a class="class-link" href="#class-IRunRepository" aria-label="查看 IRunRepository 职责">
-<text class="node-name" x="16" y="50">IRunRepository</text>
+<a class="class-link" href="#class-IAgentRepository" aria-label="查看 IAgentRepository 职责">
+<text class="node-name" x="16" y="50">IAgentRepository</text>
 </a>
 <text class="node-caption" x="16" y="76">Run、输入与检查点同事务</text>
 </g>
@@ -875,8 +875,8 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <g id="tool-calls" class="node plain" transform="translate(24 40)">
 <rect width="330" height="98" rx="10"/>
 <text class="node-tag" x="16" y="25">repository</text>
-<a class="class-link" href="#class-IRunRepository" aria-label="查看 IRunRepository 职责">
-<text class="node-name" x="16" y="50">IRunRepository</text>
+<a class="class-link" href="#class-IAgentRepository" aria-label="查看 IAgentRepository 职责">
+<text class="node-name" x="16" y="50">IAgentRepository</text>
 </a>
 <text class="node-caption" x="16" y="76">调用记录先可读，随后才执行工具</text>
 </g>
@@ -1082,8 +1082,8 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <g id="tool-result-write" class="node plain" transform="translate(900 1474)">
 <rect width="316" height="120" rx="10"/>
 <text class="node-tag" x="16" y="25">repository</text>
-<a class="class-link" href="#class-IRunRepository" aria-label="查看 IRunRepository 职责">
-<text class="node-name" x="16" y="50">IRunRepository</text>
+<a class="class-link" href="#class-IAgentRepository" aria-label="查看 IAgentRepository 职责">
+<text class="node-name" x="16" y="50">IAgentRepository</text>
 </a>
 <text class="node-caption" x="16" y="76">保存结果及本轮上下文成员</text>
 <text class="node-caption" x="16" y="96">保留必要原生数据与调用对应关系</text>
@@ -1253,8 +1253,8 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <g id="support-accept" class="node plain" transform="translate(900 124)">
 <rect width="316" height="118" rx="10"/>
 <text class="node-tag" x="16" y="25">repository</text>
-<a class="class-link" href="#class-IActionRepository" aria-label="查看 IActionRepository 职责">
-<text class="node-name" x="16" y="50">IActionRepository</text>
+<a class="class-link" href="#class-IAgentRepository" aria-label="查看 IAgentRepository 职责">
+<text class="node-name" x="16" y="50">IAgentRepository</text>
 </a>
 <text class="node-caption" x="16" y="76">写入操作执行记录</text>
 <text class="node-caption" x="16" y="96">修订沿用操作身份，保留旧产物</text>
@@ -1301,8 +1301,8 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <a class="class-link" href="#class-ActionService" aria-label="查看 ActionService 职责">
 <text class="node-name" x="16" y="25">ActionService</text>
 </a>
-<a class="class-link" href="#class-IActionRepository" aria-label="查看 IActionRepository 职责">
-<text class="node-name" x="16" y="48">IActionRepository</text>
+<a class="class-link" href="#class-IAgentRepository" aria-label="查看 IAgentRepository 职责">
+<text class="node-name" x="16" y="48">IAgentRepository</text>
 </a>
 <text class="node-caption" x="16" y="74">产物、相关会话变更与终态同事务</text>
 </g>
@@ -1334,8 +1334,8 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </g>
 <g id="support-session-repo" class="node plain" transform="translate(900 706)">
 <rect width="316" height="88" rx="10"/>
-<a class="class-link" href="#class-ISessionRepository" aria-label="查看 ISessionRepository 职责">
-<text class="node-name" x="16" y="25">ISessionRepository</text>
+<a class="class-link" href="#class-IAgentRepository" aria-label="查看 IAgentRepository 职责">
+<text class="node-name" x="16" y="25">IAgentRepository</text>
 </a>
 <text class="node-caption" x="16" y="51">一致的会话数据与版本</text>
 </g>
@@ -1355,13 +1355,10 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </g>
 <g id="support-history-repo" class="node plain" transform="translate(900 832)">
 <rect width="316" height="104" rx="10"/>
-<a class="class-link" href="#class-IRunRepository" aria-label="查看 IRunRepository 职责">
-<text class="node-name" x="16" y="25">IRunRepository</text>
+<a class="class-link" href="#class-IAgentRepository" aria-label="查看 IAgentRepository 职责">
+<text class="node-name" x="16" y="39">IAgentRepository</text>
 </a>
-<a class="class-link" href="#class-IActionRepository" aria-label="查看 IActionRepository 职责">
-<text class="node-name" x="16" y="48">IActionRepository</text>
-</a>
-<text class="node-caption" x="16" y="74">按 API 聚合历史与详情</text>
+<text class="node-caption" x="16" y="65">按 API 聚合历史与详情</text>
 </g>
 <g id="support-checkpoint-api" class="node plain" transform="translate(24 974)">
 <rect width="300" height="88" rx="10"/>
@@ -1379,8 +1376,8 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </g>
 <g id="support-checkpoint-repo" class="node plain" transform="translate(900 966)">
 <rect width="316" height="110" rx="10"/>
-<a class="class-link" href="#class-ICheckpointRepository" aria-label="查看 ICheckpointRepository 职责">
-<text class="node-name" x="16" y="25">ICheckpointRepository</text>
+<a class="class-link" href="#class-IAgentRepository" aria-label="查看 IAgentRepository 职责">
+<text class="node-name" x="16" y="25">IAgentRepository</text>
 </a>
 <a class="class-link" href="#class-IProjectRepository" aria-label="查看 IProjectRepository 职责">
 <text class="node-name" x="16" y="48">IProjectRepository</text>
@@ -1819,7 +1816,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>新开、追加或取消请求；对话调用用量、已提交修改事实与主循环结束结果</td>
 <td>受理的 Run；状态变化与最终持久结果</td>
-<td>组织受理、模型配置固定、后台执行和统一收尾；协调会话占用与初始检查点。在同一受理临界区将模型配置、执行开关与审查文件基准固定在内存，受理成功后释放锁并调度。收尾时将自动建议所需材料交给异步事件，再释放本 Run 的执行材料。累计并保存主循环对话用量；通过 <code>RunChangeSet</code> 按本 Run 的成功提交记录汇总净差异，抵消自身撤销的修改。完成条件满足后通过 IRunRepository 将最终回复、回复后检查点、净差异与终态一起保存；传播至 Run 边界的异常按具体原因及 HarnessErrorCode 处理；取消独立收尾，保留已确认修改和已发生用量。完成提交成功后调用 afterRunCompleted；Hook 不负责终态提交。</td>
+<td>组织受理、模型配置固定、后台执行和统一收尾；协调会话占用与初始检查点。在同一受理临界区将模型配置、执行开关与审查文件基准固定在内存，受理成功后释放锁并调度。收尾时将自动建议所需材料交给异步事件，再释放本 Run 的执行材料。累计并保存主循环对话用量；通过 <code>RunChangeSet</code> 按本 Run 的成功提交记录汇总净差异，抵消自身撤销的修改。完成条件满足后通过 IAgentRepository 将最终回复、回复后检查点、净差异与终态一起保存；传播至 Run 边界的异常按具体原因及 HarnessErrorCode 处理；取消独立收尾，保留已确认修改和已发生用量。完成提交成功后调用 afterRunCompleted；Hook 不负责终态提交。</td>
 </tr>
 <tr id="class-RunState">
 <th scope="row"><code>RunState</code><span class="type">Run 内存状态</span></th>
@@ -1849,7 +1846,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>启动时遗留的活动 Run 和操作</td>
 <td>Run 和操作的中断状态</td>
-<td>文件恢复后，通过 <code>IRunRepository</code> 和 <code>IActionRepository</code> 将无法继续的执行标记为 interrupted，保留已确认的工具与 Git 结果。旧 Loop 和结果未知的工具均不重放。</td>
+<td>文件恢复后，通过 <code>IAgentRepository</code> 将无法继续的执行标记为 interrupted，保留已确认的工具与 Git 结果。旧 Loop 和结果未知的工具均不重放。</td>
 </tr>
 </tbody>
 <tbody>
@@ -2492,41 +2489,14 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <tr class="group-heading">
 <th colspan="4" scope="rowgroup">domain · repository 边界接口</th>
 </tr>
-<tr id="class-IRunRepository">
+<tr id="class-IAgentRepository">
 <th scope="row">
-<code>IRunRepository</code>
+<code>IAgentRepository</code>
 <span class="type">接口</span>
 </th>
-<td>Run 受理、输入处理、模型 / 工具消息或收尾业务变更</td>
-<td>持久结果、消息或一致快照</td>
-<td>由 <code>infrastructure/repository/RunRepository</code> 实现。负责 Run 复合提交与查询：首条指令及追加指令分别与发送前检查点同事务写入。对话用量去重累计。最终回复、回复后检查点、净差异与终态一起保存。输入受理后固定归属与序号。失败、取消或中断保留已确认修改与已发生用量。不是逐表 CRUD 包装。</td>
-</tr>
-<tr id="class-ISessionRepository">
-<th scope="row">
-<code>ISessionRepository</code>
-<span class="type">接口</span>
-</th>
-<td>会话信息、计划或上下文成员的读写需求</td>
-<td>会话数据及对应 revision</td>
-<td>由 <code>infrastructure/repository/SessionRepository</code> 实现。保存和读取会话业务状态。受影响数据与版本在同一事务处理，跨实体业务提交通过仓储实现协调，不能单独先递增版本。</td>
-</tr>
-<tr id="class-IActionRepository">
-<th scope="row">
-<code>IActionRepository</code>
-<span class="type">接口</span>
-</th>
-<td>操作受理、修订、取消或完成业务变更</td>
-<td>单次操作记录、成功产物与执行状态</td>
-<td>由 <code>infrastructure/repository/ActionRepository</code> 实现。核对同一操作的占用状态并保存本次执行的终态；操作产物及关联会话状态一并提交。compact 的摘要写入、上下文位置调整与 done 同事务保存。</td>
-</tr>
-<tr id="class-ICheckpointRepository">
-<th scope="row">
-<code>ICheckpointRepository</code>
-<span class="type">接口</span>
-</th>
-<td>一致快照、检查点查询或历史恢复集合</td>
-<td>检查点、恢复基准或恢复后的会话数据</td>
-<td>由 <code>infrastructure/repository/CheckpointRepository</code> 实现。归 agent/repository。负责普通及返回快照与分支清理，不保存周期性 Loop 运行快照。历史切换在同一事务中恢复计划、上下文消息顺序和历史位置，处理返回行并按预期版本推进会话版本。</td>
+<td>会话、Run、操作与检查点的查询及业务变更</td>
+<td>会话数据及对应 revision、执行状态、持久消息、操作产物和恢复基准</td>
+<td>由 <code>infrastructure/repository/AgentRepository</code> 实现，按业务操作协调各表 Mapper。<br>Run 受理时固定指令归属与序号，将首条及追加指令分别与发送前检查点同事务写入，对话用量去重累计。Run 收尾时一并提交最终回复、回复后检查点、净差异和终态。失败、取消或中断时保留已确认修改和已发生用量。<br>会话数据与对应版本一致地读取，受影响数据与版本变更在同一事务提交。按请求标识受理操作，写回时核对占用与修订基准，一并保存产物、关联业务变更和终态。compact 的摘要、上下文位置与 done 在同一事务提交。<br>检查点用于保存普通及返回快照和清理分支，不保存周期性 Loop 运行快照。历史切换在同一事务内恢复计划、上下文消息顺序和历史位置，处理返回快照并按预期版本推进会话版本。</td>
 </tr>
 <tr id="class-IProjectRepository">
 <th scope="row">

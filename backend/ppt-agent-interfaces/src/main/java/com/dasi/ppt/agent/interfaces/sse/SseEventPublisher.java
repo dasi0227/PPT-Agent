@@ -1,6 +1,6 @@
 package com.dasi.ppt.agent.interfaces.sse;
 
-import com.dasi.ppt.agent.domain.agent.repository.ISessionRepository;
+import com.dasi.ppt.agent.domain.agent.repository.IAgentRepository;
 import com.dasi.ppt.agent.domain.shared.sse.EventPublisher;
 import com.dasi.ppt.agent.domain.shared.sse.SseEvent;
 import lombok.RequiredArgsConstructor;
@@ -23,7 +23,7 @@ import java.util.concurrent.CopyOnWriteArraySet;
 public class SseEventPublisher implements EventPublisher {
 
     private final ObjectMapper objectMapper;
-    private final ISessionRepository sessionRepository;
+    private final IAgentRepository agentRepository;
     private final Map<String, Set<SseEmitter>> connections = new ConcurrentHashMap<>();
 
     public SseEmitter subscribe(String sessionId) {
@@ -37,7 +37,7 @@ public class SseEventPublisher implements EventPublisher {
 
         // 登记订阅关系：一个会话可以与多个浏览器窗口形成连接
         connections.compute(sessionId, (subscribedSessionId, current) -> {
-            if (!sessionRepository.exists(subscribedSessionId)) {
+            if (!agentRepository.exists(subscribedSessionId)) {
                 throw new ResponseStatusException(HttpStatus.NOT_FOUND);
             }
             Set<SseEmitter> subscribers = current == null ? new CopyOnWriteArraySet<>() : current;

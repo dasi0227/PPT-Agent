@@ -130,17 +130,18 @@ public class ProjectService {
 
     private void updateProjectAppearance(String projectId, IntSupplier update) {
         synchronized (lockService.projectLock(projectId)) {
-            List<String> sessionIds = transaction.execute(status -> {
+            int updatedRows = transaction.execute(status -> {
                 if (projectRepository.hasPendingFileOperation(projectId)) {
                     throw conflict(ErrorCode.PROJECT_BUSY);
                 }
                 if (!projectRepository.existsProject(projectId)) {
                     throw notFound(ErrorCode.PROJECT_NOT_FOUND);
                 }
-                int updatedRows = update.getAsInt();
-                return updatedRows == 0 ? List.of() : projectRepository.listProjectSessionIds(projectId);
+                return update.getAsInt();
             });
-            notifyService.notifyProjectChanged(sessionIds, ProjectChangeArea.APPEARANCE);
+            if (updatedRows > 0) {
+                notifyService.notifyProjectChanged(projectId, ProjectChangeArea.APPEARANCE);
+            }
         }
     }
 }

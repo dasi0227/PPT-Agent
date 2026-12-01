@@ -1,7 +1,6 @@
 package com.dasi.ppt.agent.domain.agent.service.run;
 
-import com.dasi.ppt.agent.domain.agent.repository.IActionRepository;
-import com.dasi.ppt.agent.domain.agent.repository.IRunRepository;
+import com.dasi.ppt.agent.domain.agent.repository.IAgentRepository;
 import com.dasi.ppt.agent.domain.project.repository.IProjectRepository;
 import com.dasi.ppt.agent.domain.project.service.DeckService;
 import com.dasi.ppt.agent.domain.shared.service.LockService;
@@ -13,8 +12,7 @@ import org.springframework.stereotype.Service;
 public class RunRecoveryService {
 
     private final IProjectRepository projectRepository;
-    private final IRunRepository runRepository;
-    private final IActionRepository actionRepository;
+    private final IAgentRepository agentRepository;
     private final DeckService deckService;
     private final LockService lockService;
 }

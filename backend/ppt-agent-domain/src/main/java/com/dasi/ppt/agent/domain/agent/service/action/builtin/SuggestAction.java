@@ -4,7 +4,7 @@ import com.dasi.ppt.agent.domain.shared.gateway.ILlmGateway;
 import com.dasi.ppt.agent.domain.agent.model.entity.ActionExecution;
 import com.dasi.ppt.agent.domain.agent.model.entity.RunConfig;
 import com.dasi.ppt.agent.domain.agent.service.action.result.SuggestResult;
-import com.dasi.ppt.agent.domain.agent.repository.ISessionRepository;
+import com.dasi.ppt.agent.domain.agent.repository.IAgentRepository;
 import com.dasi.ppt.agent.domain.agent.service.action.Action;
 import com.dasi.ppt.agent.domain.agent.service.context.assembler.SuggestPromptAssembler;
 import com.dasi.ppt.agent.domain.project.service.DeckService;
@@ -19,7 +19,7 @@ public class SuggestAction implements Action {
 
     private final SuggestPromptAssembler suggestPromptAssembler;
     private final ILlmGateway llmGateway;
-    private final ISessionRepository sessionRepository;
+    private final IAgentRepository agentRepository;
     private final DeckService deckService;
 
     @Override

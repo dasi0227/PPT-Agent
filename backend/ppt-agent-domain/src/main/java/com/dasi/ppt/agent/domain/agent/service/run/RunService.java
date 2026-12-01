@@ -1,7 +1,6 @@
 package com.dasi.ppt.agent.domain.agent.service.run;
 
-import com.dasi.ppt.agent.domain.agent.repository.IRunRepository;
-import com.dasi.ppt.agent.domain.agent.repository.ISessionRepository;
+import com.dasi.ppt.agent.domain.agent.repository.IAgentRepository;
 import com.dasi.ppt.agent.domain.agent.service.history.CheckpointService;
 import com.dasi.ppt.agent.domain.agent.service.hook.HookDispatcher;
 import com.dasi.ppt.agent.domain.agent.service.input.InputService;
@@ -17,8 +16,7 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class RunService {
 
-    private final IRunRepository runRepository;
-    private final ISessionRepository sessionRepository;
+    private final IAgentRepository agentRepository;
     private final InputService inputService;
     private final SettingService settingService;
     private final CheckpointService checkpointService;

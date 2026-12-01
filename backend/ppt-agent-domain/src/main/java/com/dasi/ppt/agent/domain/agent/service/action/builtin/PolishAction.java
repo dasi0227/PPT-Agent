@@ -4,7 +4,7 @@ import com.dasi.ppt.agent.domain.shared.gateway.ILlmGateway;
 import com.dasi.ppt.agent.domain.agent.model.entity.ActionExecution;
 import com.dasi.ppt.agent.domain.agent.model.entity.RunConfig;
 import com.dasi.ppt.agent.domain.agent.service.action.result.PolishResult;
-import com.dasi.ppt.agent.domain.agent.repository.IActionRepository;
+import com.dasi.ppt.agent.domain.agent.repository.IAgentRepository;
 import com.dasi.ppt.agent.domain.agent.service.action.Action;
 import com.dasi.ppt.agent.domain.agent.service.context.assembler.PolishPromptAssembler;
 import lombok.RequiredArgsConstructor;
@@ -18,7 +18,7 @@ public class PolishAction implements Action {
 
     private final PolishPromptAssembler polishPromptAssembler;
     private final ILlmGateway llmGateway;
-    private final IActionRepository actionRepository;
+    private final IAgentRepository agentRepository;
 
     @Override
     public PolishResult execute(ActionExecution execution, RunConfig config, BooleanSupplier cancelled) {
