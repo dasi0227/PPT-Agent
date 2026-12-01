@@ -1,0 +1,18 @@
+{
+  "name": "load_skill",
+  "description": "Load a skill's complete instructions into `active_skills` for use in this run. Do not reload an active skill.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "skill_id": {
+        "type": "string",
+        "description": "Skill ID from `available_skills`.",
+        "minLength": 1
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "skill_id"
+    ]
+  }
+}

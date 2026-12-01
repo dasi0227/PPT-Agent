@@ -1,0 +1,43 @@
+{
+  "name": "edit_meta",
+  "description": "Create or update presentation basics. Omitted fields retain their saved values. Returns the complete saved meta as a JSON object in `content`, including user revisions made during approval.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "description": "Title expressing the presentation's main idea.",
+        "maxLength": 200
+      },
+      "language": {
+        "type": "string",
+        "description": "Presentation language tag, e.g. zh-CN or en-US.",
+        "anyOf": [
+          {
+            "maxLength": 0
+          },
+          {
+            "minLength": 2
+          }
+        ],
+        "maxLength": 32
+      },
+      "count": {
+        "type": "string",
+        "description": "Desired slide count as text, e.g. \"10\", \"10-12\", or \"about 10\".",
+        "maxLength": 32
+      },
+      "audience": {
+        "type": "string",
+        "description": "Target audience and relevant background.",
+        "maxLength": 600
+      },
+      "goal": {
+        "type": "string",
+        "description": "What the audience should understand, decide or do after the presentation.",
+        "maxLength": 1200
+      }
+    },
+    "additionalProperties": false
+  }
+}

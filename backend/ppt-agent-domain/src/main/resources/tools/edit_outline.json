@@ -1,0 +1,50 @@
+{
+  "name": "edit_outline",
+  "description": "Create or update the presentation outline. Supply exactly one of `content` (full replacement) or `edits` (targeted replacements). Returns the complete saved JSON source as a string in `content`, including assigned IDs and user revisions made during approval. Use the returned IDs in subsequent calls.\n\n- The root requires ordered `slides` and `chapters` arrays. Use `slides` for a flat deck or `chapters` for a grouped deck. At most one array may contain entries. Every chapter, section and slide has an `id` and a `title`. A chapter may contain direct slides or sections. Sections contain slides. Include unused child arrays as `[]`.\n- Use `\"new\"` for new nodes' IDs; each receives a distinct stable ID. Preserve existing IDs and node types.\n- Omitted existing slides are deleted with their saved spec and HTML.\n- Apply replacements in order; each `old_text` must match exactly once after earlier replacements.\n\nExample `content` source:\n\n```\n{\n  \"slides\": [],\n  \"chapters\": [\n    {\n      \"id\": \"new\",\n      \"title\": \"Introduction\",\n      \"slides\": [\n        { \"id\": \"new\", \"title\": \"Overview\" }\n      ],\n      \"sections\": []\n    },\n    {\n      \"id\": \"new\",\n      \"title\": \"Analysis\",\n      \"slides\": [],\n      \"sections\": [\n        {\n          \"id\": \"new\",\n          \"title\": \"Key findings\",\n          \"slides\": [\n            { \"id\": \"new\", \"title\": \"Supporting evidence\" }\n          ]\n        }\n      ]\n    }\n  ]\n}\n```",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "content": {
+        "type": "string",
+        "description": "Complete outline JSON source, without Markdown fences."
+      },
+      "edits": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "old_text": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Exact, non-empty source text, including whitespace and enough context for a unique match."
+            },
+            "new_text": {
+              "type": "string",
+              "description": "Literal replacement; an empty string deletes the match."
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "old_text",
+            "new_text"
+          ]
+        },
+        "minItems": 1,
+        "description": "Ordered exact text replacements in the saved outline JSON source."
+      }
+    },
+    "additionalProperties": false,
+    "oneOf": [
+      {
+        "required": [
+          "content"
+        ]
+      },
+      {
+        "required": [
+          "edits"
+        ]
+      }
+    ]
+  }
+}

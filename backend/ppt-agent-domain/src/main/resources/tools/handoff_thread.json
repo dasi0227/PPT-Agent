@@ -1,0 +1,22 @@
+{
+  "name": "handoff_thread",
+  "description": "Submit a handoff prompt for another Agent to continue the task in the same project.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "description": "Single-line plain-text title identifying the work or stage."
+      },
+      "content": {
+        "type": "string",
+        "description": "Self-contained Markdown brief, ready to send as the receiving Agent's first message."
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "title",
+      "content"
+    ]
+  }
+}

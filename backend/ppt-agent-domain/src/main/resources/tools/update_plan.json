@@ -1,0 +1,53 @@
+{
+  "name": "update_plan",
+  "description": "Create or replace the execution checklist in Create Mode. Submit the full list with at most one `processing` step, or `null` to clear it. Submit this call alone.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "steps": {
+        "type": [
+          "array",
+          "null"
+        ],
+        "items": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string",
+              "description": "Action or deliverable."
+            },
+            "plan_step_status": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "processing",
+                "completed"
+              ],
+              "description": "Current step progress."
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "plan_step_status"
+          ]
+        },
+        "minItems": 1,
+        "contains": {
+          "properties": {
+            "plan_step_status": {
+              "const": "processing"
+            }
+          }
+        },
+        "minContains": 0,
+        "maxContains": 1,
+        "description": "Complete ordered checklist, or null to clear it."
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "steps"
+    ]
+  }
+}

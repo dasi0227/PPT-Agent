@@ -1,0 +1,22 @@
+{
+  "name": "suggest_request",
+  "description": "Submit suggested next requests for the user, ordered by usefulness. Use an empty `requests` array when no useful continuation is supported.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "requests": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 3,
+        "uniqueItems": true,
+        "description": "Up to three distinct, self-contained requests, each a ready-to-send line in the user's language."
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "requests"
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "render_slide",
+  "description": "Render a slide's saved HTML. Returns the screenshot and rendering problems in `diagnostics`. If quality assessment is requested and available, `preview` contains advisory feedback with scores from 0 to 3; higher is better.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "slide_id": {
+        "type": "string",
+        "pattern": "^sli_[A-Za-z0-9_-]+$",
+        "description": "Slide ID from the current outline."
+      },
+      "assess_quality": {
+        "type": "boolean",
+        "description": "Whether to also request an independent assessment of content coverage, clarity and compliance with applicable requirements."
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "slide_id"
+    ]
+  }
+}

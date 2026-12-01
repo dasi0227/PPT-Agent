@@ -1,0 +1,58 @@
+{
+  "name": "ask_user",
+  "description": "Ask for information or a decision that materially affects the task and cannot be resolved from available context. Submit this call alone and wait for the result. Group only independently answerable questions. Returns `answers` in question order, containing original selected option labels or verbatim user text. Skipped questions return `{\"state\":\"skipped\"}` and provide no answer or approval.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "questions": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "question": {
+              "type": "string",
+              "description": "Complete user-visible question."
+            },
+            "reason": {
+              "type": "string",
+              "description": "Brief user-visible explanation of why the answer is needed and what it affects."
+            },
+            "options": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "description": "Distinct option label; append `(Recommended)` if strongly recommended."
+                  },
+                  "description": {
+                    "type": "string",
+                    "description": "Concrete meaning, effect or tradeoff of this option."
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "label"
+                ]
+              },
+              "maxItems": 3,
+              "description": "Up to three single-choice answers. Omit this field or use [] for free-text only."
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "question",
+            "reason"
+          ]
+        },
+        "minItems": 1,
+        "description": "Ordered questions, each addressing one fact or decision."
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "questions"
+    ]
+  }
+}

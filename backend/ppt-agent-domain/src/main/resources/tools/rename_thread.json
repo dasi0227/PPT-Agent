@@ -1,0 +1,44 @@
+{
+  "name": "rename_thread",
+  "description": "Submit a conversation title decision. Use `action=rename` with `title`, or `action=keep` without it.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "enum": [
+          "rename",
+          "keep"
+        ],
+        "description": "`rename` for a missing or outdated title; `keep` when it still fits or context is insufficient."
+      },
+      "title": {
+        "type": "string",
+        "description": "Single-line plain-text title identifying the main topic or current work stage."
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "action"
+    ],
+    "if": {
+      "properties": {
+        "action": {
+          "const": "rename"
+        }
+      }
+    },
+    "then": {
+      "required": [
+        "title"
+      ]
+    },
+    "else": {
+      "not": {
+        "required": [
+          "title"
+        ]
+      }
+    }
+  }
+}

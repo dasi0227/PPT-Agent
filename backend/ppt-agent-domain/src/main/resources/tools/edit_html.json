@@ -1,0 +1,58 @@
+{
+  "name": "edit_html",
+  "description": "Create or update an existing slide's HTML. Supply exactly one of `content` (full replacement) or `edits` (targeted replacements). Apply replacements in order; each `old_text` must match exactly once, including whitespace, after earlier replacements.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "slide_id": {
+        "type": "string",
+        "pattern": "^sli_[A-Za-z0-9_-]+$",
+        "description": "Slide ID from the current outline."
+      },
+      "content": {
+        "type": "string",
+        "description": "Complete HTML document, without Markdown fences."
+      },
+      "edits": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "old_text": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Exact, non-empty source text, including whitespace."
+            },
+            "new_text": {
+              "type": "string",
+              "description": "Literal replacement; an empty string deletes the match."
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "old_text",
+            "new_text"
+          ]
+        },
+        "minItems": 1,
+        "description": "Ordered exact text replacements in the saved HTML."
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "slide_id"
+    ],
+    "oneOf": [
+      {
+        "required": [
+          "content"
+        ]
+      },
+      {
+        "required": [
+          "edits"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "polish_instruction",
+  "description": "Submit the user's revised draft, preserving its meaning and incorporating revision feedback. Submit it unchanged when no revision is needed.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "description": "Single-line plain-text title describing the wording change, or indicating no revision."
+      },
+      "content": {
+        "type": "string",
+        "description": "Complete ready-to-send draft."
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "title",
+      "content"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "name": "request_privilege",
+  "description": "Request authorization to edit or render slides outside the current scope. Submit this call alone and wait for the result. Approval expands the authorized slide IDs in `run_state`; refusal leaves them unchanged.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "slide_ids": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^sli_[A-Za-z0-9_-]+$"
+        },
+        "minItems": 1,
+        "description": "Slide IDs to add to the authorized scope."
+      },
+      "reason": {
+        "type": "string",
+        "description": "User-facing reason for expanding the authorized slide scope."
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "slide_ids",
+      "reason"
+    ]
+  }
+}

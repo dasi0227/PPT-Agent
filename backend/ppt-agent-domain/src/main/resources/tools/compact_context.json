@@ -1,0 +1,22 @@
+{
+  "name": "compact_context",
+  "description": "Submit a working summary for continuing the same task.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "description": "Single-line plain-text title identifying the task, stage or key decision."
+      },
+      "content": {
+        "type": "string",
+        "description": "Complete Markdown summary preserving the context needed to continue."
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "title",
+      "content"
+    ]
+  }
+}

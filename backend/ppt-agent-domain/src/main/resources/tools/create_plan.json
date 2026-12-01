@@ -1,0 +1,25 @@
+{
+  "name": "create_plan",
+  "description": "Submit a complete proposal for user approval in Plan Mode. Submit this call alone. When revisions are requested, resubmit the full plan and all steps.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "content": {
+        "type": "string",
+        "description": "Complete Markdown proposal with five level-2 sections, in order: Request Restatement, Proposed Approach, Ordered Steps, Intended Outcome, Acceptance Criteria. Write the plan and headings in the user's language."
+      },
+      "steps": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Execution step titles for progress tracking, matching the plan body's steps in order and scope."
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "content",
+      "steps"
+    ]
+  }
+}

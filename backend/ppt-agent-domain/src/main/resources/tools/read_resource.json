@@ -1,0 +1,51 @@
+{
+  "name": "read_resource",
+  "description": "Read a presentation resource's complete saved source when its content is absent from context or stale. Skip resources marked missing in `project_state`. Provide `slide_id` for `spec` and `html`; omit it otherwise. Returns JSON or HTML source as a string in `content`.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "slide_id": {
+        "type": "string",
+        "description": "Slide ID from the current outline.",
+        "pattern": "^sli_[A-Za-z0-9_-]+$"
+      },
+      "type": {
+        "type": "string",
+        "description": "Resource type to read.",
+        "enum": [
+          "meta",
+          "constraint",
+          "outline",
+          "spec",
+          "html"
+        ]
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "type"
+    ],
+    "if": {
+      "properties": {
+        "type": {
+          "enum": [
+            "spec",
+            "html"
+          ]
+        }
+      }
+    },
+    "then": {
+      "required": [
+        "slide_id"
+      ]
+    },
+    "else": {
+      "not": {
+        "required": [
+          "slide_id"
+        ]
+      }
+    }
+  }
+}

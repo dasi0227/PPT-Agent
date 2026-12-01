@@ -1,0 +1,32 @@
+{
+  "name": "read_image",
+  "description": "View an uploaded image or a slide's latest saved screenshot. Provide exactly one of `attachment_id` or `slide_id`. Returns the image directly.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "attachment_id": {
+        "type": "string",
+        "description": "Uploaded image ID from attachment context.",
+        "pattern": "^[a-f0-9]{32}$"
+      },
+      "slide_id": {
+        "type": "string",
+        "description": "Slide ID from the current outline.",
+        "pattern": "^sli_[A-Za-z0-9_-]+$"
+      }
+    },
+    "additionalProperties": false,
+    "oneOf": [
+      {
+        "required": [
+          "attachment_id"
+        ]
+      },
+      {
+        "required": [
+          "slide_id"
+        ]
+      }
+    ]
+  }
+}

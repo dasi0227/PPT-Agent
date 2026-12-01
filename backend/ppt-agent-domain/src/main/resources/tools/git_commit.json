@@ -1,0 +1,27 @@
+{
+  "name": "git_commit",
+  "description": "Submit a commit message grounded in the supplied staged project changes.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "pattern": "^(feat|fix|refactor|perf|chore|docs): .+",
+        "description": "Single-line plain-text summary in the format `<feat|fix|refactor|perf|chore|docs>: <primary change>`."
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "uniqueItems": true,
+        "description": "Distinct change summaries, one sentence per coherent change."
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "title",
+      "items"
+    ]
+  }
+}
