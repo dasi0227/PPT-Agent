@@ -6,5 +6,5 @@ public interface BehaviorSettingsMapper {
 
     BehaviorSettingsPo findBehaviorSettings();
 
-    int saveBehaviorSettings(BehaviorSettingsPo settings);
+    int saveBehaviorSettings(BehaviorSettingsPo behaviorSettingsPo);
 }

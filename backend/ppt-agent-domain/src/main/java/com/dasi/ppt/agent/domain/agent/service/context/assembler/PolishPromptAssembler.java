@@ -17,7 +17,7 @@ public class PolishPromptAssembler implements PromptAssembler<PolishPromptAssemb
     private final ResourceLoader resourceLoader;
 
     @Override
-    public LlmRequest assemble(Input input) {
+    public LlmRequest assemble(Input polishInput) {
         throw new UnsupportedOperationException();
     }
 

@@ -14,12 +14,12 @@ public class FileOpenSettingsVo {
     private String htmlOpen;
     private List<String> customApps;
 
-    public static FileOpenSettingsVo toVo(FileOpenSettings settings) {
+    public static FileOpenSettingsVo toVo(FileOpenSettings fileOpenSettings) {
         return FileOpenSettingsVo.builder()
-                .defaultOpen(settings.getDefaultOpen())
-                .jsonOpen(settings.getJsonOpen())
-                .htmlOpen(settings.getHtmlOpen())
-                .customApps(settings.getCustomApps())
+                .defaultOpen(fileOpenSettings.getDefaultOpen())
+                .jsonOpen(fileOpenSettings.getJsonOpen())
+                .htmlOpen(fileOpenSettings.getHtmlOpen())
+                .customApps(fileOpenSettings.getCustomApps())
                 .build();
     }
 }

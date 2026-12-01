@@ -5,10 +5,10 @@ import lombok.Getter;
 @Getter
 public class ShellExecutionException extends RuntimeException {
 
-    private final String code;
+    private final String errorCode;
 
-    public ShellExecutionException(String code, String message, Throwable cause) {
+    public ShellExecutionException(String errorCode, String message, Throwable cause) {
         super(message, cause);
-        this.code = code;
+        this.errorCode = errorCode;
     }
 }

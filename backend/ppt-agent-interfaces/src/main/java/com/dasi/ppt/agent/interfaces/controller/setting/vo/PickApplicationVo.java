@@ -10,9 +10,9 @@ import java.nio.file.Path;
 public class PickApplicationVo {
     private String path;
 
-    public static PickApplicationVo toVo(Path path) {
+    public static PickApplicationVo toVo(Path applicationPath) {
         return PickApplicationVo.builder()
-                .path(path == null ? null : path.toString())
+                .path(applicationPath == null ? null : applicationPath.toString())
                 .build();
     }
 }

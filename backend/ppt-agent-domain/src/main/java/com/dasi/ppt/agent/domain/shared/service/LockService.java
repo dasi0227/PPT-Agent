@@ -16,7 +16,7 @@ public class LockService {
     }
 
     public Object slideLock(String projectId, String slideId) {
-        String key = projectId + "/" + slideId;
-        return slideLocks[Math.floorMod(key.hashCode(), slideLocks.length)];
+        String slideLockKey = projectId + "/" + slideId;
+        return slideLocks[Math.floorMod(slideLockKey.hashCode(), slideLocks.length)];
     }
 }

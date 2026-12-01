@@ -14,7 +14,7 @@ import java.util.List;
 @Builder
 @Getter
 public class InteractionFormVo {
-    private InteractionType type;
+    private InteractionType interactionType;
     private String version;
     @JsonUnwrapped
     private InteractionRequestVo request;
@@ -58,7 +58,7 @@ public class InteractionFormVo {
         private List<QuestionVo> questions;
         private PlanFormVo plan;
         private PermissionFormVo permission;
-        private ScopeFormVo scope;
+        private ScopeFormVo scopeForm;
         private DeckFileType resource;
         private JsonNode base;
         private JsonNode proposal;

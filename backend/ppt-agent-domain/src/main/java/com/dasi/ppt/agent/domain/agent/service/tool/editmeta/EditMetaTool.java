@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 public class EditMetaTool implements Tool<EditMetaRequest> {
 
     @Override
-    public ToolResponse execute(EditMetaRequest request) {
+    public ToolResponse execute(EditMetaRequest editMetaRequest) {
         throw new UnsupportedOperationException();
     }
 }

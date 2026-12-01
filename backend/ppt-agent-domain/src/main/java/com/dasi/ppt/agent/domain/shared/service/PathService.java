@@ -78,9 +78,9 @@ public class PathService {
         return slideThumbnailDirectory(projectId, slideId).resolve(renderHash + THUMBNAIL_SUFFIX);
     }
 
-    public boolean isProjectFile(Path projectDirectory, Path path) {
-        return projectDirectory.toAbsolutePath().equals(path.toAbsolutePath().getParent())
-                && PROJECT_FILE_NAME.matcher(path.getFileName().toString()).matches();
+    public boolean isProjectFile(Path projectDirectory, Path filePath) {
+        return projectDirectory.toAbsolutePath().equals(filePath.toAbsolutePath().getParent())
+                && PROJECT_FILE_NAME.matcher(filePath.getFileName().toString()).matches();
     }
 
     public String slideIdFromFileName(String fileName) {

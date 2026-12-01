@@ -21,7 +21,7 @@ public class PolishAction implements Action {
     private final IAgentRepository agentRepository;
 
     @Override
-    public PolishResult execute(ActionExecution execution, RunConfig config, BooleanSupplier cancelled) {
+    public PolishResult execute(ActionExecution actionExecution, RunConfig runConfig, BooleanSupplier cancelled) {
         throw new UnsupportedOperationException();
     }
 }

@@ -24,19 +24,19 @@ public class HookDispatcher {
     private final List<AsyncHook<RunCompletedEvent>> afterCompletionHooks;
     private final AsyncTaskExecutor asyncTaskExecutor;
 
-    public BeforeInputProcessedResult beforeInputProcessed(BeforeInputProcessedEvent event) {
+    public BeforeInputProcessedResult beforeInputProcessed(BeforeInputProcessedEvent beforeInputProcessedEvent) {
         throw new UnsupportedOperationException();
     }
 
-    public BeforeModelCallResult beforeModelCall(BeforeModelCallEvent event) {
+    public BeforeModelCallResult beforeModelCall(BeforeModelCallEvent beforeModelCallEvent) {
         throw new UnsupportedOperationException();
     }
 
-    public BeforeRunCompletedResult beforeRunCompleted(BeforeRunCompletedEvent event) {
+    public BeforeRunCompletedResult beforeRunCompleted(BeforeRunCompletedEvent beforeRunCompletedEvent) {
         throw new UnsupportedOperationException();
     }
 
-    public void afterRunCompleted(RunCompletedEvent event) {
+    public void afterRunCompleted(RunCompletedEvent runCompletedEvent) {
         throw new UnsupportedOperationException();
     }
 }

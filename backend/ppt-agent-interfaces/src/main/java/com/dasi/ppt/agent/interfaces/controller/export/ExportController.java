@@ -25,8 +25,8 @@ public class ExportController {
 
     @PostMapping("/exports/create")
     public ResponseEntity<InputStreamResource> exportProject(@Valid @RequestBody CreateExportDto request) {
-        ExportResult exportResult = exportService.exportProject(request.getProjectId(), request.getFormat());
-        MediaType contentType = switch (request.getFormat()) {
+        ExportResult exportResult = exportService.exportProject(request.getProjectId(), request.getExportFormat());
+        MediaType contentType = switch (request.getExportFormat()) {
             case HTML -> MediaType.parseMediaType("text/html;charset=UTF-8");
             case PDF -> MediaType.APPLICATION_PDF;
             case PNG -> MediaType.parseMediaType("application/zip");

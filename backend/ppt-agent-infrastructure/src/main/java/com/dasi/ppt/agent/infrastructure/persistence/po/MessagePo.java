@@ -17,7 +17,7 @@ public class MessagePo {
     private String sessionId;
     private String runId;
     private long seq;
-    private String type;
+    private String messageType;
     private String content;
     private String raw;
     private String toolCallId;

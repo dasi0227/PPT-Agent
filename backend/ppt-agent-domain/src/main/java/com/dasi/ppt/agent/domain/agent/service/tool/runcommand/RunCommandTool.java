@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 public class RunCommandTool implements Tool<RunCommandRequest> {
 
     @Override
-    public ToolResponse execute(RunCommandRequest request) {
+    public ToolResponse execute(RunCommandRequest runCommandRequest) {
         throw new UnsupportedOperationException();
     }
 }

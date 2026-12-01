@@ -14,5 +14,5 @@ public class RunCompletedEvent {
     private String sessionId;
     private String runId;
     private String lastInstructionId;
-    private RunConfig config;
+    private RunConfig runConfig;
 }

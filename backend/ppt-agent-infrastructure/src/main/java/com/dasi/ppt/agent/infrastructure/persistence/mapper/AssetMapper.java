@@ -7,13 +7,13 @@ import java.util.List;
 
 public interface AssetMapper {
 
-    List<AssetPo> listAssets(@Param("type") String type, @Param("query") String query);
+    List<AssetPo> listAssets(@Param("type") String assetType, @Param("query") String query);
 
     AssetPo findAssetById(String assetId);
 
     String findAssetTypeById(String assetId);
 
-    boolean existsAssetByTypeAndName(@Param("type") String type, @Param("name") String name, @Param("excludeAssetId") String excludeAssetId);
+    boolean existsAssetByTypeAndName(@Param("type") String assetType, @Param("name") String assetName, @Param("excludeAssetId") String excludeAssetId);
 
     void insertAsset(AssetPo asset);
 
@@ -23,7 +23,7 @@ public interface AssetMapper {
 
     boolean isUsedAsProjectTheme(String assetId);
 
-    List<String> listSessionIdsForThemeContentChange(@Param("themeId") String themeId, @Param("content") String content);
+    List<String> listSessionIdsForThemeContentChange(@Param("themeId") String themeId, @Param("content") String themeContent);
 
     int deleteAsset(String assetId);
 }

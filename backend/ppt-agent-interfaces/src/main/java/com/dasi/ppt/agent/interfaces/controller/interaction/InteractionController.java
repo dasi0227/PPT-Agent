@@ -24,7 +24,7 @@ public class InteractionController {
     public InteractionFormVo getInteraction(@PathVariable String runId, @PathVariable String toolCallId) {
         PendingInteraction pending = interactionService.getPending(runId, toolCallId);
         return InteractionFormVo.builder()
-                .type(pending.getType())
+                .interactionType(pending.getInteractionType())
                 .version(pending.getVersion())
                 .request(objectMapper.treeToValue(pending.getRequest(), InteractionFormVo.InteractionRequestVo.class))
                 .build();

@@ -54,16 +54,16 @@ public class Outline {
     }
 
     public PagePosition findPagePosition(String slideId) {
-        PagePosition position = PagePosition.builder()
+        PagePosition pagePosition = PagePosition.builder()
                 .build();
-        position.countPages(pages, slideId, null);
+        pagePosition.countPages(pages, slideId, null);
         for (Chapter chapter : chapters) {
-            position.countPages(chapter.pages, slideId, chapter.title);
+            pagePosition.countPages(chapter.pages, slideId, chapter.title);
             for (Section section : chapter.sections) {
-                position.countPages(section.pages, slideId, chapter.title);
+                pagePosition.countPages(section.pages, slideId, chapter.title);
             }
         }
-        return position.pageNumber == 0 ? null : position;
+        return pagePosition.pageNumber == 0 ? null : pagePosition;
     }
 
     @Getter

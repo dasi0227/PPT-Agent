@@ -60,7 +60,7 @@ public class ProjectService {
     public void deleteProject(String projectId) {
         // 1. 上锁
         synchronized (lockService.projectLock(projectId)) {
-            List<String> deletedSessionIds = transaction.execute(status -> {
+            List<String> deletedSessionIds = transaction.execute(transactionStatus -> {
                 // 2. 判断是否有正在执行的操作
                 if (projectRepository.hasPendingFileOperation(projectId)) {
                     throw conflict(ErrorCode.PROJECT_BUSY);
@@ -96,7 +96,7 @@ public class ProjectService {
             if (theme == null) {
                 throw notFound(ErrorCode.ASSET_NOT_FOUND);
             }
-            if (theme.getType() != AssetType.THEME || !theme.getEnabled() || theme.getContent().isBlank()) {
+            if (theme.getAssetType() != AssetType.THEME || !theme.getEnabled() || theme.getContent().isBlank()) {
                 throw invalid("需选择已启用且正文有效的主题");
             }
             project.setUpdatedAt(System.currentTimeMillis());
@@ -107,12 +107,12 @@ public class ProjectService {
     public void saveProjectPositions(Project project) {
         updateProjectAppearance(project.getId(), () -> {
             EnumSet<DecorationPosition> occupied = EnumSet.noneOf(DecorationPosition.class);
-            for (DecorationPosition position : List.of(
+            for (DecorationPosition decorationPosition : List.of(
                     project.getSlidePaginationPosition(),
                     project.getDeckTitlePosition(),
                     project.getChapterTitlePosition(),
                     project.getLogoPosition())) {
-                if (position != DecorationPosition.NONE && !occupied.add(position)) {
+                if (decorationPosition != DecorationPosition.NONE && !occupied.add(decorationPosition)) {
                     throw invalid("显示的装饰位置不能重叠");
                 }
             }
@@ -130,7 +130,7 @@ public class ProjectService {
 
     private void updateProjectAppearance(String projectId, IntSupplier update) {
         synchronized (lockService.projectLock(projectId)) {
-            int updatedRows = transaction.execute(status -> {
+            int updatedRows = transaction.execute(transactionStatus -> {
                 if (projectRepository.hasPendingFileOperation(projectId)) {
                     throw conflict(ErrorCode.PROJECT_BUSY);
                 }

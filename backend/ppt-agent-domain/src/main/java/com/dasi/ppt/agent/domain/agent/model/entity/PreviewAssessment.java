@@ -14,7 +14,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class PreviewAssessment {
     private String slideId;
-    private PreviewStatus status;
+    private PreviewStatus previewStatus;
     private Scores scores;
     private PreviewMismatch mismatch;
     private PreviewIssue issue;

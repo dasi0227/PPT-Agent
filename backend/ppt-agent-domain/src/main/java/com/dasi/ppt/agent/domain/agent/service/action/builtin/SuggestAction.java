@@ -23,7 +23,7 @@ public class SuggestAction implements Action {
     private final DeckService deckService;
 
     @Override
-    public SuggestResult execute(ActionExecution execution, RunConfig config, BooleanSupplier cancelled) {
+    public SuggestResult execute(ActionExecution actionExecution, RunConfig runConfig, BooleanSupplier cancelled) {
         throw new UnsupportedOperationException();
     }
 }

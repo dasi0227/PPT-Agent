@@ -8,7 +8,7 @@ import lombok.Getter;
 @Getter
 public class CreateTagDto {
     @NotNull(message = "创建标签需指定 type")
-    private AssetType type;
+    private AssetType assetType;
     @NotBlank(message = "标签名称不能为空")
     private String name;
 }

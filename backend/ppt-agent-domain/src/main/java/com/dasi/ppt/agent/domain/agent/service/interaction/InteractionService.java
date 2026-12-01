@@ -33,27 +33,27 @@ public class InteractionService {
     private final ObjectMapper objectMapper;
     private final ConcurrentMap<CallKey, PendingPermission> permissions = new ConcurrentHashMap<>();
 
-    public PermissionAnswer awaitCommandPermission(Run run, String toolCallId, String command, BooleanSupplier cancelled) {
-        CallKey key = new CallKey(run.getId(), toolCallId);
-        ObjectNode request = objectMapper.createObjectNode();
-        request.putObject("permission").put("command", command);
+    public PermissionAnswer awaitCommandPermission(Run run, String toolCallId, String command, BooleanSupplier cancellationRequested) {
+        CallKey callKey = new CallKey(run.getId(), toolCallId);
+        ObjectNode permissionRequest = objectMapper.createObjectNode();
+        permissionRequest.putObject("permission").put("command", command);
         PendingInteraction form = PendingInteraction.builder()
                 .runId(run.getId())
                 .toolCallId(toolCallId)
-                .type(InteractionType.PERMISSION)
+                .interactionType(InteractionType.PERMISSION)
                 .version(UUID.randomUUID().toString())
-                .request(request)
+                .request(permissionRequest)
                 .build();
-        PendingPermission pending = new PendingPermission(form, new CompletableFuture<>());
-        if (permissions.putIfAbsent(key, pending) != null) throw conflict(ErrorCode.INTERACTION_CLOSED);
+        PendingPermission pendingPermission = new PendingPermission(form, new CompletableFuture<>());
+        if (permissions.putIfAbsent(callKey, pendingPermission) != null) throw conflict(ErrorCode.INTERACTION_CLOSED);
         SseEvent.InteractionChanged event = SseEvent.InteractionChanged.builder()
                 .runId(run.getId())
                 .build();
         try {
             eventPublisher.publish(run.getSessionId(), event);
-            while (!cancelled.getAsBoolean()) {
+            while (!cancellationRequested.getAsBoolean()) {
                 try {
-                    return pending.answer().get(100, TimeUnit.MILLISECONDS);
+                    return pendingPermission.answer().get(100, TimeUnit.MILLISECONDS);
                 } catch (TimeoutException waitingForUser) {
                     // Keep waiting until the user answers or the Run is cancelled.
                 }
@@ -65,7 +65,7 @@ public class InteractionService {
         } catch (ExecutionException ex) {
             throw new IllegalStateException(ex.getCause());
         } finally {
-            permissions.remove(key, pending);
+            permissions.remove(callKey, pendingPermission);
             eventPublisher.publish(run.getSessionId(), event);
         }
     }
@@ -74,21 +74,21 @@ public class InteractionService {
         return pending(new CallKey(runId, toolCallId)).form();
     }
 
-    public void answerPermission(String runId, String toolCallId, String version, Decision decision, String feedback) {
-        CallKey key = new CallKey(runId, toolCallId);
-        PendingPermission pending = pending(key);
-        if (!pending.form().getVersion().equals(version)) throw conflict(ErrorCode.STALE_INTERACTION);
-        if (!permissions.remove(key, pending)) throw conflict(ErrorCode.INTERACTION_CLOSED);
-        pending.answer().complete(PermissionAnswer.builder()
-                .decision(decision)
-                .feedback(decision == Decision.REFUSE ? feedback : null)
+    public void answerPermission(String runId, String toolCallId, String version, Decision permissionDecision, String feedback) {
+        CallKey callKey = new CallKey(runId, toolCallId);
+        PendingPermission pendingPermission = pending(callKey);
+        if (!pendingPermission.form().getVersion().equals(version)) throw conflict(ErrorCode.STALE_INTERACTION);
+        if (!permissions.remove(callKey, pendingPermission)) throw conflict(ErrorCode.INTERACTION_CLOSED);
+        pendingPermission.answer().complete(PermissionAnswer.builder()
+                .decision(permissionDecision)
+                .feedback(permissionDecision == Decision.REFUSE ? feedback : null)
                 .build());
     }
 
-    private PendingPermission pending(CallKey key) {
-        PendingPermission pending = permissions.get(key);
-        if (pending == null) throw conflict(ErrorCode.INTERACTION_CLOSED);
-        return pending;
+    private PendingPermission pending(CallKey callKey) {
+        PendingPermission pendingPermission = permissions.get(callKey);
+        if (pendingPermission == null) throw conflict(ErrorCode.INTERACTION_CLOSED);
+        return pendingPermission;
     }
 
     @Builder

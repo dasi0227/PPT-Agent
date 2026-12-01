@@ -6,6 +6,6 @@ public interface IPlatformGateway {
 
     Path pickApp();
 
-    void openFile(Path path, Path application);
+    void openFile(Path filePath, Path application);
 
 }

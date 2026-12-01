@@ -13,14 +13,14 @@ import lombok.NoArgsConstructor;
 public class ErrorResponse {
     private Error error;
 
-    public static ErrorResponse of(ErrorCode code) {
-        return of(code, code.getDefaultMessage());
+    public static ErrorResponse of(ErrorCode errorCode) {
+        return of(errorCode, errorCode.getDefaultMessage());
     }
 
-    public static ErrorResponse of(ErrorCode code, String message) {
+    public static ErrorResponse of(ErrorCode errorCode, String message) {
         return ErrorResponse.builder()
                 .error(Error.builder()
-                        .code(code.getValue())
+                        .errorCode(errorCode.getValue())
                         .message(message)
                         .build())
                 .build();
@@ -31,7 +31,7 @@ public class ErrorResponse {
     @AllArgsConstructor
     @NoArgsConstructor
     public static class Error {
-        private String code;
+        private String errorCode;
         private String message;
     }
 }

@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 public class EditHtmlTool implements Tool<EditHtmlRequest> {
 
     @Override
-    public ToolResponse execute(EditHtmlRequest request) {
+    public ToolResponse execute(EditHtmlRequest editHtmlRequest) {
         throw new UnsupportedOperationException();
     }
 }

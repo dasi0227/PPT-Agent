@@ -21,7 +21,7 @@ public class RenameAction implements Action {
     private final IAgentRepository agentRepository;
 
     @Override
-    public RenameResult execute(ActionExecution execution, RunConfig config, BooleanSupplier cancelled) {
+    public RenameResult execute(ActionExecution actionExecution, RunConfig runConfig, BooleanSupplier cancelled) {
         throw new UnsupportedOperationException();
     }
 }

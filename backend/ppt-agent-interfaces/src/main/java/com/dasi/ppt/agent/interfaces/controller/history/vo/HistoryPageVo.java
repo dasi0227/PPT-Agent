@@ -34,8 +34,8 @@ public class HistoryPageVo {
     @Getter
     public static class RunHistoryVo {
         private String id;
-        private RunStatus status;
-        private List<String> scope;
+        private RunStatus runStatus;
+        private List<String> authorizedSlideIds;
         private long activeDurationMs;
         private long totalTokens;
         private RunDetailVo.ExecutionFailureVo failure;
@@ -49,8 +49,8 @@ public class HistoryPageVo {
     public static class ActionHistoryVo {
         private String id;
         private String operationId;
-        private ActionType type;
-        private ActionStatus status;
+        private ActionType actionType;
+        private ActionStatus actionStatus;
         private Integer phase;
         private RunDetailVo.ExecutionFailureVo failure;
         private String lastSuccessId;
@@ -79,7 +79,7 @@ public class HistoryPageVo {
     @Builder
     @Getter
     public static class PublicReferenceVo {
-        private InstructionReferenceType type;
+        private InstructionReferenceType referenceType;
         private String assetId;
         private String slideId;
         private String attachmentId;
@@ -107,7 +107,7 @@ public class HistoryPageVo {
     @Getter
     public static class ChangeSummaryVo {
         private RunChangesVo.ChangeTargetVo target;
-        private ChangeStatus status;
+        private ChangeStatus changeStatus;
         private Integer insertions;
         private Integer deletions;
     }

@@ -6,7 +6,6 @@ import com.dasi.ppt.agent.domain.project.model.enumeration.DecorationPosition;
 import com.dasi.ppt.agent.domain.project.model.enumeration.DecorationType;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonSetter;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -22,9 +21,9 @@ public class AppendRunDto {
     private String runId;
     private String messageId;
     private String text;
-    private RunMode mode;
+    private RunMode runMode;
     private String model;
-    private RunScopeDto scope;
+    private RunScopeDto runScope;
     private List<InstructionReferenceDto> references;
     private String branchRevision;
 
@@ -32,10 +31,9 @@ public class AppendRunDto {
     @Setter(lombok.AccessLevel.NONE)
     private boolean scopeProvided;
 
-    @JsonSetter("scope")
-    public void setScope(RunScopeDto scope) {
+    public void setRunScope(RunScopeDto runScopeDto) {
         this.scopeProvided = true;
-        this.scope = scope;
+        this.runScope = runScopeDto;
     }
 
     @Getter
@@ -48,7 +46,7 @@ public class AppendRunDto {
 
     @Getter
     public static class InstructionReferenceDto {
-        private InstructionReferenceType type;
+        private InstructionReferenceType referenceType;
         private String assetId;
         private String slideId;
         private String attachmentId;
@@ -63,7 +61,7 @@ public class AppendRunDto {
 
     @Getter
     public static class DomRegionDto {
-        private String type;
+        private String regionType;
         private CanvasRectDto rect;
         private List<DomTargetDto> targets;
         private List<DomDecorationDto> decorations;
@@ -79,7 +77,7 @@ public class AppendRunDto {
 
     @Getter
     public static class DomDecorationDto {
-        private DecorationType type;
+        private DecorationType decorationType;
         private DecorationPosition placement;
         private String text;
         private CanvasRectDto rect;

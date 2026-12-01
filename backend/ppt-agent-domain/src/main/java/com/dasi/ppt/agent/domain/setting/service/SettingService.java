@@ -33,33 +33,33 @@ public class SettingService {
     }
 
     @Transactional
-    public FileOpenSettings saveFileOpenSettings(FileOpenSettings settings) {
+    public FileOpenSettings saveFileOpenSettings(FileOpenSettings fileOpenSettings) {
         Map<Path, String> apps = new LinkedHashMap<>();
-        for (String value : settings.getCustomApps()) {
-            Path path = applicationPath(value);
-            apps.putIfAbsent(path, path.toString());
+        for (String applicationSetting : fileOpenSettings.getCustomApps()) {
+            Path configuredApplicationPath = applicationPath(applicationSetting);
+            apps.putIfAbsent(configuredApplicationPath, configuredApplicationPath.toString());
         }
-        settings.setCustomApps(List.copyOf(apps.values()));
-        settings.setDefaultOpen(resolveOpen(settings.getDefaultOpen(), apps, SYSTEM_OPEN));
-        settings.setJsonOpen(resolveOpen(settings.getJsonOpen(), apps, INHERIT_OPEN));
-        settings.setHtmlOpen(resolveOpen(settings.getHtmlOpen(), apps, INHERIT_OPEN));
-        settingRepository.saveFileOpenSettings(settings);
-        return settings;
+        fileOpenSettings.setCustomApps(List.copyOf(apps.values()));
+        fileOpenSettings.setDefaultOpen(resolveOpen(fileOpenSettings.getDefaultOpen(), apps, SYSTEM_OPEN));
+        fileOpenSettings.setJsonOpen(resolveOpen(fileOpenSettings.getJsonOpen(), apps, INHERIT_OPEN));
+        fileOpenSettings.setHtmlOpen(resolveOpen(fileOpenSettings.getHtmlOpen(), apps, INHERIT_OPEN));
+        settingRepository.saveFileOpenSettings(fileOpenSettings);
+        return fileOpenSettings;
     }
 
-    private static String resolveOpen(String value, Map<Path, String> apps, String fallback) {
-        if (SYSTEM_OPEN.equals(value) || fallback.equals(value)) {
-            return value;
+    private static String resolveOpen(String applicationSetting, Map<Path, String> apps, String fallback) {
+        if (SYSTEM_OPEN.equals(applicationSetting) || fallback.equals(applicationSetting)) {
+            return applicationSetting;
         }
-        return apps.getOrDefault(applicationPath(value), fallback);
+        return apps.getOrDefault(applicationPath(applicationSetting), fallback);
     }
 
-    private static Path applicationPath(String value) {
+    private static Path applicationPath(String applicationSetting) {
         try {
-            Path path = Path.of(value).normalize();
-            String normalized = path.toString().toLowerCase(Locale.ROOT);
-            if (path.isAbsolute() && normalized.endsWith(APPLICATION_SUFFIX)) {
-                return path;
+            Path configuredApplicationPath = Path.of(applicationSetting).normalize();
+            String normalized = configuredApplicationPath.toString().toLowerCase(Locale.ROOT);
+            if (configuredApplicationPath.isAbsolute() && normalized.endsWith(APPLICATION_SUFFIX)) {
+                return configuredApplicationPath;
             }
         } catch (InvalidPathException ex) {
             throw invalid("应用路径无效");
@@ -72,21 +72,21 @@ public class SettingService {
     }
 
     @Transactional
-    public void saveShortcutSettings(ShortcutSettings settings) {
+    public void saveShortcutSettings(ShortcutSettings shortcutSettings) {
         List<String> triggers = List.of(
-                settings.getCommandTrigger(), settings.getReferenceTrigger(),
-                settings.getComponentTrigger(), settings.getSlideTrigger(),
-                settings.getSnippetTrigger()
+                shortcutSettings.getCommandTrigger(), shortcutSettings.getReferenceTrigger(),
+                shortcutSettings.getComponentTrigger(), shortcutSettings.getSlideTrigger(),
+                shortcutSettings.getSnippetTrigger()
         );
         if (new HashSet<>(triggers).size() != triggers.size()) {
             throw invalid("输入触发符不能重复");
         }
 
-        String suggestion = settings.getSelectSuggestion();
+        String suggestion = shortcutSettings.getSelectSuggestion();
         List<String> shortcuts = List.of(
-                settings.getPreviousSlide(), settings.getNextSlide(), settings.getZoomIn(),
-                settings.getZoomOut(), settings.getToggleOverview(), settings.getExportDeck(), settings.getToggleView(),
-                settings.getToggleSource(), settings.getSwitchTheme(), settings.getSubmitRequest(),
+                shortcutSettings.getPreviousSlide(), shortcutSettings.getNextSlide(), shortcutSettings.getZoomIn(),
+                shortcutSettings.getZoomOut(), shortcutSettings.getToggleOverview(), shortcutSettings.getExportDeck(), shortcutSettings.getToggleView(),
+                shortcutSettings.getToggleSource(), shortcutSettings.getSwitchTheme(), shortcutSettings.getSubmitRequest(),
                 suggestion + "+Digit1", suggestion + "+Digit2", suggestion + "+Digit3"
         );
         Set<String> assigned = new HashSet<>();
@@ -103,7 +103,7 @@ public class SettingService {
                 throw invalid("快捷键重复：" + shortcut);
             }
         }
-        settingRepository.saveShortcutSettings(settings);
+        settingRepository.saveShortcutSettings(shortcutSettings);
     }
 
     @Transactional(readOnly = true)
@@ -115,29 +115,29 @@ public class SettingService {
     }
 
     public ModelConfigSettings getModelDetail(String modelId) {
-        ModelConfigSettings model = settingRepository.findModelById(modelId);
-        if (model == null) {
+        ModelConfigSettings modelConfig = settingRepository.findModelById(modelId);
+        if (modelConfig == null) {
             throw notFound(ErrorCode.MODEL_NOT_FOUND);
         }
-        return model;
+        return modelConfig;
     }
 
     @Transactional
-    public String createModel(ModelConfigSettings config) {
-        if (settingRepository.existsModelName(config.getName(), null)) {
+    public String createModel(ModelConfigSettings modelConfig) {
+        if (settingRepository.existsModelName(modelConfig.getName(), null)) {
             throw invalid("模型配置名不能重复");
         }
-        config.setId(IdUtil.genModelId());
-        settingRepository.insertModel(config);
-        return config.getId();
+        modelConfig.setId(IdUtil.genModelId());
+        settingRepository.insertModel(modelConfig);
+        return modelConfig.getId();
     }
 
     @Transactional
-    public void updateModel(ModelConfigSettings config) {
-        if (config.getName() != null && settingRepository.existsModelName(config.getName(), config.getId())) {
+    public void updateModel(ModelConfigSettings modelConfig) {
+        if (modelConfig.getName() != null && settingRepository.existsModelName(modelConfig.getName(), modelConfig.getId())) {
             throw invalid("模型配置名不能重复");
         }
-        if (settingRepository.updateModel(config) == 0) {
+        if (settingRepository.updateModel(modelConfig) == 0) {
             throw notFound(ErrorCode.MODEL_NOT_FOUND);
         }
     }
@@ -156,14 +156,14 @@ public class SettingService {
     }
 
     @Transactional
-    public void saveModelRoute(ModelRoute route, String modelId) {
-        if (modelId == null && (route == ModelRoute.MAIN_DEFAULT || route == ModelRoute.SIDE_DEFAULT)) {
+    public void saveModelRoute(ModelRoute modelRoute, String modelId) {
+        if (modelId == null && (modelRoute == ModelRoute.MAIN_DEFAULT || modelRoute == ModelRoute.SIDE_DEFAULT)) {
             throw invalid("默认路由需指定模型配置 ID");
         }
         if (modelId != null && !settingRepository.existsById(modelId)) {
             throw notFound(ErrorCode.MODEL_NOT_FOUND);
         }
-        settingRepository.saveModelRoute(route, modelId);
+        settingRepository.saveModelRoute(modelRoute, modelId);
     }
 
     public BehaviorSettings getBehaviorSettings() {
@@ -171,7 +171,7 @@ public class SettingService {
     }
 
     @Transactional
-    public void saveBehaviorSettings(BehaviorSettings settings) {
-        settingRepository.saveBehaviorSettings(settings);
+    public void saveBehaviorSettings(BehaviorSettings behaviorSettings) {
+        settingRepository.saveBehaviorSettings(behaviorSettings);
     }
 }

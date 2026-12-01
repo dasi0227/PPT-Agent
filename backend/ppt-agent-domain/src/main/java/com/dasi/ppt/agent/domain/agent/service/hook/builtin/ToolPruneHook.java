@@ -16,7 +16,7 @@ public class ToolPruneHook implements SyncHook<BeforeModelCallEvent, BeforeModel
     private final PrunePromptAssembler prunePromptAssembler;
 
     @Override
-    public BeforeModelCallResult execute(BeforeModelCallEvent event, BeforeModelCallResult currentResult) {
+    public BeforeModelCallResult execute(BeforeModelCallEvent beforeModelCallEvent, BeforeModelCallResult currentResult) {
         throw new UnsupportedOperationException();
     }
 }

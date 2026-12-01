@@ -22,7 +22,7 @@ public class SuggestPromptAssembler implements PromptAssembler<SuggestPromptAsse
     private final ResourceLoader resourceLoader;
 
     @Override
-    public LlmRequest assemble(Input input) {
+    public LlmRequest assemble(Input suggestInput) {
         throw new UnsupportedOperationException();
     }
 

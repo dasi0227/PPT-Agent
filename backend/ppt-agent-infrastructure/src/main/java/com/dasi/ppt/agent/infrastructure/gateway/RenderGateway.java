@@ -67,22 +67,22 @@ public class RenderGateway implements IRenderGateway {
     public RenderResult render(RenderMaterial renderMaterial) {
         Path directory = temporaryDirectory();
         try {
-            Path output = directory.resolve("slide.png");
-            Map<String, Object> job = Map.of("type", "snapshot",
+            Path screenshotPath = directory.resolve("slide.png");
+            Map<String, Object> renderJob = Map.of("type", "snapshot",
                     "html", html(renderMaterial),
                     "frame", frame(renderMaterial),
                     "styles", styles(renderMaterial.getThemeCss()),
                     "decorations_js", decorations,
-                    "screenshot_path", output.toString());
-            JsonNode diagnostics = execute(directory, job);
+                    "screenshot_path", screenshotPath.toString());
+            JsonNode diagnostics = execute(directory, renderJob);
             List<String> issues = new ArrayList<>();
-            for (String field : List.of("out_of_bounds", "text_clipping", "failed_resources", "console_errors")) {
-                for (JsonNode item : diagnostics.path(field)) {
-                    issues.add(field + ": " + item.toString());
+            for (String diagnosticField : List.of("out_of_bounds", "text_clipping", "failed_resources", "console_errors")) {
+                for (JsonNode diagnostic : diagnostics.path(diagnosticField)) {
+                    issues.add(diagnosticField + ": " + diagnostic.toString());
                 }
             }
             return RenderResult.builder()
-                    .screenshot(Files.readAllBytes(output))
+                    .screenshot(Files.readAllBytes(screenshotPath))
                     .layoutIssues(issues)
                     .build();
         } catch (IOException ex) {
@@ -93,33 +93,33 @@ public class RenderGateway implements IRenderGateway {
     }
 
     @Override
-    public ExportResult export(ExportSnapshot snapshot, ExportFormat format) {
+    public ExportResult export(ExportSnapshot exportSnapshot, ExportFormat exportFormat) {
         List<Map<String, Object>> pages = new ArrayList<>();
-        for (int index = 0; index < snapshot.getSlides().size(); index++) {
-            RenderMaterial renderMaterial = snapshot.renderInput(index);
+        for (int index = 0; index < exportSnapshot.getSlides().size(); index++) {
+            RenderMaterial renderMaterial = exportSnapshot.renderInput(index);
             Map<String, Object> page = new LinkedHashMap<>();
             page.put("id", renderMaterial.getSlideId());
-            page.put("title", snapshot.getSlides().get(index).getTitle());
+            page.put("title", exportSnapshot.getSlides().get(index).getTitle());
             page.put("chapter", renderMaterial.getChapterTitle());
             page.put("html", html(renderMaterial));
             pages.add(page);
         }
-        Map<String, Object> request = Map.of("format", format.getValue(), "title", snapshot.getProjectName(),
-                "frame", commonFrame(snapshot.renderInput(0)), "pages", pages,
-                "styles", styles(snapshot.getThemeCss()), "decorations_js", decorations);
+        Map<String, Object> exportRequest = Map.of("format", exportFormat.getValue(), "title", exportSnapshot.getProjectName(),
+                "frame", commonFrame(exportSnapshot.renderInput(0)), "pages", pages,
+                "styles", styles(exportSnapshot.getThemeCss()), "decorations_js", decorations);
         Process process = null;
         try {
             process = workerProcess("--export").start();
             try (OutputStream stdin = process.getOutputStream()) {
-                objectMapper.writeValue(stdin, request);
+                objectMapper.writeValue(stdin, exportRequest);
             }
             // worker 完成生成后，先发送四字节长度和 JSON 文件信息，随后直接发送成品。
-            DataInputStream content = new DataInputStream(new BufferedInputStream(process.getInputStream()));
-            JsonNode header = objectMapper.readTree(content.readNBytes(content.readInt()));
+            DataInputStream exportStream = new DataInputStream(new BufferedInputStream(process.getInputStream()));
+            JsonNode exportHeader = objectMapper.readTree(exportStream.readNBytes(exportStream.readInt()));
             return ExportResult.builder()
-                    .filename(header.required("filename").asString())
-                    .size(header.required("size").asLong())
-                    .content(content)
+                    .filename(exportHeader.required("filename").asString())
+                    .size(exportHeader.required("size").asLong())
+                    .content(exportStream)
                     .build();
         } catch (IOException | RuntimeException ex) {
             if (process != null) {
@@ -137,8 +137,8 @@ public class RenderGateway implements IRenderGateway {
         Element base = document.selectFirst("base[href]");
         boolean remoteBase = base != null && base.attr("href").matches("(?i)^(?:https?:)?//.+");
         for (Element element : document.select("[src], [href], [srcset], [poster], object[data], [style], style")) {
-            for (String attr : List.of("src", "href", "poster")) {
-                if (element.hasAttr(attr)) checkReference(element.attr(attr), remoteBase);
+            for (String attribute : List.of("src", "href", "poster")) {
+                if (element.hasAttr(attribute)) checkReference(element.attr(attribute), remoteBase);
             }
             if (element.normalName().equals("object")) checkReference(element.attr("data"), remoteBase);
             SRCSET_REFERENCE.matcher(element.attr("srcset")).results()
@@ -160,8 +160,8 @@ public class RenderGateway implements IRenderGateway {
                 .forEach(match -> checkReference(match.group(1), remoteBase));
     }
 
-    private void checkReference(String value, boolean remoteBase) {
-        String url = value.strip();
+    private void checkReference(String reference, boolean remoteBase) {
+        String url = reference.strip();
         if (url.isEmpty() || url.startsWith("#") || url.regionMatches(true, 0, "data:", 0, 5)) return;
         if (ATTACHMENT.matcher(url).find() || url.regionMatches(true, 0, "file:", 0, 5)
                 || url.matches("^[A-Za-z]:[/\\\\].*") || url.startsWith("\\\\")
@@ -193,34 +193,34 @@ public class RenderGateway implements IRenderGateway {
         return frame;
     }
 
-    private static String resource(String name) {
+    private static String resource(String resourceName) {
         try {
-            return new ClassPathResource("runtime/" + name).getContentAsString(StandardCharsets.UTF_8);
+            return new ClassPathResource("runtime/" + resourceName).getContentAsString(StandardCharsets.UTF_8);
         } catch (IOException ex) {
             throw new UncheckedIOException(ex);
         }
     }
 
-    private JsonNode execute(Path directory, Map<String, Object> job) throws IOException {
-        Path request = directory.resolve("request.json");
-        Path response = directory.resolve("response.json");
-        Files.write(request, objectMapper.writeValueAsBytes(job));
-        Process process = workerProcess("--job", request.toString()).redirectOutput(response.toFile()).start();
+    private JsonNode execute(Path directory, Map<String, Object> renderJob) throws IOException {
+        Path requestPath = directory.resolve("request.json");
+        Path responsePath = directory.resolve("response.json");
+        Files.write(requestPath, objectMapper.writeValueAsBytes(renderJob));
+        Process process = workerProcess("--job", requestPath.toString()).redirectOutput(responsePath.toFile()).start();
         try {
             if (!process.waitFor(60, TimeUnit.SECONDS)) {
                 throw new IOException("渲染进程超时");
             }
-            if (Files.size(response) == 0) throw new IOException("渲染进程未返回结果");
-            JsonNode result;
+            if (Files.size(responsePath) == 0) throw new IOException("渲染进程未返回结果");
+            JsonNode workerResponse;
             try {
-                result = objectMapper.readTree(Files.readAllBytes(response));
+                workerResponse = objectMapper.readTree(Files.readAllBytes(responsePath));
             } catch (JacksonException ex) {
                 throw new RenderUnavailableException("无法解析渲染进程返回的结果", ex);
             }
-            if (!result.path("ok").asBoolean()) {
-                throw new RenderUnavailableException(result.path("error").asString("渲染失败"), null);
+            if (!workerResponse.path("ok").asBoolean()) {
+                throw new RenderUnavailableException(workerResponse.path("error").asString("渲染失败"), null);
             }
-            return result.path("diagnostics");
+            return workerResponse.path("diagnostics");
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
             throw new CancellationException();

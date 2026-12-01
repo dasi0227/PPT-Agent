@@ -11,7 +11,7 @@ import java.util.List;
 public class ToolResult {
 
     private final String toolCallId;
-    private final String name;
+    private final String toolName;
     private final List<MessagePart> messages;
     private final boolean error;
 }

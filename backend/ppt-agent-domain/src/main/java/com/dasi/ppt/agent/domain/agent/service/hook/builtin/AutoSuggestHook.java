@@ -13,7 +13,7 @@ public class AutoSuggestHook implements AsyncHook<RunCompletedEvent> {
     private final ActionExecutor actionExecutor;
 
     @Override
-    public void execute(RunCompletedEvent event) {
+    public void execute(RunCompletedEvent runCompletedEvent) {
         throw new UnsupportedOperationException();
     }
 }

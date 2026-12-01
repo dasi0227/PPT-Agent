@@ -23,7 +23,7 @@ public class HandoffAction implements Action {
     private final DeckService deckService;
 
     @Override
-    public HandoffResult execute(ActionExecution execution, RunConfig config, BooleanSupplier cancelled) {
+    public HandoffResult execute(ActionExecution actionExecution, RunConfig runConfig, BooleanSupplier cancelled) {
         throw new UnsupportedOperationException();
     }
 }

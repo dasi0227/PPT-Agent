@@ -18,8 +18,8 @@ public class ActionPo {
     private String sessionId;
     private String runId;
     private long seq;
-    private String type;
-    private String status;
+    private String actionType;
+    private String actionStatus;
     private String input;
     private String result;
     private String error;

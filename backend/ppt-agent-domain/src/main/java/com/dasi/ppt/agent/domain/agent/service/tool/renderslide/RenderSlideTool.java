@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 public class RenderSlideTool implements Tool<RenderSlideRequest> {
 
     @Override
-    public ToolResponse execute(RenderSlideRequest request) {
+    public ToolResponse execute(RenderSlideRequest renderSlideRequest) {
         throw new UnsupportedOperationException();
     }
 }

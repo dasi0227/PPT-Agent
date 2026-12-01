@@ -24,7 +24,7 @@ public class ToolDetailVo {
     @Builder
     @Getter
     public static class ToolResultVo {
-        private ToolResultStatus status;
+        private ToolResultStatus toolResultStatus;
         private JsonNode content;
         private String reason;
         private List<ToolChangedTargetVo> targets;
@@ -41,7 +41,7 @@ public class ToolDetailVo {
         private DeckFileType part;
         private String path;
         private String slideId;
-        private ChangeStatus status;
+        private ChangeStatus changeStatus;
         private RunChangesVo.ChangeDiffVo diff;
     }
 
@@ -56,7 +56,7 @@ public class ToolDetailVo {
     @Builder
     @Getter
     public static class LoadedResourceVo {
-        private AssetType type;
+        private AssetType assetType;
         private String id;
         private String name;
     }
@@ -73,7 +73,7 @@ public class ToolDetailVo {
     @Builder
     @Getter
     public static class ToolInteractionVo {
-        private InteractionType type;
+        private InteractionType interactionType;
         private InteractionFormVo.InteractionRequestVo request;
         private InteractionFormVo.InteractionAnswerVo answer;
         private List<String> appliedScope;
@@ -83,7 +83,7 @@ public class ToolDetailVo {
     @Getter
     public static class PreviewAssessmentVo {
         private String slideId;
-        private PreviewStatus status;
+        private PreviewStatus previewStatus;
         private PreviewScoresVo scores;
         private PreviewJudgesVo judges;
         private String reason;

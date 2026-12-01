@@ -8,27 +8,27 @@ import java.util.List;
 
 public interface IAssetRepository {
 
-    List<Asset> listAssets(AssetType type, String query);
+    List<Asset> listAssets(AssetType assetType, String query);
 
     Asset findAssetById(String assetId);
 
     AssetType findAssetTypeById(String assetId);
 
-    List<Tag> listTags(AssetType type);
+    List<Tag> listTags(AssetType assetType);
 
-    int countTagsByTypeAndIds(AssetType type, List<String> tagIds);
+    int countTagsByTypeAndIds(AssetType assetType, List<String> tagIds);
 
-    boolean existsTagByTypeAndName(AssetType type, String name);
+    boolean existsTagByTypeAndName(AssetType assetType, String tagName);
 
     void insertTag(Tag tag);
 
-    boolean existsConflictingTagName(String tagId, String name);
+    boolean existsConflictingTagName(String tagId, String tagName);
 
-    int updateTagName(String tagId, String name);
+    int updateTagName(String tagId, String tagName);
 
     int deleteTag(String tagId, long updatedAt);
 
-    boolean existsAssetByTypeAndName(AssetType type, String name, String excludeAssetId);
+    boolean existsAssetByTypeAndName(AssetType assetType, String assetName, String excludeAssetId);
 
     void insertAsset(Asset asset);
 
@@ -36,7 +36,7 @@ public interface IAssetRepository {
 
     boolean isUsedAsProjectTheme(String assetId);
 
-    List<String> listSessionIdsForThemeContentChange(String themeId, String content);
+    List<String> listSessionIdsForThemeContentChange(String themeId, String themeContent);
 
     int deleteAsset(String assetId);
 }

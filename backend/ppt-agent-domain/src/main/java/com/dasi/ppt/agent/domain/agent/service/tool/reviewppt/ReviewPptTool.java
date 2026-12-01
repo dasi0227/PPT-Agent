@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 public class ReviewPptTool implements Tool<ReviewPptRequest> {
 
     @Override
-    public ToolResponse execute(ReviewPptRequest request) {
+    public ToolResponse execute(ReviewPptRequest reviewPptRequest) {
         throw new UnsupportedOperationException();
     }
 }

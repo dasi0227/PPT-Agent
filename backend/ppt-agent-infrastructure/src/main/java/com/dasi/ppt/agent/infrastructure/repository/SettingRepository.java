@@ -41,44 +41,44 @@ public class SettingRepository implements ISettingRepository {
 
     @Override
     public FileOpenSettings getFileOpenSettings() {
-        FileOpenSettings settings = toEntity(fileOpenSettingsMapper.findFileOpenSettings());
-        if (settings == null) {
+        FileOpenSettings fileOpenSettings = toEntity(fileOpenSettingsMapper.findFileOpenSettings());
+        if (fileOpenSettings == null) {
             throw new DataRetrievalFailureException("缺少 settings_fileopen 初始化记录");
         }
-        return settings;
+        return fileOpenSettings;
     }
 
     @Override
-    public void saveFileOpenSettings(FileOpenSettings settings) {
-        fileOpenSettingsMapper.saveFileOpenSettings(toPo(settings));
+    public void saveFileOpenSettings(FileOpenSettings fileOpenSettings) {
+        fileOpenSettingsMapper.saveFileOpenSettings(toPo(fileOpenSettings));
     }
 
     @Override
     public ShortcutSettings getShortcutSettings() {
-        ShortcutSettings settings = toEntity(shortcutSettingsMapper.findShortcutSettings());
-        if (settings == null) {
+        ShortcutSettings shortcutSettings = toEntity(shortcutSettingsMapper.findShortcutSettings());
+        if (shortcutSettings == null) {
             throw new DataRetrievalFailureException("缺少 settings_shortcut 初始化记录");
         }
-        return settings;
+        return shortcutSettings;
     }
 
     @Override
-    public void saveShortcutSettings(ShortcutSettings settings) {
-        shortcutSettingsMapper.saveShortcutSettings(toPo(settings));
+    public void saveShortcutSettings(ShortcutSettings shortcutSettings) {
+        shortcutSettingsMapper.saveShortcutSettings(toPo(shortcutSettings));
     }
 
     @Override
     public BehaviorSettings getBehaviorSettings() {
-        BehaviorSettings settings = toEntity(behaviorSettingsMapper.findBehaviorSettings());
-        if (settings == null) {
+        BehaviorSettings behaviorSettings = toEntity(behaviorSettingsMapper.findBehaviorSettings());
+        if (behaviorSettings == null) {
             throw new DataRetrievalFailureException("缺少 settings_behavior 初始化记录");
         }
-        return settings;
+        return behaviorSettings;
     }
 
     @Override
-    public void saveBehaviorSettings(BehaviorSettings settings) {
-        int updated = behaviorSettingsMapper.saveBehaviorSettings(toPo(settings));
+    public void saveBehaviorSettings(BehaviorSettings behaviorSettings) {
+        int updated = behaviorSettingsMapper.saveBehaviorSettings(toPo(behaviorSettings));
         if (updated == 0) {
             throw new DataRetrievalFailureException("缺少 settings_behavior 初始化记录");
         }
@@ -99,16 +99,16 @@ public class SettingRepository implements ISettingRepository {
 
     @Override
     public ModelRouteSettings getModelRoutes() {
-        ModelRouteSettings routes = toEntity(routeSettingsMapper.findModelRoutes());
-        if (routes == null) {
+        ModelRouteSettings modelRoutes = toEntity(routeSettingsMapper.findModelRoutes());
+        if (modelRoutes == null) {
             throw new DataRetrievalFailureException("缺少 settings_route 初始化记录");
         }
-        return routes;
+        return modelRoutes;
     }
 
     @Override
-    public boolean existsModelName(String name, String modelId) {
-        return llmConfigMapper.existsConflictingModelName(name, modelId);
+    public boolean existsModelName(String modelName, String modelId) {
+        return llmConfigMapper.existsConflictingModelName(modelName, modelId);
     }
 
     @Override
@@ -122,13 +122,13 @@ public class SettingRepository implements ISettingRepository {
     }
 
     @Override
-    public void insertModel(ModelConfigSettings model) {
-        llmConfigMapper.insertModel(toPo(model));
+    public void insertModel(ModelConfigSettings modelConfig) {
+        llmConfigMapper.insertModel(toPo(modelConfig));
     }
 
     @Override
-    public int updateModel(ModelConfigSettings model) {
-        return llmConfigMapper.updateModel(toPo(model));
+    public int updateModel(ModelConfigSettings modelConfig) {
+        return llmConfigMapper.updateModel(toPo(modelConfig));
     }
 
     @Override
@@ -137,140 +137,140 @@ public class SettingRepository implements ISettingRepository {
     }
 
     @Override
-    public void saveModelRoute(ModelRoute route, String modelId) {
-        if (routeSettingsMapper.saveModelRoute(route.getValue(), modelId) == 0) {
+    public void saveModelRoute(ModelRoute modelRoute, String modelId) {
+        if (routeSettingsMapper.saveModelRoute(modelRoute.getValue(), modelId) == 0) {
             throw new DataRetrievalFailureException("缺少 settings_route 初始化记录");
         }
     }
 
-    private FileOpenSettings toEntity(FileOpenSettingsPo po) {
-        if (po == null) return null;
-        List<String> apps = objectMapper.readValue(po.getCustomApps(), new TypeReference<>() {});
+    private FileOpenSettings toEntity(FileOpenSettingsPo fileOpenSettingsPo) {
+        if (fileOpenSettingsPo == null) return null;
+        List<String> apps = objectMapper.readValue(fileOpenSettingsPo.getCustomApps(), new TypeReference<>() {});
         return FileOpenSettings.builder()
-                .defaultOpen(po.getDefaultOpen())
-                .jsonOpen(po.getJsonOpen())
-                .htmlOpen(po.getHtmlOpen())
+                .defaultOpen(fileOpenSettingsPo.getDefaultOpen())
+                .jsonOpen(fileOpenSettingsPo.getJsonOpen())
+                .htmlOpen(fileOpenSettingsPo.getHtmlOpen())
                 .customApps(apps)
                 .build();
     }
 
-    private FileOpenSettingsPo toPo(FileOpenSettings settings) {
+    private FileOpenSettingsPo toPo(FileOpenSettings fileOpenSettings) {
         return FileOpenSettingsPo.builder()
                 .id(1)
-                .defaultOpen(settings.getDefaultOpen())
-                .jsonOpen(settings.getJsonOpen())
-                .htmlOpen(settings.getHtmlOpen())
-                .customApps(objectMapper.writeValueAsString(settings.getCustomApps()))
+                .defaultOpen(fileOpenSettings.getDefaultOpen())
+                .jsonOpen(fileOpenSettings.getJsonOpen())
+                .htmlOpen(fileOpenSettings.getHtmlOpen())
+                .customApps(objectMapper.writeValueAsString(fileOpenSettings.getCustomApps()))
                 .build();
     }
 
-    private static ShortcutSettings toEntity(ShortcutSettingsPo po) {
-        if (po == null) return null;
+    private static ShortcutSettings toEntity(ShortcutSettingsPo shortcutSettingsPo) {
+        if (shortcutSettingsPo == null) return null;
         return ShortcutSettings.builder()
-                .commandTrigger(po.getCommandTrigger())
-                .referenceTrigger(po.getReferenceTrigger())
-                .componentTrigger(po.getComponentTrigger())
-                .slideTrigger(po.getSlideTrigger())
-                .snippetTrigger(po.getSnippetTrigger())
-                .previousSlide(po.getPreviousSlide())
-                .nextSlide(po.getNextSlide())
-                .zoomIn(po.getZoomIn())
-                .zoomOut(po.getZoomOut())
-                .toggleOverview(po.getToggleOverview())
-                .exportDeck(po.getExportDeck())
-                .toggleView(po.getToggleView())
-                .toggleSource(po.getToggleSource())
-                .switchTheme(po.getSwitchTheme())
-                .submitRequest(po.getSubmitRequest())
-                .selectSuggestion(po.getSelectSuggestion())
+                .commandTrigger(shortcutSettingsPo.getCommandTrigger())
+                .referenceTrigger(shortcutSettingsPo.getReferenceTrigger())
+                .componentTrigger(shortcutSettingsPo.getComponentTrigger())
+                .slideTrigger(shortcutSettingsPo.getSlideTrigger())
+                .snippetTrigger(shortcutSettingsPo.getSnippetTrigger())
+                .previousSlide(shortcutSettingsPo.getPreviousSlide())
+                .nextSlide(shortcutSettingsPo.getNextSlide())
+                .zoomIn(shortcutSettingsPo.getZoomIn())
+                .zoomOut(shortcutSettingsPo.getZoomOut())
+                .toggleOverview(shortcutSettingsPo.getToggleOverview())
+                .exportDeck(shortcutSettingsPo.getExportDeck())
+                .toggleView(shortcutSettingsPo.getToggleView())
+                .toggleSource(shortcutSettingsPo.getToggleSource())
+                .switchTheme(shortcutSettingsPo.getSwitchTheme())
+                .submitRequest(shortcutSettingsPo.getSubmitRequest())
+                .selectSuggestion(shortcutSettingsPo.getSelectSuggestion())
                 .build();
     }
 
-    private static ShortcutSettingsPo toPo(ShortcutSettings settings) {
+    private static ShortcutSettingsPo toPo(ShortcutSettings shortcutSettings) {
         return ShortcutSettingsPo.builder()
                 .id(1)
-                .commandTrigger(settings.getCommandTrigger())
-                .referenceTrigger(settings.getReferenceTrigger())
-                .componentTrigger(settings.getComponentTrigger())
-                .slideTrigger(settings.getSlideTrigger())
-                .snippetTrigger(settings.getSnippetTrigger())
-                .previousSlide(settings.getPreviousSlide())
-                .nextSlide(settings.getNextSlide())
-                .zoomIn(settings.getZoomIn())
-                .zoomOut(settings.getZoomOut())
-                .toggleOverview(settings.getToggleOverview())
-                .exportDeck(settings.getExportDeck())
-                .toggleView(settings.getToggleView())
-                .toggleSource(settings.getToggleSource())
-                .switchTheme(settings.getSwitchTheme())
-                .submitRequest(settings.getSubmitRequest())
-                .selectSuggestion(settings.getSelectSuggestion())
+                .commandTrigger(shortcutSettings.getCommandTrigger())
+                .referenceTrigger(shortcutSettings.getReferenceTrigger())
+                .componentTrigger(shortcutSettings.getComponentTrigger())
+                .slideTrigger(shortcutSettings.getSlideTrigger())
+                .snippetTrigger(shortcutSettings.getSnippetTrigger())
+                .previousSlide(shortcutSettings.getPreviousSlide())
+                .nextSlide(shortcutSettings.getNextSlide())
+                .zoomIn(shortcutSettings.getZoomIn())
+                .zoomOut(shortcutSettings.getZoomOut())
+                .toggleOverview(shortcutSettings.getToggleOverview())
+                .exportDeck(shortcutSettings.getExportDeck())
+                .toggleView(shortcutSettings.getToggleView())
+                .toggleSource(shortcutSettings.getToggleSource())
+                .switchTheme(shortcutSettings.getSwitchTheme())
+                .submitRequest(shortcutSettings.getSubmitRequest())
+                .selectSuggestion(shortcutSettings.getSelectSuggestion())
                 .build();
     }
 
-    private static BehaviorSettings toEntity(BehaviorSettingsPo po) {
-        if (po == null) return null;
+    private static BehaviorSettings toEntity(BehaviorSettingsPo behaviorSettingsPo) {
+        if (behaviorSettingsPo == null) return null;
         return BehaviorSettings.builder()
-                .autoRenameEnabled(po.getAutoRenameEnabled())
-                .autoSuggestEnabled(po.getAutoSuggestEnabled())
-                .showToolFailures(po.getShowToolFailures())
-                .requireResourceApproval(po.getRequireResourceApproval())
-                .requireHighRiskApproval(po.getRequireHighRiskApproval())
+                .autoRenameEnabled(behaviorSettingsPo.getAutoRenameEnabled())
+                .autoSuggestEnabled(behaviorSettingsPo.getAutoSuggestEnabled())
+                .showToolFailures(behaviorSettingsPo.getShowToolFailures())
+                .requireResourceApproval(behaviorSettingsPo.getRequireResourceApproval())
+                .requireHighRiskApproval(behaviorSettingsPo.getRequireHighRiskApproval())
                 .build();
     }
 
-    private static BehaviorSettingsPo toPo(BehaviorSettings settings) {
+    private static BehaviorSettingsPo toPo(BehaviorSettings behaviorSettings) {
         return BehaviorSettingsPo.builder()
                 .id(1)
-                .autoRenameEnabled(settings.getAutoRenameEnabled())
-                .autoSuggestEnabled(settings.getAutoSuggestEnabled())
-                .showToolFailures(settings.getShowToolFailures())
-                .requireResourceApproval(settings.getRequireResourceApproval())
-                .requireHighRiskApproval(settings.getRequireHighRiskApproval())
+                .autoRenameEnabled(behaviorSettings.getAutoRenameEnabled())
+                .autoSuggestEnabled(behaviorSettings.getAutoSuggestEnabled())
+                .showToolFailures(behaviorSettings.getShowToolFailures())
+                .requireResourceApproval(behaviorSettings.getRequireResourceApproval())
+                .requireHighRiskApproval(behaviorSettings.getRequireHighRiskApproval())
                 .build();
     }
 
-    private static ModelRouteSettings toEntity(RouteSettingsPo po) {
-        if (po == null) return null;
+    private static ModelRouteSettings toEntity(RouteSettingsPo routeSettingsPo) {
+        if (routeSettingsPo == null) return null;
         return ModelRouteSettings.builder()
-                .mainDefault(po.getMainDefault())
-                .mainFallback(po.getMainFallback())
-                .sideDefault(po.getSideDefault())
-                .sideFallback(po.getSideFallback())
-                .rename(po.getRename())
-                .compact(po.getCompact())
-                .commit(po.getCommit())
-                .polish(po.getPolish())
-                .handoff(po.getHandoff())
-                .suggest(po.getSuggest())
+                .mainDefault(routeSettingsPo.getMainDefault())
+                .mainFallback(routeSettingsPo.getMainFallback())
+                .sideDefault(routeSettingsPo.getSideDefault())
+                .sideFallback(routeSettingsPo.getSideFallback())
+                .rename(routeSettingsPo.getRename())
+                .compact(routeSettingsPo.getCompact())
+                .commit(routeSettingsPo.getCommit())
+                .polish(routeSettingsPo.getPolish())
+                .handoff(routeSettingsPo.getHandoff())
+                .suggest(routeSettingsPo.getSuggest())
                 .build();
     }
 
-    private static ModelConfigSettings toEntity(LlmConfigPo po) {
-        if (po == null) return null;
+    private static ModelConfigSettings toEntity(LlmConfigPo llmConfigPo) {
+        if (llmConfigPo == null) return null;
         try {
             return ModelConfigSettings.builder()
-                    .id(po.getId())
-                    .name(po.getName())
-                    .protocol(LlmProtocol.fromValue(po.getProtocol()))
-                    .provider(ModelProvider.fromValue(po.getProvider()))
-                    .baseUrl(po.getBaseUrl())
-                    .model(po.getModel())
+                    .id(llmConfigPo.getId())
+                    .name(llmConfigPo.getName())
+                    .protocol(LlmProtocol.fromValue(llmConfigPo.getProtocol()))
+                    .provider(ModelProvider.fromValue(llmConfigPo.getProvider()))
+                    .baseUrl(llmConfigPo.getBaseUrl())
+                    .model(llmConfigPo.getModel())
                     .build();
         } catch (InvalidEnumValueException ex) {
             throw new DataRetrievalFailureException("settings_models 包含无效的枚举值", ex);
         }
     }
 
-    private static LlmConfigPo toPo(ModelConfigSettings model) {
+    private static LlmConfigPo toPo(ModelConfigSettings modelConfig) {
         return LlmConfigPo.builder()
-                .id(model.getId())
-                .name(model.getName())
-                .protocol(model.getProtocol() == null ? null : model.getProtocol().getValue())
-                .provider(model.getProvider() == null ? null : model.getProvider().getValue())
-                .baseUrl(model.getBaseUrl())
-                .model(model.getModel())
-                .key(model.getKey())
+                .id(modelConfig.getId())
+                .name(modelConfig.getName())
+                .protocol(modelConfig.getProtocol() == null ? null : modelConfig.getProtocol().getValue())
+                .provider(modelConfig.getProvider() == null ? null : modelConfig.getProvider().getValue())
+                .baseUrl(modelConfig.getBaseUrl())
+                .model(modelConfig.getModel())
+                .key(modelConfig.getKey())
                 .build();
     }
 }

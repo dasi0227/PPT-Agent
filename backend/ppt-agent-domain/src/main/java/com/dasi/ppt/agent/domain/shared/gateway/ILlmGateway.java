@@ -16,7 +16,7 @@ import java.util.function.BooleanSupplier;
 
 public interface ILlmGateway {
 
-    LlmResponse call(LlmRequest request, ModelConfigSettings primary, ModelConfigSettings fallback, BooleanSupplier cancellationRequested) throws LlmCallException;
+    LlmResponse call(LlmRequest llmRequest, ModelConfigSettings primaryModelConfig, ModelConfigSettings fallbackModelConfig, BooleanSupplier cancellationRequested) throws LlmCallException;
 
     @Builder
     @Getter
@@ -24,7 +24,7 @@ public interface ILlmGateway {
     @NoArgsConstructor
     class LlmRequest {
         private List<Message> messages;
-        private List<ToolDefinition> tools;
+        private List<ToolDefinition> toolDefinitions;
     }
 
     @Builder

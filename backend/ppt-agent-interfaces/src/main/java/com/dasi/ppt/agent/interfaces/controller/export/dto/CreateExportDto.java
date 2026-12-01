@@ -10,5 +10,5 @@ public class CreateExportDto {
     @NotBlank
     private String projectId;
     @NotNull
-    private ExportFormat format;
+    private ExportFormat exportFormat;
 }

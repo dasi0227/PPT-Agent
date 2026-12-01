@@ -12,6 +12,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class Tag {
     private String id;
-    private AssetType type;
+    private AssetType assetType;
     private String name;
 }

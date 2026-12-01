@@ -17,21 +17,21 @@ public class NotifyService {
     private final IProjectRepository projectRepository;
     private final EventPublisher eventPublisher;
 
-    public void notifyProjectChanged(String projectId, ProjectChangeArea area) {
-        notifyProjectChanged(projectRepository.listProjectSessionIds(projectId), area);
+    public void notifyProjectChanged(String projectId, ProjectChangeArea projectChangeArea) {
+        notifyProjectChanged(projectRepository.listProjectSessionIds(projectId), projectChangeArea);
     }
 
-    public void notifyProjectChanged(List<String> sessionIds, ProjectChangeArea area) {
+    public void notifyProjectChanged(List<String> sessionIds, ProjectChangeArea projectChangeArea) {
         SseEvent.ProjectChanged event = SseEvent.ProjectChanged.builder()
-                .areas(List.of(area))
+                .areas(List.of(projectChangeArea))
                 .build();
         sessionIds.forEach(sessionId -> eventPublisher.publish(sessionId, event));
     }
 
-    public void notifySessionChanged(String sessionId, long revision, SessionChangeArea area) {
+    public void notifySessionChanged(String sessionId, long revision, SessionChangeArea sessionChangeArea) {
         eventPublisher.publish(sessionId, SseEvent.SessionChanged.builder()
                 .revision(Long.toString(revision))
-                .areas(List.of(area))
+                .areas(List.of(sessionChangeArea))
                 .build());
     }
 }

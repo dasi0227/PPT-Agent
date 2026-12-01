@@ -11,15 +11,15 @@ public interface LlmConfigMapper {
 
     LlmConfigPo findModelById(String modelId);
 
-    boolean existsConflictingModelName(@Param("name") String name, @Param("modelId") String modelId);
+    boolean existsConflictingModelName(@Param("name") String modelName, @Param("modelId") String modelId);
 
     boolean existsModelById(@Param("modelId") String modelId);
 
     boolean isLastModel(String modelId);
 
-    void insertModel(LlmConfigPo model);
+    void insertModel(LlmConfigPo llmConfigPo);
 
-    int updateModel(LlmConfigPo model);
+    int updateModel(LlmConfigPo llmConfigPo);
 
     int deleteModel(@Param("modelId") String modelId);
 }

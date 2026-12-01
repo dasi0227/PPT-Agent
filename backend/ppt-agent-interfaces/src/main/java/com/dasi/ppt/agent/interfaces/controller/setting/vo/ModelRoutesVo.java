@@ -18,18 +18,18 @@ public class ModelRoutesVo {
     private String handoff;
     private String suggest;
 
-    public static ModelRoutesVo toVo(ModelRouteSettings routes) {
+    public static ModelRoutesVo toVo(ModelRouteSettings modelRoutes) {
         return ModelRoutesVo.builder()
-                .mainDefault(routes.getMainDefault())
-                .mainFallback(routes.getMainFallback())
-                .sideDefault(routes.getSideDefault())
-                .sideFallback(routes.getSideFallback())
-                .rename(routes.getRename())
-                .compact(routes.getCompact())
-                .commit(routes.getCommit())
-                .polish(routes.getPolish())
-                .handoff(routes.getHandoff())
-                .suggest(routes.getSuggest())
+                .mainDefault(modelRoutes.getMainDefault())
+                .mainFallback(modelRoutes.getMainFallback())
+                .sideDefault(modelRoutes.getSideDefault())
+                .sideFallback(modelRoutes.getSideFallback())
+                .rename(modelRoutes.getRename())
+                .compact(modelRoutes.getCompact())
+                .commit(modelRoutes.getCommit())
+                .polish(modelRoutes.getPolish())
+                .handoff(modelRoutes.getHandoff())
+                .suggest(modelRoutes.getSuggest())
                 .build();
     }
 }

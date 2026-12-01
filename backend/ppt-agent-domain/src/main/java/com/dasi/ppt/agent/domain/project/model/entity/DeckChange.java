@@ -14,7 +14,7 @@ import tools.jackson.databind.JsonNode;
 @NoArgsConstructor
 public class DeckChange {
     private ChangeTarget target;
-    private ChangeStatus status;
-    private DiffType type;
+    private ChangeStatus changeStatus;
+    private DiffType diffType;
     private JsonNode details;
 }

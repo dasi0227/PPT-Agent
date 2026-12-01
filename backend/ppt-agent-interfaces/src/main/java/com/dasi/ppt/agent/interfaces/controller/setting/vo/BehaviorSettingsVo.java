@@ -13,13 +13,13 @@ public class BehaviorSettingsVo {
     private boolean requireResourceApproval;
     private boolean requireHighRiskApproval;
 
-    public static BehaviorSettingsVo toVo(BehaviorSettings settings) {
+    public static BehaviorSettingsVo toVo(BehaviorSettings behaviorSettings) {
         return BehaviorSettingsVo.builder()
-                .autoRenameEnabled(settings.getAutoRenameEnabled())
-                .autoSuggestEnabled(settings.getAutoSuggestEnabled())
-                .showToolFailures(settings.getShowToolFailures())
-                .requireResourceApproval(settings.getRequireResourceApproval())
-                .requireHighRiskApproval(settings.getRequireHighRiskApproval())
+                .autoRenameEnabled(behaviorSettings.getAutoRenameEnabled())
+                .autoSuggestEnabled(behaviorSettings.getAutoSuggestEnabled())
+                .showToolFailures(behaviorSettings.getShowToolFailures())
+                .requireResourceApproval(behaviorSettings.getRequireResourceApproval())
+                .requireHighRiskApproval(behaviorSettings.getRequireHighRiskApproval())
                 .build();
     }
 }

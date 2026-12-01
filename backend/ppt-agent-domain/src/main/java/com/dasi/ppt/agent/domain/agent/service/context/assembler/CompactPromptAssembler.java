@@ -20,7 +20,7 @@ public class CompactPromptAssembler implements PromptAssembler<CompactPromptAsse
     private final ResourceLoader resourceLoader;
 
     @Override
-    public LlmRequest assemble(Input input) {
+    public LlmRequest assemble(Input compactInput) {
         throw new UnsupportedOperationException();
     }
 

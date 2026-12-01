@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 public class ReadImageTool implements Tool<ReadImageRequest> {
 
     @Override
-    public ToolResponse execute(ReadImageRequest request) {
+    public ToolResponse execute(ReadImageRequest readImageRequest) {
         throw new UnsupportedOperationException();
     }
 }

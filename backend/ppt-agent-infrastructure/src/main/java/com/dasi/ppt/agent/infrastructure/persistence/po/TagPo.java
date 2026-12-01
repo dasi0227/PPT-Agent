@@ -14,6 +14,6 @@ import lombok.Setter;
 public class TagPo {
 
     private String id;
-    private String type;
+    private String assetType;
     private String name;
 }

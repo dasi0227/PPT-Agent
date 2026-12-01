@@ -13,15 +13,15 @@ public interface ISettingRepository {
 
     FileOpenSettings getFileOpenSettings();
 
-    void saveFileOpenSettings(FileOpenSettings settings);
+    void saveFileOpenSettings(FileOpenSettings fileOpenSettings);
 
     ShortcutSettings getShortcutSettings();
 
-    void saveShortcutSettings(ShortcutSettings settings);
+    void saveShortcutSettings(ShortcutSettings shortcutSettings);
 
     BehaviorSettings getBehaviorSettings();
 
-    void saveBehaviorSettings(BehaviorSettings settings);
+    void saveBehaviorSettings(BehaviorSettings behaviorSettings);
 
     List<ModelConfigSettings> listModels();
 
@@ -29,17 +29,17 @@ public interface ISettingRepository {
 
     ModelRouteSettings getModelRoutes();
 
-    boolean existsModelName(String name, String modelId);
+    boolean existsModelName(String modelName, String modelId);
 
     boolean existsById(String modelId);
 
     boolean isLastModel(String modelId);
 
-    void insertModel(ModelConfigSettings model);
+    void insertModel(ModelConfigSettings modelConfig);
 
-    int updateModel(ModelConfigSettings model);
+    int updateModel(ModelConfigSettings modelConfig);
 
     int deleteModel(String modelId);
 
-    void saveModelRoute(ModelRoute route, String modelId);
+    void saveModelRoute(ModelRoute modelRoute, String modelId);
 }

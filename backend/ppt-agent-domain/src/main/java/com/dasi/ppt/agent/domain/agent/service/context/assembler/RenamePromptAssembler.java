@@ -20,7 +20,7 @@ public class RenamePromptAssembler implements PromptAssembler<RenamePromptAssemb
     private final ResourceLoader resourceLoader;
 
     @Override
-    public LlmRequest assemble(Input input) {
+    public LlmRequest assemble(Input renameInput) {
         throw new UnsupportedOperationException();
     }
 

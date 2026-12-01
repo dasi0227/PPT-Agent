@@ -17,7 +17,7 @@ public class CompactAction implements Action {
     private final ContextCompactor contextCompactor;
 
     @Override
-    public CompactResult execute(ActionExecution execution, RunConfig config, BooleanSupplier cancelled) {
+    public CompactResult execute(ActionExecution actionExecution, RunConfig runConfig, BooleanSupplier cancelled) {
         throw new UnsupportedOperationException();
     }
 }

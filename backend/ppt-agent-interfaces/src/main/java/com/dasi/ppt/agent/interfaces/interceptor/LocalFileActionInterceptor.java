@@ -14,17 +14,17 @@ import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.inval
 public class LocalFileActionInterceptor implements HandlerInterceptor {
 
     @Override
-    public boolean preHandle(HttpServletRequest request, @NonNull HttpServletResponse response, @NonNull Object handler) {
-        if (notLoopback(request.getRemoteAddr()) || notLoopback(request.getServerName())) {
+    public boolean preHandle(HttpServletRequest httpRequest, @NonNull HttpServletResponse httpResponse, @NonNull Object handler) {
+        if (notLoopback(httpRequest.getRemoteAddr()) || notLoopback(httpRequest.getServerName())) {
             throw invalid("请从本机应用页面操作文件");
         }
 
-        String site = request.getHeader("Sec-Fetch-Site");
+        String site = httpRequest.getHeader("Sec-Fetch-Site");
         if (site != null && !site.equals("same-origin") && !site.equals("none")) {
             throw invalid("请从本机应用页面操作文件");
         }
         try {
-            if (CorsUtils.isCorsRequest(request)) {
+            if (CorsUtils.isCorsRequest(httpRequest)) {
                 throw invalid("请从本机应用页面操作文件");
             }
         } catch (IllegalArgumentException e) {

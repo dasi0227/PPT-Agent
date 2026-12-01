@@ -28,7 +28,7 @@ public class RunChangesVo {
     @Getter
     public static class RunChangeDetailVo {
         private ChangeTargetVo target;
-        private ChangeStatus status;
+        private ChangeStatus changeStatus;
         @JsonUnwrapped
         private ChangeDiffVo diff;
     }
@@ -36,7 +36,7 @@ public class RunChangesVo {
     @Builder
     @Getter
     public static class ChangeDiffVo {
-        private DiffType type;
+        private DiffType diffType;
         private List<FieldDiffVo> fields;
         private List<OutlineDiffGroupVo> groups;
         private List<TextDiffHunkVo> hunks;
@@ -54,7 +54,7 @@ public class RunChangesVo {
     @Builder
     @Getter
     public static class FieldDiffRowVo {
-        private DiffRowType type;
+        private DiffRowType diffRowType;
         private String value;
     }
 
@@ -67,7 +67,7 @@ public class RunChangesVo {
     @Builder
     @Getter
     public static class OutlineDiffRowVo {
-        private DiffRowType type;
+        private DiffRowType diffRowType;
         private OutlineNodeType node;
         private int depth;
         private String title;
@@ -87,7 +87,7 @@ public class RunChangesVo {
     @Builder
     @Getter
     public static class TextDiffRowVo {
-        private DiffRowType type;
+        private DiffRowType diffRowType;
         private String text;
         private Integer oldLine;
         private Integer newLine;

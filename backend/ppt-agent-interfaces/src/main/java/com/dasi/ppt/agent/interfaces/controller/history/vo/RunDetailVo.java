@@ -14,10 +14,10 @@ import java.util.List;
 @Builder
 @Getter
 public class RunDetailVo {
-    private RunStatus status;
-    private RunMode mode;
+    private RunStatus runStatus;
+    private RunMode runMode;
     private String model;
-    private List<String> scope;
+    private List<String> authorizedSlideIds;
     private String revision;
     private RunUsageVo usage;
     private long activeDurationMs;
@@ -35,13 +35,13 @@ public class RunDetailVo {
     public static class RunMessageVo {
         private String id;
         private String seq;
-        private MessageType type;
+        private MessageType messageType;
         private long createdAt;
         private String text;
         private String name;
         private RunChangesVo.ChangeTargetVo target;
         private String toolCallId;
-        private ToolResultStatus status;
+        private ToolResultStatus toolResultStatus;
         private Boolean hasDetail;
     }
 
@@ -58,14 +58,14 @@ public class RunDetailVo {
     @Getter
     public static class PendingInteractionVo {
         private String toolCallId;
-        private InteractionType type;
+        private InteractionType interactionType;
         private String version;
     }
 
     @Builder
     @Getter
     public static class ExecutionFailureVo {
-        private String code;
+        private String errorCode;
         private String message;
     }
 }

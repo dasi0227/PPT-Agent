@@ -38,10 +38,10 @@ public class ContextService {
     @AllArgsConstructor
     @NoArgsConstructor
     public static class Turn {
-        private RunState state;
+        private RunState runState;
         private List<Message> history;
         private List<InstructionReference> references;
         private Deck deck;
-        private List<ToolDefinition> tools;
+        private List<ToolDefinition> toolDefinitions;
     }
 }

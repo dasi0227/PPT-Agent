@@ -18,7 +18,7 @@ public class CommitPromptAssembler implements PromptAssembler<CommitPromptAssemb
     private final ResourceLoader resourceLoader;
 
     @Override
-    public LlmRequest assemble(Input input) {
+    public LlmRequest assemble(Input commitInput) {
         throw new UnsupportedOperationException();
     }
 

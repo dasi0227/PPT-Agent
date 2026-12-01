@@ -102,17 +102,17 @@ public class AgentRepository implements IAgentRepository {
                 .build();
     }
 
-    private Session toEntity(SessionPo po) {
-        if (po == null) return null;
+    private Session toEntity(SessionPo sessionPo) {
+        if (sessionPo == null) return null;
         return Session.builder()
-                .id(po.getId())
-                .projectId(po.getProjectId())
-                .revision(po.getRevision())
-                .plan(po.getPlan() == null ? null : objectMapper.readValue(po.getPlan(), Plan.class))
-                .title(po.getTitle())
-                .updatedAt(po.getUpdatedAt())
-                .runStatus(po.getRunStatus() == null ? null : RunStatus.fromValue(po.getRunStatus()))
-                .hasActiveActions(po.isHasActiveActions())
+                .id(sessionPo.getId())
+                .projectId(sessionPo.getProjectId())
+                .revision(sessionPo.getRevision())
+                .plan(sessionPo.getPlan() == null ? null : objectMapper.readValue(sessionPo.getPlan(), Plan.class))
+                .title(sessionPo.getTitle())
+                .updatedAt(sessionPo.getUpdatedAt())
+                .runStatus(sessionPo.getRunStatus() == null ? null : RunStatus.fromValue(sessionPo.getRunStatus()))
+                .hasActiveActions(sessionPo.isHasActiveActions())
                 .build();
     }
 }

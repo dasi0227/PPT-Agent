@@ -32,12 +32,12 @@ public class SchemaService {
 
     private static Map<DeckFileType, Schema> loadSchemas() {
         Map<DeckFileType, Schema> schemas = new EnumMap<>(DeckFileType.class);
-        SchemaRegistryConfig config = SchemaRegistryConfig.builder().errorMessageKeyword("errorMessage").build();
-        SchemaRegistry registry = SchemaRegistry.withDefaultDialect(SpecificationVersion.DRAFT_2020_12, builder -> builder.schemaRegistryConfig(config));
+        SchemaRegistryConfig schemaRegistryConfig = SchemaRegistryConfig.builder().errorMessageKeyword("errorMessage").build();
+        SchemaRegistry schemaRegistry = SchemaRegistry.withDefaultDialect(SpecificationVersion.DRAFT_2020_12, builder -> builder.schemaRegistryConfig(schemaRegistryConfig));
         for (DeckFileType fileType : List.of(DeckFileType.META, DeckFileType.CONSTRAINT, DeckFileType.OUTLINE, DeckFileType.SPEC)) {
-            String path = "schemas/" + fileType.getValue() + ".schema.json";
-            try (InputStream input = new ClassPathResource(path).getInputStream()) {
-                schemas.put(fileType, registry.getSchema(input));
+            String schemaResourcePath = "schemas/" + fileType.getValue() + ".schema.json";
+            try (InputStream input = new ClassPathResource(schemaResourcePath).getInputStream()) {
+                schemas.put(fileType, schemaRegistry.getSchema(input));
             } catch (IOException ex) {
                 throw new UncheckedIOException(ex);
             }
@@ -52,14 +52,14 @@ public class SchemaService {
         }
     }
 
-    public <T> T decode(DeckFileType fileType, byte[] bytes, Class<T> type) {
+    public <T> T decode(DeckFileType fileType, byte[] bytes, Class<T> documentType) {
         if (bytes == null) return null;
         try {
             JsonNode json = objectMapper.readTree(bytes);
             if (!schemas.get(fileType).validate(json).isEmpty()) {
                 throw illegal("文稿文件格式无效：" + fileType.getValue());
             }
-            return objectMapper.treeToValue(json, type);
+            return objectMapper.treeToValue(json, documentType);
         } catch (JacksonException ex) {
             throw illegal("文稿文件格式无效：" + fileType.getValue());
         }

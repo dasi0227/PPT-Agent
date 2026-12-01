@@ -11,7 +11,7 @@ import java.util.List;
 @Getter
 public class AssetInfoVo {
     private String id;
-    private AssetType type;
+    private AssetType assetType;
     private String name;
     private String description;
     private String content;
@@ -22,7 +22,7 @@ public class AssetInfoVo {
     public static AssetInfoVo toVo(Asset asset) {
         return AssetInfoVo.builder()
                 .id(asset.getId())
-                .type(asset.getType())
+                .assetType(asset.getAssetType())
                 .name(asset.getName())
                 .description(asset.getDescription())
                 .content(asset.getContent())

@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 public class UpdatePlanTool implements Tool<UpdatePlanRequest> {
 
     @Override
-    public ToolResponse execute(UpdatePlanRequest request) {
+    public ToolResponse execute(UpdatePlanRequest updatePlanRequest) {
         throw new UnsupportedOperationException();
     }
 }

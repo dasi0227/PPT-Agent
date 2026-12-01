@@ -20,9 +20,9 @@ import java.util.Map;
 public class RunState {
 
     private Run run;
-    private RunConfig config;
+    private RunConfig runConfig;
     private Map<String, byte[]> reviewBaseline;
-    private RunChangeSet changes;
+    private RunChangeSet runChangeSet;
 
     @Setter
     private ModelConfigSettings currentRoute;
@@ -30,7 +30,7 @@ public class RunState {
     @Setter
     private volatile ContextEstimate contextEstimate;
 
-    public RunState(Run run, RunConfig config, Map<String, byte[]> reviewBaseline, RunChangeSet changes) {
-        this(run, config, reviewBaseline, changes, null, null);
+    public RunState(Run run, RunConfig runConfig, Map<String, byte[]> reviewBaseline, RunChangeSet runChangeSet) {
+        this(run, runConfig, reviewBaseline, runChangeSet, null, null);
     }
 }

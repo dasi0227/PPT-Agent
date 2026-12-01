@@ -13,8 +13,8 @@ public class ActionDetailVo {
     private String revision;
     private String operationId;
     private String runId;
-    private ActionType type;
-    private ActionStatus status;
+    private ActionType actionType;
+    private ActionStatus actionStatus;
     private long createdAt;
     private Integer phase;
     private ActionInputVo input;

@@ -62,38 +62,38 @@ public class LlmGateway implements ILlmGateway, DisposableBean {
     private final ScheduledThreadPoolExecutor cancellationMonitor = new ScheduledThreadPoolExecutor(1);
 
     @Override
-    public LlmResponse call(LlmRequest request, ModelConfigSettings primary, ModelConfigSettings fallback,
+    public LlmResponse call(LlmRequest llmRequest, ModelConfigSettings primaryModelConfig, ModelConfigSettings fallbackModelConfig,
                             BooleanSupplier cancellationRequested) {
         List<LlmResponse.Usage> usages = new ArrayList<>();
-        List<ToolCallback> tools = request.getTools().stream()
+        List<ToolCallback> toolCallbacks = llmRequest.getToolDefinitions().stream()
                 .map(this::toolDefinition)
                 .toList();
         AtomicReference<Call> activeCall = new AtomicReference<>();
         Thread caller = Thread.currentThread();
-        BooleanSupplier cancelled = () -> caller.isInterrupted() || cancellationRequested.getAsBoolean();
+        BooleanSupplier callCancelled = () -> caller.isInterrupted() || cancellationRequested.getAsBoolean();
         long deadline = System.nanoTime() + TimeUnit.MINUTES.toNanos(3);
         ScheduledFuture<?> monitor = cancellationMonitor.scheduleWithFixedDelay(() -> {
-            Call active = activeCall.get();
-            if (active != null && (cancelled.getAsBoolean() || System.nanoTime() >= deadline)) active.cancel();
+            Call httpCall = activeCall.get();
+            if (httpCall != null && (callCancelled.getAsBoolean() || System.nanoTime() >= deadline)) httpCall.cancel();
         }, 0, 100, TimeUnit.MILLISECONDS);
         try {
-            List<ModelConfigSettings> routes = fallback == null || Objects.equals(primary.getId(), fallback.getId())
-                    ? List.of(primary) : List.of(primary, fallback);
+            List<ModelConfigSettings> routes = fallbackModelConfig == null || Objects.equals(primaryModelConfig.getId(), fallbackModelConfig.getId())
+                    ? List.of(primaryModelConfig) : List.of(primaryModelConfig, fallbackModelConfig);
             RuntimeException lastFailure = null;
-            for (ModelConfigSettings model : routes) {
+            for (ModelConfigSettings modelConfig : routes) {
                 for (int attempt = 0; attempt < 2; attempt++) {
-                    if (cancelled.getAsBoolean()) throw new LlmCallCancelledException(usages);
+                    if (callCancelled.getAsBoolean()) throw new LlmCallCancelledException(usages);
                     if (System.nanoTime() >= deadline) throw new LlmCallException("模型调用超时", lastFailure, usages);
-                    HttpAttempt transport = new HttpAttempt(activeCall, cancelled, usages);
+                    HttpAttempt transport = new HttpAttempt(activeCall, callCancelled, usages);
                     try {
-                        ChatModel client = client(model, tools, transport);
-                        Prompt prompt = new Prompt(messages(request, model));
-                        ChatResponse response = client.call(prompt);
-                        if (transport.sent) usages.set(usages.size() - 1, usage(response.getMetadata().getUsage()));
-                        if (cancelled.getAsBoolean()) throw new LlmCallCancelledException(usages);
-                        return response(model, response, usages);
+                        ChatModel chatModel = client(modelConfig, toolCallbacks, transport);
+                        Prompt prompt = new Prompt(messages(llmRequest, modelConfig));
+                        ChatResponse chatResponse = chatModel.call(prompt);
+                        if (transport.sent) usages.set(usages.size() - 1, usage(chatResponse.getMetadata().getUsage()));
+                        if (callCancelled.getAsBoolean()) throw new LlmCallCancelledException(usages);
+                        return response(modelConfig, chatResponse, usages);
                     } catch (RuntimeException ex) {
-                        if (cancelled.getAsBoolean() || ex instanceof LlmCallCancelledException) {
+                        if (callCancelled.getAsBoolean() || ex instanceof LlmCallCancelledException) {
                             throw new LlmCallCancelledException(usages);
                         }
                         lastFailure = ex;
@@ -110,52 +110,52 @@ public class LlmGateway implements ILlmGateway, DisposableBean {
         }
     }
 
-    private ChatModel client(ModelConfigSettings model, List<ToolCallback> tools, Interceptor transport) {
-        return switch (model.getProtocol()) {
+    private ChatModel client(ModelConfigSettings modelConfig, List<ToolCallback> toolCallbacks, Interceptor transport) {
+        return switch (modelConfig.getProtocol()) {
             case RESPONSES -> responsesBuilders.getObject()
                     .options(OpenAiResponsesChatOptions.builder()
-                            .baseUrl(model.getBaseUrl())
-                            .apiKey(model.getKey())
-                            .model(model.getModel())
+                            .baseUrl(modelConfig.getBaseUrl())
+                            .apiKey(modelConfig.getKey())
+                            .model(modelConfig.getModel())
                             .timeout(REQUEST_TIMEOUT)
                             .maxRetries(0)
-                            .toolCallbacks(tools)
+                            .toolCallbacks(toolCallbacks)
                             .build())
                     .httpClientBuilderCustomizer(builder -> builder.interceptor(transport))
                     .build();
             case ANTHROPIC -> {
-                String modelName = model.getModel();
+                String modelName = modelConfig.getModel();
                 AnthropicChatOptions.Builder options = AnthropicChatOptions.builder()
-                        .baseUrl(model.getBaseUrl())
-                        .apiKey(model.getKey())
+                        .baseUrl(modelConfig.getBaseUrl())
+                        .apiKey(modelConfig.getKey())
                         .model(modelName)
                         .maxTokens(4096)
                         .timeout(REQUEST_TIMEOUT)
                         .maxRetries(0)
-                        .toolCallbacks(tools);
+                        .toolCallbacks(toolCallbacks);
                 if (THINKING_MODELS.contains(modelName.substring(modelName.lastIndexOf('/') + 1))) {
                     options.thinkingEnabled(1024);
                 } else {
                     options.thinkingDisabled();
                 }
                 // Our configured base includes the provider's API prefix. The SDK adds its own /v1.
-                HttpUrl endpoint = HttpUrl.get(model.getBaseUrl()).newBuilder().addPathSegment("messages").build();
+                HttpUrl endpoint = HttpUrl.get(modelConfig.getBaseUrl()).newBuilder().addPathSegment("messages").build();
                 yield anthropicBuilders.getObject()
                         .options(options.build())
                         .httpClientBuilderCustomizer(builder -> builder.interceptor(chain -> {
-                            Request request = chain.request().newBuilder().url(endpoint).build();
-                            return chain.proceed(request);
+                            Request httpRequest = chain.request().newBuilder().url(endpoint).build();
+                            return chain.proceed(httpRequest);
                         }).interceptor(transport))
                         .build();
             }
         };
     }
 
-    private ToolCallback toolDefinition(ToolDefinition definition) {
+    private ToolCallback toolDefinition(ToolDefinition toolDefinition) {
         return new ToolCallback() {
             @Override
             public ToolDefinition getToolDefinition() {
-                return definition;
+                return toolDefinition;
             }
 
             @Override
@@ -180,38 +180,38 @@ public class LlmGateway implements ILlmGateway, DisposableBean {
         return tokens == null ? null : tokens.longValue();
     }
 
-    private LlmResponse response(ModelConfigSettings model, ChatResponse response, List<LlmResponse.Usage> usages) {
-        if (response.getResult() == null) throw new IllegalStateException("模型返回空响应");
-        String reason = response.getResult().getMetadata().getFinishReason();
-        AssistantMessage message = response.getResult().getOutput();
-        if (message.getParts().isEmpty() || (reason != null && INCOMPLETE_REASONS.contains(reason.toLowerCase(Locale.ROOT)))) {
+    private LlmResponse response(ModelConfigSettings modelConfig, ChatResponse chatResponse, List<LlmResponse.Usage> usages) {
+        if (chatResponse.getResult() == null) throw new IllegalStateException("模型返回空响应");
+        String reason = chatResponse.getResult().getMetadata().getFinishReason();
+        AssistantMessage assistantMessage = chatResponse.getResult().getOutput();
+        if (assistantMessage.getParts().isEmpty() || (reason != null && INCOMPLETE_REASONS.contains(reason.toLowerCase(Locale.ROOT)))) {
             throw new IllegalStateException("模型响应未完成：" + reason);
         }
-        List<ToolCall> calls = message.getToolCalls().stream()
+        List<ToolCall> toolCalls = assistantMessage.getToolCalls().stream()
                 .map(tool -> ToolCall.builder()
                         .toolCallId(tool.id())
-                        .name(tool.name())
+                        .toolName(tool.name())
                         .arguments(tool.arguments())
                         .build())
                 .toList();
-        String reasoning = message.getReasoning().stream()
+        String reasoning = assistantMessage.getReasoning().stream()
                 .map(part -> part.text() == null ? part.summary() : part.text())
                 .filter(Objects::nonNull)
                 .collect(Collectors.joining("\n"));
         return LlmResponse.builder()
-                .modelConfigId(model.getId())
-                .text(message.getText())
+                .modelConfigId(modelConfig.getId())
+                .text(assistantMessage.getText())
                 .reasoning(reasoning.isEmpty() ? null : reasoning)
-                .toolCalls(calls)
+                .toolCalls(toolCalls)
                 .usages(List.copyOf(usages))
-                .raw(replayData(model, message))
+                .raw(replayData(modelConfig, assistantMessage))
                 .build();
     }
 
     // History carries this object in the assistant message's "raw" metadata.
-    private JsonNode replayData(ModelConfigSettings model, AssistantMessage message) {
+    private JsonNode replayData(ModelConfigSettings modelConfig, AssistantMessage assistantMessage) {
         ArrayNode blocks = objectMapper.createArrayNode();
-        List<MessagePart> parts = message.getParts();
+        List<MessagePart> parts = assistantMessage.getParts();
         for (int index = 0; index < parts.size(); index++) {
             if (parts.get(index) instanceof ReasoningPart reasoning && reasoning.payload() != null) {
                 ObjectNode block = blocks.addObject();
@@ -221,18 +221,18 @@ public class LlmGateway implements ILlmGateway, DisposableBean {
         }
         if (blocks.isEmpty()) return null;
         ObjectNode raw = objectMapper.createObjectNode();
-        raw.set("source", replaySource(model));
+        raw.set("source", replaySource(modelConfig));
         raw.set("blocks", blocks);
         return raw;
     }
 
-    private JsonNode replaySource(ModelConfigSettings model) {
-        return objectMapper.valueToTree(List.of(model.getProtocol(), model.getProvider(), model.getBaseUrl(), model.getModel()));
+    private JsonNode replaySource(ModelConfigSettings modelConfig) {
+        return objectMapper.valueToTree(List.of(modelConfig.getProtocol(), modelConfig.getProvider(), modelConfig.getBaseUrl(), modelConfig.getModel()));
     }
 
-    private List<Message> messages(LlmRequest request, ModelConfigSettings model) {
-        List<Message> messages = new ArrayList<>(request.getMessages().size());
-        for (Message message : request.getMessages()) {
+    private List<Message> messages(LlmRequest llmRequest, ModelConfigSettings modelConfig) {
+        List<Message> messages = new ArrayList<>(llmRequest.getMessages().size());
+        for (Message message : llmRequest.getMessages()) {
             if (!(message instanceof AssistantMessage assistant) || !assistant.getMetadata().containsKey("raw")) {
                 messages.add(message);
                 continue;
@@ -241,7 +241,7 @@ public class LlmGateway implements ILlmGateway, DisposableBean {
             List<MessagePart> parts = new ArrayList<>(assistant.getParts().stream()
                     .filter(part -> !(part instanceof ReasoningPart))
                     .toList());
-            if (replaySource(model).equals(raw.path("source"))) {
+            if (replaySource(modelConfig).equals(raw.path("source"))) {
                 for (JsonNode block : raw.path("blocks")) {
                     ReasoningPart part = objectMapper.treeToValue(block.get("part"), ReasoningPart.class);
                     parts.add(Math.min(block.get("index").asInt(), parts.size()), part);
@@ -261,7 +261,7 @@ public class LlmGateway implements ILlmGateway, DisposableBean {
         private final BooleanSupplier cancelled;
         private final List<LlmResponse.Usage> usages;
         private boolean sent;
-        private int status;
+        private int httpStatus;
 
         @Override
         public Response intercept(Chain chain) throws IOException {
@@ -272,13 +272,13 @@ public class LlmGateway implements ILlmGateway, DisposableBean {
             }
             sent = true;
             usages.add(LlmResponse.Usage.builder().build());
-            Response response = chain.proceed(chain.request());
-            status = response.code();
-            return response;
+            Response httpResponse = chain.proceed(chain.request());
+            httpStatus = httpResponse.code();
+            return httpResponse;
         }
 
         boolean retryable() {
-            return sent && (status == 0 || status == 408 || status == 429 || status >= 500);
+            return sent && (httpStatus == 0 || httpStatus == 408 || httpStatus == 429 || httpStatus >= 500);
         }
     }
 

@@ -61,7 +61,7 @@ public class ExportService {
     }
 
     public ExportSnapshot findExportSnapshot(String projectId) {
-        return transactionTemplate.execute(status -> {
+        return transactionTemplate.execute(transactionStatus -> {
             // 1. 拿到完整的项目对象
             Project project = projectRepository.findProjectAppearance(projectId);
 

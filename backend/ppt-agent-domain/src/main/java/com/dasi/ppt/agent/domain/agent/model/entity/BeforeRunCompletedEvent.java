@@ -15,11 +15,11 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class BeforeRunCompletedEvent {
-    private RunMode mode;
+    private RunMode runMode;
     private InstructionDecision intent;
     private String candidateReply;
     private Plan plan;
-    private RunScope scope;
+    private RunScope runScope;
     private List<DeckChange> changes;
     private List<PreviewAssessment> previews;
 }

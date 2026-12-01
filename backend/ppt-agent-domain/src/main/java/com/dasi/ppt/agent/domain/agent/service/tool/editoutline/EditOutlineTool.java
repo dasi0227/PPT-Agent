@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 public class EditOutlineTool implements Tool<EditOutlineRequest> {
 
     @Override
-    public ToolResponse execute(EditOutlineRequest request) {
+    public ToolResponse execute(EditOutlineRequest editOutlineRequest) {
         throw new UnsupportedOperationException();
     }
 }

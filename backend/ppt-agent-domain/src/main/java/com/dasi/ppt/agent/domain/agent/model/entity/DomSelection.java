@@ -27,7 +27,7 @@ public class DomSelection {
     @AllArgsConstructor
     @NoArgsConstructor
     public static class Region {
-        private String type;
+        private String regionType;
         private Rect rect;
         private List<Target> targets;
         private List<Decoration> decorations;
@@ -83,7 +83,7 @@ public class DomSelection {
     @AllArgsConstructor
     @NoArgsConstructor
     public static class Decoration {
-        private DecorationType type;
+        private DecorationType decorationType;
         private DecorationPosition placement;
         private String text;
         private Rect rect;

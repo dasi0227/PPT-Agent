@@ -56,10 +56,10 @@ public class SseEventPublisher implements EventPublisher {
             return;
         }
         // 转换为字符串发送
-        String data = objectMapper.writeValueAsString(event);
+        String eventJson = objectMapper.writeValueAsString(event);
         for (SseEmitter emitter : subscribers) {
             try {
-                emitter.send(SseEmitter.event().name(event.eventName()).data(data));
+                emitter.send(SseEmitter.event().name(event.eventName()).data(eventJson));
             } catch (IOException | IllegalStateException disconnected) {
                 remove(sessionId, emitter);
             }

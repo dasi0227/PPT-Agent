@@ -18,7 +18,7 @@ public class Message {
     private String sessionId;
     private String runId;
     private long seq;
-    private MessageType type;
+    private MessageType messageType;
     private JsonNode content;
     private JsonNode raw;
     private String toolCallId;

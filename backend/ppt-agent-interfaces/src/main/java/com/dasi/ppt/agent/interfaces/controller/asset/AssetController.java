@@ -20,9 +20,9 @@ public class AssetController {
     private final AssetService assetService;
 
     @GetMapping
-    public AssetListVo listAssets(@RequestParam String type, @RequestParam(required = false) String query) {
+    public AssetListVo listAssets(@RequestParam String assetType, @RequestParam(required = false) String query) {
         return AssetListVo.builder()
-                .items(assetService.listAssets(AssetType.fromValue(type), query)
+                .items(assetService.listAssets(AssetType.fromValue(assetType), query)
                     .stream()
                     .map(AssetInfoVo::toVo)
                     .toList())
@@ -52,9 +52,9 @@ public class AssetController {
     }
 
     @GetMapping("/tags")
-    public TagListVo listTags(@RequestParam String type) {
+    public TagListVo listTags(@RequestParam String assetType) {
         return TagListVo.builder()
-                .items(assetService.listTags(AssetType.fromValue(type))
+                .items(assetService.listTags(AssetType.fromValue(assetType))
                     .stream()
                     .map(TagInfoVo::toVo)
                     .toList())
@@ -64,7 +64,7 @@ public class AssetController {
     @PostMapping("/tags/create")
     public IdVo createTag(@Valid @RequestBody CreateTagDto request) {
         return IdVo.builder()
-                .id(assetService.createTag(request.getType(), request.getName()))
+                .id(assetService.createTag(request.getAssetType(), request.getName()))
                 .build();
     }
 

@@ -11,7 +11,7 @@ public class ToolExecutor {
 
     private final Map<String, Tool<?>> agentTools;
 
-    public ToolResult execute(ToolCall toolCall, ToolContext context) {
+    public ToolResult execute(ToolCall toolCall, ToolContext toolContext) {
         throw new UnsupportedOperationException();
     }
 }

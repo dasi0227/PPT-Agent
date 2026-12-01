@@ -11,6 +11,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class ToolCall {
     private String toolCallId;
-    private String name;
+    private String toolName;
     private String arguments;
 }

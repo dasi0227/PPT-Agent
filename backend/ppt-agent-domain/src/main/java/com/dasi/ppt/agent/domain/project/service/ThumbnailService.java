@@ -75,14 +75,14 @@ public class ThumbnailService {
     }
 
     private IRenderGateway.RenderMaterial getRenderMaterial(String projectId, String slideId) {
-        return transactionTemplate.execute(status -> {
+        return transactionTemplate.execute(transactionStatus -> {
             Project project = projectRepository.findProjectAppearance(projectId);
             if (project == null) return null;
             byte[] outlineBytes = fileGateway.readFile(pathService.outline(projectId));
             Outline outline = schemaService.decode(DeckFileType.OUTLINE, outlineBytes, Outline.class);
             if (outline == null) return null;
-            Outline.PagePosition position = outline.findPagePosition(slideId);
-            if (position == null) return null;
+            Outline.PagePosition pagePosition = outline.findPagePosition(slideId);
+            if (pagePosition == null) return null;
             byte[] html = fileGateway.readFile(pathService.slideHtml(projectId, slideId));
             if (html == null) return null;
             byte[] metaBytes = fileGateway.readFile(pathService.meta(projectId));
@@ -98,9 +98,9 @@ public class ThumbnailService {
                     .themeCss(project.getTheme() == null ? null : assetService.getAssetDetail(project.getTheme()).getContent())
                     .positions(decorations)
                     .deckTitle(meta == null ? null : meta.getTitle())
-                    .chapterTitle(position.getChapterTitle())
-                    .pageNumber(position.getPageNumber())
-                    .totalPages(position.getTotalPages())
+                    .chapterTitle(pagePosition.getChapterTitle())
+                    .pageNumber(pagePosition.getPageNumber())
+                    .totalPages(pagePosition.getTotalPages())
                     .logo(project.isLogoPresent() ? projectRepository.findProjectLogo(projectId) : null)
                     .build();
         });

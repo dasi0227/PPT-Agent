@@ -11,7 +11,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class InstructionReference {
-    private InstructionReferenceType type;
+    private InstructionReferenceType referenceType;
     private String assetId;
     private String slideId;
     private String attachmentId;

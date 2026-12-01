@@ -7,8 +7,8 @@
         <result column="session_id" property="sessionId"/>
         <result column="run_id" property="runId"/>
         <result column="seq" property="seq"/>
-        <result column="type" property="type"/>
-        <result column="status" property="status"/>
+        <result column="type" property="actionType"/>
+        <result column="status" property="actionStatus"/>
         <result column="renderMaterial" property="renderMaterial"/>
         <result column="result" property="result"/>
         <result column="error" property="error"/>

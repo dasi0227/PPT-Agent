@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 public class CompletionHook implements SyncHook<BeforeRunCompletedEvent, BeforeRunCompletedResult> {
 
     @Override
-    public BeforeRunCompletedResult execute(BeforeRunCompletedEvent event, BeforeRunCompletedResult currentResult) {
+    public BeforeRunCompletedResult execute(BeforeRunCompletedEvent beforeRunCompletedEvent, BeforeRunCompletedResult currentResult) {
         throw new UnsupportedOperationException();
     }
 }

@@ -3,7 +3,7 @@
 <mapper namespace="com.dasi.ppt.agent.infrastructure.persistence.mapper.TagMapper">
     <resultMap id="tagPo" type="com.dasi.ppt.agent.infrastructure.persistence.po.TagPo">
         <id column="id" property="id"/>
-        <result column="type" property="type"/>
+        <result column="type" property="assetType"/>
         <result column="name" property="name"/>
     </resultMap>
 
@@ -21,7 +21,7 @@
     </select>
 
     <insert id="insertTag">
-        INSERT INTO tags (id, type, name) VALUES (#{id}, #{type}, #{name})
+        INSERT INTO tags (id, type, name) VALUES (#{id}, #{assetType}, #{name})
     </insert>
 
     <select id="existsConflictingTagName" resultType="boolean">

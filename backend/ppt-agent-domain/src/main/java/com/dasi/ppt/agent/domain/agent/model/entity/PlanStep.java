@@ -12,5 +12,5 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class PlanStep {
     private String title;
-    private PlanStepStatus status;
+    private PlanStepStatus planStepStatus;
 }

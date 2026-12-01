@@ -15,10 +15,10 @@ public class RunPo {
 
     private String id;
     private String sessionId;
-    private String mode;
+    private String runMode;
     private String model;
-    private String scope;
-    private String status;
+    private String runScope;
+    private String runStatus;
     private String changes;
     private String error;
     private long inputTokens;

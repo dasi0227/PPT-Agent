@@ -4,10 +4,10 @@
     <resultMap id="runPo" type="com.dasi.ppt.agent.infrastructure.persistence.po.RunPo">
         <id column="id" property="id"/>
         <result column="session_id" property="sessionId"/>
-        <result column="mode" property="mode"/>
+        <result column="mode" property="runMode"/>
         <result column="model" property="model"/>
-        <result column="scope" property="scope"/>
-        <result column="status" property="status"/>
+        <result column="scope" property="runScope"/>
+        <result column="status" property="runStatus"/>
         <result column="changes" property="changes"/>
         <result column="error" property="error"/>
         <result column="input_tokens" property="inputTokens"/>

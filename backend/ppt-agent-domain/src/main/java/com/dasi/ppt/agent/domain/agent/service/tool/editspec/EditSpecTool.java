@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 public class EditSpecTool implements Tool<EditSpecRequest> {
 
     @Override
-    public ToolResponse execute(EditSpecRequest request) {
+    public ToolResponse execute(EditSpecRequest editSpecRequest) {
         throw new UnsupportedOperationException();
     }
 }

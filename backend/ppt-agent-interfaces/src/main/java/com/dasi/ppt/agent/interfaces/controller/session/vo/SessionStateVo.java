@@ -12,7 +12,7 @@ import java.util.List;
 public class SessionStateVo {
     private String revision;
     private PlanVo plan;
-    private ContextWindowVo context;
+    private ContextWindowVo contextWindow;
     private String activeRunId;
     @JsonProperty("active_command_ids")
     private List<String> activeActionIds;
@@ -29,7 +29,7 @@ public class SessionStateVo {
     @Getter
     public static class PlanStepVo {
         private String title;
-        private PlanStepStatus status;
+        private PlanStepStatus planStepStatus;
     }
 
     @Builder

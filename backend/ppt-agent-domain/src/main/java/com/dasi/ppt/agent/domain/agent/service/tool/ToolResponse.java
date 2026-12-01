@@ -9,8 +9,8 @@ import lombok.experimental.SuperBuilder;
 @SuperBuilder
 public abstract class ToolResponse {
 
-    private final ToolResultStatus status;
-    private final String code;
+    private final ToolResultStatus toolResultStatus;
+    private final String resultCode;
     private final String reason;
     private final String correction;
     private final Decision decision;

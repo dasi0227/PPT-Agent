@@ -3,7 +3,7 @@
 <mapper namespace="com.dasi.ppt.agent.infrastructure.persistence.mapper.AssetMapper">
     <resultMap id="assetPo" type="com.dasi.ppt.agent.infrastructure.persistence.po.AssetPo">
         <id column="id" property="id"/>
-        <result column="type" property="type"/>
+        <result column="type" property="assetType"/>
         <result column="name" property="name"/>
         <result column="description" property="description"/>
         <result column="content" property="content"/>
@@ -59,7 +59,7 @@
 
     <insert id="insertAsset">
         INSERT INTO assets (id, type, name, description, content, enabled, updated_at)
-        VALUES (#{id}, #{type}, #{name}, #{description}, #{content}, #{enabled}, #{updatedAt})
+        VALUES (#{id}, #{assetType}, #{name}, #{description}, #{content}, #{enabled}, #{updatedAt})
     </insert>
 
     <update id="updateAsset">

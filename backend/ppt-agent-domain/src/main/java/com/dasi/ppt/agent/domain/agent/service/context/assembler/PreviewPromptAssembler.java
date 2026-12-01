@@ -14,7 +14,7 @@ public class PreviewPromptAssembler implements PromptAssembler<RenderSlideTool.P
     private final ResourceLoader resourceLoader;
 
     @Override
-    public IJevGateway.JevRequest assemble(RenderSlideTool.PreviewInput input) {
+    public IJevGateway.JevRequest assemble(RenderSlideTool.PreviewInput previewInput) {
         throw new UnsupportedOperationException();
     }
 }

@@ -17,7 +17,7 @@ public class AutoRenameHook implements AsyncHook<BeforeInputProcessedEvent> {
     private final ActionExecutor actionExecutor;
 
     @Override
-    public void execute(BeforeInputProcessedEvent event) {
+    public void execute(BeforeInputProcessedEvent beforeInputProcessedEvent) {
         throw new UnsupportedOperationException();
     }
 }

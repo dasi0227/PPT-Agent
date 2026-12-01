@@ -27,8 +27,8 @@ public class AttachmentService {
     public byte[] readAttachment(String projectId, String attachmentId, boolean original) {
         synchronized (lockService.projectLock(projectId)) {
             if (!projectRepository.existsProject(projectId)) return null;
-            Path path = original ? pathService.attachmentOriginal(projectId, attachmentId) : pathService.attachmentThumbnail(projectId, attachmentId);
-            return fileGateway.readFile(path);
+            Path attachmentPath = original ? pathService.attachmentOriginal(projectId, attachmentId) : pathService.attachmentThumbnail(projectId, attachmentId);
+            return fileGateway.readFile(attachmentPath);
         }
     }
 

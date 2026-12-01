@@ -21,7 +21,7 @@ public class HandoffPromptAssembler implements PromptAssembler<HandoffPromptAsse
     private final ResourceLoader resourceLoader;
 
     @Override
-    public LlmRequest assemble(Input input) {
+    public LlmRequest assemble(Input handoffInput) {
         throw new UnsupportedOperationException();
     }
 

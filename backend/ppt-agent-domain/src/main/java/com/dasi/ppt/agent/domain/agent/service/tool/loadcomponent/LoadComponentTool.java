@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 public class LoadComponentTool implements Tool<LoadComponentRequest> {
 
     @Override
-    public ToolResponse execute(LoadComponentRequest request) {
+    public ToolResponse execute(LoadComponentRequest loadComponentRequest) {
         throw new UnsupportedOperationException();
     }
 }

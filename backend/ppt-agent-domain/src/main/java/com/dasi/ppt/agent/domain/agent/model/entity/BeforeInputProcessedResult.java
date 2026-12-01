@@ -11,5 +11,5 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class BeforeInputProcessedResult {
-    private InstructionDecision decision;
+    private InstructionDecision instructionDecision;
 }

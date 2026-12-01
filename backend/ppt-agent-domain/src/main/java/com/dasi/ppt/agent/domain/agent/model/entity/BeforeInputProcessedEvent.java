@@ -18,5 +18,5 @@ public class BeforeInputProcessedEvent {
     private Message instruction;
     private List<Message> history;
     private String sessionTitle;
-    private RunConfig config;
+    private RunConfig runConfig;
 }

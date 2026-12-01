@@ -18,10 +18,10 @@ import java.util.List;
 public class Run {
     private String id;
     private String sessionId;
-    private RunMode mode;
+    private RunMode runMode;
     private String model;
-    private RunScope scope;
-    private volatile RunStatus status;
+    private RunScope runScope;
+    private volatile RunStatus runStatus;
     private List<DeckChange> changes;
     private JsonNode error;
     private long inputTokens;

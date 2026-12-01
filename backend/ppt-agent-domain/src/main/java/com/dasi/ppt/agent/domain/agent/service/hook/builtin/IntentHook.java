@@ -16,7 +16,7 @@ public class IntentHook implements SyncHook<BeforeInputProcessedEvent, BeforeInp
     private final IntentPromptAssembler intentPromptAssembler;
 
     @Override
-    public BeforeInputProcessedResult execute(BeforeInputProcessedEvent event, BeforeInputProcessedResult currentResult) {
+    public BeforeInputProcessedResult execute(BeforeInputProcessedEvent beforeInputProcessedEvent, BeforeInputProcessedResult currentResult) {
         throw new UnsupportedOperationException();
     }
 }

@@ -7,5 +7,5 @@ import java.util.function.BooleanSupplier;
 
 public interface Action {
 
-    ActionResult execute(ActionExecution execution, RunConfig config, BooleanSupplier cancelled);
+    ActionResult execute(ActionExecution actionExecution, RunConfig runConfig, BooleanSupplier cancelled);
 }

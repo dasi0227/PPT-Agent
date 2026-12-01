@@ -23,8 +23,8 @@ public class AssetRepository implements IAssetRepository {
     private final AssetTagMapper assetTagMapper;
 
     @Override
-    public List<Asset> listAssets(AssetType type, String query) {
-        return assetMapper.listAssets(type.getValue(), query)
+    public List<Asset> listAssets(AssetType assetType, String query) {
+        return assetMapper.listAssets(assetType.getValue(), query)
                 .stream()
                 .map(AssetRepository::toEntity)
                 .toList();
@@ -37,49 +37,49 @@ public class AssetRepository implements IAssetRepository {
 
     @Override
     public AssetType findAssetTypeById(String assetId) {
-        String value = assetMapper.findAssetTypeById(assetId);
-        return value == null ? null : AssetType.fromValue(value);
+        String assetTypeValue = assetMapper.findAssetTypeById(assetId);
+        return assetTypeValue == null ? null : AssetType.fromValue(assetTypeValue);
     }
 
     @Override
-    public List<Tag> listTags(AssetType type) {
-        return tagMapper.listTags(type.getValue())
+    public List<Tag> listTags(AssetType assetType) {
+        return tagMapper.listTags(assetType.getValue())
                 .stream()
                 .map(row -> Tag.builder()
                         .id(row.getId())
-                        .type(type)
+                        .assetType(assetType)
                         .name(row.getName())
                         .build())
                 .toList();
     }
 
     @Override
-    public int countTagsByTypeAndIds(AssetType type, List<String> tagIds) {
-        return tagMapper.countTagsByTypeAndIds(type.getValue(), tagIds);
+    public int countTagsByTypeAndIds(AssetType assetType, List<String> tagIds) {
+        return tagMapper.countTagsByTypeAndIds(assetType.getValue(), tagIds);
     }
 
     @Override
-    public boolean existsTagByTypeAndName(AssetType type, String name) {
-        return tagMapper.existsTagByTypeAndName(type.getValue(), name);
+    public boolean existsTagByTypeAndName(AssetType assetType, String tagName) {
+        return tagMapper.existsTagByTypeAndName(assetType.getValue(), tagName);
     }
 
     @Override
     public void insertTag(Tag tag) {
         tagMapper.insertTag(TagPo.builder()
                 .id(tag.getId())
-                .type(tag.getType().getValue())
+                .assetType(tag.getAssetType().getValue())
                 .name(tag.getName())
                 .build());
     }
 
     @Override
-    public boolean existsConflictingTagName(String tagId, String name) {
-        return tagMapper.existsConflictingTagName(tagId, name);
+    public boolean existsConflictingTagName(String tagId, String tagName) {
+        return tagMapper.existsConflictingTagName(tagId, tagName);
     }
 
     @Override
-    public int updateTagName(String tagId, String name) {
-        return tagMapper.updateTagName(tagId, name);
+    public int updateTagName(String tagId, String tagName) {
+        return tagMapper.updateTagName(tagId, tagName);
     }
 
     @Override
@@ -89,8 +89,8 @@ public class AssetRepository implements IAssetRepository {
     }
 
     @Override
-    public boolean existsAssetByTypeAndName(AssetType type, String name, String excludeAssetId) {
-        return assetMapper.existsAssetByTypeAndName(type.getValue(), name, excludeAssetId);
+    public boolean existsAssetByTypeAndName(AssetType assetType, String assetName, String excludeAssetId) {
+        return assetMapper.existsAssetByTypeAndName(assetType.getValue(), assetName, excludeAssetId);
     }
 
     @Override
@@ -121,8 +121,8 @@ public class AssetRepository implements IAssetRepository {
     }
 
     @Override
-    public List<String> listSessionIdsForThemeContentChange(String themeId, String content) {
-        return assetMapper.listSessionIdsForThemeContentChange(themeId, content);
+    public List<String> listSessionIdsForThemeContentChange(String themeId, String themeContent) {
+        return assetMapper.listSessionIdsForThemeContentChange(themeId, themeContent);
     }
 
     @Override
@@ -130,24 +130,24 @@ public class AssetRepository implements IAssetRepository {
         return assetMapper.deleteAsset(assetId);
     }
 
-    private static Asset toEntity(AssetPo po) {
-        if (po == null) return null;
+    private static Asset toEntity(AssetPo assetPo) {
+        if (assetPo == null) return null;
         return Asset.builder()
-                .id(po.getId())
-                .type(AssetType.fromValue(po.getType()))
-                .name(po.getName())
-                .description(po.getDescription())
-                .content(po.getContent())
-                .enabled(po.getEnabled())
-                .tagIds(po.getTagIds())
-                .updatedAt(po.getUpdatedAt())
+                .id(assetPo.getId())
+                .assetType(AssetType.fromValue(assetPo.getAssetType()))
+                .name(assetPo.getName())
+                .description(assetPo.getDescription())
+                .content(assetPo.getContent())
+                .enabled(assetPo.getEnabled())
+                .tagIds(assetPo.getTagIds())
+                .updatedAt(assetPo.getUpdatedAt())
                 .build();
     }
 
     private static AssetPo toPo(Asset asset) {
         return AssetPo.builder()
                 .id(asset.getId())
-                .type(asset.getType() == null ? null : asset.getType().getValue())
+                .assetType(asset.getAssetType() == null ? null : asset.getAssetType().getValue())
                 .name(asset.getName())
                 .description(asset.getDescription())
                 .content(asset.getContent())

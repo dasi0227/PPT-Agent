@@ -27,8 +27,8 @@ public class FileGateway implements IFileGateway {
     private static final String TEMP_SUFFIX = ".tmp";
 
     @Override
-    public List<String> listFileNames(Path path) {
-        try (Stream<Path> files = Files.list(path)) {
+    public List<String> listFileNames(Path directory) {
+        try (Stream<Path> files = Files.list(directory)) {
             return files.filter(file -> Files.isRegularFile(file, NOFOLLOW_LINKS))
                     .map(file -> file.getFileName().toString())
                     .toList();
@@ -40,8 +40,8 @@ public class FileGateway implements IFileGateway {
     }
 
     @Override
-    public byte[] readFile(Path path) {
-        try (SeekableByteChannel channel = Files.newByteChannel(path, StandardOpenOption.READ, NOFOLLOW_LINKS)) {
+    public byte[] readFile(Path filePath) {
+        try (SeekableByteChannel channel = Files.newByteChannel(filePath, StandardOpenOption.READ, NOFOLLOW_LINKS)) {
             return Channels.newInputStream(channel).readAllBytes();
         } catch (NoSuchFileException ex) {
             return null;
@@ -51,20 +51,20 @@ public class FileGateway implements IFileGateway {
     }
 
     @Override
-    public void createFile(Path path, byte[] content) {
-        writeFile(path, content, false);
+    public void createFile(Path filePath, byte[] content) {
+        writeFile(filePath, content, false);
     }
 
     @Override
-    public void replaceFile(Path path, byte[] content) {
-        writeFile(path, content, true);
+    public void replaceFile(Path filePath, byte[] content) {
+        writeFile(filePath, content, true);
     }
 
     @Override
-    public void deleteFile(Path path) {
+    public void deleteFile(Path filePath) {
         try {
-            Files.deleteIfExists(path);
-            syncDirectory(path.toAbsolutePath().getParent());
+            Files.deleteIfExists(filePath);
+            syncDirectory(filePath.toAbsolutePath().getParent());
         } catch (NoSuchFileException ignored) {
             // 父目录已缺失时，文件也已删除。
         } catch (IOException ex) {
@@ -72,8 +72,8 @@ public class FileGateway implements IFileGateway {
         }
     }
 
-    private void writeFile(Path path, byte[] content, boolean replaceExisting) {
-        Path directory = path.toAbsolutePath().getParent();
+    private void writeFile(Path filePath, byte[] content, boolean replaceExisting) {
+        Path directory = filePath.toAbsolutePath().getParent();
         boolean created = false;
         try {
             createDirectories(directory);
@@ -87,9 +87,9 @@ public class FileGateway implements IFileGateway {
                     fileChannel.force(true);
                 }
                 if (replaceExisting) {
-                    Files.move(temp, path, ATOMIC_MOVE, REPLACE_EXISTING);
+                    Files.move(temp, filePath, ATOMIC_MOVE, REPLACE_EXISTING);
                 } else {
-                    Files.createLink(path, temp);
+                    Files.createLink(filePath, temp);
                     created = true;
                 }
             } finally {
@@ -99,7 +99,7 @@ public class FileGateway implements IFileGateway {
         } catch (IOException | RuntimeException ex) {
             if (created) {
                 try {
-                    deleteFile(path);
+                    deleteFile(filePath);
                 } catch (RuntimeException cleanupFailure) {
                     ex.addSuppressed(cleanupFailure);
                 }

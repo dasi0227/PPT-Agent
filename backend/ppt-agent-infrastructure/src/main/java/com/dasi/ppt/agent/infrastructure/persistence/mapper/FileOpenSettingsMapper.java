@@ -6,5 +6,5 @@ public interface FileOpenSettingsMapper {
 
     FileOpenSettingsPo findFileOpenSettings();
 
-    void saveFileOpenSettings(FileOpenSettingsPo settings);
+    void saveFileOpenSettings(FileOpenSettingsPo fileOpenSettingsPo);
 }

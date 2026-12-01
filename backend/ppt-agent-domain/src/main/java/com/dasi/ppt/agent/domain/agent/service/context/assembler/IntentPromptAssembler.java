@@ -14,7 +14,7 @@ public class IntentPromptAssembler implements PromptAssembler<BeforeInputProcess
     private final ResourceLoader resourceLoader;
 
     @Override
-    public IJevGateway.JevRequest assemble(BeforeInputProcessedEvent input) {
+    public IJevGateway.JevRequest assemble(BeforeInputProcessedEvent beforeInputProcessedEvent) {
         throw new UnsupportedOperationException();
     }
 }

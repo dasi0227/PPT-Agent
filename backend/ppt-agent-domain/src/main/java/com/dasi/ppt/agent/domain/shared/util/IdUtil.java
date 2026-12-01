@@ -47,11 +47,11 @@ public class IdUtil {
     }
 
     private static String genRandomId() {
-        StringBuilder id = new StringBuilder(ID_LENGTH);
+        StringBuilder generatedId = new StringBuilder(ID_LENGTH);
         for (int i = 0; i < ID_LENGTH; i++) {
             int index = RANDOM.nextInt(ID_CHARACTERS.length());
-            id.append(ID_CHARACTERS.charAt(index));
+            generatedId.append(ID_CHARACTERS.charAt(index));
         }
-        return id.toString();
+        return generatedId.toString();
     }
 }

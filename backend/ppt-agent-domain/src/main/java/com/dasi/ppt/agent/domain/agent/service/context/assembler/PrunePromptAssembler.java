@@ -14,7 +14,7 @@ public class PrunePromptAssembler implements PromptAssembler<BeforeModelCallEven
     private final ResourceLoader resourceLoader;
 
     @Override
-    public IJevGateway.JevRequest assemble(BeforeModelCallEvent input) {
+    public IJevGateway.JevRequest assemble(BeforeModelCallEvent beforeModelCallEvent) {
         throw new UnsupportedOperationException();
     }
 }

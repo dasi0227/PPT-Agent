@@ -16,7 +16,7 @@ import java.util.List;
 public class AssetPo {
 
     private String id;
-    private String type;
+    private String assetType;
     private String name;
     private String description;
     private String content;

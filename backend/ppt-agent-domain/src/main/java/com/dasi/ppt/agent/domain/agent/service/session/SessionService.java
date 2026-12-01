@@ -39,7 +39,7 @@ public class SessionService {
     public String createSession(Session session) {
         String projectId = session.getProjectId();
         synchronized (lockService.projectLock(projectId)) {
-            transaction.executeWithoutResult(status -> {
+            transaction.executeWithoutResult(transactionStatus -> {
                 if (!projectRepository.existsProject(projectId)) {
                     throw notFound(ErrorCode.PROJECT_NOT_FOUND);
                 }
@@ -64,7 +64,7 @@ public class SessionService {
             throw notFound(ErrorCode.SESSION_NOT_FOUND);
         }
         synchronized (lockService.projectLock(projectId)) {
-            transaction.executeWithoutResult(status -> {
+            transaction.executeWithoutResult(transactionStatus -> {
                 Session session = agentRepository.findSession(sessionId);
                 if (session == null) {
                     throw notFound(ErrorCode.SESSION_NOT_FOUND);

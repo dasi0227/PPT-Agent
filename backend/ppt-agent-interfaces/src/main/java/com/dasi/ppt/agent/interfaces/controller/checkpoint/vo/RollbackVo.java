@@ -19,9 +19,9 @@ public class RollbackVo {
     public static class RollbackInputVo {
         private String text;
         private List<FullReferenceVo> references;
-        private RunMode mode;
+        private RunMode runMode;
         private String model;
-        private InitialScopeVo scope;
+        private InitialScopeVo initialScope;
     }
 
     @Builder
@@ -36,7 +36,7 @@ public class RollbackVo {
     @Builder
     @Getter
     public static class FullReferenceVo {
-        private InstructionReferenceType type;
+        private InstructionReferenceType referenceType;
         private String assetId;
         private String slideId;
         private String attachmentId;

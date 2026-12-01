@@ -14,7 +14,7 @@ import java.util.List;
 @NoArgsConstructor
 public class Asset {
     private String id;
-    private AssetType type;
+    private AssetType assetType;
     private String name;
     private String description;
     private String content;

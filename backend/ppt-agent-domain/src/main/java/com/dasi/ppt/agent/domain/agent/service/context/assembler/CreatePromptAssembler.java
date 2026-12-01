@@ -14,7 +14,7 @@ public class CreatePromptAssembler implements PromptAssembler<ContextService.Tur
     private final ResourceLoader resourceLoader;
 
     @Override
-    public LlmRequest assemble(ContextService.Turn input) {
+    public LlmRequest assemble(ContextService.Turn turn) {
         throw new UnsupportedOperationException();
     }
 }

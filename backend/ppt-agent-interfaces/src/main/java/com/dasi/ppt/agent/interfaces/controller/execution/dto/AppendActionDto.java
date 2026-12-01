@@ -6,7 +6,7 @@ import lombok.Getter;
 @Getter
 public class AppendActionDto {
     private String sessionId;
-    private ActionType type;
+    private ActionType actionType;
     private String requestId;
     private String text;
     private String baseId;

@@ -6,5 +6,5 @@ public interface ShortcutSettingsMapper {
 
     ShortcutSettingsPo findShortcutSettings();
 
-    void saveShortcutSettings(ShortcutSettingsPo settings);
+    void saveShortcutSettings(ShortcutSettingsPo shortcutSettingsPo);
 }

@@ -14,7 +14,7 @@ public class ReviewPromptAssembler implements PromptAssembler<ReviewPptTool.Inpu
     private final ResourceLoader resourceLoader;
 
     @Override
-    public LlmRequest assemble(ReviewPptTool.Input input) {
+    public LlmRequest assemble(ReviewPptTool.Input reviewInput) {
         throw new UnsupportedOperationException();
     }
 }

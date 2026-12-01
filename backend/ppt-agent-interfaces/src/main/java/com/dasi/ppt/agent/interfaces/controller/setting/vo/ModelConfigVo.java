@@ -16,14 +16,14 @@ public class ModelConfigVo {
     private String model;
     private ModelProvider provider;
 
-    public static ModelConfigVo toVo(ModelConfigSettings config) {
+    public static ModelConfigVo toVo(ModelConfigSettings modelConfig) {
         return ModelConfigVo.builder()
-                .id(config.getId())
-                .name(config.getName())
-                .protocol(config.getProtocol())
-                .baseUrl(config.getBaseUrl())
-                .model(config.getModel())
-                .provider(config.getProvider())
+                .id(modelConfig.getId())
+                .name(modelConfig.getName())
+                .protocol(modelConfig.getProtocol())
+                .baseUrl(modelConfig.getBaseUrl())
+                .model(modelConfig.getModel())
+                .provider(modelConfig.getProvider())
                 .build();
     }
 }

@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 public class AskUserTool implements Tool<AskUserRequest> {
 
     @Override
-    public ToolResponse execute(AskUserRequest request) {
+    public ToolResponse execute(AskUserRequest askUserRequest) {
         throw new UnsupportedOperationException();
     }
 }

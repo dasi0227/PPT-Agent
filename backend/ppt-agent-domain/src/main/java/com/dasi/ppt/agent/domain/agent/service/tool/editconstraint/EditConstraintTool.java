@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 public class EditConstraintTool implements Tool<EditConstraintRequest> {
 
     @Override
-    public ToolResponse execute(EditConstraintRequest request) {
+    public ToolResponse execute(EditConstraintRequest editConstraintRequest) {
         throw new UnsupportedOperationException();
     }
 }

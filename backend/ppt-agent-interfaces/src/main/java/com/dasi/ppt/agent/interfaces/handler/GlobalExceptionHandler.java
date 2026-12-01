@@ -27,35 +27,35 @@ import org.springframework.web.multipart.MultipartException;
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(BusinessException.class)
-    public ErrorResponse businessError(BusinessException ex, HttpServletRequest request) {
-        log.warn("业务请求失败：path={}，code={}，message={}", request.getRequestURI(), ex.getCode().getValue(), ex.getMessage(), ex);
-        return ErrorResponse.of(ex.getCode(), ex.getMessage());
+    public ErrorResponse businessError(BusinessException ex, HttpServletRequest httpRequest) {
+        log.warn("业务请求失败：path={}，code={}，message={}", httpRequest.getRequestURI(), ex.getErrorCode().getValue(), ex.getMessage(), ex);
+        return ErrorResponse.of(ex.getErrorCode(), ex.getMessage());
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ErrorResponse validationError(MethodArgumentNotValidException ex, HttpServletRequest request) {
+    public ErrorResponse validationError(MethodArgumentNotValidException ex, HttpServletRequest httpRequest) {
         String message = ex.getBindingResult().getAllErrors().get(0).getDefaultMessage();
-        log.warn("参数校验失败：path={}，code={}，message={}", request.getRequestURI(), ErrorCode.INVALID_ARGUMENT.getValue(), message, ex);
+        log.warn("参数校验失败：path={}，code={}，message={}", httpRequest.getRequestURI(), ErrorCode.INVALID_ARGUMENT.getValue(), message, ex);
         return ErrorResponse.of(ErrorCode.INVALID_ARGUMENT, message);
     }
 
     @ExceptionHandler({HttpMessageNotReadableException.class, ServletRequestBindingException.class, InvalidEnumValueException.class,
             MultipartException.class, InvalidParameterException.class})
-    public ErrorResponse invalidRequest(Exception ex, HttpServletRequest request) {
-        log.warn("请求解析失败：path={}，code={}，message={}", request.getRequestURI(), ErrorCode.INVALID_ARGUMENT.getValue(), ex.getMessage(), ex);
+    public ErrorResponse invalidRequest(Exception ex, HttpServletRequest httpRequest) {
+        log.warn("请求解析失败：path={}，code={}，message={}", httpRequest.getRequestURI(), ErrorCode.INVALID_ARGUMENT.getValue(), ex.getMessage(), ex);
         return ErrorResponse.of(ErrorCode.INVALID_ARGUMENT);
     }
 
     @ExceptionHandler(RenderUnavailableException.class)
-    public ResponseEntity<ErrorResponse> renderUnavailable(RenderUnavailableException ex, HttpServletRequest request) {
-        log.warn("渲染服务失败：path={}", request.getRequestURI(), ex);
+    public ResponseEntity<ErrorResponse> renderUnavailable(RenderUnavailableException ex, HttpServletRequest httpRequest) {
+        log.warn("渲染服务失败：path={}", httpRequest.getRequestURI(), ex);
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
                 .body(ErrorResponse.of(ErrorCode.INTERNAL_ERROR, ex.getMessage()));
     }
 
     @ExceptionHandler(Exception.class)
-    public ErrorResponse internalError(Exception ex, HttpServletRequest request) {
-        log.error("内部错误：path={}，code={}", request.getRequestURI(), ErrorCode.INTERNAL_ERROR.getValue(), ex);
+    public ErrorResponse internalError(Exception ex, HttpServletRequest httpRequest) {
+        log.error("内部错误：path={}，code={}", httpRequest.getRequestURI(), ErrorCode.INTERNAL_ERROR.getValue(), ex);
         return ErrorResponse.of(ErrorCode.INTERNAL_ERROR);
     }
 }

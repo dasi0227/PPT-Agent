@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 public class RequestPrivilegeTool implements Tool<RequestPrivilegeRequest> {
 
     @Override
-    public ToolResponse execute(RequestPrivilegeRequest request) {
+    public ToolResponse execute(RequestPrivilegeRequest requestPrivilegeRequest) {
         throw new UnsupportedOperationException();
     }
 }

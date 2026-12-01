@@ -12,7 +12,7 @@ public interface FileUndoMapper {
 
     List<FileUndoPo> listFileUndo(String projectId);
 
-    void insertFileUndo(FileUndoPo file);
+    void insertFileUndo(FileUndoPo fileUndo);
 
     void deleteFileUndo(String projectId);
 }

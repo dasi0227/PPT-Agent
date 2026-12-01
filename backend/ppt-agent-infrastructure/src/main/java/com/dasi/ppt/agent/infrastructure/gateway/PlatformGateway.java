@@ -61,20 +61,20 @@ public class PlatformGateway implements IPlatformGateway {
     }
 
     @Override
-    public void openFile(Path path, Path application) {
+    public void openFile(Path filePath, Path application) {
         try {
             if (IS_MAC) {
                 ProcessBuilder opener = application == null
-                        ? new ProcessBuilder("open", path.toString())
-                        : new ProcessBuilder("open", "-a", application.toString(), path.toString());
+                        ? new ProcessBuilder("open", filePath.toString())
+                        : new ProcessBuilder("open", "-a", application.toString(), filePath.toString());
                 run(opener);
             } else if (IS_WINDOWS) {
                 if (application == null) {
                     ProcessBuilder opener = powerShell(WINDOWS_OPEN_DOCUMENT);
-                    opener.environment().put("PPT_AGENT_DOCUMENT", path.toString());
+                    opener.environment().put("PPT_AGENT_DOCUMENT", filePath.toString());
                     run(opener);
                 } else {
-                    new ProcessBuilder(application.toString(), path.toString())
+                    new ProcessBuilder(application.toString(), filePath.toString())
                             .redirectOutput(ProcessBuilder.Redirect.DISCARD)
                             .redirectError(ProcessBuilder.Redirect.DISCARD)
                             .start();

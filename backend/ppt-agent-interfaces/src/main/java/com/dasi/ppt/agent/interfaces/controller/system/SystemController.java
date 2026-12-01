@@ -41,20 +41,20 @@ public class SystemController {
         }
     }
 
-    @GetMapping("/runtime/{file}")
-    public ResponseEntity<Resource> resource(@PathVariable String file) throws IOException {
-        Resource resource = resourceLoader.getResource("classpath:runtime/" + file);
+    @GetMapping("/runtime/{fileName}")
+    public ResponseEntity<Resource> resource(@PathVariable String fileName) throws IOException {
+        Resource resource = resourceLoader.getResource("classpath:runtime/" + fileName);
         if (!resource.isReadable()) {
             return ResponseEntity.notFound().build();
         }
-        String etag = etags.get(file);
+        String etag = etags.get(fileName);
         if (etag == null) {
             try (InputStream stream = resource.getInputStream()) {
                 etag = DigestUtils.md5DigestAsHex(stream);
-                etags.put(file, etag);
+                etags.put(fileName, etag);
             }
         }
-        MediaType mediaType = MediaTypeFactory.getMediaType(file).orElse(MediaType.APPLICATION_OCTET_STREAM);
+        MediaType mediaType = MediaTypeFactory.getMediaType(fileName).orElse(MediaType.APPLICATION_OCTET_STREAM);
         return ResponseEntity.ok()
                 .contentType(mediaType)
                 .cacheControl(CacheControl.noCache())

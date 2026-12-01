@@ -13,7 +13,7 @@ import java.util.List;
 @Getter
 public class CreateAssetDto {
     @NotNull(message = "创建资产需指定 type")
-    private AssetType type;
+    private AssetType assetType;
     @NotBlank(message = "资产名称不能为空白")
     @Size(max = 80, message = "资产名称最多 80 个字符")
     private String name;
@@ -26,7 +26,7 @@ public class CreateAssetDto {
 
     public Asset toEntity() {
         return Asset.builder()
-                .type(type)
+                .assetType(assetType)
                 .name(name)
                 .description(description)
                 .content(content)

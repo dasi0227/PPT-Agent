@@ -53,15 +53,15 @@ public class ProjectRepository implements IProjectRepository {
             return;
         }
         try (DirectoryStream<Path> entries = Files.newDirectoryStream(projectsRoot)) {
-            for (Path entry : entries) {
-                String projectId = pathService.projectIdFromDeletingDirectory(entry.getFileName().toString());
+            for (Path deletingDirectory : entries) {
+                String projectId = pathService.projectIdFromDeletingDirectory(deletingDirectory.getFileName().toString());
                 if (projectId == null) continue;
                 if (projectMapper.existsProject(projectId)) {
                     // 恢复未提交删除的项目
-                    Files.move(entry, pathService.projectDirectory(projectId), ATOMIC_MOVE);
+                    Files.move(deletingDirectory, pathService.projectDirectory(projectId), ATOMIC_MOVE);
                 } else {
                     // 清理已删除项目的暂存目录
-                    FileSystemUtils.deleteRecursively(entry);
+                    FileSystemUtils.deleteRecursively(deletingDirectory);
                 }
             }
         } catch (IOException ex) {
@@ -125,11 +125,11 @@ public class ProjectRepository implements IProjectRepository {
             // 3. 给事务注册一个回调方法
             TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
                 @Override
-                public void afterCompletion(int status) {
+                public void afterCompletion(int transactionStatus) {
                     try {
-                        if (status == STATUS_ROLLED_BACK) {
+                        if (transactionStatus == STATUS_ROLLED_BACK) {
                             Files.move(deletingDirectory, projectDirectory, ATOMIC_MOVE);
-                        } else if (status == STATUS_COMMITTED) {
+                        } else if (transactionStatus == STATUS_COMMITTED) {
                             FileSystemUtils.deleteRecursively(deletingDirectory);
                         }
                     } catch (IOException ex) {
@@ -173,8 +173,8 @@ public class ProjectRepository implements IProjectRepository {
 
     @Override
     public byte[] findProjectLogo(String projectId) {
-        ProjectPo po = projectMapper.findProjectLogo(projectId);
-        return po == null ? null : po.getLogo();
+        ProjectPo projectPo = projectMapper.findProjectLogo(projectId);
+        return projectPo == null ? null : projectPo.getLogo();
     }
 
     @Override
@@ -186,7 +186,7 @@ public class ProjectRepository implements IProjectRepository {
     @Transactional(propagation = Propagation.NEVER)
     public void commitFiles(String projectId, List<FileChange> fileChanges) {
         // 1. 插入撤回记录
-        transaction.executeWithoutResult(status -> {
+        transaction.executeWithoutResult(transactionStatus -> {
             for (FileChange fileChange : fileChanges) {
                 fileUndoMapper.insertFileUndo(toPo(projectId, fileChange));
             }
@@ -197,7 +197,7 @@ public class ProjectRepository implements IProjectRepository {
                 applyFileContent(projectId, fileChange.getFileName(), fileChange.getAfter());
             }
             // 3. 删除撤回记录
-            transaction.executeWithoutResult(status -> {
+            transaction.executeWithoutResult(transactionStatus -> {
                 projectMapper.updateProjectTime(projectId, System.currentTimeMillis());
                 fileUndoMapper.deleteFileUndo(projectId);
             });
@@ -224,8 +224,8 @@ public class ProjectRepository implements IProjectRepository {
         for (FileUndoPo fileUndo : fileUndoList) {
             String fileName = fileUndo.getFileName();
             try {
-                Path path = directory.resolve(fileName);
-                if (!pathService.isProjectFile(directory, path) || !fileName.equals(path.getFileName().toString())) {
+                Path filePath = directory.resolve(fileName);
+                if (!pathService.isProjectFile(directory, filePath) || !fileName.equals(filePath.getFileName().toString())) {
                     throw illegal("撤销记录中的文稿文件名无效：" + fileName);
                 }
             } catch (InvalidPathException ex) {
@@ -238,34 +238,34 @@ public class ProjectRepository implements IProjectRepository {
     }
 
     private void applyFileContent(String projectId, String fileName, byte[] content) {
-        Path file = pathService.projectDirectory(projectId).resolve(fileName).normalize();
+        Path filePath = pathService.projectDirectory(projectId).resolve(fileName).normalize();
         if (content == null) {
-            fileGateway.deleteFile(file);
+            fileGateway.deleteFile(filePath);
         } else {
-            fileGateway.replaceFile(file, content);
+            fileGateway.replaceFile(filePath, content);
         }
     }
 
-    private static FileUndoPo toPo(String projectId, FileChange change) {
+    private static FileUndoPo toPo(String projectId, FileChange fileChange) {
         return FileUndoPo.builder()
                 .projectId(projectId)
-                .fileName(change.getFileName())
-                .beforeContent(change.getBefore())
+                .fileName(fileChange.getFileName())
+                .beforeContent(fileChange.getBefore())
                 .build();
     }
 
-    private static Project toEntity(ProjectPo po) {
-        if (po == null) return null;
+    private static Project toEntity(ProjectPo projectPo) {
+        if (projectPo == null) return null;
         return Project.builder()
-                .id(po.getId())
-                .title(po.getTitle())
-                .theme(po.getTheme())
-                .slidePaginationPosition(position(po.getSlidePaginationPosition()))
-                .deckTitlePosition(position(po.getDeckTitlePosition()))
-                .chapterTitlePosition(position(po.getChapterTitlePosition()))
-                .logoPosition(position(po.getProjectLogoPosition()))
-                .logoPresent(po.isLogoPresent())
-                .updatedAt(po.getUpdatedAt())
+                .id(projectPo.getId())
+                .title(projectPo.getTitle())
+                .theme(projectPo.getTheme())
+                .slidePaginationPosition(position(projectPo.getSlidePaginationPosition()))
+                .deckTitlePosition(position(projectPo.getDeckTitlePosition()))
+                .chapterTitlePosition(position(projectPo.getChapterTitlePosition()))
+                .logoPosition(position(projectPo.getProjectLogoPosition()))
+                .logoPresent(projectPo.isLogoPresent())
+                .updatedAt(projectPo.getUpdatedAt())
                 .build();
     }
 
@@ -281,11 +281,11 @@ public class ProjectRepository implements IProjectRepository {
                 .build();
     }
 
-    private static DecorationPosition position(String value) {
-        return value == null ? null : DecorationPosition.fromValue(value);
+    private static DecorationPosition position(String positionValue) {
+        return positionValue == null ? null : DecorationPosition.fromValue(positionValue);
     }
 
-    private static String value(DecorationPosition position) {
-        return position == null ? null : position.getValue();
+    private static String value(DecorationPosition decorationPosition) {
+        return decorationPosition == null ? null : decorationPosition.getValue();
     }
 }

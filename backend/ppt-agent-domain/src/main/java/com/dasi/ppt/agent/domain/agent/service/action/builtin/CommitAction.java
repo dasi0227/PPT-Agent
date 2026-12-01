@@ -21,7 +21,7 @@ public class CommitAction implements Action {
     private final IGitGateway gitGateway;
 
     @Override
-    public CommitResult execute(ActionExecution execution, RunConfig config, BooleanSupplier cancelled) {
+    public CommitResult execute(ActionExecution actionExecution, RunConfig runConfig, BooleanSupplier cancelled) {
         throw new UnsupportedOperationException();
     }
 }

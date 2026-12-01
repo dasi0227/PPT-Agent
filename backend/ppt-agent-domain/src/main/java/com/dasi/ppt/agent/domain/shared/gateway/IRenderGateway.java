@@ -19,7 +19,7 @@ public interface IRenderGateway {
 
     RenderResult render(RenderMaterial renderMaterial);
 
-    ExportResult export(ExportSnapshot snapshot, ExportFormat format);
+    ExportResult export(ExportSnapshot exportSnapshot, ExportFormat exportFormat);
 
     @Builder
     @Getter

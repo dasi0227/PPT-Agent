@@ -8,5 +8,5 @@ import lombok.experimental.SuperBuilder;
 public abstract class ToolRequest {
 
     private final String toolCallId;
-    private final ToolContext context;
+    private final ToolContext toolContext;
 }

@@ -5,7 +5,7 @@ import lombok.Getter;
 @Getter
 public class BusinessException extends RuntimeException {
 
-    private final ErrorCode code;
+    private final ErrorCode errorCode;
 
     public static BusinessException invalid() {
         return invalid(ErrorCode.INVALID_ARGUMENT.getDefaultMessage());
@@ -23,28 +23,28 @@ public class BusinessException extends RuntimeException {
         return new BusinessException(ErrorCode.ILLEGAL_STATE, message);
     }
 
-    public static BusinessException notFound(ErrorCode code) {
-        return notFound(code, code.getDefaultMessage());
+    public static BusinessException notFound(ErrorCode errorCode) {
+        return notFound(errorCode, errorCode.getDefaultMessage());
     }
 
-    public static BusinessException notFound(ErrorCode code, String message) {
-        return new BusinessException(code, message);
+    public static BusinessException notFound(ErrorCode errorCode, String message) {
+        return new BusinessException(errorCode, message);
     }
 
-    public static BusinessException conflict(ErrorCode code) {
-        return conflict(code, code.getDefaultMessage());
+    public static BusinessException conflict(ErrorCode errorCode) {
+        return conflict(errorCode, errorCode.getDefaultMessage());
     }
 
-    public static BusinessException conflict(ErrorCode code, String message) {
-        return new BusinessException(code, message);
+    public static BusinessException conflict(ErrorCode errorCode, String message) {
+        return new BusinessException(errorCode, message);
     }
 
-    private BusinessException(ErrorCode code, String message) {
+    private BusinessException(ErrorCode errorCode, String message) {
         super(message);
-        this.code = code;
+        this.errorCode = errorCode;
     }
 
-    public static BusinessException failed(ErrorCode code, String message) {
-        return new BusinessException(code, message);
+    public static BusinessException failed(ErrorCode errorCode, String message) {
+        return new BusinessException(errorCode, message);
     }
 }

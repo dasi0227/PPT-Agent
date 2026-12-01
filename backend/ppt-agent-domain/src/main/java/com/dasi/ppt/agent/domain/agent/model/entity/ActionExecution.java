@@ -18,8 +18,8 @@ public class ActionExecution {
     private String sessionId;
     private String runId;
     private long seq;
-    private ActionType type;
-    private ActionStatus status;
+    private ActionType actionType;
+    private ActionStatus actionStatus;
     private JsonNode input;
     private JsonNode result;
     private JsonNode error;

@@ -24,24 +24,24 @@ public class ShortcutSettingsVo {
     private String submitRequest;
     private String selectSuggestion;
 
-    public static ShortcutSettingsVo toVo(ShortcutSettings settings) {
+    public static ShortcutSettingsVo toVo(ShortcutSettings shortcutSettings) {
         return ShortcutSettingsVo.builder()
-                .commandTrigger(settings.getCommandTrigger())
-                .referenceTrigger(settings.getReferenceTrigger())
-                .componentTrigger(settings.getComponentTrigger())
-                .slideTrigger(settings.getSlideTrigger())
-                .snippetTrigger(settings.getSnippetTrigger())
-                .previousSlide(settings.getPreviousSlide())
-                .nextSlide(settings.getNextSlide())
-                .zoomIn(settings.getZoomIn())
-                .zoomOut(settings.getZoomOut())
-                .toggleOverview(settings.getToggleOverview())
-                .exportDeck(settings.getExportDeck())
-                .toggleView(settings.getToggleView())
-                .toggleSource(settings.getToggleSource())
-                .switchTheme(settings.getSwitchTheme())
-                .submitRequest(settings.getSubmitRequest())
-                .selectSuggestion(settings.getSelectSuggestion())
+                .commandTrigger(shortcutSettings.getCommandTrigger())
+                .referenceTrigger(shortcutSettings.getReferenceTrigger())
+                .componentTrigger(shortcutSettings.getComponentTrigger())
+                .slideTrigger(shortcutSettings.getSlideTrigger())
+                .snippetTrigger(shortcutSettings.getSnippetTrigger())
+                .previousSlide(shortcutSettings.getPreviousSlide())
+                .nextSlide(shortcutSettings.getNextSlide())
+                .zoomIn(shortcutSettings.getZoomIn())
+                .zoomOut(shortcutSettings.getZoomOut())
+                .toggleOverview(shortcutSettings.getToggleOverview())
+                .exportDeck(shortcutSettings.getExportDeck())
+                .toggleView(shortcutSettings.getToggleView())
+                .toggleSource(shortcutSettings.getToggleSource())
+                .switchTheme(shortcutSettings.getSwitchTheme())
+                .submitRequest(shortcutSettings.getSubmitRequest())
+                .selectSuggestion(shortcutSettings.getSelectSuggestion())
                 .build();
     }
 }

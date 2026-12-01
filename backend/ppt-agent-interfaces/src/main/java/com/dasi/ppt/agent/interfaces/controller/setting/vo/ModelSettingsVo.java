@@ -12,14 +12,14 @@ public class ModelSettingsVo {
     private List<ModelConfigVo> models;
     private ModelRoutesVo routes;
 
-    public static ModelSettingsVo toVo(ModelSettings settings) {
-        List<ModelConfigVo> models = settings.getModels()
+    public static ModelSettingsVo toVo(ModelSettings modelSettings) {
+        List<ModelConfigVo> models = modelSettings.getModels()
                 .stream()
                 .map(ModelConfigVo::toVo)
                 .toList();
         return ModelSettingsVo.builder()
                 .models(models)
-                .routes(ModelRoutesVo.toVo(settings.getRoutes()))
+                .routes(ModelRoutesVo.toVo(modelSettings.getRoutes()))
                 .build();
     }
 }

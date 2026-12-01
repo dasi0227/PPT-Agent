@@ -51,24 +51,24 @@ public class DeckService {
         }
         // 2. 获取设置的应用程序
         FileOpenSettings fileOpenSettings = settingService.getFileOpenSettings();
-        String choice = fileName.endsWith(".json") ? fileOpenSettings.getJsonOpen() : fileOpenSettings.getHtmlOpen();
-        if (INHERIT_OPEN.equals(choice)) {
-            choice = fileOpenSettings.getDefaultOpen();
+        String applicationSetting = fileName.endsWith(".json") ? fileOpenSettings.getJsonOpen() : fileOpenSettings.getHtmlOpen();
+        if (INHERIT_OPEN.equals(applicationSetting)) {
+            applicationSetting = fileOpenSettings.getDefaultOpen();
         }
-        Path application = SYSTEM_OPEN.equals(choice) ? null : Path.of(choice);
+        Path application = SYSTEM_OPEN.equals(applicationSetting) ? null : Path.of(applicationSetting);
         // 3. 调用底层打开
-        Path path = resolveDocumentForOpen(projectId, fileName);
-        platformGateway.openFile(path, application);
+        Path documentPath = resolveDocumentForOpen(projectId, fileName);
+        platformGateway.openFile(documentPath, application);
     }
 
     private Path resolveDocumentForOpen(String projectId, String fileName) {
         try {
-            Path directory = pathService.projectsRoot().resolve(projectId);
-            Path path = directory.resolve(fileName);
-            if (!pathService.isProjectFile(directory, path) || !Files.readAttributes(path, BasicFileAttributes.class).isRegularFile()) {
+            Path projectDirectory = pathService.projectsRoot().resolve(projectId);
+            Path documentPath = projectDirectory.resolve(fileName);
+            if (!pathService.isProjectFile(projectDirectory, documentPath) || !Files.readAttributes(documentPath, BasicFileAttributes.class).isRegularFile()) {
                 throw invalid("只能打开项目根目录下的普通文稿文件");
             }
-            return path;
+            return documentPath;
         } catch (NoSuchFileException e) {
             throw notFound(ErrorCode.FILE_NOT_FOUND);
         } catch (IOException e) {
@@ -142,7 +142,7 @@ public class DeckService {
     }
 
     private String saveDocument(String projectId, String baseHash, byte[] content, DeckFileType fileType, String slideId, Outline outline) {
-        String hash;
+        String contentHash;
         // 1. 对项目上锁
         synchronized (lockService.projectLock(projectId)) {
             // 2.1 校验项目是否存在
@@ -179,7 +179,7 @@ public class DeckService {
             }
 
             // 3. 记录文件变更
-            hash = HashUtil.contentHash(content);
+            contentHash = HashUtil.contentHash(content);
             List<FileChange> fileChanges = new ArrayList<>();
             if (!Arrays.equals(before, content)) {
                 FileChange fileChange = FileChange.builder()
@@ -199,8 +199,8 @@ public class DeckService {
                         .sorted()
                         .toList();
                 for (String fileName : fileNames) {
-                    String id = pathService.slideIdFromFileName(fileName);
-                    if (id != null && !slideIds.contains(id)) {
+                    String removedSlideId = pathService.slideIdFromFileName(fileName);
+                    if (removedSlideId != null && !slideIds.contains(removedSlideId)) {
                         FileChange fileChange = FileChange.builder()
                                 .fileName(fileName)
                                 .before(fileGateway.readFile(projectDirectory.resolve(fileName)))
@@ -213,13 +213,13 @@ public class DeckService {
 
             // 5. 执行变更
             if (fileChanges.isEmpty()) {
-                return hash;
+                return contentHash;
             }
             projectRepository.commitFiles(projectId, fileChanges);
         }
 
         // 6. 通知项目
         notifyService.notifyProjectChanged(projectId, ProjectChangeArea.CONTENT);
-        return hash;
+        return contentHash;
     }
 }

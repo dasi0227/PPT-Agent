@@ -26,8 +26,8 @@ public class JacksonConfiguration {
         SimpleModule toolResults = new SimpleModule();
         toolResults.addSerializer(AskUserResult.Answer.class, new ValueSerializer<AskUserResult.Answer>() {
             @Override
-            public void serialize(AskUserResult.Answer answer, JsonGenerator output, SerializationContext context) {
-                output.writePOJO(answer.getText() == null ? Map.of("state", "skipped") : answer.getText());
+            public void serialize(AskUserResult.Answer answer, JsonGenerator jsonGenerator, SerializationContext serializationContext) {
+                jsonGenerator.writePOJO(answer.getText() == null ? Map.of("state", "skipped") : answer.getText());
             }
         });
         return builder -> builder.propertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE)
