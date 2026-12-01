@@ -18,7 +18,7 @@ import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.inval
 
 @SuppressWarnings("unused")
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-public final class ImageUtil {
+public class ImageUtil {
 
     public static byte[] compressPng(byte[] png) {
         ImageReader reader = ImageIO.getImageReadersByFormatName("png").next();

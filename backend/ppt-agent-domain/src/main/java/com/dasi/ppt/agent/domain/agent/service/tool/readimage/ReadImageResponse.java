@@ -6,7 +6,7 @@ import lombok.experimental.SuperBuilder;
 
 @Getter
 @SuperBuilder
-public final class ReadImageResponse extends ToolResponse {
+public class ReadImageResponse extends ToolResponse {
 
     private final byte[] image;
 }

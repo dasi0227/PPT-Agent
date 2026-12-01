@@ -8,12 +8,12 @@ import java.util.List;
 
 @Builder
 @Getter
-public final class TagListVo {
+public class TagListVo {
     private List<TagInfoVo> items;
 
     @Builder
     @Getter
-    public static final class TagInfoVo {
+    public static class TagInfoVo {
         private String id;
         private String name;
 

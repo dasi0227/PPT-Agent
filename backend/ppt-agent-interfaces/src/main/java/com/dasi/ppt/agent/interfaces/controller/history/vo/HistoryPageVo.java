@@ -15,14 +15,14 @@ import java.util.List;
 
 @Builder
 @Getter
-public final class HistoryPageVo {
+public class HistoryPageVo {
     private String revision;
     private String nextBefore;
     private List<HistoryItemVo> items;
 
     @Builder
     @Getter
-    public static final class HistoryItemVo {
+    public static class HistoryItemVo {
         private String seq;
         private long createdAt;
         private RunHistoryVo run;
@@ -32,7 +32,7 @@ public final class HistoryPageVo {
 
     @Builder
     @Getter
-    public static final class RunHistoryVo {
+    public static class RunHistoryVo {
         private String id;
         private RunStatus status;
         private List<String> scope;
@@ -46,7 +46,7 @@ public final class HistoryPageVo {
 
     @Builder
     @Getter
-    public static final class ActionHistoryVo {
+    public static class ActionHistoryVo {
         private String id;
         private String operationId;
         private ActionType type;
@@ -59,7 +59,7 @@ public final class HistoryPageVo {
 
     @Builder
     @Getter
-    public static final class HistoryInstructionVo {
+    public static class HistoryInstructionVo {
         private String id;
         private String text;
         private long createdAt;
@@ -70,7 +70,7 @@ public final class HistoryPageVo {
 
     @Builder
     @Getter
-    public static final class HistoryReplyVo {
+    public static class HistoryReplyVo {
         private String id;
         private String text;
         private long createdAt;
@@ -78,7 +78,7 @@ public final class HistoryPageVo {
 
     @Builder
     @Getter
-    public static final class PublicReferenceVo {
+    public static class PublicReferenceVo {
         private InstructionReferenceType type;
         private String assetId;
         private String slideId;
@@ -90,7 +90,7 @@ public final class HistoryPageVo {
 
     @Builder
     @Getter
-    public static final class ActionSummaryResultVo {
+    public static class ActionSummaryResultVo {
         private String title;
         private Long beforeTokens;
         private Long afterTokens;
@@ -105,7 +105,7 @@ public final class HistoryPageVo {
 
     @Builder
     @Getter
-    public static final class ChangeSummaryVo {
+    public static class ChangeSummaryVo {
         private RunChangesVo.ChangeTargetVo target;
         private ChangeStatus status;
         private Integer insertions;

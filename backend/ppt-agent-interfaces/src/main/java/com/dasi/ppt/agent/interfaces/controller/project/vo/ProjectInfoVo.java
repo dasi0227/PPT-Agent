@@ -6,7 +6,7 @@ import lombok.Getter;
 
 @Builder
 @Getter
-public final class ProjectInfoVo {
+public class ProjectInfoVo {
     private String id;
     private String title;
     private long updatedAt;

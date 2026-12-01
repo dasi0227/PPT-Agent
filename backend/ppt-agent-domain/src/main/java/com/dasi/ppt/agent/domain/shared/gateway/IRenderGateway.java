@@ -25,7 +25,7 @@ public interface IRenderGateway {
     @Getter
     @AllArgsConstructor
     @NoArgsConstructor
-    final class RenderMaterial {
+    class RenderMaterial {
         private String slideId;
         private String html;
         private String themeCss;
@@ -41,7 +41,7 @@ public interface IRenderGateway {
     @Getter
     @AllArgsConstructor
     @NoArgsConstructor
-    final class RenderResult {
+    class RenderResult {
         private byte[] screenshot;
         private List<String> layoutIssues;
     }

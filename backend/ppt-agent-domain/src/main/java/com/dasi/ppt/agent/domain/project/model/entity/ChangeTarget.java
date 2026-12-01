@@ -12,7 +12,7 @@ import lombok.NoArgsConstructor;
 @EqualsAndHashCode
 @AllArgsConstructor
 @NoArgsConstructor
-public final class ChangeTarget {
+public class ChangeTarget {
     private DeckFileType part;
     private String path;
     private String slideId;

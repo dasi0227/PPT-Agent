@@ -28,7 +28,7 @@ public class RenamePromptAssembler implements PromptAssembler<RenamePromptAssemb
     @Getter
     @AllArgsConstructor
     @NoArgsConstructor
-    public static final class Input {
+    public static class Input {
         private String currentTitle;
         private List<Message> history;
         private String userInstruction;

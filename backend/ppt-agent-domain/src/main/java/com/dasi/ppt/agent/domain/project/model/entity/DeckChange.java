@@ -12,7 +12,7 @@ import tools.jackson.databind.JsonNode;
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
-public final class DeckChange {
+public class DeckChange {
     private ChangeTarget target;
     private ChangeStatus status;
     private DiffType type;

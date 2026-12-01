@@ -17,13 +17,13 @@ import java.util.List;
 
 @Builder
 @Getter
-public final class ToolDetailVo {
+public class ToolDetailVo {
     private JsonNode arguments;
     private ToolResultVo result;
 
     @Builder
     @Getter
-    public static final class ToolResultVo {
+    public static class ToolResultVo {
         private ToolResultStatus status;
         private JsonNode content;
         private String reason;
@@ -37,7 +37,7 @@ public final class ToolDetailVo {
 
     @Builder
     @Getter
-    public static final class ToolChangedTargetVo {
+    public static class ToolChangedTargetVo {
         private DeckFileType part;
         private String path;
         private String slideId;
@@ -47,7 +47,7 @@ public final class ToolDetailVo {
 
     @Builder
     @Getter
-    public static final class ToolImageVo {
+    public static class ToolImageVo {
         private String source;
         private String url;
         private String slideId;
@@ -55,7 +55,7 @@ public final class ToolDetailVo {
 
     @Builder
     @Getter
-    public static final class LoadedResourceVo {
+    public static class LoadedResourceVo {
         private AssetType type;
         private String id;
         private String name;
@@ -63,7 +63,7 @@ public final class ToolDetailVo {
 
     @Builder
     @Getter
-    public static final class ToolCommandVo {
+    public static class ToolCommandVo {
         private String text;
         private Integer exitCode;
         private String stdoutPreview;
@@ -72,7 +72,7 @@ public final class ToolDetailVo {
 
     @Builder
     @Getter
-    public static final class ToolInteractionVo {
+    public static class ToolInteractionVo {
         private InteractionType type;
         private InteractionFormVo.InteractionRequestVo request;
         private InteractionFormVo.InteractionAnswerVo answer;
@@ -81,7 +81,7 @@ public final class ToolDetailVo {
 
     @Builder
     @Getter
-    public static final class PreviewAssessmentVo {
+    public static class PreviewAssessmentVo {
         private String slideId;
         private PreviewStatus status;
         private PreviewScoresVo scores;
@@ -91,7 +91,7 @@ public final class ToolDetailVo {
 
     @Builder
     @Getter
-    public static final class PreviewScoresVo {
+    public static class PreviewScoresVo {
         private double contentCoverage;
         private double expressionClarity;
         private double requirementAdherence;
@@ -99,7 +99,7 @@ public final class ToolDetailVo {
 
     @Builder
     @Getter
-    public static final class PreviewJudgesVo {
+    public static class PreviewJudgesVo {
         private PreviewMismatch mismatch;
         private PreviewIssue issue;
     }

@@ -3,6 +3,6 @@ package com.dasi.ppt.agent.interfaces.controller.execution.dto;
 import lombok.Getter;
 
 @Getter
-public final class CancelRunDto {
+public class CancelRunDto {
     private String runId;
 }

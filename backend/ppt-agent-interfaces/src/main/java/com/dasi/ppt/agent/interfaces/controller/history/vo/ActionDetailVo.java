@@ -9,7 +9,7 @@ import java.util.List;
 
 @Builder
 @Getter
-public final class ActionDetailVo {
+public class ActionDetailVo {
     private String revision;
     private String operationId;
     private String runId;
@@ -24,7 +24,7 @@ public final class ActionDetailVo {
 
     @Builder
     @Getter
-    public static final class ActionInputVo {
+    public static class ActionInputVo {
         private String text;
         private String baseId;
         private String feedback;
@@ -32,7 +32,7 @@ public final class ActionDetailVo {
 
     @Builder
     @Getter
-    public static final class ActionResultVo {
+    public static class ActionResultVo {
         private String title;
         private String content;
         private Boolean changed;

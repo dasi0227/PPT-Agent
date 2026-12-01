@@ -9,7 +9,7 @@ import java.util.List;
 
 @Getter
 @SuperBuilder
-public final class EditHtmlRequest extends ToolRequest {
+public class EditHtmlRequest extends ToolRequest {
 
     private final String slideId;
     private final String content;
@@ -17,7 +17,7 @@ public final class EditHtmlRequest extends ToolRequest {
 
     @Getter
     @Builder
-    public static final class Edit {
+    public static class Edit {
 
         private final String oldText;
         private final String newText;

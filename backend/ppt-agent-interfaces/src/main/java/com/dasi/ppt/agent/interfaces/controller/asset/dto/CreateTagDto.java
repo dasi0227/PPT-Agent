@@ -6,7 +6,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 
 @Getter
-public final class CreateTagDto {
+public class CreateTagDto {
     @NotNull(message = "创建标签需指定 type")
     private AssetType type;
     @NotBlank(message = "标签名称不能为空")

@@ -6,7 +6,7 @@ import lombok.experimental.SuperBuilder;
 
 @Getter
 @SuperBuilder
-public final class ReadImageRequest extends ToolRequest {
+public class ReadImageRequest extends ToolRequest {
 
     private final String attachmentId;
     private final String slideId;

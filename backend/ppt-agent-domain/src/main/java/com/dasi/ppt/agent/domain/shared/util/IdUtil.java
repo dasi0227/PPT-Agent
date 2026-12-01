@@ -8,7 +8,7 @@ import java.util.UUID;
 
 @SuppressWarnings("unused")
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-public final class IdUtil {
+public class IdUtil {
 
     private static final SecureRandom RANDOM = new SecureRandom();
     private static final String ID_CHARACTERS = "abcdefghijklmnopqrstuvwxyz0123456789";

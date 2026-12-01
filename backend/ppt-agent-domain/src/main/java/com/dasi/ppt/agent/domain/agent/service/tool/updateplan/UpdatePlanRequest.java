@@ -9,7 +9,7 @@ import java.util.List;
 
 @Getter
 @SuperBuilder
-public final class UpdatePlanRequest extends ToolRequest {
+public class UpdatePlanRequest extends ToolRequest {
 
     private final List<PlanStep> steps;
 }

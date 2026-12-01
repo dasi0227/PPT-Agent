@@ -12,7 +12,7 @@ import org.springframework.web.multipart.MultipartFile;
 @Getter
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 @AllArgsConstructor
-public final class UploadAttachmentDto {
+public class UploadAttachmentDto {
 
     @NotBlank
     @BindParam("project_id")

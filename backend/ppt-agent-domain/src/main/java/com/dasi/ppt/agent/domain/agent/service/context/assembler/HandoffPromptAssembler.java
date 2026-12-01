@@ -29,7 +29,7 @@ public class HandoffPromptAssembler implements PromptAssembler<HandoffPromptAsse
     @Getter
     @AllArgsConstructor
     @NoArgsConstructor
-    public static final class Input {
+    public static class Input {
         private Deck projectContext;
         private List<Message> history;
         private String lastRevision;

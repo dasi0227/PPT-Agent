@@ -10,13 +10,13 @@ import java.util.List;
 
 @Builder
 @Getter
-public final class RollbackVo {
+public class RollbackVo {
     private String revision;
     private RollbackInputVo input;
 
     @Builder
     @Getter
-    public static final class RollbackInputVo {
+    public static class RollbackInputVo {
         private String text;
         private List<FullReferenceVo> references;
         private RunMode mode;
@@ -26,7 +26,7 @@ public final class RollbackVo {
 
     @Builder
     @Getter
-    public static final class InitialScopeVo {
+    public static class InitialScopeVo {
         private String currentSlideId;
         private List<String> slideIds;
         private List<String> chapterIds;
@@ -35,7 +35,7 @@ public final class RollbackVo {
 
     @Builder
     @Getter
-    public static final class FullReferenceVo {
+    public static class FullReferenceVo {
         private InstructionReferenceType type;
         private String assetId;
         private String slideId;

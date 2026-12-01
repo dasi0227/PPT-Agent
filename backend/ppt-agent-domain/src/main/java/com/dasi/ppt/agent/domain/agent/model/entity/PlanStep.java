@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
-public final class PlanStep {
+public class PlanStep {
     private String title;
     private PlanStepStatus status;
 }

@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public final class Session {
+public class Session {
     private String id;
     private String projectId;
     private long revision;

@@ -4,7 +4,7 @@ import com.dasi.ppt.agent.domain.agent.service.action.ActionType;
 import lombok.Getter;
 
 @Getter
-public final class AppendActionDto {
+public class AppendActionDto {
     private String sessionId;
     private ActionType type;
     private String requestId;

@@ -12,7 +12,7 @@ import lombok.NoArgsConstructor;
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
-public final class PreviewAssessment {
+public class PreviewAssessment {
     private String slideId;
     private PreviewStatus status;
     private Scores scores;
@@ -26,7 +26,7 @@ public final class PreviewAssessment {
     @Getter
     @AllArgsConstructor
     @NoArgsConstructor
-    public static final class Scores {
+    public static class Scores {
         private double contentCoverage;
         private double expressionClarity;
         private double requirementAdherence;

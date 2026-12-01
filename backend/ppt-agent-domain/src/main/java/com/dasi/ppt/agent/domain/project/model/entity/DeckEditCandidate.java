@@ -13,7 +13,7 @@ import lombok.NoArgsConstructor;
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
-public final class DeckEditCandidate {
+public class DeckEditCandidate {
     private ChangeTarget target;
     private String baseHash;
     private byte[] replacement;

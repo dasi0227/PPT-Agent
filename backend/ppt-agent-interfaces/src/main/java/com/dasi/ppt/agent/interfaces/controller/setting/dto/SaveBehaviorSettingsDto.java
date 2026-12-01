@@ -4,7 +4,7 @@ import com.dasi.ppt.agent.domain.setting.model.entity.BehaviorSettings;
 import lombok.Getter;
 
 @Getter
-public final class SaveBehaviorSettingsDto {
+public class SaveBehaviorSettingsDto {
     private Boolean autoRenameEnabled;
     private Boolean autoSuggestEnabled;
     private Boolean showToolFailures;

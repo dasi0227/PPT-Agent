@@ -7,7 +7,7 @@ import java.util.List;
 
 @Builder
 @Getter
-public final class CheckpointListVo {
+public class CheckpointListVo {
     private String revision;
     private List<String> runIds;
     private boolean canReturn;

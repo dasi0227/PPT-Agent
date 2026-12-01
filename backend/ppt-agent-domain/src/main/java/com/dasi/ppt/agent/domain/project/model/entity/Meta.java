@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
-public final class Meta {
+public class Meta {
     private String title;
     private String language;
     private String count;

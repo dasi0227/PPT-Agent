@@ -6,7 +6,7 @@ import lombok.Getter;
 
 @Builder
 @Getter
-public final class RenameResult extends ActionResult {
+public class RenameResult extends ActionResult {
 
     private final String title;
 }

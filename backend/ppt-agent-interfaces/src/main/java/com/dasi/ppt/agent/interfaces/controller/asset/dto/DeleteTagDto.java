@@ -4,7 +4,7 @@ import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 
 @Getter
-public final class DeleteTagDto {
+public class DeleteTagDto {
     @NotBlank(message = "缺少 tag_id")
     private String tagId;
 }

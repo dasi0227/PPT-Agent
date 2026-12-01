@@ -6,7 +6,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 
 @Getter
-public final class SaveOutlineDto {
+public class SaveOutlineDto {
     @NotBlank
     private String projectId;
     private String baseHash;

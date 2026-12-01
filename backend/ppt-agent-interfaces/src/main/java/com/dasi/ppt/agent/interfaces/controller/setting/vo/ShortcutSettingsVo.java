@@ -6,7 +6,7 @@ import lombok.Getter;
 
 @Builder
 @Getter
-public final class ShortcutSettingsVo {
+public class ShortcutSettingsVo {
     private String commandTrigger;
     private String referenceTrigger;
     private String componentTrigger;

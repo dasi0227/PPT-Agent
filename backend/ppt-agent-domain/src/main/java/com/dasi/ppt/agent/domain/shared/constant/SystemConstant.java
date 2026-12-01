@@ -1,7 +1,7 @@
 package com.dasi.ppt.agent.domain.shared.constant;
 
 @SuppressWarnings("unused")
-public final class SystemConstant {
+public class SystemConstant {
 
     private static final String OS_NAME = System.getProperty("os.name");
     public static final boolean IS_MAC = OS_NAME.startsWith("Mac");

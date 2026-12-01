@@ -17,7 +17,7 @@ public interface IJevGateway {
     @Getter
     @AllArgsConstructor
     @NoArgsConstructor
-    final class JevRequest {
+    class JevRequest {
         private JsonNode payload;
         private Map<String, byte[]> assets;
     }

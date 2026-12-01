@@ -9,14 +9,14 @@ import java.util.List;
 
 @Getter
 @SuperBuilder
-public final class EditOutlineRequest extends ToolRequest {
+public class EditOutlineRequest extends ToolRequest {
 
     private final String content;
     private final List<Edit> edits;
 
     @Getter
     @Builder
-    public static final class Edit {
+    public static class Edit {
 
         private final String oldText;
         private final String newText;

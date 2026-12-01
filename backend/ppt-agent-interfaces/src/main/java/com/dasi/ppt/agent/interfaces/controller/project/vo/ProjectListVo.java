@@ -7,6 +7,6 @@ import java.util.List;
 
 @Builder
 @Getter
-public final class ProjectListVo {
+public class ProjectListVo {
     private List<ProjectInfoVo> items;
 }

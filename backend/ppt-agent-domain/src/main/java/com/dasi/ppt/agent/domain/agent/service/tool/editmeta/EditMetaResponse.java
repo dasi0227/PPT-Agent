@@ -7,7 +7,7 @@ import lombok.experimental.SuperBuilder;
 
 @Getter
 @SuperBuilder
-public final class EditMetaResponse extends ToolResponse {
+public class EditMetaResponse extends ToolResponse {
 
     private final Meta content;
 }

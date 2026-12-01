@@ -6,7 +6,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 
 @Getter
-public final class SaveMetaDto {
+public class SaveMetaDto {
     @NotBlank
     private String projectId;
     private String baseHash;

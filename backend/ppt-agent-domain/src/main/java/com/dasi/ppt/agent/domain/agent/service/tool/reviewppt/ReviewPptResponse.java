@@ -6,7 +6,7 @@ import lombok.experimental.SuperBuilder;
 
 @Getter
 @SuperBuilder
-public final class ReviewPptResponse extends ToolResponse {
+public class ReviewPptResponse extends ToolResponse {
 
     private final String result;
 }

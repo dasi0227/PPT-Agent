@@ -11,7 +11,7 @@ import java.util.List;
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
-public final class BeforeRunCompletedResult {
+public class BeforeRunCompletedResult {
     private boolean completed;
     private List<String> issues;
 }

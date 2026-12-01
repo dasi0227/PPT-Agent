@@ -9,7 +9,7 @@ import java.util.List;
 
 @Builder
 @Getter
-public final class SessionStateVo {
+public class SessionStateVo {
     private String revision;
     private PlanVo plan;
     private ContextWindowVo context;
@@ -20,21 +20,21 @@ public final class SessionStateVo {
 
     @Builder
     @Getter
-    public static final class PlanVo {
+    public static class PlanVo {
         private String runId;
         private List<PlanStepVo> steps;
     }
 
     @Builder
     @Getter
-    public static final class PlanStepVo {
+    public static class PlanStepVo {
         private String title;
         private PlanStepStatus status;
     }
 
     @Builder
     @Getter
-    public static final class ContextWindowVo {
+    public static class ContextWindowVo {
         private long current;
         private long total;
         private long thresholdMin;
@@ -44,7 +44,7 @@ public final class SessionStateVo {
 
     @Builder
     @Getter
-    public static final class ContextDetailsVo {
+    public static class ContextDetailsVo {
         private List<TokenBreakdownItemVo> systemPrompt;
         private List<TokenBreakdownItemVo> runtime;
         private List<TokenBreakdownItemVo> chatHistory;
@@ -54,7 +54,7 @@ public final class SessionStateVo {
 
     @Builder
     @Getter
-    public static final class TokenBreakdownItemVo {
+    public static class TokenBreakdownItemVo {
         private String name;
         private long tokens;
     }

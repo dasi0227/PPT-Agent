@@ -13,7 +13,7 @@ import java.util.Map;
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
-public final class CheckpointSnapshot {
+public class CheckpointSnapshot {
     private String title;
     private Plan plan;
     private List<Run> runs;

@@ -28,7 +28,7 @@ public class CompactPromptAssembler implements PromptAssembler<CompactPromptAsse
     @Getter
     @AllArgsConstructor
     @NoArgsConstructor
-    public static final class Input {
+    public static class Input {
         private String previousSummary;
         private List<Message> compressedContext;
         private List<Message> retainedContext;

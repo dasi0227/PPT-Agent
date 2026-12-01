@@ -13,7 +13,7 @@ import java.util.Set;
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
-public final class BeforeModelCallEvent {
+public class BeforeModelCallEvent {
     private List<Message> history;
     private Message instruction;
     private Set<ToolType> allowedTools;

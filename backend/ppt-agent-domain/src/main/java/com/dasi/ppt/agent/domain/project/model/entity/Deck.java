@@ -11,7 +11,7 @@ import java.util.List;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public final class Deck {
+public class Deck {
     private Meta meta;
     private Constraint constraint;
     private Outline outline;

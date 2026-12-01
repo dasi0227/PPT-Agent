@@ -19,7 +19,7 @@ import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.inval
 @Getter
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 @AllArgsConstructor
-public final class SaveProjectLogoDto {
+public class SaveProjectLogoDto {
     private static final byte[] PNG_SIGNATURE = HexFormat.of().parseHex("89504e470d0a1a0a");
 
     @NotBlank

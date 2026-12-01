@@ -6,7 +6,7 @@ import lombok.Getter;
 
 @Builder
 @Getter
-public final class BehaviorSettingsVo {
+public class BehaviorSettingsVo {
     private boolean autoRenameEnabled;
     private boolean autoSuggestEnabled;
     private boolean showToolFailures;

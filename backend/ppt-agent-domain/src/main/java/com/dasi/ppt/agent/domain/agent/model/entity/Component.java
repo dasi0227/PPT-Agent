@@ -5,7 +5,7 @@ import lombok.Getter;
 
 @Getter
 @Builder
-public final class Component {
+public class Component {
     private final String id;
     private final String name;
 }

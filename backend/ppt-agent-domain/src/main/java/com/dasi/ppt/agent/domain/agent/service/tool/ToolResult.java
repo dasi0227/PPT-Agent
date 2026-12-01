@@ -8,7 +8,7 @@ import java.util.List;
 
 @Getter
 @Builder
-public final class ToolResult {
+public class ToolResult {
 
     private final String toolCallId;
     private final String name;

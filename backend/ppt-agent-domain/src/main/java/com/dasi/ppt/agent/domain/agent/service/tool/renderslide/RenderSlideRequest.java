@@ -6,7 +6,7 @@ import lombok.experimental.SuperBuilder;
 
 @Getter
 @SuperBuilder
-public final class RenderSlideRequest extends ToolRequest {
+public class RenderSlideRequest extends ToolRequest {
 
     private final String slideId;
     private final Boolean assessQuality;

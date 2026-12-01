@@ -37,7 +37,7 @@ public class ContextService {
     @Getter
     @AllArgsConstructor
     @NoArgsConstructor
-    public static final class Turn {
+    public static class Turn {
         private RunState state;
         private List<Message> history;
         private List<InstructionReference> references;

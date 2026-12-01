@@ -9,13 +9,13 @@ import java.util.List;
 
 @Getter
 @SuperBuilder
-public final class AskUserRequest extends ToolRequest {
+public class AskUserRequest extends ToolRequest {
 
     private final List<Question> questions;
 
     @Getter
     @Builder
-    public static final class Question {
+    public static class Question {
 
         private final String question;
         private final String reason;
@@ -24,7 +24,7 @@ public final class AskUserRequest extends ToolRequest {
 
     @Getter
     @Builder
-    public static final class Option {
+    public static class Option {
 
         private final String label;
         private final String description;

@@ -8,7 +8,7 @@ import lombok.Getter;
 
 @Builder
 @Getter
-public final class ModelConfigVo {
+public class ModelConfigVo {
     private String id;
     private String name;
     private LlmProtocol protocol;

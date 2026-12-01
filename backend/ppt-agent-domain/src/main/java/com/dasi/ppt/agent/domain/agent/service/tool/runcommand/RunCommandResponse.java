@@ -6,7 +6,7 @@ import lombok.experimental.SuperBuilder;
 
 @Getter
 @SuperBuilder
-public final class RunCommandResponse extends ToolResponse {
+public class RunCommandResponse extends ToolResponse {
 
     private final Integer exitCode;
     private final String stdout;

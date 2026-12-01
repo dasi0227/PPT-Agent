@@ -13,7 +13,7 @@ import java.util.List;
 
 @Builder
 @Getter
-public final class RunDetailVo {
+public class RunDetailVo {
     private RunStatus status;
     private RunMode mode;
     private String model;
@@ -32,7 +32,7 @@ public final class RunDetailVo {
 
     @Builder
     @Getter
-    public static final class RunMessageVo {
+    public static class RunMessageVo {
         private String id;
         private String seq;
         private MessageType type;
@@ -47,7 +47,7 @@ public final class RunDetailVo {
 
     @Builder
     @Getter
-    public static final class RunUsageVo {
+    public static class RunUsageVo {
         private long inputTokens;
         private long outputTokens;
         private long totalTokens;
@@ -56,7 +56,7 @@ public final class RunDetailVo {
 
     @Builder
     @Getter
-    public static final class PendingInteractionVo {
+    public static class PendingInteractionVo {
         private String toolCallId;
         private InteractionType type;
         private String version;
@@ -64,7 +64,7 @@ public final class RunDetailVo {
 
     @Builder
     @Getter
-    public static final class ExecutionFailureVo {
+    public static class ExecutionFailureVo {
         private String code;
         private String message;
     }

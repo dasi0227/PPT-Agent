@@ -15,7 +15,7 @@ public interface IGitGateway {
     @Getter
     @AllArgsConstructor
     @NoArgsConstructor
-    final class StagedChanges {
+    class StagedChanges {
         private String fileStatus;
         private String lineStatistics;
         private String stagedDiff;

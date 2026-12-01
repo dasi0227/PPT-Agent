@@ -5,7 +5,7 @@ import jakarta.validation.constraints.Pattern;
 import lombok.Getter;
 
 @Getter
-public final class UpdateSessionDto {
+public class UpdateSessionDto {
     @NotBlank
     private String sessionId;
     @NotBlank

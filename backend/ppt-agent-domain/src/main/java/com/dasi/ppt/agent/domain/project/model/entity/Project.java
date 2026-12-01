@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public final class Project {
+public class Project {
     private String id;
     private String title;
     private String theme;

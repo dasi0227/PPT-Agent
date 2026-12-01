@@ -15,7 +15,7 @@ import java.util.Map;
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
-public final class ExportSnapshot {
+public class ExportSnapshot {
     private String projectName;
     private String deckTitle;
     private List<Slide> slides;
@@ -42,7 +42,7 @@ public final class ExportSnapshot {
     @Getter
     @AllArgsConstructor
     @NoArgsConstructor
-    public static final class Slide {
+    public static class Slide {
         private String slideId;
         private String title;
         private String html;

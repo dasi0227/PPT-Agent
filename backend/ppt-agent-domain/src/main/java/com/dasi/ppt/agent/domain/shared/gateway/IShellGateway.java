@@ -16,7 +16,7 @@ public interface IShellGateway {
     @Getter
     @AllArgsConstructor
     @NoArgsConstructor
-    final class CommandResult {
+    class CommandResult {
         private int exitCode;
         private String stdout;
         private String stderr;

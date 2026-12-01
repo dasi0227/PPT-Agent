@@ -10,6 +10,6 @@ import lombok.NoArgsConstructor;
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
-public final class BeforeInputProcessedResult {
+public class BeforeInputProcessedResult {
     private InstructionDecision decision;
 }

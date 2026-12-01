@@ -12,6 +12,6 @@ import java.util.Set;
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
-public final class BeforeModelCallResult {
+public class BeforeModelCallResult {
     private Set<ToolType> tools;
 }

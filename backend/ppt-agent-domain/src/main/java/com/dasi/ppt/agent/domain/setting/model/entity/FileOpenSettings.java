@@ -11,7 +11,7 @@ import java.util.List;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public final class FileOpenSettings {
+public class FileOpenSettings {
     private String defaultOpen;
     private String jsonOpen;
     private String htmlOpen;

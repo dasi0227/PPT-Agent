@@ -6,7 +6,7 @@ import jakarta.validation.constraints.Pattern;
 import lombok.Getter;
 
 @Getter
-public final class SaveSlideHtmlDto {
+public class SaveSlideHtmlDto {
     @NotBlank
     private String projectId;
     @NotNull

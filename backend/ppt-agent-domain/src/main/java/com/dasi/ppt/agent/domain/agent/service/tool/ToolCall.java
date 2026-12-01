@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
-public final class ToolCall {
+public class ToolCall {
     private String toolCallId;
     private String name;
     private String arguments;

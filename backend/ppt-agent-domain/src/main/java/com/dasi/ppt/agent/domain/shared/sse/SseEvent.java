@@ -17,7 +17,7 @@ public interface SseEvent {
     @Getter
     @AllArgsConstructor
     @NoArgsConstructor
-    final class SessionChanged implements SseEvent {
+    class SessionChanged implements SseEvent {
         private String revision;
         private List<SessionChangeArea> areas;
 
@@ -31,7 +31,7 @@ public interface SseEvent {
     @Getter
     @AllArgsConstructor
     @NoArgsConstructor
-    final class ProjectChanged implements SseEvent {
+    class ProjectChanged implements SseEvent {
         private List<ProjectChangeArea> areas;
 
         @Override
@@ -44,7 +44,7 @@ public interface SseEvent {
     @Getter
     @AllArgsConstructor
     @NoArgsConstructor
-    final class RunProgress implements SseEvent {
+    class RunProgress implements SseEvent {
         private String runId;
         private RunActivity activity;
         private String commentary;
@@ -59,7 +59,7 @@ public interface SseEvent {
     @Getter
     @AllArgsConstructor
     @NoArgsConstructor
-    final class InteractionChanged implements SseEvent {
+    class InteractionChanged implements SseEvent {
         private String runId;
 
         @Override
@@ -72,7 +72,7 @@ public interface SseEvent {
     @Getter
     @AllArgsConstructor
     @NoArgsConstructor
-    final class ActionProgress implements SseEvent {
+    class ActionProgress implements SseEvent {
         private String id;
         private int phase;
 
@@ -85,7 +85,7 @@ public interface SseEvent {
     @Builder
     @NoArgsConstructor
     @JsonSerialize
-    final class Reset implements SseEvent {
+    class Reset implements SseEvent {
         @Override
         public String eventName() {
             return "reset";

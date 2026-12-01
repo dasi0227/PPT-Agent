@@ -13,12 +13,12 @@ import java.util.List;
 
 @Builder
 @Getter
-public final class RunChangesVo {
+public class RunChangesVo {
     private List<RunChangeDetailVo> items;
 
     @Builder
     @Getter
-    public static final class ChangeTargetVo {
+    public static class ChangeTargetVo {
         private DeckFileType part;
         private String slideId;
         private String path;
@@ -26,7 +26,7 @@ public final class RunChangesVo {
 
     @Builder
     @Getter
-    public static final class RunChangeDetailVo {
+    public static class RunChangeDetailVo {
         private ChangeTargetVo target;
         private ChangeStatus status;
         @JsonUnwrapped
@@ -35,7 +35,7 @@ public final class RunChangesVo {
 
     @Builder
     @Getter
-    public static final class ChangeDiffVo {
+    public static class ChangeDiffVo {
         private DiffType type;
         private List<FieldDiffVo> fields;
         private List<OutlineDiffGroupVo> groups;
@@ -45,7 +45,7 @@ public final class RunChangesVo {
 
     @Builder
     @Getter
-    public static final class FieldDiffVo {
+    public static class FieldDiffVo {
         private String field;
         private String label;
         private List<FieldDiffRowVo> rows;
@@ -53,20 +53,20 @@ public final class RunChangesVo {
 
     @Builder
     @Getter
-    public static final class FieldDiffRowVo {
+    public static class FieldDiffRowVo {
         private DiffRowType type;
         private String value;
     }
 
     @Builder
     @Getter
-    public static final class OutlineDiffGroupVo {
+    public static class OutlineDiffGroupVo {
         private List<OutlineDiffRowVo> rows;
     }
 
     @Builder
     @Getter
-    public static final class OutlineDiffRowVo {
+    public static class OutlineDiffRowVo {
         private DiffRowType type;
         private OutlineNodeType node;
         private int depth;
@@ -76,7 +76,7 @@ public final class RunChangesVo {
 
     @Builder
     @Getter
-    public static final class TextDiffHunkVo {
+    public static class TextDiffHunkVo {
         private int oldStart;
         private int oldCount;
         private int newStart;
@@ -86,7 +86,7 @@ public final class RunChangesVo {
 
     @Builder
     @Getter
-    public static final class TextDiffRowVo {
+    public static class TextDiffRowVo {
         private DiffRowType type;
         private String text;
         private Integer oldLine;

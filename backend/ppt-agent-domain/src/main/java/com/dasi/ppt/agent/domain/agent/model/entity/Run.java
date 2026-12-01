@@ -15,7 +15,7 @@ import java.util.List;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public final class Run {
+public class Run {
     private String id;
     private String sessionId;
     private RunMode mode;

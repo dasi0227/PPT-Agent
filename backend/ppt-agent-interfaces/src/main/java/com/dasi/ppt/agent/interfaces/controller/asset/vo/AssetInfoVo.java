@@ -9,7 +9,7 @@ import java.util.List;
 
 @Builder
 @Getter
-public final class AssetInfoVo {
+public class AssetInfoVo {
     private String id;
     private AssetType type;
     private String name;

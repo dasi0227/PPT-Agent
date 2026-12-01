@@ -6,7 +6,7 @@ import lombok.experimental.SuperBuilder;
 
 @Getter
 @SuperBuilder
-public final class ReadResourceResponse extends ToolResponse {
+public class ReadResourceResponse extends ToolResponse {
 
     private final String content;
 }

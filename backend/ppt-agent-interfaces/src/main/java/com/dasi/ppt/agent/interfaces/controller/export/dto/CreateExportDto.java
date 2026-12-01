@@ -6,7 +6,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 
 @Getter
-public final class CreateExportDto {
+public class CreateExportDto {
     @NotBlank
     private String projectId;
     @NotNull

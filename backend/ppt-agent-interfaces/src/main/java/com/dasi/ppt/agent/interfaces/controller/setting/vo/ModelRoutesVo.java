@@ -6,7 +6,7 @@ import lombok.Getter;
 
 @Builder
 @Getter
-public final class ModelRoutesVo {
+public class ModelRoutesVo {
     private String mainDefault;
     private String mainFallback;
     private String sideDefault;

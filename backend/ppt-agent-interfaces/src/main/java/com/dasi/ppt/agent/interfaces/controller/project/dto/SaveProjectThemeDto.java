@@ -5,7 +5,7 @@ import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 
 @Getter
-public final class SaveProjectThemeDto {
+public class SaveProjectThemeDto {
     @NotBlank
     private String projectId;
     @NotBlank

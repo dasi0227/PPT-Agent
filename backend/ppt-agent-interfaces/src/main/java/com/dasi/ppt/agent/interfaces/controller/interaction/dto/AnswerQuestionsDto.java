@@ -5,14 +5,14 @@ import lombok.Getter;
 import java.util.List;
 
 @Getter
-public final class AnswerQuestionsDto {
+public class AnswerQuestionsDto {
     private String runId;
     private String toolCallId;
     private String version;
     private List<QuestionAnswerDto> answers;
 
     @Getter
-    public static final class QuestionAnswerDto {
+    public static class QuestionAnswerDto {
         private String questionId;
         private String selectedOptionId;
         private String customText;

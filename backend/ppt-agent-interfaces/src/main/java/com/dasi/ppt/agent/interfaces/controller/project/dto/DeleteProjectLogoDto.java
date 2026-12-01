@@ -5,7 +5,7 @@ import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 
 @Getter
-public final class DeleteProjectLogoDto {
+public class DeleteProjectLogoDto {
     @NotBlank
     private String projectId;
 

@@ -5,6 +5,6 @@ import lombok.Getter;
 
 @Builder
 @Getter
-public final class DeleteSessionPlanVo {
+public class DeleteSessionPlanVo {
     private String revision;
 }

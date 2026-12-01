@@ -10,12 +10,12 @@ import java.util.List;
 
 @Builder
 @Getter
-public final class SessionListVo {
+public class SessionListVo {
     private List<SessionSummaryVo> items;
 
     @Builder
     @Getter
-    public static final class SessionSummaryVo {
+    public static class SessionSummaryVo {
         private String id;
         private String title;
         private long updatedAt;

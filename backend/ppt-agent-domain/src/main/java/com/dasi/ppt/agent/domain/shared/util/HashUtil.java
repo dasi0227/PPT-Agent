@@ -9,7 +9,7 @@ import java.util.HexFormat;
 
 @SuppressWarnings("unused")
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-public final class HashUtil {
+public class HashUtil {
 
     public static String contentHash(byte[] bytes) {
         return bytes == null ? null : sha256(bytes);

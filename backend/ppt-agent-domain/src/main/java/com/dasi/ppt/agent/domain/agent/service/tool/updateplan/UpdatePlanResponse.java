@@ -4,5 +4,5 @@ import com.dasi.ppt.agent.domain.agent.service.tool.ToolResponse;
 import lombok.experimental.SuperBuilder;
 
 @SuperBuilder
-public final class UpdatePlanResponse extends ToolResponse {
+public class UpdatePlanResponse extends ToolResponse {
 }

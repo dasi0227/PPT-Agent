@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
-public final class InstructionReference {
+public class InstructionReference {
     private InstructionReferenceType type;
     private String assetId;
     private String slideId;

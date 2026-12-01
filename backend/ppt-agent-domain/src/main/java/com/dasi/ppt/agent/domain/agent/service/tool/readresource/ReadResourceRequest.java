@@ -7,7 +7,7 @@ import lombok.experimental.SuperBuilder;
 
 @Getter
 @SuperBuilder
-public final class ReadResourceRequest extends ToolRequest {
+public class ReadResourceRequest extends ToolRequest {
 
     private final DeckFileType type;
     private final String slideId;

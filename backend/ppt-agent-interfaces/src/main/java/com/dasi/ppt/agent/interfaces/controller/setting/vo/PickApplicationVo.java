@@ -7,7 +7,7 @@ import java.nio.file.Path;
 
 @Builder
 @Getter
-public final class PickApplicationVo {
+public class PickApplicationVo {
     private String path;
 
     public static PickApplicationVo toVo(Path path) {

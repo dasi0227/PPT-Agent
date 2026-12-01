@@ -5,6 +5,6 @@ import lombok.Getter;
 
 @Builder
 @Getter
-public final class AppendRunVo {
+public class AppendRunVo {
     private String runId;
 }

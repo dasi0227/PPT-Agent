@@ -16,7 +16,7 @@ import java.util.Set;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public final class Outline {
+public class Outline {
     @JsonProperty("slides")
     private List<Page> pages;
     private List<Chapter> chapters;
@@ -25,7 +25,7 @@ public final class Outline {
     @Data
     @AllArgsConstructor
     @NoArgsConstructor
-    public static final class Chapter {
+    public static class Chapter {
         private String id;
         private String title;
         @JsonProperty("slides")
@@ -37,7 +37,7 @@ public final class Outline {
     @Data
     @AllArgsConstructor
     @NoArgsConstructor
-    public static final class Section {
+    public static class Section {
         private String id;
         private String title;
         @JsonProperty("slides")
@@ -48,7 +48,7 @@ public final class Outline {
     @Data
     @AllArgsConstructor
     @NoArgsConstructor
-    public static final class Page {
+    public static class Page {
         private String id;
         private String title;
     }
@@ -68,7 +68,7 @@ public final class Outline {
 
     @Getter
     @Builder(access = AccessLevel.PRIVATE)
-    public static final class PagePosition {
+    public static class PagePosition {
         private int pageNumber;
         private int totalPages;
         private String chapterTitle;

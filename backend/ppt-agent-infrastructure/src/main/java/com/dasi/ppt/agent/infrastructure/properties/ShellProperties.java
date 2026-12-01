@@ -9,7 +9,7 @@ import java.time.Duration;
 @ConfigurationProperties("ppt.shell")
 @Getter
 @AllArgsConstructor
-public final class ShellProperties {
+public class ShellProperties {
     private final Duration timeout;
     private final int maxOutputBytes;
 }

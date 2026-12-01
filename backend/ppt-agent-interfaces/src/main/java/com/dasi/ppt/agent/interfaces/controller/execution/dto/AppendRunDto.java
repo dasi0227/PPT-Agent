@@ -39,7 +39,7 @@ public class AppendRunDto {
     }
 
     @Getter
-    public static final class RunScopeDto {
+    public static class RunScopeDto {
         private String currentSlideId;
         private List<String> slideIds;
         private List<String> chapterIds;
@@ -47,7 +47,7 @@ public class AppendRunDto {
     }
 
     @Getter
-    public static final class InstructionReferenceDto {
+    public static class InstructionReferenceDto {
         private InstructionReferenceType type;
         private String assetId;
         private String slideId;
@@ -62,7 +62,7 @@ public class AppendRunDto {
     }
 
     @Getter
-    public static final class DomRegionDto {
+    public static class DomRegionDto {
         private String type;
         private CanvasRectDto rect;
         private List<DomTargetDto> targets;
@@ -70,7 +70,7 @@ public class AppendRunDto {
     }
 
     @Getter
-    public static final class DomTargetDto {
+    public static class DomTargetDto {
         private String targetId;
         private String tag;
         private DomFingerprintDto fingerprint;
@@ -78,7 +78,7 @@ public class AppendRunDto {
     }
 
     @Getter
-    public static final class DomDecorationDto {
+    public static class DomDecorationDto {
         private DecorationType type;
         private DecorationPosition placement;
         private String text;
@@ -86,7 +86,7 @@ public class AppendRunDto {
     }
 
     @Getter
-    public static final class DomFingerprintDto {
+    public static class DomFingerprintDto {
         private String tag;
         private int siblingIndex;
         private String stableId;
@@ -95,7 +95,7 @@ public class AppendRunDto {
     }
 
     @Getter
-    public static final class DomAncestorDto {
+    public static class DomAncestorDto {
         private String tag;
         private String stableId;
         private String classSummary;
@@ -103,7 +103,7 @@ public class AppendRunDto {
     }
 
     @Getter
-    public static final class CanvasRectDto {
+    public static class CanvasRectDto {
         private double x;
         private double y;
         private double width;

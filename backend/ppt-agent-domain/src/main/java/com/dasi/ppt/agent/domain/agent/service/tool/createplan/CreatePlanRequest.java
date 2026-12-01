@@ -8,7 +8,7 @@ import java.util.List;
 
 @Getter
 @SuperBuilder
-public final class CreatePlanRequest extends ToolRequest {
+public class CreatePlanRequest extends ToolRequest {
 
     private final String content;
     private final List<String> steps;

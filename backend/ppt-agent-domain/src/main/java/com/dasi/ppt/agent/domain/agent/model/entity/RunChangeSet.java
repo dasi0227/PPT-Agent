@@ -13,6 +13,6 @@ import java.util.Map;
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
-public final class RunChangeSet {
+public class RunChangeSet {
     private Map<ChangeTarget, DeckChange> changes;
 }

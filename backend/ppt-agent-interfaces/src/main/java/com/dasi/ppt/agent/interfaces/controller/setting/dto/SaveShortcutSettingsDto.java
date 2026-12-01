@@ -7,7 +7,7 @@ import jakarta.validation.constraints.Pattern;
 import lombok.Getter;
 
 @Getter
-public final class SaveShortcutSettingsDto {
+public class SaveShortcutSettingsDto {
     private static final String TRIGGER = "[/~!@#$%^&*>\\\\+]";
 
     @NotNull(message = "command_trigger 不能为空")

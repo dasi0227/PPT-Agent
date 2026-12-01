@@ -6,7 +6,7 @@ import lombok.experimental.SuperBuilder;
 
 @Getter
 @SuperBuilder
-public final class EditMetaRequest extends ToolRequest {
+public class EditMetaRequest extends ToolRequest {
 
     private final String title;
     private final String audience;

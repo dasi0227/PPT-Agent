@@ -22,7 +22,7 @@ public interface ILlmGateway {
     @Getter
     @AllArgsConstructor
     @NoArgsConstructor
-    final class LlmRequest {
+    class LlmRequest {
         private List<Message> messages;
         private List<ToolDefinition> tools;
     }
@@ -31,7 +31,7 @@ public interface ILlmGateway {
     @Getter
     @AllArgsConstructor
     @NoArgsConstructor
-    final class LlmResponse {
+    class LlmResponse {
         private String modelConfigId;
         private String text;
         private String reasoning;
@@ -43,7 +43,7 @@ public interface ILlmGateway {
         @Getter
         @AllArgsConstructor
         @NoArgsConstructor
-        public static final class Usage {
+        public static class Usage {
             private Long inputTokens;
             private Long outputTokens;
             private Long totalTokens;

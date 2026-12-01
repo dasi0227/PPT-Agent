@@ -10,7 +10,7 @@ import java.util.List;
 
 @Getter
 @SuperBuilder
-public final class RenderSlideResponse extends ToolResponse {
+public class RenderSlideResponse extends ToolResponse {
 
     private final byte[] screenshot;
     private final List<String> diagnostics;
@@ -18,7 +18,7 @@ public final class RenderSlideResponse extends ToolResponse {
 
     @Getter
     @Builder
-    public static final class Preview {
+    public static class Preview {
 
         private final String feedback;
         private final PreviewAssessment.Scores scores;

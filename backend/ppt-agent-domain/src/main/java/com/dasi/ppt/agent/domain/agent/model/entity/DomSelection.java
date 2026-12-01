@@ -13,7 +13,7 @@ import java.util.List;
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
-public final class DomSelection {
+public class DomSelection {
     private String selectionId;
     private int markerNo;
     private String slideId;
@@ -26,7 +26,7 @@ public final class DomSelection {
     @Getter
     @AllArgsConstructor
     @NoArgsConstructor
-    public static final class Region {
+    public static class Region {
         private String type;
         private Rect rect;
         private List<Target> targets;
@@ -37,7 +37,7 @@ public final class DomSelection {
     @Getter
     @AllArgsConstructor
     @NoArgsConstructor
-    public static final class Rect {
+    public static class Rect {
         private double x;
         private double y;
         private double width;
@@ -48,7 +48,7 @@ public final class DomSelection {
     @Getter
     @AllArgsConstructor
     @NoArgsConstructor
-    public static final class Target {
+    public static class Target {
         private String targetId;
         private String tag;
         private Fingerprint fingerprint;
@@ -59,7 +59,7 @@ public final class DomSelection {
     @Getter
     @AllArgsConstructor
     @NoArgsConstructor
-    public static final class Fingerprint {
+    public static class Fingerprint {
         private String tag;
         private int siblingIndex;
         private String stableId;
@@ -71,7 +71,7 @@ public final class DomSelection {
     @Getter
     @AllArgsConstructor
     @NoArgsConstructor
-    public static final class Ancestor {
+    public static class Ancestor {
         private String tag;
         private String stableId;
         private String classSummary;
@@ -82,7 +82,7 @@ public final class DomSelection {
     @Getter
     @AllArgsConstructor
     @NoArgsConstructor
-    public static final class Decoration {
+    public static class Decoration {
         private DecorationType type;
         private DecorationPosition placement;
         private String text;

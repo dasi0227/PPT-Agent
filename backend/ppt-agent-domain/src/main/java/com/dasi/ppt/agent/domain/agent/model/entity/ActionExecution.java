@@ -12,7 +12,7 @@ import tools.jackson.databind.JsonNode;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public final class ActionExecution {
+public class ActionExecution {
     private String id;
     private String operationId;
     private String sessionId;

@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public final class Tag {
+public class Tag {
     private String id;
     private AssetType type;
     private String name;

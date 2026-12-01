@@ -6,7 +6,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 
 @Getter
-public final class AnswerPermissionDto {
+public class AnswerPermissionDto {
     @NotBlank
     private String runId;
     @NotBlank

@@ -13,7 +13,7 @@ import java.util.List;
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
-public final class Spec {
+public class Spec {
     private SlidePurpose purpose;
     private String core;
     private List<Element> elements;
@@ -23,7 +23,7 @@ public final class Spec {
     @Getter
     @AllArgsConstructor
     @NoArgsConstructor
-    public static final class Element {
+    public static class Element {
         private SlideElementType type;
         private String intent;
     }

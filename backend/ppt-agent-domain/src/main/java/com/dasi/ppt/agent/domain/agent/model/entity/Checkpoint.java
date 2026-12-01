@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public final class Checkpoint {
+public class Checkpoint {
     private String sessionId;
     private String runId;
     private CheckpointSnapshot snapshot;

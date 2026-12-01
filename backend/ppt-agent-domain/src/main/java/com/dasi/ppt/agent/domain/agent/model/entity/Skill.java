@@ -5,7 +5,7 @@ import lombok.Getter;
 
 @Getter
 @Builder
-public final class Skill {
+public class Skill {
     private final String id;
     private final String name;
 }

@@ -12,7 +12,7 @@ import java.util.List;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public final class Asset {
+public class Asset {
     private String id;
     private AssetType type;
     private String name;

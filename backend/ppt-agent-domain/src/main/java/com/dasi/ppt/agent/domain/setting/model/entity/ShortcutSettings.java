@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public final class ShortcutSettings {
+public class ShortcutSettings {
     private String commandTrigger;
     private String referenceTrigger;
     private String componentTrigger;

@@ -6,7 +6,7 @@ import lombok.experimental.SuperBuilder;
 
 @Getter
 @SuperBuilder
-public final class RunCommandRequest extends ToolRequest {
+public class RunCommandRequest extends ToolRequest {
 
     private final String command;
 }

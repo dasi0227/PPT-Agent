@@ -5,7 +5,7 @@ import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 
 @Getter
-public final class CreateSessionDto {
+public class CreateSessionDto {
     @NotBlank
     private String projectId;
     private String title;

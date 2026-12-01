@@ -7,7 +7,7 @@ import lombok.Getter;
 
 @Builder
 @Getter
-public final class ProjectAppearanceVo {
+public class ProjectAppearanceVo {
     private String themeId;
     private DecorationPositionsVo positions;
     private boolean logo;
@@ -27,7 +27,7 @@ public final class ProjectAppearanceVo {
 
     @Builder
     @Getter
-    public static final class DecorationPositionsVo {
+    public static class DecorationPositionsVo {
         private DecorationPosition slidePagination;
         private DecorationPosition deckTitle;
         private DecorationPosition chapterTitle;

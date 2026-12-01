@@ -11,7 +11,7 @@ import java.util.List;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public final class ModelSettings {
+public class ModelSettings {
     private List<ModelConfigSettings> models;
     private ModelRouteSettings routes;
 }

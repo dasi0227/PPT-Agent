@@ -11,7 +11,7 @@ import tools.jackson.databind.JsonNode;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public final class PendingInteraction {
+public class PendingInteraction {
     private String runId;
     private String toolCallId;
     private InteractionType type;

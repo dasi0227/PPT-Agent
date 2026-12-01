@@ -8,7 +8,7 @@ import java.util.List;
 
 @Builder
 @Getter
-public final class FileOpenSettingsVo {
+public class FileOpenSettingsVo {
     private String defaultOpen;
     private String jsonOpen;
     private String htmlOpen;

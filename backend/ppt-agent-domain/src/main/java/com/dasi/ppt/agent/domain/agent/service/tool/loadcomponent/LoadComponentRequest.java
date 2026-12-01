@@ -6,7 +6,7 @@ import lombok.experimental.SuperBuilder;
 
 @Getter
 @SuperBuilder
-public final class LoadComponentRequest extends ToolRequest {
+public class LoadComponentRequest extends ToolRequest {
 
     private final String componentId;
 }

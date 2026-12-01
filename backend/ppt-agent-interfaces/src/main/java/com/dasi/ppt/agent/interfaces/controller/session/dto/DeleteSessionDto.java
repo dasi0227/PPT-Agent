@@ -3,6 +3,6 @@ package com.dasi.ppt.agent.interfaces.controller.session.dto;
 import lombok.Getter;
 
 @Getter
-public final class DeleteSessionDto {
+public class DeleteSessionDto {
     private String sessionId;
 }

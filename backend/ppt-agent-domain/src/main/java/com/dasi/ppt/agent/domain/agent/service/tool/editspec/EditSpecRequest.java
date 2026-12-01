@@ -10,7 +10,7 @@ import java.util.List;
 
 @Getter
 @SuperBuilder
-public final class EditSpecRequest extends ToolRequest {
+public class EditSpecRequest extends ToolRequest {
 
     private final String slideId;
     private final String core;

@@ -8,7 +8,7 @@ import java.util.List;
 
 @Getter
 @SuperBuilder
-public final class AskUserResponse extends ToolResponse {
+public class AskUserResponse extends ToolResponse {
 
     private final List<String> answers;
 }

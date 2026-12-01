@@ -7,7 +7,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 
 @Getter
-public final class SaveProjectPositionsDto {
+public class SaveProjectPositionsDto {
     @NotBlank
     private String projectId;
     @NotNull

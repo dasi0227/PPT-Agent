@@ -5,6 +5,6 @@ import lombok.Getter;
 
 @Builder
 @Getter
-public final class ContentHashVo {
+public class ContentHashVo {
     private String hash;
 }

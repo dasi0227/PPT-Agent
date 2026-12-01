@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public final class Slide {
+public class Slide {
     private String slideId;
     private Spec spec;
     private String html;

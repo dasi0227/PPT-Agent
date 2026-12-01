@@ -30,7 +30,7 @@ public class SuggestPromptAssembler implements PromptAssembler<SuggestPromptAsse
     @Getter
     @AllArgsConstructor
     @NoArgsConstructor
-    public static final class Input {
+    public static class Input {
         private Deck projectContext;
         private Plan currentPlan;
         private List<Message> history;

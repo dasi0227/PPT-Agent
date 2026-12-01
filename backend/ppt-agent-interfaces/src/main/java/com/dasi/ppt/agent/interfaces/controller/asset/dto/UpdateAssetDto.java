@@ -9,7 +9,7 @@ import lombok.Getter;
 import java.util.List;
 
 @Getter
-public final class UpdateAssetDto {
+public class UpdateAssetDto {
     @NotBlank(message = "更新资产需指定 asset_id")
     private String assetId;
     @NotBlankIfPresent(message = "资产名称不能为空白")

@@ -8,7 +8,7 @@ import java.util.List;
 
 @Builder
 @Getter
-public final class ModelSettingsVo {
+public class ModelSettingsVo {
     private List<ModelConfigVo> models;
     private ModelRoutesVo routes;
 

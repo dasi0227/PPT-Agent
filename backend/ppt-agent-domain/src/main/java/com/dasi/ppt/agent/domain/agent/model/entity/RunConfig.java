@@ -11,7 +11,7 @@ import java.util.Map;
 @Builder
 @Getter
 @NoArgsConstructor
-public final class RunConfig {
+public class RunConfig {
     private ModelConfigSettings main;
     private ModelConfigSettings mainFallback;
     private ModelConfigSettings sideDefault;

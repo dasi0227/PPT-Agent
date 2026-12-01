@@ -8,7 +8,7 @@ import lombok.Getter;
 import static com.dasi.ppt.agent.domain.shared.service.PathService.PROJECT_FILE_NAME_REGEX;
 
 @Getter
-public final class OpenProjectFileDto {
+public class OpenProjectFileDto {
     @NotBlank(message = "需指定项目 ID")
     private String projectId;
     @NotNull(message = "需指定文稿文件名")

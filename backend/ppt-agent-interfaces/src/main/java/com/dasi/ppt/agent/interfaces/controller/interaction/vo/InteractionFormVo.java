@@ -13,14 +13,14 @@ import java.util.List;
 
 @Builder
 @Getter
-public final class InteractionFormVo {
+public class InteractionFormVo {
     private InteractionType type;
     private String version;
     @JsonUnwrapped
     private InteractionRequestVo request;
 
     @Getter
-    public static final class QuestionVo {
+    public static class QuestionVo {
         private String id;
         private String question;
         private String reason;
@@ -28,25 +28,25 @@ public final class InteractionFormVo {
     }
 
     @Getter
-    public static final class QuestionOptionVo {
+    public static class QuestionOptionVo {
         private String id;
         private String label;
         private String description;
     }
 
     @Getter
-    public static final class PlanFormVo {
+    public static class PlanFormVo {
         private String content;
         private List<String> steps;
     }
 
     @Getter
-    public static final class PermissionFormVo {
+    public static class PermissionFormVo {
         private String command;
     }
 
     @Getter
-    public static final class ScopeFormVo {
+    public static class ScopeFormVo {
         private String reason;
         private List<String> current;
         private List<String> proposed;
@@ -54,7 +54,7 @@ public final class InteractionFormVo {
 
     @Getter
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    public static final class InteractionRequestVo {
+    public static class InteractionRequestVo {
         private List<QuestionVo> questions;
         private PlanFormVo plan;
         private PermissionFormVo permission;
@@ -66,7 +66,7 @@ public final class InteractionFormVo {
 
     @Builder
     @Getter
-    public static final class InteractionAnswerVo {
+    public static class InteractionAnswerVo {
         private List<QuestionAnswerVo> answers;
         private Decision decision;
         private String feedback;
@@ -74,7 +74,7 @@ public final class InteractionFormVo {
 
     @Builder
     @Getter
-    public static final class QuestionAnswerVo {
+    public static class QuestionAnswerVo {
         private String questionId;
         private String selectedOptionId;
         private String customText;

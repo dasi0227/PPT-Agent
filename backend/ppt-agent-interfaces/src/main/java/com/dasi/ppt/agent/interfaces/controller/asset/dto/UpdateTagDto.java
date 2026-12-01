@@ -4,7 +4,7 @@ import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 
 @Getter
-public final class UpdateTagDto {
+public class UpdateTagDto {
     @NotBlank(message = "缺少 tag_id")
     private String tagId;
     @NotBlank(message = "标签名称不能为空")

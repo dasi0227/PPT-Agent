@@ -7,7 +7,7 @@ import lombok.experimental.SuperBuilder;
 
 @Getter
 @SuperBuilder
-public final class EditConstraintResponse extends ToolResponse {
+public class EditConstraintResponse extends ToolResponse {
 
     private final Constraint content;
 }

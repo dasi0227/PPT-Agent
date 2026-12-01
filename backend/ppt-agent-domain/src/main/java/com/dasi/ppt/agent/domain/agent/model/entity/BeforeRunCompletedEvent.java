@@ -14,7 +14,7 @@ import java.util.List;
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
-public final class BeforeRunCompletedEvent {
+public class BeforeRunCompletedEvent {
     private RunMode mode;
     private InstructionDecision intent;
     private String candidateReply;

@@ -6,7 +6,7 @@ import lombok.experimental.SuperBuilder;
 
 @Getter
 @SuperBuilder
-public final class EditOutlineResponse extends ToolResponse {
+public class EditOutlineResponse extends ToolResponse {
 
     private final String content;
 }

@@ -256,7 +256,7 @@ public class LlmGateway implements ILlmGateway, DisposableBean {
     }
 
     @RequiredArgsConstructor
-    private static final class HttpAttempt implements Interceptor {
+    private static class HttpAttempt implements Interceptor {
         private final AtomicReference<Call> activeCall;
         private final BooleanSupplier cancelled;
         private final List<LlmResponse.Usage> usages;

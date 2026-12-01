@@ -11,6 +11,6 @@ import java.util.List;
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
-public final class RunScope {
+public class RunScope {
     private List<String> slideIds;
 }

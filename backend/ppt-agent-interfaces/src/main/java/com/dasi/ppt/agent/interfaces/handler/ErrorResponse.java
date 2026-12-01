@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
-public final class ErrorResponse {
+public class ErrorResponse {
     private Error error;
 
     public static ErrorResponse of(ErrorCode code) {
@@ -30,7 +30,7 @@ public final class ErrorResponse {
     @Getter
     @AllArgsConstructor
     @NoArgsConstructor
-    public static final class Error {
+    public static class Error {
         private String code;
         private String message;
     }

@@ -6,7 +6,7 @@ import lombok.experimental.SuperBuilder;
 
 @Getter
 @SuperBuilder
-public final class LoadSkillRequest extends ToolRequest {
+public class LoadSkillRequest extends ToolRequest {
 
     private final String skillId;
 }

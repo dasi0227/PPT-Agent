@@ -9,7 +9,7 @@ import jakarta.validation.constraints.Size;
 import lombok.Getter;
 
 @Getter
-public final class CreateModelDto {
+public class CreateModelDto {
     @NotBlank(message = "模型配置名不能为空白")
     @Size(max = 80, message = "模型配置名最多 80 个字符")
     private String name;

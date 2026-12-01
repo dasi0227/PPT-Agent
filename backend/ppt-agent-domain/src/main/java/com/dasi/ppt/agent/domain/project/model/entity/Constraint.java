@@ -11,7 +11,7 @@ import java.util.List;
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
-public final class Constraint {
+public class Constraint {
     private Rules content;
     private Rules visual;
 
@@ -19,7 +19,7 @@ public final class Constraint {
     @Getter
     @AllArgsConstructor
     @NoArgsConstructor
-    public static final class Rules {
+    public static class Rules {
         private List<String> requirements;
         private List<String> prohibitions;
     }

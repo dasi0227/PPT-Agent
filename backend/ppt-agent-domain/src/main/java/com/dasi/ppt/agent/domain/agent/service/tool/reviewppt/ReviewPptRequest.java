@@ -6,7 +6,7 @@ import lombok.experimental.SuperBuilder;
 
 @Getter
 @SuperBuilder
-public final class ReviewPptRequest extends ToolRequest {
+public class ReviewPptRequest extends ToolRequest {
 
     private final String demand;
 }

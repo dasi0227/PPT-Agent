@@ -11,7 +11,7 @@ import lombok.Getter;
 import java.util.List;
 
 @Getter
-public final class CreateAssetDto {
+public class CreateAssetDto {
     @NotNull(message = "创建资产需指定 type")
     private AssetType type;
     @NotBlank(message = "资产名称不能为空白")

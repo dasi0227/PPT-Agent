@@ -5,6 +5,6 @@ import lombok.Getter;
 
 @Builder
 @Getter
-public final class AppendActionVo {
+public class AppendActionVo {
     private String id;
 }

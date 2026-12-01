@@ -7,7 +7,7 @@ import lombok.experimental.SuperBuilder;
 
 @Getter
 @SuperBuilder
-public final class EditSpecResponse extends ToolResponse {
+public class EditSpecResponse extends ToolResponse {
 
     private final Spec content;
 }

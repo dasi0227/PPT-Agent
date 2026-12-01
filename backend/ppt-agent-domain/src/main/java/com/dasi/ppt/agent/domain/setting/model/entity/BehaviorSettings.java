@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public final class BehaviorSettings {
+public class BehaviorSettings {
     private Boolean autoRenameEnabled;
     private Boolean autoSuggestEnabled;
     private Boolean showToolFailures;

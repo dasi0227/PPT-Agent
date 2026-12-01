@@ -9,7 +9,7 @@ import jakarta.validation.constraints.Size;
 import lombok.Getter;
 
 @Getter
-public final class UpdateModelDto {
+public class UpdateModelDto {
     @NotBlank(message = "更新模型需指定 id")
     private String id;
     @NotBlankIfPresent(message = "模型配置名不能为空白")

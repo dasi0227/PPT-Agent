@@ -4,7 +4,7 @@ import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 
 @Getter
-public final class DeleteAssetDto {
+public class DeleteAssetDto {
     @NotBlank(message = "缺少 asset_id")
     private String assetId;
 }

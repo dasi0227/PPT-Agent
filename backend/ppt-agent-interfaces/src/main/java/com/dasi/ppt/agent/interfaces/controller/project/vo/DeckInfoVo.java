@@ -13,7 +13,7 @@ import java.util.Map;
 
 @Builder
 @Getter
-public final class DeckInfoVo {
+public class DeckInfoVo {
     private Meta meta;
     private Constraint constraint;
     private Outline outline;
@@ -50,14 +50,14 @@ public final class DeckInfoVo {
 
     @Builder
     @Getter
-    public static final class SlideContentVo {
+    public static class SlideContentVo {
         private Spec spec;
         private String html;
     }
 
     @Builder
     @Getter
-    public static final class DeckHashesVo {
+    public static class DeckHashesVo {
         private String meta;
         private String constraint;
         private String outline;
@@ -66,7 +66,7 @@ public final class DeckInfoVo {
 
     @Builder
     @Getter
-    public static final class SlideHashesVo {
+    public static class SlideHashesVo {
         private String spec;
         private String html;
     }

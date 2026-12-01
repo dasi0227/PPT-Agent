@@ -5,7 +5,7 @@ import lombok.Getter;
 
 @Builder
 @Getter
-public final class CheckpointPreviewVo {
+public class CheckpointPreviewVo {
     private String revision;
     private String inputPreview;
     private long timestamp;

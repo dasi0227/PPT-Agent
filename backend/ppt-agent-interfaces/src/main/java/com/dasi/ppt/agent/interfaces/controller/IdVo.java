@@ -9,6 +9,6 @@ import lombok.NoArgsConstructor;
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
-public final class IdVo {
+public class IdVo {
     private String id;
 }

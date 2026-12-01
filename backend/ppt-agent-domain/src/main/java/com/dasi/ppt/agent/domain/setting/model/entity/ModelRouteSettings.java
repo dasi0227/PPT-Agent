@@ -11,7 +11,7 @@ import java.util.Arrays;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public final class ModelRouteSettings {
+public class ModelRouteSettings {
     private String mainDefault;
     private String mainFallback;
     private String sideDefault;

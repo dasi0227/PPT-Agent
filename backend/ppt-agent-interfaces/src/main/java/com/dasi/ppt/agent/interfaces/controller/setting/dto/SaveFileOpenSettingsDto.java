@@ -8,7 +8,7 @@ import lombok.Getter;
 import java.util.List;
 
 @Getter
-public final class SaveFileOpenSettingsDto {
+public class SaveFileOpenSettingsDto {
     @NotBlank(message = "default_open 不能为空白")
     private String defaultOpen;
     @NotBlank(message = "json_open 不能为空白")

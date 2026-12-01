@@ -11,7 +11,7 @@ import java.util.List;
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
-public final class ContextEstimate {
+public class ContextEstimate {
     private long current;
     private Details details;
 
@@ -19,7 +19,7 @@ public final class ContextEstimate {
     @Getter
     @AllArgsConstructor
     @NoArgsConstructor
-    public static final class Details {
+    public static class Details {
         private List<Item> systemPrompt;
         private List<Item> runtime;
         private List<Item> chatHistory;
@@ -31,7 +31,7 @@ public final class ContextEstimate {
     @Getter
     @AllArgsConstructor
     @NoArgsConstructor
-    public static final class Item {
+    public static class Item {
         private String name;
         private long tokens;
     }

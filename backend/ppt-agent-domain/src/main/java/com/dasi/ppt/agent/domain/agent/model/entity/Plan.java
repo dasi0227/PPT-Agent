@@ -11,7 +11,7 @@ import java.util.List;
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
-public final class Plan {
+public class Plan {
     private String runId;
     private List<PlanStep> steps;
 }

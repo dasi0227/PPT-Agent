@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
-public final class RunCompletedEvent {
+public class RunCompletedEvent {
     private String projectId;
     private String sessionId;
     private String runId;

@@ -6,7 +6,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 
 @Getter
-public final class SaveRouteDto {
+public class SaveRouteDto {
     @NotNull(message = "需指定 route")
     private ModelRoute route;
     @NotBlankIfPresent(message = "模型配置 ID 不能为空白")

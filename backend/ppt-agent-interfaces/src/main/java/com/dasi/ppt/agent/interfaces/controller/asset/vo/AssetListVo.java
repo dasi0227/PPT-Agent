@@ -7,6 +7,6 @@ import java.util.List;
 
 @Getter
 @Builder
-public final class AssetListVo {
+public class AssetListVo {
     private List<AssetInfoVo> items;
 }

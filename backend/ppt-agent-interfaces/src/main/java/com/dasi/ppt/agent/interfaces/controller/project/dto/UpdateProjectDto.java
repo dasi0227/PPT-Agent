@@ -5,7 +5,7 @@ import jakarta.validation.constraints.Size;
 import lombok.Getter;
 
 @Getter
-public final class UpdateProjectDto {
+public class UpdateProjectDto {
     @NotBlank
     private String projectId;
     @NotBlank

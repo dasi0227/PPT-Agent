@@ -5,7 +5,7 @@ import lombok.Getter;
 import tools.jackson.databind.JsonNode;
 
 @Getter
-public final class AnswerResourceDto {
+public class AnswerResourceDto {
     private String runId;
     private String toolCallId;
     private String version;

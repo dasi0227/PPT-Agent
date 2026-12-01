@@ -7,7 +7,7 @@ import jakarta.validation.constraints.Pattern;
 import lombok.Getter;
 
 @Getter
-public final class SaveSlideSpecDto {
+public class SaveSlideSpecDto {
     @NotBlank
     private String projectId;
     @NotNull

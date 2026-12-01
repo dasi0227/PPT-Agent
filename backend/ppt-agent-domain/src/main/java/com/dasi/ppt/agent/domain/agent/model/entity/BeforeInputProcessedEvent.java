@@ -11,7 +11,7 @@ import java.util.List;
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
-public final class BeforeInputProcessedEvent {
+public class BeforeInputProcessedEvent {
     private String projectId;
     private String sessionId;
     private String runId;
