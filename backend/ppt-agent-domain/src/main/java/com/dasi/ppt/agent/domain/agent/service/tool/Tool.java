@@ -6,16 +6,16 @@ import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolDecision;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolError;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
 import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.experimental.SuperBuilder;
 
 public interface Tool<R extends ToolRequest> {
 
     ToolResponse execute(R toolRequest);
 
     @Data
-    @Builder
+    @SuperBuilder
     @AllArgsConstructor
     @NoArgsConstructor
     class ToolRequest {
@@ -23,7 +23,7 @@ public interface Tool<R extends ToolRequest> {
     }
 
     @Data
-    @Builder
+    @SuperBuilder
     @AllArgsConstructor
     @NoArgsConstructor
     class ToolResponse {

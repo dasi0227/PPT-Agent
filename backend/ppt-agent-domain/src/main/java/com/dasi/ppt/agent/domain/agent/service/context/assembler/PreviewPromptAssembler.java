@@ -2,7 +2,7 @@ package com.dasi.ppt.agent.domain.agent.service.context.assembler;
 
 import com.dasi.ppt.agent.domain.shared.gateway.IJevGateway;
 import com.dasi.ppt.agent.domain.agent.service.context.PromptAssembler;
-import com.dasi.ppt.agent.domain.agent.service.tool.builtin.RenderSlideTool;
+import com.dasi.ppt.agent.domain.agent.service.tool.impl.RenderSlideTool;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.ResourceLoader;
 import org.springframework.stereotype.Component;

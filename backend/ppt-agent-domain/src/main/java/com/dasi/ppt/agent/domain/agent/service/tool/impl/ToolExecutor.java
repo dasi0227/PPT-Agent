@@ -10,7 +10,6 @@ import com.dasi.ppt.agent.domain.agent.service.tool.ToolExecute;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolError;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolType;
-import com.dasi.ppt.agent.domain.agent.service.tool.impl.readimage.ReadImageResponse;
 import com.dasi.ppt.agent.domain.shared.exception.BusinessException;
 import com.dasi.ppt.agent.domain.shared.sse.EventPublisher;
 import com.dasi.ppt.agent.domain.shared.sse.SessionChangeArea;
@@ -184,7 +183,7 @@ public class ToolExecutor implements ToolExecute {
 
         // 8. 根据工具类型返回对应的结果
         boolean success = toolResponse.getToolStatus() == ToolStatus.COMPLETED;
-        if (toolResponse instanceof ReadImageResponse readImageResponse && readImageResponse.getImage() != null) {
+        if (toolResponse instanceof ReadImageTool.Response readImageResponse && readImageResponse.getImage() != null) {
             return buildImageToolResult(readImageResponse.getImage(), success);
         } else {
             return buildTextToolResult(toolResponse, success);
