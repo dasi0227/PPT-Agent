@@ -1,6 +1,5 @@
 package com.dasi.ppt.agent.domain.shared.util;
 
-import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 import javax.imageio.ImageIO;
@@ -17,7 +16,7 @@ import java.io.UncheckedIOException;
 import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.invalid;
 
 @SuppressWarnings("unused")
-@NoArgsConstructor(access = AccessLevel.PRIVATE)
+@NoArgsConstructor
 public class ImageUtil {
 
     public static byte[] compressPng(byte[] png) {

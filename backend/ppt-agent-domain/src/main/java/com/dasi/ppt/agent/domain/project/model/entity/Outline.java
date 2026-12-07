@@ -1,7 +1,6 @@
 package com.dasi.ppt.agent.domain.project.model.entity;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -67,7 +66,7 @@ public class Outline {
     }
 
     @Getter
-    @Builder(access = AccessLevel.PRIVATE)
+    @Builder
     public static class PagePosition {
         private int pageNumber;
         private int totalPages;

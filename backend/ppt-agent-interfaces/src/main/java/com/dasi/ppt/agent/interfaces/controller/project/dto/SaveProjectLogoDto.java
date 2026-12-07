@@ -3,7 +3,6 @@ package com.dasi.ppt.agent.interfaces.controller.project.dto;
 import com.dasi.ppt.agent.domain.project.model.entity.Project;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -17,7 +16,7 @@ import java.util.HexFormat;
 import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.invalid;
 
 @Getter
-@NoArgsConstructor(access = AccessLevel.PRIVATE)
+@NoArgsConstructor
 @AllArgsConstructor
 public class SaveProjectLogoDto {
     private static final byte[] PNG_SIGNATURE = HexFormat.of().parseHex("89504e470d0a1a0a");

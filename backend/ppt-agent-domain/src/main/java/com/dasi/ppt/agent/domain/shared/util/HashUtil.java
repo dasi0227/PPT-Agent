@@ -1,6 +1,5 @@
 package com.dasi.ppt.agent.domain.shared.util;
 
-import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 import java.security.MessageDigest;
@@ -8,7 +7,7 @@ import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
 
 @SuppressWarnings("unused")
-@NoArgsConstructor(access = AccessLevel.PRIVATE)
+@NoArgsConstructor
 public class HashUtil {
 
     public static String contentHash(byte[] bytes) {

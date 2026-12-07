@@ -1,13 +1,12 @@
 package com.dasi.ppt.agent.domain.shared.util;
 
-import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 import java.security.SecureRandom;
 import java.util.UUID;
 
 @SuppressWarnings("unused")
-@NoArgsConstructor(access = AccessLevel.PRIVATE)
+@NoArgsConstructor
 public class IdUtil {
 
     private static final SecureRandom RANDOM = new SecureRandom();

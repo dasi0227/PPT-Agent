@@ -8,7 +8,6 @@ import com.dasi.ppt.agent.domain.shared.gateway.IFileGateway;
 import com.dasi.ppt.agent.domain.shared.service.PathService;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -64,12 +63,10 @@ public class ViewImageTool implements Tool<ViewImageTool.Request> {
 
     @Getter
     @SuperBuilder
-    @NoArgsConstructor(access = AccessLevel.PRIVATE)
+    @NoArgsConstructor
     public static class Request extends Tool.ToolRequest {
 
-        @JsonProperty("attachment_id")
         private String attachmentId;
-        @JsonProperty("slide_id")
         private String slideId;
     }
 
@@ -84,6 +81,6 @@ public class ViewImageTool implements Tool<ViewImageTool.Request> {
         private final Reference reference;
 
         @Builder
-        public record Reference(String source, String id, @JsonProperty("slide_id") String slideId) {}
+        public record Reference(String source, String id, String slideId) {}
     }
 }

@@ -10,8 +10,6 @@ import com.dasi.ppt.agent.domain.shared.service.LockService;
 import com.dasi.ppt.agent.domain.shared.service.PathService;
 import com.dasi.ppt.agent.domain.shared.service.SchemaService;
 import com.dasi.ppt.agent.domain.shared.util.HashUtil;
-import com.fasterxml.jackson.annotation.JsonProperty;
-import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
@@ -44,7 +42,7 @@ public class ReadDeckTool implements Tool<ReadDeckTool.Request> {
                     throw notFound(ErrorCode.FILE_NOT_FOUND, "页面不在当前大纲中");
                 }
             }
-            Path deckFilePath = pathService.document(projectId, request.getDeckFileType(), slideId);
+            Path deckFilePath = pathService.document(projectId, request.getType(), slideId);
             byte[] deckFileBytes = fileGateway.readFile(deckFilePath);
             if (deckFileBytes == null) throw notFound(ErrorCode.FILE_NOT_FOUND);
             request.getToolContext().getRunState().getReadBaselines().put(deckFilePath.getFileName().toString(), HashUtil.contentHash(deckFileBytes));
@@ -57,12 +55,10 @@ public class ReadDeckTool implements Tool<ReadDeckTool.Request> {
 
     @Getter
     @SuperBuilder
-    @NoArgsConstructor(access = AccessLevel.PRIVATE)
+    @NoArgsConstructor
     public static class Request extends Tool.ToolRequest {
 
-        @JsonProperty("type")
-        private DeckFileType deckFileType;
-        @JsonProperty("slide_id")
+        private DeckFileType type;
         private String slideId;
     }
 
