@@ -23,6 +23,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Slf4j
 @Service
@@ -37,20 +38,24 @@ public class ThumbnailService {
     private final SchemaService schemaService;
     private final TransactionTemplate transactionTemplate;
     private final LockService lockService;
+    private final Map<String, String> renderHashes = new ConcurrentHashMap<>();
 
     public byte[] readThumbnail(String projectId, String slideId) {
         // 1. 给 slide 上锁
         synchronized (lockService.slideLock(projectId, slideId)) {
+            String cacheKey = projectId + ":" + slideId;
             IRenderGateway.RenderMaterial renderMaterial;
-            Path thumbnailFile;
+            String renderHash;
+            Path thumbnailPath = pathService.slideThumbnail(projectId, slideId);
             // 2. 读取页面内容，按渲染哈希查找缓存
             synchronized (lockService.projectLock(projectId)) {
                 renderMaterial = getRenderMaterial(projectId, slideId);
                 if (renderMaterial == null) return null;
-                String renderHash = renderGateway.renderHash(renderMaterial);
-                thumbnailFile = pathService.slideThumbnail(projectId, slideId, renderHash);
-                byte[] cached = fileGateway.readFile(thumbnailFile);
-                if (cached != null) return cached;
+                renderHash = renderGateway.renderHash(renderMaterial);
+                if (renderHash.equals(renderHashes.get(cacheKey))) {
+                    byte[] cached = fileGateway.readFile(thumbnailPath);
+                    if (cached != null) return cached;
+                }
             }
             // 3. 执行渲染并压缩
             byte[] screenshot = renderGateway.render(renderMaterial).getScreenshot();
@@ -59,16 +64,9 @@ public class ThumbnailService {
             synchronized (lockService.projectLock(projectId)) {
                 // 4. 保存前确保项目还在
                 if (!projectRepository.existsProject(projectId)) return null;
-                // 5. 先保存新的
-                fileGateway.replaceFile(thumbnailFile, thumbnail);
-                // 6. 再删除旧的
-                Path thumbnailDirectory = pathService.slideThumbnailDirectory(projectId, slideId);
-                String thumbnailName = thumbnailFile.getFileName().toString();
-                for (String fileName : fileGateway.listFileNames(thumbnailDirectory)) {
-                    if (fileName.endsWith(".webp") && !fileName.equals(thumbnailName)) {
-                        fileGateway.deleteFile(thumbnailDirectory.resolve(fileName));
-                    }
-                }
+                // 5. 覆盖保存缩略图并更新内存哈希
+                fileGateway.replaceFile(thumbnailPath, thumbnail);
+                renderHashes.put(cacheKey, renderHash);
             }
             return thumbnail;
         }

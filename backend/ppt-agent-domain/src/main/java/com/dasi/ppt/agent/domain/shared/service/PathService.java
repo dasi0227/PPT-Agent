@@ -1,5 +1,6 @@
 package com.dasi.ppt.agent.domain.shared.service;
 
+import com.dasi.ppt.agent.domain.project.model.enumeration.DeckFileType;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -8,24 +9,25 @@ import java.nio.file.Path;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import static com.dasi.ppt.agent.domain.shared.constant.SystemConstant.ATTACHMENT_PATH_PREFIX;
-import static com.dasi.ppt.agent.domain.shared.constant.SystemConstant.THUMBNAIL_DIRECTORY_FORMAT;
+import static com.dasi.ppt.agent.domain.shared.constant.SystemConstant.ATTACHMENT_DIR;
+import static com.dasi.ppt.agent.domain.shared.constant.SystemConstant.ATTACHMENT_SUFFIX;
+import static com.dasi.ppt.agent.domain.shared.constant.SystemConstant.CONSTRAINT_FILE;
+import static com.dasi.ppt.agent.domain.shared.constant.SystemConstant.HTML_SUFFIX;
+import static com.dasi.ppt.agent.domain.shared.constant.SystemConstant.META_FILE;
+import static com.dasi.ppt.agent.domain.shared.constant.SystemConstant.OUTLINE_FILE;
+import static com.dasi.ppt.agent.domain.shared.constant.SystemConstant.PROJECT_FILE;
+import static com.dasi.ppt.agent.domain.shared.constant.SystemConstant.SCREENSHOT_DIR;
+import static com.dasi.ppt.agent.domain.shared.constant.SystemConstant.SCREENSHOT_SUFFIX;
+import static com.dasi.ppt.agent.domain.shared.constant.SystemConstant.SPEC_SUFFIX;
+import static com.dasi.ppt.agent.domain.shared.constant.SystemConstant.THUMBNAIL_DIR;
+import static com.dasi.ppt.agent.domain.shared.constant.SystemConstant.THUMBNAIL_SUFFIX;
 
 @Slf4j
 @Component
 public class PathService {
 
     private static final String DELETING_DIRECTORY_PREFIX = ".deleting-";
-    private static final String META = ".meta.json";
-    private static final String CONSTRAINT = ".constraint.json";
-    private static final String OUTLINE = ".outline.json";
-    private static final String SPEC_SUFFIX = ".json";
-    private static final String HTML_SUFFIX = ".html";
-    private static final String ATTACHMENT_SUFFIX = ".png";
-    private static final String THUMBNAIL_SUFFIX = ".webp";
-    // 仅页面文件匹配第一个捕获组，内容为 slideId。
-    public static final String PROJECT_FILE_NAME_REGEX = "\\.(?:meta|constraint|outline)\\.json|(sli_[A-Za-z0-9_-]+)\\.(?:json|html)";
-    private static final Pattern PROJECT_FILE_NAME = Pattern.compile(PROJECT_FILE_NAME_REGEX);
+    private static final Pattern PROJECT_FILE_NAME = Pattern.compile(PROJECT_FILE);
 
     @Value("${ppt.root}")
     private Path root;
@@ -43,15 +45,15 @@ public class PathService {
     }
 
     public Path meta(String projectId) {
-        return projectDirectory(projectId).resolve(META);
+        return projectDirectory(projectId).resolve(META_FILE);
     }
 
     public Path constraint(String projectId) {
-        return projectDirectory(projectId).resolve(CONSTRAINT);
+        return projectDirectory(projectId).resolve(CONSTRAINT_FILE);
     }
 
     public Path outline(String projectId) {
-        return projectDirectory(projectId).resolve(OUTLINE);
+        return projectDirectory(projectId).resolve(OUTLINE_FILE);
     }
 
     public Path slideSpec(String projectId, String slideId) {
@@ -62,20 +64,26 @@ public class PathService {
         return projectDirectory(projectId).resolve(slideId + HTML_SUFFIX);
     }
 
-    public Path attachmentOriginal(String projectId, String attachmentId) {
-        return projectDirectory(projectId).resolve(ATTACHMENT_PATH_PREFIX + attachmentId + ATTACHMENT_SUFFIX);
+    public Path document(String projectId, DeckFileType deckFileType, String slideId) {
+        return switch (deckFileType) {
+            case META -> meta(projectId);
+            case CONSTRAINT -> constraint(projectId);
+            case OUTLINE -> outline(projectId);
+            case SPEC -> slideSpec(projectId, slideId);
+            case HTML -> slideHtml(projectId, slideId);
+        };
     }
 
-    public Path attachmentThumbnail(String projectId, String attachmentId) {
-        return projectDirectory(projectId).resolve(ATTACHMENT_PATH_PREFIX + attachmentId + THUMBNAIL_SUFFIX);
+    public Path screenshot(String projectId, String screenshotId) {
+        return projectDirectory(projectId).resolve(SCREENSHOT_DIR).resolve(screenshotId + SCREENSHOT_SUFFIX);
     }
 
-    public Path slideThumbnailDirectory(String projectId, String slideId) {
-        return projectDirectory(projectId).resolve(THUMBNAIL_DIRECTORY_FORMAT.formatted(slideId));
+    public Path attachment(String projectId, String attachmentId) {
+        return projectDirectory(projectId).resolve(ATTACHMENT_DIR).resolve(attachmentId + ATTACHMENT_SUFFIX);
     }
 
-    public Path slideThumbnail(String projectId, String slideId, String renderHash) {
-        return slideThumbnailDirectory(projectId, slideId).resolve(renderHash + THUMBNAIL_SUFFIX);
+    public Path slideThumbnail(String projectId, String slideId) {
+        return projectDirectory(projectId).resolve(THUMBNAIL_DIR).resolve(slideId + THUMBNAIL_SUFFIX);
     }
 
     public boolean isProjectFile(Path projectDirectory, Path filePath) {

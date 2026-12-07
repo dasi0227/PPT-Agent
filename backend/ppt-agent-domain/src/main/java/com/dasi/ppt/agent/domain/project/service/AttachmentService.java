@@ -6,11 +6,8 @@ import com.dasi.ppt.agent.domain.shared.gateway.IFileGateway;
 import com.dasi.ppt.agent.domain.shared.service.PathService;
 import com.dasi.ppt.agent.domain.shared.service.LockService;
 import com.dasi.ppt.agent.domain.shared.util.IdUtil;
-import com.dasi.ppt.agent.domain.shared.util.ImageUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-
-import java.nio.file.Path;
 
 import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.conflict;
 import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.notFound;
@@ -24,16 +21,14 @@ public class AttachmentService {
     private final IProjectRepository projectRepository;
     private final LockService lockService;
 
-    public byte[] readAttachment(String projectId, String attachmentId, boolean original) {
+    public byte[] readAttachment(String projectId, String attachmentId) {
         synchronized (lockService.projectLock(projectId)) {
             if (!projectRepository.existsProject(projectId)) return null;
-            Path attachmentPath = original ? pathService.attachmentOriginal(projectId, attachmentId) : pathService.attachmentThumbnail(projectId, attachmentId);
-            return fileGateway.readFile(attachmentPath);
+            return fileGateway.readFile(pathService.attachment(projectId, attachmentId));
         }
     }
 
     public String uploadAttachment(String projectId, byte[] png) {
-        byte[] thumbnail = ImageUtil.compressPng(png);
         synchronized (lockService.projectLock(projectId)) {
             if (!projectRepository.existsProject(projectId)) {
                 throw notFound(ErrorCode.PROJECT_NOT_FOUND);
@@ -42,18 +37,7 @@ public class AttachmentService {
                 throw conflict(ErrorCode.PROJECT_BUSY);
             }
             String attachmentId = IdUtil.genAttachmentId();
-            Path original = pathService.attachmentOriginal(projectId, attachmentId);
-            fileGateway.createFile(original, png);
-            try {
-                fileGateway.createFile(pathService.attachmentThumbnail(projectId, attachmentId), thumbnail);
-            } catch (RuntimeException ex) {
-                try {
-                    fileGateway.deleteFile(original);
-                } catch (RuntimeException cleanupFailure) {
-                    ex.addSuppressed(cleanupFailure);
-                }
-                throw ex;
-            }
+            fileGateway.createFile(pathService.attachment(projectId, attachmentId), png);
             return attachmentId;
         }
     }

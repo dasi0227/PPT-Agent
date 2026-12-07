@@ -187,7 +187,7 @@ export const Timeline: React.FC<{
                             <ImagePreview
                               key={`${projectId}:${threadId}:image:${reference.ref_id}`}
                               name="图片"
-                              src={attachmentsApi.contentUrl(projectId, reference.ref_id, 'original')}
+                              src={attachmentsApi.contentUrl(projectId, reference.ref_id)}
                               className={messageReferenceClassName}
                             >
                               <FileImage className="h-3.5 w-3.5 text-accent" aria-hidden="true" />图片

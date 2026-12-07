@@ -8,10 +8,24 @@ public class SystemConstant {
     public static final boolean IS_WINDOWS = OS_NAME.startsWith("Windows");
     public static final String APPLICATION_SUFFIX = IS_WINDOWS ? ".exe" : ".app";
 
+    public static final String PROJECT_FILE = "\\.(?:meta|constraint|outline)\\.json|(sli_[A-Za-z0-9_-]+)\\.(?:json|html)";
+    public static final String META_FILE = ".meta.json";
+    public static final String CONSTRAINT_FILE = ".constraint.json";
+    public static final String OUTLINE_FILE = ".outline.json";
+
+    public static final String SPEC_SUFFIX = ".json";
+    public static final String HTML_SUFFIX = ".html";
+    public static final String ATTACHMENT_SUFFIX = ".png";
+    public static final String SCREENSHOT_SUFFIX = ".png";
+    public static final String THUMBNAIL_SUFFIX = ".webp";
+
+    public static final String DECK_SCHEMA_PATH_FORMAT = "deck/%s.json";
+    public static final String TOOL_DEFINITION_PATH_FORMAT = "tools/%s.json";
+
     private static final String RUNTIME_DIR = ".runtime/";
-    public static final String ATTACHMENT_PATH_PREFIX = RUNTIME_DIR + "attachments/";
-    public static final String SCREENSHOT_PATH_FORMAT = RUNTIME_DIR + "screenshots/%s.png";
-    public static final String THUMBNAIL_DIRECTORY_FORMAT = RUNTIME_DIR + "thumbnails/%s";
+    public static final String ATTACHMENT_DIR = RUNTIME_DIR + "attachments/";
+    public static final String SCREENSHOT_DIR = RUNTIME_DIR + "screenshots/";
+    public static final String THUMBNAIL_DIR = RUNTIME_DIR + "thumbnails/";
 
     public static final String SYSTEM_OPEN = "system";
     public static final String INHERIT_OPEN = "inherit";

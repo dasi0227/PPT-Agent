@@ -19,8 +19,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
 
-import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.invalid;
-
 @Slf4j
 @RestController
 @RequiredArgsConstructor
@@ -48,15 +46,10 @@ public class FileController {
     }
 
     @GetMapping("/projects/{projectId}/attachments/{attachmentId:[a-zA-Z0-9_-]+}")
-    public ResponseEntity<byte[]> readAttachment(@PathVariable String projectId, @PathVariable String attachmentId, @RequestParam(defaultValue = "thumbnail") String variant) {
-        boolean original = switch (variant) {
-            case "original" -> true;
-            case "thumbnail" -> false;
-            default -> throw invalid();
-        };
-        byte[] image = attachmentService.readAttachment(projectId, attachmentId, original);
+    public ResponseEntity<byte[]> readAttachment(@PathVariable String projectId, @PathVariable String attachmentId) {
+        byte[] image = attachmentService.readAttachment(projectId, attachmentId);
         if (image == null) return ResponseEntity.notFound().build();
-        return ResponseEntity.ok().contentType(original ? MediaType.IMAGE_PNG : WEBP).body(image);
+        return ResponseEntity.ok().contentType(MediaType.IMAGE_PNG).body(image);
     }
 
     @PostMapping(value = "/attachments/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)

@@ -36,7 +36,7 @@ import java.util.concurrent.CancellationException;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
 
-import static com.dasi.ppt.agent.domain.shared.constant.SystemConstant.ATTACHMENT_PATH_PREFIX;
+import static com.dasi.ppt.agent.domain.shared.constant.SystemConstant.ATTACHMENT_DIR;
 import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.invalid;
 
 @Component
@@ -45,7 +45,7 @@ public class RenderGateway implements IRenderGateway {
 
     private static final Pattern CSS_REFERENCE = Pattern.compile("(?i)(?:url\\(\\s*|@import\\s+)[\"']?([^\"')\\s]+)");
     private static final Pattern SRCSET_REFERENCE = Pattern.compile("(?:^|,\\s*)(data:\\S+|[^,\\s]+)", Pattern.CASE_INSENSITIVE);
-    private static final Pattern ATTACHMENT = Pattern.compile("(?i)(?:^|/)(?:" + Pattern.quote(ATTACHMENT_PATH_PREFIX)
+    private static final Pattern ATTACHMENT = Pattern.compile("(?i)(?:^|/)(?:" + Pattern.quote(ATTACHMENT_DIR)
             + "|api/(?:v1/)?projects/[^/]+/attachments/|attachments/[0-9a-f]{32}\\b)");
     private static final Pattern SCHEME = Pattern.compile("^[a-zA-Z][a-zA-Z0-9+.-]*:");
 

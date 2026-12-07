@@ -20,6 +20,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
+import static com.dasi.ppt.agent.domain.shared.constant.SystemConstant.DECK_SCHEMA_PATH_FORMAT;
 import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.illegal;
 import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.invalid;
 
@@ -28,21 +29,21 @@ import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.inval
 public class SchemaService {
 
     private final ObjectMapper objectMapper;
-    private final Map<DeckFileType, Schema> schemas = loadSchemas();
+    private final Map<DeckFileType, Schema> schemas = new EnumMap<>(DeckFileType.class);
 
-    private static Map<DeckFileType, Schema> loadSchemas() {
-        Map<DeckFileType, Schema> schemas = new EnumMap<>(DeckFileType.class);
+    // 静态代码块，将所有预先制定好的 file schema 一次性加载为内存对象来处理
+    {
         SchemaRegistryConfig schemaRegistryConfig = SchemaRegistryConfig.builder().errorMessageKeyword("errorMessage").build();
         SchemaRegistry schemaRegistry = SchemaRegistry.withDefaultDialect(SpecificationVersion.DRAFT_2020_12, builder -> builder.schemaRegistryConfig(schemaRegistryConfig));
-        for (DeckFileType fileType : List.of(DeckFileType.META, DeckFileType.CONSTRAINT, DeckFileType.OUTLINE, DeckFileType.SPEC)) {
-            String schemaResourcePath = "schemas/" + fileType.getValue() + ".schema.json";
-            try (InputStream input = new ClassPathResource(schemaResourcePath).getInputStream()) {
+        for (DeckFileType fileType : DeckFileType.values()) {
+            if (fileType.equals(DeckFileType.HTML)) continue;
+            ClassPathResource schemaResource = new ClassPathResource(DECK_SCHEMA_PATH_FORMAT.formatted(fileType.getValue()));
+            try (InputStream input = schemaResource.getInputStream()) {
                 schemas.put(fileType, schemaRegistry.getSchema(input));
             } catch (IOException ex) {
                 throw new UncheckedIOException(ex);
             }
         }
-        return schemas;
     }
 
     public void validate(DeckFileType fileType, byte[] content) {

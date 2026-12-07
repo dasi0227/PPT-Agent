@@ -750,7 +750,7 @@ export const CommandComposer = React.forwardRef<CommandComposerHandle, CommandCo
 								<ImagePreview
 									name={reference.attachment.name}
 									thumbnailSrc={attachmentsApi.contentUrl(activeProjectId, reference.attachment.attachmentId)}
-									src={attachmentsApi.contentUrl(activeProjectId, reference.attachment.attachmentId, 'original')}
+									src={attachmentsApi.contentUrl(activeProjectId, reference.attachment.attachmentId)}
 								/>
 							)}
 							<span className="min-w-0 flex-1">

@@ -862,17 +862,16 @@
             </tr>
             <tr>
               <th scope="row">查看附件图片</th>
-              <td><code>GET /api/projects/{project_id}/attachments/{attachment_id}?variant={variant}</code></td>
+              <td><code>GET /api/projects/{project_id}/attachments/{attachment_id}</code></td>
               <td>
                 <ul class="fields">
                   <li><code>project_id</code>：项目 ID</li>
                   <li><code>attachment_id</code>：附件 ID</li>
-                  <li><code>variant</code>：可选，thumbnail 或 original，默认 thumbnail</li>
                 </ul>
               </td>
               <td>
                 <ul class="fields">
-                  <li><code>响应体</code>：缩略图为 image/webp，原图为 image/png，两者均保留至项目删除</li>
+                  <li><code>响应体</code>：image/png，保留至项目删除</li>
                 </ul>
               </td>
             </tr>

@@ -1,8 +1,8 @@
 import { fetchClient } from './client';
 
 export const attachmentsApi = {
-  contentUrl: (projectId: string, attachmentId: string, variant: 'thumbnail' | 'original' = 'thumbnail') =>
-    `/api/projects/${encodeURIComponent(projectId)}/attachments/${encodeURIComponent(attachmentId)}?variant=${variant}`,
+  contentUrl: (projectId: string, attachmentId: string) =>
+    `/api/projects/${encodeURIComponent(projectId)}/attachments/${encodeURIComponent(attachmentId)}`,
   upload: (projectId: string, file: File) => {
     const body = new FormData();
     body.append('project_id', projectId);
