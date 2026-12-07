@@ -912,10 +912,10 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <text class="node-name" x="16" y="50">ReadDeckTool</text>
 </a>
 <text class="node-caption" x="258" y="50" text-anchor="end">read_deck</text>
-<a class="class-link" href="#class-ReadImageTool" aria-label="查看 ReadImageTool 职责">
-<text class="node-name" x="16" y="73">ReadImageTool</text>
+<a class="class-link" href="#class-ViewImageTool" aria-label="查看 ViewImageTool 职责">
+<text class="node-name" x="16" y="73">ViewImageTool</text>
 </a>
-<text class="node-caption" x="258" y="73" text-anchor="end">read_image</text>
+<text class="node-caption" x="258" y="73" text-anchor="end">view_image</text>
 <a class="class-link" href="#class-LoadSkillTool" aria-label="查看 LoadSkillTool 职责">
 <text class="node-name" x="16" y="96">LoadSkillTool</text>
 </a>
@@ -2273,13 +2273,13 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <td>资源内容、版本基准与可用观察结果</td>
 <td>实现 read_deck，按类型读取单个演示文稿文件的完整源码，并记录后续修改所依赖的内容基准。</td>
 </tr>
-<tr id="class-ReadImageTool">
+<tr id="class-ViewImageTool">
 <th scope="row">
-<code>ReadImageTool</code>
+<code>ViewImageTool</code>
 </th>
 <td>允许访问的图片引用</td>
 <td>图片内容及必要描述</td>
-<td>实现 read_image；解析项目附件或工具截图，校验归属与存在性，供模型理解图片。</td>
+<td>实现 view_image，解析项目附件或工具截图，校验归属与存在性，供模型理解图片。</td>
 </tr>
 <tr id="class-LoadSkillTool">
 <th scope="row">

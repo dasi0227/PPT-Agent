@@ -32,7 +32,7 @@ function sameToolGroup(first: ToolActivityItem, next: ToolActivityItem): boolean
   }
   return first.tool === next.tool
     && first.target?.part === next.target?.part
-    && (first.tool !== 'read_image' || first.image?.source === next.image?.source);
+    && (first.tool !== 'view_image' || first.image?.source === next.image?.source);
 }
 
 function groupToolItems(items: TimelineItem[]): DisplayEntry[] {

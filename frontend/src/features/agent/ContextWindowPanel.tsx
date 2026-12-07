@@ -45,7 +45,7 @@ const DETAIL_DESCRIPTIONS: Record<string, string> = {
   'assistant messages': 'Agent 已生成的自然语言回复',
   'tools execution': '工具及命令的调用与返回结果',
   read_deck: '通过 read_deck 读取的页面与项目内容',
-  read_image: '读取或上传并送入模型的图片',
+  view_image: '读取或上传并送入模型的图片',
   other: '协议包装及尚未归类的剩余内容',
 };
 
@@ -70,7 +70,7 @@ const EMPTY_DETAILS: ContextWindowSnapshot['details'] = {
   ],
   read_file: [
     { name: 'read_deck', tokens: 0 },
-    { name: 'read_image', tokens: 0 },
+    { name: 'view_image', tokens: 0 },
   ],
   other: [{ name: 'other', tokens: 0 }],
 };

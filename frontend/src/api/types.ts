@@ -559,7 +559,7 @@ export interface ReviewResult {
   result: string;
 }
 
-export interface ToolReadImage {
+export interface ToolViewImage {
   source: 'render' | 'attachment';
   image_url: string;
   slide_id?: string;

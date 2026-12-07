@@ -183,7 +183,7 @@ export const MilestoneRow = React.memo(function MilestoneRow({ item }: { item: M
 function toolStatusIcon(tool: string, failed: boolean) {
   const className = cn('h-4 w-4', failed ? 'text-danger' : 'text-success');
   if (tool === 'review_ppt') return <Microscope className={className} strokeWidth={1.75} />;
-  if (tool === 'read_deck' || tool === 'read_image') return <Eye className={className} strokeWidth={1.75} />;
+  if (tool === 'read_deck' || tool === 'view_image') return <Eye className={className} strokeWidth={1.75} />;
   if (isResourceEditTool(tool)) return <Pencil className={className} strokeWidth={1.75} />;
   if (tool === 'render_slide') return <Image className={className} strokeWidth={1.75} />;
   if (tool === 'load_component') return <ComponentIcon className={className} strokeWidth={1.75} />;
@@ -202,17 +202,17 @@ const ResourceToolActivityRow: React.FC<{ item: ToolActivityItem }> = ({ item })
   const review = item.tool === 'review_ppt' && item.status === 'completed' ? item.review : undefined;
   const reviewRunning = item.tool === 'review_ppt' && item.status === 'running';
   const interrupted = item.status === 'interrupted' || item.status === 'canceled';
-  const readImage = item.tool === 'read_image' && item.status === 'completed' && item.image?.image_url ? item.image : undefined;
+  const viewImage = item.tool === 'view_image' && item.status === 'completed' && item.image?.image_url ? item.image : undefined;
   const approvalPending = Boolean(item.approval && !item.approval.answer && item.status === 'running');
   const [expanded, setExpanded] = useState(approvalPending);
   const wasApproval = useRef(approvalPending);
   const activeProjectId = useProjectStore((state) => state.activeProjectId);
   const snapshot = useProjectStore((state) => activeProjectId ? state.contentByProjectId[activeProjectId] : undefined);
   const slides = orderedSlides(snapshot);
-  const imageURL = preview?.image_url ?? readImage?.image_url;
-  const imageSlideID = preview?.slide_id ?? readImage?.slide_id;
+  const imageURL = preview?.image_url ?? viewImage?.image_url;
+  const imageSlideID = preview?.slide_id ?? viewImage?.slide_id;
   const canOpenImageSlide = Boolean(imageSlideID && slides.some((slide) => slide.id === imageSlideID));
-  const imageAlt = readImage ? `${item.label}的图片` : preview ? `${pageName(preview.slide_id, slides)}渲染预览` : '图片预览';
+  const imageAlt = viewImage ? `${item.label}的图片` : preview ? `${pageName(preview.slide_id, slides)}渲染预览` : '图片预览';
   const detailText = item.error?.message ?? item.detail;
   const renderSlideId = item.target?.slide_id ?? item.preview?.slide_id;
   const renderPage = renderSlideId ? pageName(renderSlideId, slides) : '页面';
@@ -327,7 +327,7 @@ const ResourceToolActivityRow: React.FC<{ item: ToolActivityItem }> = ({ item })
 
 const groupVerbByTool: Record<string, string> = {
   read_deck: '已读取',
-  read_image: '已查看',
+  view_image: '已查看',
 };
 
 function targetObjectName(target: PublicTarget | undefined): string {
@@ -343,7 +343,7 @@ function targetObjectName(target: PublicTarget | undefined): string {
 function groupLabel(items: ToolActivityItem[], verb: string): string {
   if (isResourceEditTool(items[0].tool)) return '已编辑文件';
   if (items[0].tool === 'render_slide') return '已渲染幻灯片';
-  if (items[0].tool === 'read_image') {
+  if (items[0].tool === 'view_image') {
     return items[0].image?.source === 'attachment' ? '已查看附件' : '已查看截图';
   }
   if (items[0].tool === 'run_command') return '已执行命令';

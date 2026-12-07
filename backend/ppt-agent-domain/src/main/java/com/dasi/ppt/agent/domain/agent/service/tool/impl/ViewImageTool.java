@@ -21,9 +21,9 @@ import java.nio.file.Path;
 import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.illegal;
 import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.notFound;
 
-@Component("read_image")
+@Component("view_image")
 @RequiredArgsConstructor
-public class ReadImageTool implements Tool<ReadImageTool.Request> {
+public class ViewImageTool implements Tool<ViewImageTool.Request> {
 
     private final IAgentRepository agentRepository;
     private final PathService pathService;
@@ -43,7 +43,7 @@ public class ReadImageTool implements Tool<ReadImageTool.Request> {
                 .id(imageId)
                 .slideId(slideId)
                 .build();
-        byte[] imageBytes = readImage(projectId, reference);
+        byte[] imageBytes = loadImageBytes(projectId, reference);
         if (imageBytes == null) throw notFound(ErrorCode.FILE_NOT_FOUND);
         return Response.builder()
                 .toolStatus(ToolStatus.COMPLETED)
@@ -52,7 +52,7 @@ public class ReadImageTool implements Tool<ReadImageTool.Request> {
                 .build();
     }
 
-    public byte[] readImage(String projectId, Response.Reference reference) {
+    public byte[] loadImageBytes(String projectId, Response.Reference reference) {
         if (!reference.id().matches("[a-f0-9]{32}")) throw illegal("图片标识无效");
         Path imagePath = switch (reference.source()) {
             case "attachment" -> pathService.attachment(projectId, reference.id());

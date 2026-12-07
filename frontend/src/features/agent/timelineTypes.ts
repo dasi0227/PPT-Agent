@@ -12,7 +12,7 @@ import {
   QuestionField,
   PublicSkill,
   ToolPreview,
-  ToolReadImage,
+  ToolViewImage,
   ReviewResult,
   RunScope,
   CreateRunScopeInput,
@@ -104,7 +104,7 @@ export interface ToolActivityItem extends BaseTimelineItem {
   detail?: string;
   status: 'running' | 'completed' | 'refuse' | 'blocked' | 'failed' | 'interrupted' | 'canceled';
   preview?: ToolPreview;
-  image?: ToolReadImage;
+  image?: ToolViewImage;
   review?: ReviewResult;
   error?: PublicError;
   command?: CommandProjection;
