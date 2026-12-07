@@ -6,22 +6,28 @@ import com.dasi.ppt.agent.domain.agent.model.entity.Message;
 import com.dasi.ppt.agent.domain.agent.model.entity.Plan;
 import com.dasi.ppt.agent.domain.agent.model.entity.Run;
 import com.dasi.ppt.agent.domain.agent.model.entity.Session;
+import com.dasi.ppt.agent.domain.agent.model.enumeration.MessageType;
 import com.dasi.ppt.agent.domain.agent.model.enumeration.RunStatus;
 import com.dasi.ppt.agent.domain.agent.repository.IAgentRepository;
 import com.dasi.ppt.agent.infrastructure.persistence.mapper.CheckpointMapper;
+import com.dasi.ppt.agent.infrastructure.persistence.mapper.MessageMapper;
 import com.dasi.ppt.agent.infrastructure.persistence.mapper.SessionMapper;
+import com.dasi.ppt.agent.infrastructure.persistence.po.MessagePo;
 import com.dasi.ppt.agent.infrastructure.persistence.po.SessionPo;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
 
 import java.util.List;
+import java.util.UUID;
 
 @Repository
 @RequiredArgsConstructor
 public class AgentRepository implements IAgentRepository {
 
     private final SessionMapper sessionMapper;
+    private final MessageMapper messageMapper;
     private final CheckpointMapper checkpointMapper;
     private final ObjectMapper objectMapper;
 
@@ -66,6 +72,32 @@ public class AgentRepository implements IAgentRepository {
     @Override
     public List<Message> listMessages(String sessionId) {
         throw new UnsupportedOperationException();
+    }
+
+    @Override
+    @Transactional
+    public Long appendToolMessage(Run run, String toolCallId, MessageType messageType, String contentJson) {
+        MessagePo messagePo = MessagePo.builder()
+                .id(UUID.randomUUID().toString())
+                .sessionId(run.getSessionId())
+                .runId(run.getId())
+                .toolCallId(toolCallId)
+                .messageType(messageType.getValue())
+                .content(contentJson)
+                .createdAt(System.currentTimeMillis())
+                .build();
+        messageMapper.insertToolMessage(messagePo);
+        return sessionMapper.advanceMessageRevision(run.getSessionId(), messagePo.getCreatedAt());
+    }
+
+    @Override
+    public String findToolMessage(String runId, String toolCallId, MessageType messageType) {
+        return messageMapper.findToolContent(runId, toolCallId, messageType.getValue());
+    }
+
+    @Override
+    public String findLatestScreenshotId(String projectId, String slideId) {
+        return messageMapper.findLatestScreenshotId(projectId, slideId);
     }
 
     @Override

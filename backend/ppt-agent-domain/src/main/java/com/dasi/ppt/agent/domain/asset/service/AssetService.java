@@ -37,6 +37,14 @@ public class AssetService {
         return asset;
     }
 
+    public Asset getEnabledAsset(String assetId, AssetType assetType) {
+        Asset asset = getAssetDetail(assetId);
+        if (asset.getAssetType() != assetType || !Boolean.TRUE.equals(asset.getEnabled())) {
+            throw notFound(ErrorCode.ASSET_NOT_FOUND);
+        }
+        return asset;
+    }
+
     @Transactional
     public String createAsset(Asset asset) {
         if (assetRepository.existsAssetByTypeAndName(asset.getAssetType(), asset.getName(), null)) {

@@ -4,7 +4,7 @@ import com.dasi.ppt.agent.domain.agent.model.enumeration.InteractionType;
 import com.dasi.ppt.agent.domain.agent.model.enumeration.MessageType;
 import com.dasi.ppt.agent.domain.agent.model.enumeration.RunMode;
 import com.dasi.ppt.agent.domain.agent.model.enumeration.RunStatus;
-import com.dasi.ppt.agent.domain.agent.model.enumeration.ToolResultStatus;
+import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
 import com.dasi.ppt.agent.domain.agent.model.enumeration.RunActivity;
 import lombok.Builder;
 import lombok.Getter;
@@ -41,7 +41,7 @@ public class RunDetailVo {
         private String name;
         private RunChangesVo.ChangeTargetVo target;
         private String toolCallId;
-        private ToolResultStatus toolResultStatus;
+        private ToolStatus toolStatus;
         private Boolean hasDetail;
     }
 

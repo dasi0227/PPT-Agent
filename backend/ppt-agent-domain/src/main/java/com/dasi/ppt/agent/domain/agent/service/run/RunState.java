@@ -4,6 +4,7 @@ import com.dasi.ppt.agent.domain.agent.model.entity.ContextEstimate;
 import com.dasi.ppt.agent.domain.agent.model.entity.RunChangeSet;
 import com.dasi.ppt.agent.domain.agent.model.entity.RunConfig;
 import com.dasi.ppt.agent.domain.agent.model.entity.Run;
+import com.dasi.ppt.agent.domain.asset.model.entity.Asset;
 import com.dasi.ppt.agent.domain.setting.model.entity.ModelConfigSettings;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -11,6 +12,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 @Builder
@@ -18,6 +20,10 @@ import java.util.Map;
 @AllArgsConstructor
 @NoArgsConstructor
 public class RunState {
+
+    private final Map<String, String> readBaselines = new LinkedHashMap<>();
+    private final Map<String, Asset> activeSkills = new LinkedHashMap<>();
+    private final Map<String, Asset> activeComponents = new LinkedHashMap<>();
 
     private Run run;
     private RunConfig runConfig;

@@ -1,6 +1,6 @@
 package com.dasi.ppt.agent.interfaces.controller.interaction.vo;
 
-import com.dasi.ppt.agent.domain.agent.model.enumeration.Decision;
+import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolDecision;
 import com.dasi.ppt.agent.domain.agent.model.enumeration.InteractionType;
 import com.dasi.ppt.agent.domain.project.model.enumeration.DeckFileType;
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -68,7 +68,7 @@ public class InteractionFormVo {
     @Getter
     public static class InteractionAnswerVo {
         private List<QuestionAnswerVo> answers;
-        private Decision decision;
+        private ToolDecision toolDecision;
         private String feedback;
     }
 

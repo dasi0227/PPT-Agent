@@ -7,8 +7,9 @@ import java.util.stream.IntStream;
 @Service
 public class LockService {
 
-    // 缩略图处理会在持有页面锁时获取项目锁，两组锁必须独立。
+    // 项目锁
     private final Object[] projectLocks = IntStream.range(0, 64).mapToObj(index -> new Object()).toArray();
+    // 页面锁
     private final Object[] slideLocks = IntStream.range(0, 64).mapToObj(index -> new Object()).toArray();
 
     public Object projectLock(String projectId) {

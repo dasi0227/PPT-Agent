@@ -1,6 +1,6 @@
 package com.dasi.ppt.agent.domain.shared.gateway;
 
-import com.dasi.ppt.agent.domain.agent.service.tool.ToolCall;
+import com.dasi.ppt.agent.domain.agent.service.tool.ToolExecute;
 import com.dasi.ppt.agent.domain.setting.model.entity.ModelConfigSettings;
 import com.dasi.ppt.agent.domain.shared.exception.LlmCallException;
 import lombok.AllArgsConstructor;
@@ -35,7 +35,7 @@ public interface ILlmGateway {
         private String modelConfigId;
         private String text;
         private String reasoning;
-        private List<ToolCall> toolCalls;
+        private List<ToolExecute.ToolCall> toolCalls;
         private List<Usage> usages;
         private JsonNode raw;
 

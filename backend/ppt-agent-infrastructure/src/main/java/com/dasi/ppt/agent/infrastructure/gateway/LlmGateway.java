@@ -1,6 +1,6 @@
 package com.dasi.ppt.agent.infrastructure.gateway;
 
-import com.dasi.ppt.agent.domain.agent.service.tool.ToolCall;
+import com.dasi.ppt.agent.domain.agent.service.tool.ToolExecute;
 import com.dasi.ppt.agent.domain.setting.model.entity.ModelConfigSettings;
 import com.dasi.ppt.agent.domain.shared.exception.LlmCallCancelledException;
 import com.dasi.ppt.agent.domain.shared.exception.LlmCallException;
@@ -187,8 +187,8 @@ public class LlmGateway implements ILlmGateway, DisposableBean {
         if (assistantMessage.getParts().isEmpty() || (reason != null && INCOMPLETE_REASONS.contains(reason.toLowerCase(Locale.ROOT)))) {
             throw new IllegalStateException("模型响应未完成：" + reason);
         }
-        List<ToolCall> toolCalls = assistantMessage.getToolCalls().stream()
-                .map(tool -> ToolCall.builder()
+        List<ToolExecute.ToolCall> toolCalls = assistantMessage.getToolCalls().stream()
+                .map(tool -> ToolExecute.ToolCall.builder()
                         .toolCallId(tool.id())
                         .toolName(tool.name())
                         .arguments(tool.arguments())

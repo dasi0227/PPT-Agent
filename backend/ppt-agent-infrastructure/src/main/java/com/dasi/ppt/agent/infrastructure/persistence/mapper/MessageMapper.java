@@ -1,4 +1,13 @@
 package com.dasi.ppt.agent.infrastructure.persistence.mapper;
 
+import com.dasi.ppt.agent.infrastructure.persistence.po.MessagePo;
+import org.apache.ibatis.annotations.Param;
+
 public interface MessageMapper {
+
+    int insertToolMessage(MessagePo messagePo);
+
+    String findToolContent(@Param("runId") String runId, @Param("toolCallId") String toolCallId, @Param("type") String messageType);
+
+    String findLatestScreenshotId(@Param("projectId") String projectId, @Param("slideId") String slideId);
 }

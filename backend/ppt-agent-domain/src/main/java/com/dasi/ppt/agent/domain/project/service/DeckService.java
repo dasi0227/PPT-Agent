@@ -154,13 +154,7 @@ public class DeckService {
                 throw conflict(ErrorCode.PROJECT_BUSY);
             }
             // 2.3 校验当前文件内容与哈希一致
-            Path documentFile = switch (fileType) {
-                case META -> pathService.meta(projectId);
-                case CONSTRAINT -> pathService.constraint(projectId);
-                case OUTLINE -> pathService.outline(projectId);
-                case SPEC -> pathService.slideSpec(projectId, slideId);
-                case HTML -> pathService.slideHtml(projectId, slideId);
-            };
+            Path documentFile = pathService.document(projectId, fileType, slideId);
             byte[] before = fileGateway.readFile(documentFile);
             if (!Objects.equals(baseHash, HashUtil.contentHash(before))) {
                 throw conflict(ErrorCode.CONTENT_CONFLICT);

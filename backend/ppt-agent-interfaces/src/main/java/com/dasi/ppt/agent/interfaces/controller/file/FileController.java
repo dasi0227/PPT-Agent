@@ -24,7 +24,6 @@ import java.io.IOException;
 @RequiredArgsConstructor
 public class FileController {
 
-    private static final MediaType WEBP = MediaType.parseMediaType("image/webp");
     private final AttachmentService attachmentService;
     private final ThumbnailService thumbnailService;
     private final DeckService deckService;
@@ -35,7 +34,7 @@ public class FileController {
             byte[] image = thumbnailService.readThumbnail(projectId, slideId);
             if (image == null) return ResponseEntity.notFound().build();
             return ResponseEntity.ok()
-                    .contentType(WEBP)
+                    .contentType(MediaType.parseMediaType("image/webp"))
                     .cacheControl(CacheControl.noCache().cachePrivate())
                     .eTag(DigestUtils.md5DigestAsHex(image))
                     .body(image);
@@ -49,7 +48,9 @@ public class FileController {
     public ResponseEntity<byte[]> readAttachment(@PathVariable String projectId, @PathVariable String attachmentId) {
         byte[] image = attachmentService.readAttachment(projectId, attachmentId);
         if (image == null) return ResponseEntity.notFound().build();
-        return ResponseEntity.ok().contentType(MediaType.IMAGE_PNG).body(image);
+        return ResponseEntity.ok()
+                .contentType(MediaType.IMAGE_PNG)
+                .body(image);
     }
 
     @PostMapping(value = "/attachments/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)

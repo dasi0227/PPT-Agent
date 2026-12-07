@@ -3,7 +3,7 @@ package com.dasi.ppt.agent.domain.agent.service.interaction;
 import com.dasi.ppt.agent.domain.agent.model.entity.PendingInteraction;
 import com.dasi.ppt.agent.domain.agent.model.entity.Run;
 import com.dasi.ppt.agent.domain.agent.model.enumeration.InteractionType;
-import com.dasi.ppt.agent.domain.agent.model.enumeration.Decision;
+import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolDecision;
 import com.dasi.ppt.agent.domain.shared.exception.ErrorCode;
 import com.dasi.ppt.agent.domain.shared.sse.EventPublisher;
 import com.dasi.ppt.agent.domain.shared.sse.SseEvent;
@@ -74,14 +74,14 @@ public class InteractionService {
         return pending(new CallKey(runId, toolCallId)).form();
     }
 
-    public void answerPermission(String runId, String toolCallId, String version, Decision permissionDecision, String feedback) {
+    public void answerPermission(String runId, String toolCallId, String version, ToolDecision permissionToolDecision, String feedback) {
         CallKey callKey = new CallKey(runId, toolCallId);
         PendingPermission pendingPermission = pending(callKey);
         if (!pendingPermission.form().getVersion().equals(version)) throw conflict(ErrorCode.STALE_INTERACTION);
         if (!permissions.remove(callKey, pendingPermission)) throw conflict(ErrorCode.INTERACTION_CLOSED);
         pendingPermission.answer().complete(PermissionAnswer.builder()
-                .decision(permissionDecision)
-                .feedback(permissionDecision == Decision.REFUSE ? feedback : null)
+                .toolDecision(permissionToolDecision)
+                .feedback(permissionToolDecision == ToolDecision.REFUSE ? feedback : null)
                 .build());
     }
 
@@ -92,7 +92,7 @@ public class InteractionService {
     }
 
     @Builder
-    public record PermissionAnswer(Decision decision, String feedback) {}
+    public record PermissionAnswer(ToolDecision toolDecision, String feedback) {}
 
     private record CallKey(String runId, String toolCallId) {}
     private record PendingPermission(PendingInteraction form, CompletableFuture<PermissionAnswer> answer) {}

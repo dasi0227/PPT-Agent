@@ -4,7 +4,7 @@ import com.dasi.ppt.agent.domain.agent.model.enumeration.InteractionType;
 import com.dasi.ppt.agent.domain.agent.model.enumeration.PreviewIssue;
 import com.dasi.ppt.agent.domain.agent.model.enumeration.PreviewMismatch;
 import com.dasi.ppt.agent.domain.agent.model.enumeration.PreviewStatus;
-import com.dasi.ppt.agent.domain.agent.model.enumeration.ToolResultStatus;
+import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
 import com.dasi.ppt.agent.domain.asset.model.enumeration.AssetType;
 import com.dasi.ppt.agent.domain.project.model.enumeration.DeckFileType;
 import com.dasi.ppt.agent.domain.project.model.enumeration.ChangeStatus;
@@ -24,7 +24,7 @@ public class ToolDetailVo {
     @Builder
     @Getter
     public static class ToolResultVo {
-        private ToolResultStatus toolResultStatus;
+        private ToolStatus toolStatus;
         private JsonNode content;
         private String reason;
         private List<ToolChangedTargetVo> targets;

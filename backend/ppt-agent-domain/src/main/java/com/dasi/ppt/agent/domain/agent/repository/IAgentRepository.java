@@ -5,6 +5,7 @@ import com.dasi.ppt.agent.domain.agent.model.entity.Checkpoint;
 import com.dasi.ppt.agent.domain.agent.model.entity.Message;
 import com.dasi.ppt.agent.domain.agent.model.entity.Run;
 import com.dasi.ppt.agent.domain.agent.model.entity.Session;
+import com.dasi.ppt.agent.domain.agent.model.enumeration.MessageType;
 
 import java.util.List;
 
@@ -25,6 +26,12 @@ public interface IAgentRepository {
     int advanceSessionRevision(String sessionId, long expectedRevision);
 
     List<Message> listMessages(String sessionId);
+
+    Long appendToolMessage(Run run, String toolCallId, MessageType messageType, String contentJson);
+
+    String findToolMessage(String runId, String toolCallId, MessageType messageType);
+
+    String findLatestScreenshotId(String projectId, String slideId);
 
     Run findRun(String runId);
 

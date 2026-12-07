@@ -33,6 +33,6 @@ public class InteractionController {
     @PostMapping("/interactions/permission")
     public void answerPermission(@Valid @RequestBody AnswerPermissionDto request) {
         interactionService.answerPermission(request.getRunId(), request.getToolCallId(), request.getVersion(),
-                request.getDecision(), request.getFeedback());
+                request.getToolDecision(), request.getFeedback());
     }
 }

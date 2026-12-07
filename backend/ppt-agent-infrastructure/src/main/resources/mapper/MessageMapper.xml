@@ -15,4 +15,25 @@
         <result column="context_position" property="contextPosition"/>
         <result column="created_at" property="createdAt"/>
     </resultMap>
+    <insert id="insertToolMessage">
+        INSERT INTO messages (id, session_id, run_id, tool_call_id, type, content, created_at, seq, context_position)
+        SELECT #{id}, #{sessionId}, #{runId}, #{toolCallId}, #{messageType}, #{content}, #{createdAt},
+               COALESCE(MAX(seq), 0) + 1, COALESCE(MAX(context_position), 0) + 1
+        FROM messages WHERE session_id = #{sessionId}
+    </insert>
+    <select id="findToolContent" resultType="string">
+        SELECT content FROM messages WHERE run_id = #{runId} AND tool_call_id = #{toolCallId} AND type = #{type}
+    </select>
+    <select id="findLatestScreenshotId" resultType="string">
+        SELECT json_extract(result.content, '$.image.id')
+        FROM sessions s JOIN messages result ON result.session_id = s.id
+        JOIN messages call ON call.run_id = result.run_id AND call.tool_call_id = result.tool_call_id
+        WHERE s.project_id = #{projectId} AND result.type = 'tool_result' AND call.type = 'tool_call'
+          AND json_extract(call.content, '$.tool_name') = 'render_slide'
+          AND json_extract(result.content, '$.tool_status') = 'completed'
+          AND json_extract(result.content, '$.image.source') = 'render'
+          AND json_extract(result.content, '$.image.slide_id') = #{slideId}
+          AND json_extract(result.content, '$.image.id') IS NOT NULL
+        ORDER BY result.rowid DESC LIMIT 1
+    </select>
 </mapper>
