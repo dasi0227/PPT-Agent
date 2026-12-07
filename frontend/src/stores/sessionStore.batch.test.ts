@@ -23,7 +23,7 @@ const batch = (seq: string, changes: SessionBatch['changes'] = []): SessionBatch
 });
 const item = (seq: string) => itemFixture({
   id: `item${seq}`, kind: 'tool', entity_revision: seq, updated_seq: seq, position: seq,
-  summary: { tool: 'read_resource', status: 'completed' },
+  summary: { tool: 'read_deck', status: 'completed' },
 });
 const nextScene = () => viewFixture({
   scene_revision: '2', seq: '5', cursor: 'scene2-cursor5',

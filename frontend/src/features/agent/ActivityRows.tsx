@@ -183,7 +183,7 @@ export const MilestoneRow = React.memo(function MilestoneRow({ item }: { item: M
 function toolStatusIcon(tool: string, failed: boolean) {
   const className = cn('h-4 w-4', failed ? 'text-danger' : 'text-success');
   if (tool === 'review_ppt') return <Microscope className={className} strokeWidth={1.75} />;
-  if (tool === 'read_resource' || tool === 'read_image') return <Eye className={className} strokeWidth={1.75} />;
+  if (tool === 'read_deck' || tool === 'read_image') return <Eye className={className} strokeWidth={1.75} />;
   if (isResourceEditTool(tool)) return <Pencil className={className} strokeWidth={1.75} />;
   if (tool === 'render_slide') return <Image className={className} strokeWidth={1.75} />;
   if (tool === 'load_component') return <ComponentIcon className={className} strokeWidth={1.75} />;
@@ -233,7 +233,7 @@ const ResourceToolActivityRow: React.FC<{ item: ToolActivityItem }> = ({ item })
   const changes = item.status === 'completed' ? item.changes ?? [] : [];
   const showDetailText = Boolean(detailText) && !renderPassed && !editCompleted;
   const failedDetail = showDetailText && (item.status === 'failed' || item.status === 'blocked' || interrupted);
-  const sourceTarget = item.status === 'completed' && item.tool === 'read_resource'
+  const sourceTarget = item.status === 'completed' && item.tool === 'read_deck'
     && item.target && ['meta', 'constraint', 'outline', 'spec', 'html'].includes(item.target.part) ? item.target : undefined;
   const hasDetails = !reviewRunning && Boolean(item.approval || review || showDetailText || sourceTarget || changes.length || imageURL || item.resources?.length);
   const icon = approvalPending
@@ -326,7 +326,7 @@ const ResourceToolActivityRow: React.FC<{ item: ToolActivityItem }> = ({ item })
 };
 
 const groupVerbByTool: Record<string, string> = {
-  read_resource: '已读取',
+  read_deck: '已读取',
   read_image: '已查看',
 };
 

@@ -91,7 +91,7 @@ describe('shared snapshot and incremental synchronization', () => {
 
   it('keeps live versions and tombstones when an older item page arrives', async () => {
     const group = groupFixture({ items_mode: 'summary', has_more_items: true });
-    const old = itemFixture({ id: 'tool1', kind: 'tool', summary: { tool: 'read_resource', status: 'running' } });
+    const old = itemFixture({ id: 'tool1', kind: 'tool', summary: { tool: 'read_deck', status: 'running' } });
     vi.spyOn(sessionApi, 'view').mockResolvedValue(viewFixture({ timeline: {
       scene_revision: '1', read_seq: '1', groups: [group], items: [old], has_more: false, older_cursor: null, is_empty: false,
     } }));
@@ -100,7 +100,7 @@ describe('shared snapshot and incremental synchronization', () => {
     store().retain('t1', 'p1'); await store().ensure('t1', 'p1');
     const page = store().loadGroup('t1', group.id);
     await vi.waitFor(() => expect(items).toHaveBeenCalledOnce());
-    const newer = { ...old, entity_revision: '2', updated_seq: '2', summary: { tool: 'read_resource', status: 'completed' } };
+    const newer = { ...old, entity_revision: '2', updated_seq: '2', summary: { tool: 'read_deck', status: 'completed' } };
     Stream.opened[0].batch('2', [{ type: 'timeline.item.upsert', entity: newer },
       { type: 'timeline.item.remove', id: 'removed', entity_revision: '2' }]);
     finish({ scene_revision: '1', read_seq: '1', group_id: group.id, items: [old, { ...old, id: 'removed' }], older_cursor: null, has_more: false });

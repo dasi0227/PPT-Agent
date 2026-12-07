@@ -1,6 +1,6 @@
 {
-  "name": "read_resource",
-  "description": "Read a presentation resource's complete saved source when its content is absent from context or stale. Skip resources marked missing in `project_state`. Provide `slide_id` for `spec` and `html`; omit it otherwise. Returns JSON or HTML source as a string in `content`.",
+  "name": "read_deck",
+  "description": "Read the complete saved source of one deck file selected by `type` when its content is absent from context or stale. Skip files marked missing in `project_state`. Provide `slide_id` only for `spec` and `html`. Returns JSON or HTML source as a string in `content`.",
   "inputSchema": {
     "type": "object",
     "properties": {
@@ -11,7 +11,7 @@
       },
       "type": {
         "type": "string",
-        "description": "Resource type to read.",
+        "description": "Type of deck file to read.",
         "enum": [
           "meta",
           "constraint",

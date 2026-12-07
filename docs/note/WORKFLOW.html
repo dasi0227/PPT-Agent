@@ -908,10 +908,10 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <g id="tool-read" class="node plain" transform="translate(24 530)">
 <rect width="274" height="182" rx="10"/>
 <text class="node-tag" x="16" y="25">读取 / 加载</text>
-<a class="class-link" href="#class-ReadResourceTool" aria-label="查看 ReadResourceTool 职责">
-<text class="node-name" x="16" y="50">ReadResourceTool</text>
+<a class="class-link" href="#class-ReadDeckTool" aria-label="查看 ReadDeckTool 职责">
+<text class="node-name" x="16" y="50">ReadDeckTool</text>
 </a>
-<text class="node-caption" x="258" y="50" text-anchor="end">read_resource</text>
+<text class="node-caption" x="258" y="50" text-anchor="end">read_deck</text>
 <a class="class-link" href="#class-ReadImageTool" aria-label="查看 ReadImageTool 职责">
 <text class="node-name" x="16" y="73">ReadImageTool</text>
 </a>
@@ -2265,13 +2265,13 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <tr class="group-heading">
 <th colspan="4" scope="rowgroup">agent/service/tool/builtin</th>
 </tr>
-<tr id="class-ReadResourceTool">
+<tr id="class-ReadDeckTool">
 <th scope="row">
-<code>ReadResourceTool</code>
+<code>ReadDeckTool</code>
 </th>
 <td>资源目标及读取要求</td>
 <td>资源内容、版本基准与可用观察结果</td>
-<td>实现 read_resource；读取项目资料、结构、规格或 HTML，并记录后续修改所依赖的内容基准。</td>
+<td>实现 read_deck，按类型读取单个演示文稿文件的完整源码，并记录后续修改所依赖的内容基准。</td>
 </tr>
 <tr id="class-ReadImageTool">
 <th scope="row">

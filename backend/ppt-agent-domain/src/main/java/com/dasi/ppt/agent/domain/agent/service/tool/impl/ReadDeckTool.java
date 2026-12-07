@@ -23,9 +23,9 @@ import java.nio.file.Path;
 
 import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.notFound;
 
-@Component("read_resource")
+@Component("read_deck")
 @RequiredArgsConstructor
-public class ReadResourceTool implements Tool<ReadResourceTool.Request> {
+public class ReadDeckTool implements Tool<ReadDeckTool.Request> {
 
     private final IFileGateway fileGateway;
     private final PathService pathService;
@@ -44,13 +44,13 @@ public class ReadResourceTool implements Tool<ReadResourceTool.Request> {
                     throw notFound(ErrorCode.FILE_NOT_FOUND, "页面不在当前大纲中");
                 }
             }
-            Path resourcePath = pathService.document(projectId, request.getDeckFileType(), slideId);
-            byte[] resourceBytes = fileGateway.readFile(resourcePath);
-            if (resourceBytes == null) throw notFound(ErrorCode.FILE_NOT_FOUND);
-            request.getToolContext().getRunState().getReadBaselines().put(resourcePath.getFileName().toString(), HashUtil.contentHash(resourceBytes));
+            Path deckFilePath = pathService.document(projectId, request.getDeckFileType(), slideId);
+            byte[] deckFileBytes = fileGateway.readFile(deckFilePath);
+            if (deckFileBytes == null) throw notFound(ErrorCode.FILE_NOT_FOUND);
+            request.getToolContext().getRunState().getReadBaselines().put(deckFilePath.getFileName().toString(), HashUtil.contentHash(deckFileBytes));
             return Response.builder()
                     .toolStatus(ToolStatus.COMPLETED)
-                    .content(new String(resourceBytes, StandardCharsets.UTF_8))
+                    .content(new String(deckFileBytes, StandardCharsets.UTF_8))
                     .build();
         }
     }
