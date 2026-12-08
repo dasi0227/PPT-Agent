@@ -7,7 +7,7 @@ import com.dasi.ppt.agent.domain.agent.model.entity.Plan;
 import com.dasi.ppt.agent.domain.agent.model.entity.Run;
 import com.dasi.ppt.agent.domain.agent.model.entity.Session;
 import com.dasi.ppt.agent.domain.agent.model.enumeration.MessageType;
-import com.dasi.ppt.agent.domain.agent.model.enumeration.RunStatus;
+import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunStatus;
 import com.dasi.ppt.agent.domain.agent.repository.IAgentRepository;
 import com.dasi.ppt.agent.infrastructure.persistence.mapper.CheckpointMapper;
 import com.dasi.ppt.agent.infrastructure.persistence.mapper.MessageMapper;

@@ -1,6 +1,6 @@
 package com.dasi.ppt.agent.interfaces.controller.history.vo;
 
-import com.dasi.ppt.agent.domain.agent.model.enumeration.InteractionType;
+import com.dasi.ppt.agent.domain.agent.service.interaction.enumeration.InteractionType;
 import com.dasi.ppt.agent.domain.agent.model.enumeration.PreviewIssue;
 import com.dasi.ppt.agent.domain.agent.model.enumeration.PreviewMismatch;
 import com.dasi.ppt.agent.domain.agent.model.enumeration.PreviewStatus;

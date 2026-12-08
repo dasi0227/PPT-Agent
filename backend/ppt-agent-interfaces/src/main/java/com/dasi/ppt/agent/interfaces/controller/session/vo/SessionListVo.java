@@ -1,7 +1,7 @@
 package com.dasi.ppt.agent.interfaces.controller.session.vo;
 
 import com.dasi.ppt.agent.domain.agent.model.entity.Session;
-import com.dasi.ppt.agent.domain.agent.model.enumeration.RunStatus;
+import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunStatus;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;

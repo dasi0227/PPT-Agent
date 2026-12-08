@@ -1,6 +1,6 @@
 package com.dasi.ppt.agent.domain.agent.model.entity;
 
-import com.dasi.ppt.agent.domain.agent.model.enumeration.InteractionType;
+import com.dasi.ppt.agent.domain.agent.service.interaction.enumeration.InteractionType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;

@@ -2,7 +2,7 @@ package com.dasi.ppt.agent.domain.agent.service.interaction;
 
 import com.dasi.ppt.agent.domain.agent.model.entity.PendingInteraction;
 import com.dasi.ppt.agent.domain.agent.model.entity.Run;
-import com.dasi.ppt.agent.domain.agent.model.enumeration.InteractionType;
+import com.dasi.ppt.agent.domain.agent.service.interaction.enumeration.InteractionType;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolDecision;
 import com.dasi.ppt.agent.domain.shared.exception.ErrorCode;
 import com.dasi.ppt.agent.domain.shared.sse.EventPublisher;

@@ -1,7 +1,7 @@
 package com.dasi.ppt.agent.interfaces.controller.checkpoint.vo;
 
 import com.dasi.ppt.agent.domain.agent.model.enumeration.InstructionReferenceType;
-import com.dasi.ppt.agent.domain.agent.model.enumeration.RunMode;
+import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunMode;
 import com.dasi.ppt.agent.interfaces.controller.execution.dto.AppendRunDto;
 import lombok.AllArgsConstructor;
 import lombok.Builder;

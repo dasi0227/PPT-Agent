@@ -1,7 +1,7 @@
 package com.dasi.ppt.agent.interfaces.controller.execution.dto;
 
 import com.dasi.ppt.agent.domain.agent.model.enumeration.InstructionReferenceType;
-import com.dasi.ppt.agent.domain.agent.model.enumeration.RunMode;
+import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunMode;
 import com.dasi.ppt.agent.domain.project.model.enumeration.DecorationPosition;
 import com.dasi.ppt.agent.domain.project.model.enumeration.DecorationType;
 import com.fasterxml.jackson.annotation.JsonCreator;
