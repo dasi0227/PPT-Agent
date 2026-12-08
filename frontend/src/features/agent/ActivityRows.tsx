@@ -343,9 +343,7 @@ function targetObjectName(target: PublicTarget | undefined): string {
 function groupLabel(items: ToolActivityItem[], verb: string): string {
   if (isResourceEditTool(items[0].tool)) return '已编辑文件';
   if (items[0].tool === 'render_slide') return '已渲染幻灯片';
-  if (items[0].tool === 'view_image') {
-    return items[0].image?.source === 'attachment' ? '已查看附件' : '已查看截图';
-  }
+  if (items[0].tool === 'view_image') return '已查看截图';
   if (items[0].tool === 'run_command') return '已执行命令';
   return `${verb}${targetObjectName(items[0].target) || '演示内容'}`;
 }

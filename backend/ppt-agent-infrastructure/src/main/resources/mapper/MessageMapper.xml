@@ -31,7 +31,6 @@
         WHERE s.project_id = #{projectId} AND result.type = 'tool_result' AND call.type = 'tool_call'
           AND json_extract(call.content, '$.tool_name') = 'render_slide'
           AND json_extract(result.content, '$.tool_status') = 'completed'
-          AND json_extract(result.content, '$.image.source') = 'render'
           AND json_extract(result.content, '$.image.slide_id') = #{slideId}
           AND json_extract(result.content, '$.image.id') IS NOT NULL
         ORDER BY result.rowid DESC LIMIT 1

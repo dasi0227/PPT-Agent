@@ -48,7 +48,6 @@ public class ToolDetailVo {
     @Builder
     @Getter
     public static class ToolImageVo {
-        private String source;
         private String url;
         private String slideId;
     }

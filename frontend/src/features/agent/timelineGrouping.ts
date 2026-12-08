@@ -31,8 +31,7 @@ function sameToolGroup(first: ToolActivityItem, next: ToolActivityItem): boolean
     return first.runId === next.runId;
   }
   return first.tool === next.tool
-    && first.target?.part === next.target?.part
-    && (first.tool !== 'view_image' || first.image?.source === next.image?.source);
+    && first.target?.part === next.target?.part;
 }
 
 function groupToolItems(items: TimelineItem[]): DisplayEntry[] {
@@ -55,7 +54,7 @@ function groupToolItems(items: TimelineItem[]): DisplayEntry[] {
       continue;
     }
     const first = pending[0];
-    // 同轮连续成功编辑跨资源成组；其他工具沿用工具、资源类型及图片来源分组。
+    // 同轮连续成功编辑跨资源成组；其他工具沿用工具与资源类型分组。
     if (first && !sameToolGroup(first, item)) {
       flush();
     }

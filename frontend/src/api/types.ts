@@ -560,9 +560,8 @@ export interface ReviewResult {
 }
 
 export interface ToolViewImage {
-  source: 'render' | 'attachment';
   image_url: string;
-  slide_id?: string;
+  slide_id: string;
 }
 
 export interface PublicLoadedResource {

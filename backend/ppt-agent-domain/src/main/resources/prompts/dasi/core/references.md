@@ -23,5 +23,5 @@ desc: Specify the significances of the references.
 
 ## User's Material 
 
-- `attachment`: Uploaded images with attachment IDs and original asset paths, used to extract content and incorporate assets into slides.
+- `attachment`: Images attached directly to user messages with their original filenames, used to extract content and guide slide design.
 - `annotation`: Comments on selected elements or regions with location and captured slide content, used to locate edit targets and interpret requested changes.

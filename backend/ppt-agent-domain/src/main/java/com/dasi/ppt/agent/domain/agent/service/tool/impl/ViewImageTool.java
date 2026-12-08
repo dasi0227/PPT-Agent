@@ -2,13 +2,11 @@ package com.dasi.ppt.agent.domain.agent.service.tool.impl;
 
 import com.dasi.ppt.agent.domain.agent.repository.IAgentRepository;
 import com.dasi.ppt.agent.domain.agent.service.tool.Tool;
+import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolError;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
-import com.dasi.ppt.agent.domain.shared.exception.ErrorCode;
 import com.dasi.ppt.agent.domain.shared.gateway.IFileGateway;
 import com.dasi.ppt.agent.domain.shared.service.PathService;
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonProperty;
-import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
@@ -16,9 +14,6 @@ import lombok.experimental.SuperBuilder;
 import org.springframework.stereotype.Component;
 
 import java.nio.file.Path;
-
-import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.illegal;
-import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.notFound;
 
 @Component("view_image")
 @RequiredArgsConstructor
@@ -30,57 +25,51 @@ public class ViewImageTool implements Tool<ViewImageTool.Request> {
 
     @Override
     public Response execute(Request request) {
+        // 1. 查询页面最新截图 ID
         String projectId = request.getToolContext().getProjectId();
         String slideId = request.getSlideId();
-        String imageId = request.getAttachmentId();
-        if (slideId != null) {
-            imageId = agentRepository.findLatestScreenshotId(projectId, slideId);
-            if (imageId == null) throw notFound(ErrorCode.FILE_NOT_FOUND, "该页面尚无已保存的截图");
+        String screenshotId = agentRepository.findLatestScreenshotId(projectId, slideId);
+        if (screenshotId == null) {
+            return Response.builder()
+                    .toolStatus(ToolStatus.FAILED)
+                    .toolError(ToolError.NOT_FOUND)
+                    .reason("页面尚无已保存的渲染截图：" + slideId)
+                    .correction("请核对大纲中的 slide_id，或先调用 render_slide 渲染该页面后再查看截图。")
+                    .build();
         }
-        Response.Reference reference = Response.Reference.builder()
-                .source(slideId == null ? "attachment" : "render")
-                .id(imageId)
-                .slideId(slideId)
-                .build();
-        byte[] imageBytes = loadImageBytes(projectId, reference);
-        if (imageBytes == null) throw notFound(ErrorCode.FILE_NOT_FOUND);
+
+        // 2. 读取截图文件
+        Path screenshotPath = pathService.screenshot(projectId, screenshotId);
+        byte[] imageBytes = fileGateway.readFile(screenshotPath);
+        if (imageBytes == null) {
+            return Response.builder()
+                    .toolStatus(ToolStatus.FAILED)
+                    .toolError(ToolError.NOT_FOUND)
+                    .reason("页面渲染截图文件不存在：" + screenshotId)
+                    .correction("请重新调用 render_slide 生成该页面的最新截图。")
+                    .build();
+        }
+
+        // 3. 返回截图 ID 与图片字节
         return Response.builder()
                 .toolStatus(ToolStatus.COMPLETED)
-                .reference(reference)
                 .image(imageBytes)
+                .screenshotId(screenshotId)
                 .build();
-    }
-
-    public byte[] loadImageBytes(String projectId, Response.Reference reference) {
-        if (!reference.id().matches("[a-f0-9]{32}")) throw illegal("图片标识无效");
-        Path imagePath = switch (reference.source()) {
-            case "attachment" -> pathService.attachment(projectId, reference.id());
-            case "render" -> pathService.screenshot(projectId, reference.id());
-            default -> throw illegal("图片来源无效");
-        };
-        return fileGateway.readFile(imagePath);
     }
 
     @Getter
     @SuperBuilder
     @NoArgsConstructor
     public static class Request extends Tool.ToolRequest {
-
-        private String attachmentId;
         private String slideId;
     }
 
     @Getter
     @SuperBuilder
     public static class Response extends Tool.ToolResponse {
-
         @JsonIgnore
         private final byte[] image;
-
-        @JsonProperty("image")
-        private final Reference reference;
-
-        @Builder
-        public record Reference(String source, String id, String slideId) {}
+        private final String screenshotId;
     }
 }

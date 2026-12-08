@@ -45,7 +45,7 @@ const DETAIL_DESCRIPTIONS: Record<string, string> = {
   'assistant messages': 'Agent 已生成的自然语言回复',
   'tools execution': '工具及命令的调用与返回结果',
   read_deck: '通过 read_deck 读取的页面与项目内容',
-  view_image: '读取或上传并送入模型的图片',
+  view_image: '通过 view_image 查看的页面历史截图',
   other: '协议包装及尚未归类的剩余内容',
 };
 
