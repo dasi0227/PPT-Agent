@@ -178,7 +178,7 @@ public class ToolExecutor implements ToolExecute {
 
         // 8. 根据工具类型返回对应的结果
         boolean success = toolResponse.getToolStatus() == ToolStatus.COMPLETED;
-        if (toolResponse instanceof ViewImageTool.Response viewImageResponse && viewImageResponse.getImage() != null) {
+        if (toolResponse instanceof ViewImage.Response viewImageResponse && viewImageResponse.getImage() != null) {
             return buildImageToolResult(viewImageResponse.getImage(), success);
         } else {
             return buildTextToolResult(toolResponse, success);

@@ -19,7 +19,7 @@ import java.nio.file.Path;
 
 @Component("read_deck")
 @RequiredArgsConstructor
-public class ReadDeckTool implements Tool<ReadDeckTool.Request> {
+public class ReadDeck implements Tool<ReadDeck.Request> {
 
     private final IFileGateway fileGateway;
     private final PathService pathService;

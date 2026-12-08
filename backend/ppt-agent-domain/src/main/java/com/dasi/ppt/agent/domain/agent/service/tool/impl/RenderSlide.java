@@ -9,13 +9,15 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
 
 @Component("render_slide")
-public class RenderSlideTool implements Tool<RenderSlideTool.Request> {
+@RequiredArgsConstructor
+public class RenderSlide implements Tool<RenderSlide.Request> {
 
     @Override
     public Response execute(Request request) {
@@ -25,7 +27,6 @@ public class RenderSlideTool implements Tool<RenderSlideTool.Request> {
     @Getter
     @SuperBuilder
     public static class Request extends Tool.ToolRequest {
-
         private final String slideId;
         private final Boolean assessQuality;
     }
@@ -33,15 +34,12 @@ public class RenderSlideTool implements Tool<RenderSlideTool.Request> {
     @Getter
     @SuperBuilder
     public static class Response extends Tool.ToolResponse {
-
         private final byte[] screenshot;
         private final List<String> diagnostics;
         private final Preview preview;
-
         @Getter
         @Builder
         public static class Preview {
-
             private final String feedback;
             private final PreviewAssessment.Scores scores;
         }

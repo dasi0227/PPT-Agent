@@ -1,13 +1,16 @@
 package com.dasi.ppt.agent.domain.agent.service.tool.impl;
 
 import com.dasi.ppt.agent.domain.agent.service.tool.Tool;
-import com.dasi.ppt.agent.domain.project.model.entity.Meta;
+import com.dasi.ppt.agent.domain.asset.model.entity.Asset;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import org.springframework.stereotype.Component;
 
-@Component("edit_meta")
-public class EditMetaTool implements Tool<EditMetaTool.Request> {
+@Component("load_component")
+@RequiredArgsConstructor
+public class LoadComponent implements Tool<LoadComponent.Request> {
 
     @Override
     public Response execute(Request request) {
@@ -16,19 +19,14 @@ public class EditMetaTool implements Tool<EditMetaTool.Request> {
 
     @Getter
     @SuperBuilder
+    @NoArgsConstructor
     public static class Request extends Tool.ToolRequest {
-
-        private final String title;
-        private final String audience;
-        private final String goal;
-        private final String language;
-        private final String count;
+        private String componentId;
     }
 
     @Getter
     @SuperBuilder
     public static class Response extends Tool.ToolResponse {
-
-        private final Meta content;
+        private final Asset asset;
     }
 }

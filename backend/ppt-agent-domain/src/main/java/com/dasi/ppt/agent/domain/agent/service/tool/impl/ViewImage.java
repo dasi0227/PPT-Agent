@@ -17,7 +17,7 @@ import java.nio.file.Path;
 
 @Component("view_image")
 @RequiredArgsConstructor
-public class ViewImageTool implements Tool<ViewImageTool.Request> {
+public class ViewImage implements Tool<ViewImage.Request> {
 
     private final IAgentRepository agentRepository;
     private final PathService pathService;

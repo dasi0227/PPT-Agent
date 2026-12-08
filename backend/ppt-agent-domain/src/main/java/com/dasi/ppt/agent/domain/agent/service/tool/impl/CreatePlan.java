@@ -1,14 +1,16 @@
 package com.dasi.ppt.agent.domain.agent.service.tool.impl;
 
 import com.dasi.ppt.agent.domain.agent.service.tool.Tool;
-import com.dasi.ppt.agent.domain.asset.model.entity.Asset;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import org.springframework.stereotype.Component;
 
-@Component("load_skill")
-public class LoadSkillTool implements Tool<LoadSkillTool.Request> {
+import java.util.List;
+
+@Component("create_plan")
+@RequiredArgsConstructor
+public class CreatePlan implements Tool<CreatePlan.Request> {
 
     @Override
     public Response execute(Request request) {
@@ -17,16 +19,12 @@ public class LoadSkillTool implements Tool<LoadSkillTool.Request> {
 
     @Getter
     @SuperBuilder
-    @NoArgsConstructor
     public static class Request extends Tool.ToolRequest {
-
-        private String skillId;
+        private final String content;
+        private final List<String> steps;
     }
 
-    @Getter
     @SuperBuilder
     public static class Response extends Tool.ToolResponse {
-
-        private final Asset asset;
     }
 }

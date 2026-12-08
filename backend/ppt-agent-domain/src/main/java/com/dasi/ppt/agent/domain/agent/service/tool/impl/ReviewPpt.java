@@ -7,11 +7,13 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import org.springframework.stereotype.Component;
 
 @Component("review_ppt")
-public class ReviewPptTool implements Tool<ReviewPptTool.Request> {
+@RequiredArgsConstructor
+public class ReviewPpt implements Tool<ReviewPpt.Request> {
 
     @Override
     public Response execute(Request request) {
@@ -21,14 +23,12 @@ public class ReviewPptTool implements Tool<ReviewPptTool.Request> {
     @Getter
     @SuperBuilder
     public static class Request extends Tool.ToolRequest {
-
         private final String demand;
     }
 
     @Getter
     @SuperBuilder
     public static class Response extends Tool.ToolResponse {
-
         private final String result;
     }
 

@@ -3,13 +3,15 @@ package com.dasi.ppt.agent.domain.agent.service.tool.impl;
 import com.dasi.ppt.agent.domain.agent.model.entity.PlanStep;
 import com.dasi.ppt.agent.domain.agent.service.tool.Tool;
 import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
 
 @Component("update_plan")
-public class UpdatePlanTool implements Tool<UpdatePlanTool.Request> {
+@RequiredArgsConstructor
+public class UpdatePlan implements Tool<UpdatePlan.Request> {
 
     @Override
     public Response execute(Request request) {
@@ -19,7 +21,6 @@ public class UpdatePlanTool implements Tool<UpdatePlanTool.Request> {
     @Getter
     @SuperBuilder
     public static class Request extends Tool.ToolRequest {
-
         private final List<PlanStep> steps;
     }
 
