@@ -38,7 +38,7 @@ public class ReviewPpt implements Tool<ReviewPpt.Request> {
     @Getter
     @AllArgsConstructor
     @NoArgsConstructor
-    public static final class Input {
+    public static class Input {
         private RunState state;
         private String requirements;
         private Deck deck;

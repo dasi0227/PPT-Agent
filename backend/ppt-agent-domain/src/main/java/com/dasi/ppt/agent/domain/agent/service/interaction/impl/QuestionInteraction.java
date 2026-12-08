@@ -11,7 +11,7 @@ import lombok.experimental.SuperBuilder;
 import java.util.List;
 
 @SuperBuilder
-public final class QuestionInteraction extends Interaction<QuestionInteraction.Form, QuestionInteraction.Answer> {
+public class QuestionInteraction extends Interaction<QuestionInteraction.Form, QuestionInteraction.Answer> {
 
     @Override
     public InteractionType getInteractionType() {

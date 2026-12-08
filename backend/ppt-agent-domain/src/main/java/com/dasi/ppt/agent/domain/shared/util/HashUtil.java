@@ -8,7 +8,7 @@ import java.util.HexFormat;
 
 @SuppressWarnings("unused")
 @NoArgsConstructor
-public class HashUtil {
+public final class HashUtil {
 
     public static String contentHash(byte[] bytes) {
         return bytes == null ? null : sha256(bytes);

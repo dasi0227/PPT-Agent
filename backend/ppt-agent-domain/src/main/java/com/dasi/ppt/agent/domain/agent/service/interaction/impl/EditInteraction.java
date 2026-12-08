@@ -12,7 +12,7 @@ import lombok.experimental.SuperBuilder;
 import tools.jackson.databind.JsonNode;
 
 @SuperBuilder
-public final class EditInteraction extends Interaction<EditInteraction.Form, EditInteraction.Answer> {
+public class EditInteraction extends Interaction<EditInteraction.Form, EditInteraction.Answer> {
 
     @Override
     public InteractionType getInteractionType() {

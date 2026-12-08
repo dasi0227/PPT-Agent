@@ -12,7 +12,7 @@ import lombok.experimental.SuperBuilder;
 import java.util.List;
 
 @SuperBuilder
-public final class ScopeInteraction extends Interaction<ScopeInteraction.Form, ScopeInteraction.Answer> {
+public class ScopeInteraction extends Interaction<ScopeInteraction.Form, ScopeInteraction.Answer> {
 
     @Override
     public InteractionType getInteractionType() {

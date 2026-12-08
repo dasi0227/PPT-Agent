@@ -7,7 +7,7 @@ import java.util.UUID;
 
 @SuppressWarnings("unused")
 @NoArgsConstructor
-public class IdUtil {
+public final class IdUtil {
 
     private static final SecureRandom RANDOM = new SecureRandom();
     private static final String ID_CHARACTERS = "abcdefghijklmnopqrstuvwxyz0123456789";

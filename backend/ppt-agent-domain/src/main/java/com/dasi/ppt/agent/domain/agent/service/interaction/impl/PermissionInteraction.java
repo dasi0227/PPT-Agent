@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 
 @SuperBuilder
-public final class PermissionInteraction extends Interaction<PermissionInteraction.Form, PermissionInteraction.Answer> {
+public class PermissionInteraction extends Interaction<PermissionInteraction.Form, PermissionInteraction.Answer> {
 
     @Override
     public InteractionType getInteractionType() {

@@ -54,7 +54,7 @@ public class RenderSlide implements Tool<RenderSlide.Request> {
     @Getter
     @AllArgsConstructor
     @NoArgsConstructor
-    public static final class PreviewInput {
+    public static class PreviewInput {
         private Meta meta;
         private Constraint constraint;
         private Spec spec;

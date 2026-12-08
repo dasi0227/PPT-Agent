@@ -12,7 +12,7 @@ import lombok.experimental.SuperBuilder;
 import java.util.List;
 
 @SuperBuilder
-public final class PlanInteraction extends Interaction<PlanInteraction.Form, PlanInteraction.Answer> {
+public class PlanInteraction extends Interaction<PlanInteraction.Form, PlanInteraction.Answer> {
 
     @Override
     public InteractionType getInteractionType() {
