@@ -15,4 +15,14 @@ public class Meta {
     private String count;
     private String audience;
     private String goal;
+
+    public static Meta empty() {
+        return Meta.builder()
+                .title("")
+                .language("")
+                .count("")
+                .audience("")
+                .goal("")
+                .build();
+    }
 }
