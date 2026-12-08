@@ -66,7 +66,7 @@ afterEach(() => {
 });
 
 describe('ScopeExpansionCard', () => {
-  it('submits an all-page adjustment with the pending interaction identity', async () => {
+  it.each([['批准', 'approve'], ['拒绝', 'refuse']])('submits %s with the pending interaction identity', async (label, decision) => {
     const submit = vi.spyOn(runsApi, 'submitScopeExpansion').mockResolvedValue(receiptFixture());
     useProjectStore.setState({ activeProjectId: 'project-1', contentByProjectId: { 'project-1': snapshot } });
     useSessionStore.setState({ sessions: { 'thread-1': sessionFixture({
@@ -75,7 +75,8 @@ describe('ScopeExpansionCard', () => {
 
     render(<ScopeExpansionCard item={item} />);
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: '允许全部页' }));
+      expect(screen.getAllByRole('button', { pressed: false }).map(button => button.textContent)).toEqual(['批准', '拒绝']);
+      fireEvent.click(screen.getByRole('button', { name: label }));
       expect(submit).not.toHaveBeenCalled();
     });
     await act(async () => {
@@ -88,7 +89,7 @@ describe('ScopeExpansionCard', () => {
         interaction_id: 'se1',
         call_id: 'c1',
         base_revision: '1',
-        decision: 'revise',
+        decision,
         feedback: undefined,
       });
     });

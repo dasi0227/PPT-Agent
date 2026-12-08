@@ -1,5 +1,5 @@
 import { compareRevision, isPublicObject, type CommandView, type InteractionView, type PublicObject, type TimelineGroup, type TimelineRecord } from '../../api/session';
-import type { CommandActivityRecord, CreateRunScopeInput, PlanState, RunMode, RunProgress, RunScope } from '../../api/types';
+import type { CommandActivityRecord, CreateRunScopeInput, PlanState, RunMode, RunProgress, RunScope, ScopeExpansionDecision } from '../../api/types';
 import { selectActiveRun, type OptimisticInput, type SessionLoadStatus, type SessionState } from '../../stores/sessionStore';
 import { contextCompactionTimelineItem, type TimelineItem, type ToolActivityItem } from './timelineTypes';
 import type { NextInputSuggestionsState } from './nextInputSuggestions';
@@ -93,7 +93,7 @@ function interactionItem(record: TimelineRecord, row: InteractionView, runId: st
       baseRevision: string(request.base_revision), currentScope: request.current_scope as RunScope,
       requestedAddition: object(request.requested_addition), proposedScope: request.proposed_scope as RunScope,
       affectedPageCount: number(request.affected_page_count), reason: string(request.reason),
-      answer: answer ? { decision: answer.decision as 'approve' | 'refuse' | 'revise', feedback: string(answer.feedback), appliedScope: answer.applied_scope as RunScope | undefined } : undefined };
+      answer: answer ? { decision: answer.decision as ScopeExpansionDecision, feedback: string(answer.feedback), appliedScope: answer.applied_scope as RunScope | undefined } : undefined };
     case 'command': return { ...display, type: 'tool', callId: row.call_id, tool: 'run_command', label: '执行命令',
       status: row.state === 'canceled' ? 'canceled' : 'running',
       command: { text: string(request.command), stdout_preview: string(request.stdout), stderr_preview: string(request.stderr) },

@@ -400,11 +400,13 @@ export interface CommandPermissionRequest {
   feedback?: string;
 }
 
+export type ScopeExpansionDecision = 'approve' | 'refuse';
+
 export interface ScopeExpansionRequest {
   interaction_id: string;
   call_id: string;
   base_revision: string;
-  decision: 'approve' | 'refuse' | 'revise';
+  decision: ScopeExpansionDecision;
   feedback?: string;
 }
 

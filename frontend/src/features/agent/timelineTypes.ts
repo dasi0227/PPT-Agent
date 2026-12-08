@@ -15,6 +15,7 @@ import {
   ToolViewImage,
   ReviewResult,
   RunScope,
+  ScopeExpansionDecision,
   CreateRunScopeInput,
   ApprovalResource,
 } from '../../api/types';
@@ -138,7 +139,7 @@ export interface ScopeExpansionItem extends BaseTimelineItem {
   proposedScope: RunScope;
   affectedPageCount: number;
   reason: string;
-  answer?: { decision: 'approve' | 'refuse' | 'revise'; appliedScope?: RunScope; feedback?: string };
+  answer?: { decision: ScopeExpansionDecision; appliedScope?: RunScope; feedback?: string };
 }
 
 export interface TerminalNoticeItem extends BaseTimelineItem {
