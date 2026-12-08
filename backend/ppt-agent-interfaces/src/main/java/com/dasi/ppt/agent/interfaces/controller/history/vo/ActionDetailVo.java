@@ -2,13 +2,17 @@ package com.dasi.ppt.agent.interfaces.controller.history.vo;
 
 import com.dasi.ppt.agent.domain.agent.model.enumeration.ActionStatus;
 import com.dasi.ppt.agent.domain.agent.service.action.ActionType;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.util.List;
 
 @Builder
 @Getter
+@AllArgsConstructor
+@NoArgsConstructor
 public class ActionDetailVo {
     private String revision;
     private String operationId;
@@ -24,6 +28,8 @@ public class ActionDetailVo {
 
     @Builder
     @Getter
+    @AllArgsConstructor
+    @NoArgsConstructor
     public static class ActionInputVo {
         private String text;
         private String baseId;
@@ -32,6 +38,8 @@ public class ActionDetailVo {
 
     @Builder
     @Getter
+    @AllArgsConstructor
+    @NoArgsConstructor
     public static class ActionResultVo {
         private String title;
         private String content;

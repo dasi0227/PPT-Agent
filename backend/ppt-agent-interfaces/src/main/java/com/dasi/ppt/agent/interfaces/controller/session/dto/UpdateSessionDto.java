@@ -2,9 +2,15 @@ package com.dasi.ppt.agent.interfaces.controller.session.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 @Getter
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
 public class UpdateSessionDto {
     @NotBlank
     private String sessionId;

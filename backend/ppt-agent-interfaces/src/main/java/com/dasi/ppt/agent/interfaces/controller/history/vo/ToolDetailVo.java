@@ -9,20 +9,26 @@ import com.dasi.ppt.agent.domain.asset.model.enumeration.AssetType;
 import com.dasi.ppt.agent.domain.project.model.enumeration.FileType;
 import com.dasi.ppt.agent.domain.project.model.enumeration.ChangeStatus;
 import com.dasi.ppt.agent.interfaces.controller.interaction.vo.InteractionFormVo;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import tools.jackson.databind.JsonNode;
 
 import java.util.List;
 
 @Builder
 @Getter
+@AllArgsConstructor
+@NoArgsConstructor
 public class ToolDetailVo {
     private JsonNode arguments;
     private ToolResultVo result;
 
     @Builder
     @Getter
+    @AllArgsConstructor
+    @NoArgsConstructor
     public static class ToolResultVo {
         private ToolStatus toolStatus;
         private JsonNode content;
@@ -37,6 +43,8 @@ public class ToolDetailVo {
 
     @Builder
     @Getter
+    @AllArgsConstructor
+    @NoArgsConstructor
     public static class ToolChangedTargetVo {
         private FileType part;
         private String path;
@@ -47,6 +55,8 @@ public class ToolDetailVo {
 
     @Builder
     @Getter
+    @AllArgsConstructor
+    @NoArgsConstructor
     public static class ToolImageVo {
         private String url;
         private String slideId;
@@ -54,6 +64,8 @@ public class ToolDetailVo {
 
     @Builder
     @Getter
+    @AllArgsConstructor
+    @NoArgsConstructor
     public static class LoadedResourceVo {
         private AssetType assetType;
         private String id;
@@ -62,6 +74,8 @@ public class ToolDetailVo {
 
     @Builder
     @Getter
+    @AllArgsConstructor
+    @NoArgsConstructor
     public static class ToolCommandVo {
         private String text;
         private Integer exitCode;
@@ -71,6 +85,8 @@ public class ToolDetailVo {
 
     @Builder
     @Getter
+    @AllArgsConstructor
+    @NoArgsConstructor
     public static class ToolInteractionVo {
         private InteractionType interactionType;
         private InteractionFormVo.InteractionRequestVo request;
@@ -80,6 +96,8 @@ public class ToolDetailVo {
 
     @Builder
     @Getter
+    @AllArgsConstructor
+    @NoArgsConstructor
     public static class PreviewAssessmentVo {
         private String slideId;
         private PreviewStatus previewStatus;
@@ -90,6 +108,8 @@ public class ToolDetailVo {
 
     @Builder
     @Getter
+    @AllArgsConstructor
+    @NoArgsConstructor
     public static class PreviewScoresVo {
         private double contentCoverage;
         private double expressionClarity;
@@ -98,6 +118,8 @@ public class ToolDetailVo {
 
     @Builder
     @Getter
+    @AllArgsConstructor
+    @NoArgsConstructor
     public static class PreviewJudgesVo {
         private PreviewMismatch mismatch;
         private PreviewIssue issue;

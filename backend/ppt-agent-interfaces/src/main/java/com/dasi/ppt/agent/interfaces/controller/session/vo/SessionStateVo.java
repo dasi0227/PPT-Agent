@@ -2,13 +2,17 @@ package com.dasi.ppt.agent.interfaces.controller.session.vo;
 
 import com.dasi.ppt.agent.domain.agent.model.enumeration.PlanStepStatus;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.util.List;
 
 @Builder
 @Getter
+@AllArgsConstructor
+@NoArgsConstructor
 public class SessionStateVo {
     private String revision;
     private PlanVo plan;
@@ -20,6 +24,8 @@ public class SessionStateVo {
 
     @Builder
     @Getter
+    @AllArgsConstructor
+    @NoArgsConstructor
     public static class PlanVo {
         private String runId;
         private List<PlanStepVo> steps;
@@ -27,6 +33,8 @@ public class SessionStateVo {
 
     @Builder
     @Getter
+    @AllArgsConstructor
+    @NoArgsConstructor
     public static class PlanStepVo {
         private String title;
         private PlanStepStatus planStepStatus;
@@ -34,6 +42,8 @@ public class SessionStateVo {
 
     @Builder
     @Getter
+    @AllArgsConstructor
+    @NoArgsConstructor
     public static class ContextWindowVo {
         private long current;
         private long total;
@@ -44,6 +54,8 @@ public class SessionStateVo {
 
     @Builder
     @Getter
+    @AllArgsConstructor
+    @NoArgsConstructor
     public static class ContextDetailsVo {
         private List<TokenBreakdownItemVo> systemPrompt;
         private List<TokenBreakdownItemVo> runtime;
@@ -54,6 +66,8 @@ public class SessionStateVo {
 
     @Builder
     @Getter
+    @AllArgsConstructor
+    @NoArgsConstructor
     public static class TokenBreakdownItemVo {
         private String name;
         private long tokens;

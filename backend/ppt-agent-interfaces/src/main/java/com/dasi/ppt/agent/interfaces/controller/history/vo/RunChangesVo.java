@@ -6,18 +6,24 @@ import com.dasi.ppt.agent.domain.project.model.enumeration.DiffRowType;
 import com.dasi.ppt.agent.domain.project.model.enumeration.DiffType;
 import com.dasi.ppt.agent.domain.project.model.enumeration.OutlineNodeType;
 import com.fasterxml.jackson.annotation.JsonUnwrapped;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.util.List;
 
 @Builder
 @Getter
+@AllArgsConstructor
+@NoArgsConstructor
 public class RunChangesVo {
     private List<RunChangeDetailVo> items;
 
     @Builder
     @Getter
+    @AllArgsConstructor
+    @NoArgsConstructor
     public static class ChangeTargetVo {
         private FileType part;
         private String slideId;
@@ -26,6 +32,8 @@ public class RunChangesVo {
 
     @Builder
     @Getter
+    @AllArgsConstructor
+    @NoArgsConstructor
     public static class RunChangeDetailVo {
         private ChangeTargetVo target;
         private ChangeStatus changeStatus;
@@ -35,6 +43,8 @@ public class RunChangesVo {
 
     @Builder
     @Getter
+    @AllArgsConstructor
+    @NoArgsConstructor
     public static class ChangeDiffVo {
         private DiffType diffType;
         private List<FieldDiffVo> fields;
@@ -45,6 +55,8 @@ public class RunChangesVo {
 
     @Builder
     @Getter
+    @AllArgsConstructor
+    @NoArgsConstructor
     public static class FieldDiffVo {
         private String field;
         private String label;
@@ -53,6 +65,8 @@ public class RunChangesVo {
 
     @Builder
     @Getter
+    @AllArgsConstructor
+    @NoArgsConstructor
     public static class FieldDiffRowVo {
         private DiffRowType diffRowType;
         private String value;
@@ -60,12 +74,16 @@ public class RunChangesVo {
 
     @Builder
     @Getter
+    @AllArgsConstructor
+    @NoArgsConstructor
     public static class OutlineDiffGroupVo {
         private List<OutlineDiffRowVo> rows;
     }
 
     @Builder
     @Getter
+    @AllArgsConstructor
+    @NoArgsConstructor
     public static class OutlineDiffRowVo {
         private DiffRowType diffRowType;
         private OutlineNodeType node;
@@ -76,6 +94,8 @@ public class RunChangesVo {
 
     @Builder
     @Getter
+    @AllArgsConstructor
+    @NoArgsConstructor
     public static class TextDiffHunkVo {
         private int oldStart;
         private int oldCount;
@@ -86,6 +106,8 @@ public class RunChangesVo {
 
     @Builder
     @Getter
+    @AllArgsConstructor
+    @NoArgsConstructor
     public static class TextDiffRowVo {
         private DiffRowType diffRowType;
         private String text;

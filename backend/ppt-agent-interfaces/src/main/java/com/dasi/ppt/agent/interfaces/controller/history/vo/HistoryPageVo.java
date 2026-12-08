@@ -8,13 +8,17 @@ import com.dasi.ppt.agent.domain.agent.model.enumeration.InstructionStatus;
 import com.dasi.ppt.agent.domain.agent.model.enumeration.RunStatus;
 import com.dasi.ppt.agent.domain.project.model.enumeration.ChangeStatus;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.util.List;
 
 @Builder
 @Getter
+@AllArgsConstructor
+@NoArgsConstructor
 public class HistoryPageVo {
     private String revision;
     private String nextBefore;
@@ -22,6 +26,8 @@ public class HistoryPageVo {
 
     @Builder
     @Getter
+    @AllArgsConstructor
+    @NoArgsConstructor
     public static class HistoryItemVo {
         private String seq;
         private long createdAt;
@@ -32,6 +38,8 @@ public class HistoryPageVo {
 
     @Builder
     @Getter
+    @AllArgsConstructor
+    @NoArgsConstructor
     public static class RunHistoryVo {
         private String id;
         private RunStatus runStatus;
@@ -46,6 +54,8 @@ public class HistoryPageVo {
 
     @Builder
     @Getter
+    @AllArgsConstructor
+    @NoArgsConstructor
     public static class ActionHistoryVo {
         private String id;
         private String operationId;
@@ -59,6 +69,8 @@ public class HistoryPageVo {
 
     @Builder
     @Getter
+    @AllArgsConstructor
+    @NoArgsConstructor
     public static class HistoryInstructionVo {
         private String id;
         private String text;
@@ -70,6 +82,8 @@ public class HistoryPageVo {
 
     @Builder
     @Getter
+    @AllArgsConstructor
+    @NoArgsConstructor
     public static class HistoryReplyVo {
         private String id;
         private String text;
@@ -78,6 +92,8 @@ public class HistoryPageVo {
 
     @Builder
     @Getter
+    @AllArgsConstructor
+    @NoArgsConstructor
     public static class PublicReferenceVo {
         private InstructionReferenceType referenceType;
         private String assetId;
@@ -90,6 +106,8 @@ public class HistoryPageVo {
 
     @Builder
     @Getter
+    @AllArgsConstructor
+    @NoArgsConstructor
     public static class ActionSummaryResultVo {
         private String title;
         private Long beforeTokens;
@@ -105,6 +123,8 @@ public class HistoryPageVo {
 
     @Builder
     @Getter
+    @AllArgsConstructor
+    @NoArgsConstructor
     public static class ChangeSummaryVo {
         private RunChangesVo.ChangeTargetVo target;
         private ChangeStatus changeStatus;

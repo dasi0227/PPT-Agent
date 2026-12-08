@@ -6,6 +6,8 @@ import com.dasi.ppt.agent.domain.project.model.enumeration.DecorationPosition;
 import com.dasi.ppt.agent.domain.project.model.enumeration.DecorationType;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -37,6 +39,9 @@ public class AppendRunDto {
     }
 
     @Getter
+    @Builder
+    @AllArgsConstructor
+    @NoArgsConstructor
     public static class RunScopeDto {
         private String currentSlideId;
         private List<String> slideIds;
@@ -45,6 +50,9 @@ public class AppendRunDto {
     }
 
     @Getter
+    @Builder
+    @AllArgsConstructor
+    @NoArgsConstructor
     public static class InstructionReferenceDto {
         private InstructionReferenceType referenceType;
         private String assetId;
@@ -60,6 +68,9 @@ public class AppendRunDto {
     }
 
     @Getter
+    @Builder
+    @AllArgsConstructor
+    @NoArgsConstructor
     public static class DomRegionDto {
         private String regionType;
         private CanvasRectDto rect;
@@ -68,6 +79,9 @@ public class AppendRunDto {
     }
 
     @Getter
+    @Builder
+    @AllArgsConstructor
+    @NoArgsConstructor
     public static class DomTargetDto {
         private String targetId;
         private String tag;
@@ -76,6 +90,9 @@ public class AppendRunDto {
     }
 
     @Getter
+    @Builder
+    @AllArgsConstructor
+    @NoArgsConstructor
     public static class DomDecorationDto {
         private DecorationType decorationType;
         private DecorationPosition placement;
@@ -84,6 +101,9 @@ public class AppendRunDto {
     }
 
     @Getter
+    @Builder
+    @AllArgsConstructor
+    @NoArgsConstructor
     public static class DomFingerprintDto {
         private String tag;
         private int siblingIndex;
@@ -93,6 +113,9 @@ public class AppendRunDto {
     }
 
     @Getter
+    @Builder
+    @AllArgsConstructor
+    @NoArgsConstructor
     public static class DomAncestorDto {
         private String tag;
         private String stableId;
@@ -101,6 +124,9 @@ public class AppendRunDto {
     }
 
     @Getter
+    @Builder
+    @AllArgsConstructor
+    @NoArgsConstructor
     public static class CanvasRectDto {
         private double x;
         private double y;

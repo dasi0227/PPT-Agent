@@ -3,19 +3,25 @@ package com.dasi.ppt.agent.interfaces.controller.checkpoint.vo;
 import com.dasi.ppt.agent.domain.agent.model.enumeration.InstructionReferenceType;
 import com.dasi.ppt.agent.domain.agent.model.enumeration.RunMode;
 import com.dasi.ppt.agent.interfaces.controller.execution.dto.AppendRunDto;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.util.List;
 
 @Builder
 @Getter
+@AllArgsConstructor
+@NoArgsConstructor
 public class RollbackVo {
     private String revision;
     private RollbackInputVo input;
 
     @Builder
     @Getter
+    @AllArgsConstructor
+    @NoArgsConstructor
     public static class RollbackInputVo {
         private String text;
         private List<FullReferenceVo> references;
@@ -26,6 +32,8 @@ public class RollbackVo {
 
     @Builder
     @Getter
+    @AllArgsConstructor
+    @NoArgsConstructor
     public static class InitialScopeVo {
         private String currentSlideId;
         private List<String> slideIds;
@@ -35,6 +43,8 @@ public class RollbackVo {
 
     @Builder
     @Getter
+    @AllArgsConstructor
+    @NoArgsConstructor
     public static class FullReferenceVo {
         private InstructionReferenceType referenceType;
         private String assetId;

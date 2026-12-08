@@ -2,11 +2,15 @@ package com.dasi.ppt.agent.interfaces.controller.project.vo;
 
 import com.dasi.ppt.agent.domain.project.model.entity.Project;
 import com.dasi.ppt.agent.domain.project.model.enumeration.DecorationPosition;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 @Builder
 @Getter
+@AllArgsConstructor
+@NoArgsConstructor
 public class ProjectAppearanceVo {
     private String themeId;
     private DecorationPositionsVo positions;
@@ -27,6 +31,8 @@ public class ProjectAppearanceVo {
 
     @Builder
     @Getter
+    @AllArgsConstructor
+    @NoArgsConstructor
     public static class DecorationPositionsVo {
         private DecorationPosition slidePagination;
         private DecorationPosition deckTitle;

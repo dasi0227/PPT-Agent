@@ -3,9 +3,15 @@ package com.dasi.ppt.agent.interfaces.controller.project.dto;
 import com.dasi.ppt.agent.domain.project.model.entity.Meta;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 @Getter
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
 public class SaveMetaDto {
     @NotBlank
     private String projectId;

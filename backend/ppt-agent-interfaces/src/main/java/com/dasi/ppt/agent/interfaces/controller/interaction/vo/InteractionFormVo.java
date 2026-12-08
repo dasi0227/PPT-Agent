@@ -5,14 +5,18 @@ import com.dasi.ppt.agent.domain.agent.model.enumeration.InteractionType;
 import com.dasi.ppt.agent.domain.project.model.enumeration.FileType;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonUnwrapped;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import tools.jackson.databind.JsonNode;
 
 import java.util.List;
 
 @Builder
 @Getter
+@AllArgsConstructor
+@NoArgsConstructor
 public class InteractionFormVo {
     private InteractionType interactionType;
     private String version;
@@ -20,6 +24,9 @@ public class InteractionFormVo {
     private InteractionRequestVo request;
 
     @Getter
+    @Builder
+    @AllArgsConstructor
+    @NoArgsConstructor
     public static class QuestionVo {
         private String id;
         private String question;
@@ -28,6 +35,9 @@ public class InteractionFormVo {
     }
 
     @Getter
+    @Builder
+    @AllArgsConstructor
+    @NoArgsConstructor
     public static class QuestionOptionVo {
         private String id;
         private String label;
@@ -35,17 +45,26 @@ public class InteractionFormVo {
     }
 
     @Getter
+    @Builder
+    @AllArgsConstructor
+    @NoArgsConstructor
     public static class PlanFormVo {
         private String content;
         private List<String> steps;
     }
 
     @Getter
+    @Builder
+    @AllArgsConstructor
+    @NoArgsConstructor
     public static class PermissionFormVo {
         private String command;
     }
 
     @Getter
+    @Builder
+    @AllArgsConstructor
+    @NoArgsConstructor
     public static class ScopeFormVo {
         private String reason;
         private List<String> current;
@@ -53,6 +72,9 @@ public class InteractionFormVo {
     }
 
     @Getter
+    @Builder
+    @AllArgsConstructor
+    @NoArgsConstructor
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public static class InteractionRequestVo {
         private List<QuestionVo> questions;
@@ -66,6 +88,8 @@ public class InteractionFormVo {
 
     @Builder
     @Getter
+    @AllArgsConstructor
+    @NoArgsConstructor
     public static class InteractionAnswerVo {
         private List<QuestionAnswerVo> answers;
         private ToolDecision toolDecision;
@@ -74,6 +98,8 @@ public class InteractionFormVo {
 
     @Builder
     @Getter
+    @AllArgsConstructor
+    @NoArgsConstructor
     public static class QuestionAnswerVo {
         private String questionId;
         private String selectedOptionId;

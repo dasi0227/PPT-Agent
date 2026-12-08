@@ -6,13 +6,17 @@ import com.dasi.ppt.agent.domain.agent.model.enumeration.RunMode;
 import com.dasi.ppt.agent.domain.agent.model.enumeration.RunStatus;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
 import com.dasi.ppt.agent.domain.agent.model.enumeration.RunActivity;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.util.List;
 
 @Builder
 @Getter
+@AllArgsConstructor
+@NoArgsConstructor
 public class RunDetailVo {
     private RunStatus runStatus;
     private RunMode runMode;
@@ -32,6 +36,8 @@ public class RunDetailVo {
 
     @Builder
     @Getter
+    @AllArgsConstructor
+    @NoArgsConstructor
     public static class RunMessageVo {
         private String id;
         private String seq;
@@ -47,6 +53,8 @@ public class RunDetailVo {
 
     @Builder
     @Getter
+    @AllArgsConstructor
+    @NoArgsConstructor
     public static class RunUsageVo {
         private long inputTokens;
         private long outputTokens;
@@ -56,6 +64,8 @@ public class RunDetailVo {
 
     @Builder
     @Getter
+    @AllArgsConstructor
+    @NoArgsConstructor
     public static class PendingInteractionVo {
         private String toolCallId;
         private InteractionType interactionType;
@@ -64,6 +74,8 @@ public class RunDetailVo {
 
     @Builder
     @Getter
+    @AllArgsConstructor
+    @NoArgsConstructor
     public static class ExecutionFailureVo {
         private String errorCode;
         private String message;
