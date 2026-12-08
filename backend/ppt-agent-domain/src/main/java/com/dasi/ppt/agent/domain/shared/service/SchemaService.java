@@ -1,14 +1,12 @@
 package com.dasi.ppt.agent.domain.shared.service;
 
 import com.dasi.ppt.agent.domain.project.model.enumeration.FileType;
+import com.networknt.schema.*;
 import com.networknt.schema.Error;
-import com.networknt.schema.Schema;
-import com.networknt.schema.SchemaRegistry;
-import com.networknt.schema.SchemaRegistryConfig;
-import com.networknt.schema.SpecificationVersion;
 import lombok.RequiredArgsConstructor;
-import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
+import org.jsoup.parser.ParseError;
+import org.jsoup.parser.Parser;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 import tools.jackson.core.JacksonException;
@@ -22,6 +20,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import static com.dasi.ppt.agent.domain.shared.constant.SystemConstant.DECK_SCHEMA_PATH_FORMAT;
 import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.illegal;
@@ -52,18 +51,22 @@ public class SchemaService {
     public void validate(FileType fileType, byte[] content) {
         if (fileType == FileType.HTML) {
             String html = new String(content, StandardCharsets.UTF_8);
-            Document document = Jsoup.parse(html);
-            if (html.isBlank() || (document.head().children().isEmpty() && document.body().children().isEmpty())) {
-                throw invalid("文件格式无效：" + fileType.getValue());
+            Parser parser = Parser.htmlParser().setTrackErrors(1);
+            Document document = parser.parseInput(html, "");
+            if (!parser.getErrors().isEmpty()) {
+                throw invalid(parser.getErrors().stream().map(ParseError::toString).collect(Collectors.joining("\n", "HTML 解析错误：\n", "")));
+            }
+            if (document.head().children().isEmpty() && document.body().children().isEmpty()) {
+                throw invalid("HTML 文档缺少内容元素");
             }
         } else {
             try {
                 List<Error> errors = schemas.get(fileType).validate(objectMapper.readTree(content));
                 if (!errors.isEmpty()) {
-                    throw invalid(errors.get(0).toString());
+                    throw invalid(errors.stream().map(Error::toString).collect(Collectors.joining("\n", "JSON Schema 错误：\n", "")));
                 }
             } catch (JacksonException ex) {
-                throw invalid("文件格式无效：" + fileType.getValue());
+                throw invalid(fileType.getValue() + " 文件的 JSON 格式有误");
             }
         }
     }
