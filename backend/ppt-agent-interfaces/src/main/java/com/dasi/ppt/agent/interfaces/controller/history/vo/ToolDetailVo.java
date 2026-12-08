@@ -6,7 +6,7 @@ import com.dasi.ppt.agent.domain.agent.model.enumeration.PreviewMismatch;
 import com.dasi.ppt.agent.domain.agent.model.enumeration.PreviewStatus;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
 import com.dasi.ppt.agent.domain.asset.model.enumeration.AssetType;
-import com.dasi.ppt.agent.domain.project.model.enumeration.DeckFileType;
+import com.dasi.ppt.agent.domain.project.model.enumeration.FileType;
 import com.dasi.ppt.agent.domain.project.model.enumeration.ChangeStatus;
 import com.dasi.ppt.agent.interfaces.controller.interaction.vo.InteractionFormVo;
 import lombok.Builder;
@@ -38,7 +38,7 @@ public class ToolDetailVo {
     @Builder
     @Getter
     public static class ToolChangedTargetVo {
-        private DeckFileType part;
+        private FileType part;
         private String path;
         private String slideId;
         private ChangeStatus changeStatus;

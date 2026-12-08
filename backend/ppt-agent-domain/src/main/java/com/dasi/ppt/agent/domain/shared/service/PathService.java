@@ -1,6 +1,6 @@
 package com.dasi.ppt.agent.domain.shared.service;
 
-import com.dasi.ppt.agent.domain.project.model.enumeration.DeckFileType;
+import com.dasi.ppt.agent.domain.project.model.enumeration.FileType;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -64,8 +64,8 @@ public class PathService {
         return projectDirectory(projectId).resolve(slideId + HTML_SUFFIX);
     }
 
-    public Path document(String projectId, DeckFileType deckFileType, String slideId) {
-        return switch (deckFileType) {
+    public Path document(String projectId, FileType fileType, String slideId) {
+        return switch (fileType) {
             case META -> meta(projectId);
             case CONSTRAINT -> constraint(projectId);
             case OUTLINE -> outline(projectId);

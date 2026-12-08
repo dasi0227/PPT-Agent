@@ -1,14 +1,12 @@
 package com.dasi.ppt.agent.domain.agent.service.tool.impl;
 
+import com.dasi.ppt.agent.domain.agent.service.run.RunState;
 import com.dasi.ppt.agent.domain.agent.service.tool.Tool;
+import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolError;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
-import com.dasi.ppt.agent.domain.project.model.entity.Outline;
-import com.dasi.ppt.agent.domain.project.model.enumeration.DeckFileType;
-import com.dasi.ppt.agent.domain.shared.exception.ErrorCode;
+import com.dasi.ppt.agent.domain.project.model.enumeration.FileType;
 import com.dasi.ppt.agent.domain.shared.gateway.IFileGateway;
-import com.dasi.ppt.agent.domain.shared.service.LockService;
 import com.dasi.ppt.agent.domain.shared.service.PathService;
-import com.dasi.ppt.agent.domain.shared.service.SchemaService;
 import com.dasi.ppt.agent.domain.shared.util.HashUtil;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -19,53 +17,57 @@ import org.springframework.stereotype.Component;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 
-import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.notFound;
-
 @Component("read_deck")
 @RequiredArgsConstructor
 public class ReadDeckTool implements Tool<ReadDeckTool.Request> {
 
     private final IFileGateway fileGateway;
     private final PathService pathService;
-    private final LockService lockService;
-    private final SchemaService schemaService;
 
     @Override
     public Response execute(Request request) {
+        // 1. 解析文件路径
         String projectId = request.getToolContext().getProjectId();
         String slideId = request.getSlideId();
-        synchronized (lockService.projectLock(projectId)) {
-            if (slideId != null) {
-                byte[] outlineBytes = fileGateway.readFile(pathService.outline(projectId));
-                Outline outline = schemaService.decode(DeckFileType.OUTLINE, outlineBytes, Outline.class);
-                if (outline == null || !outline.slideIds().contains(slideId)) {
-                    throw notFound(ErrorCode.FILE_NOT_FOUND, "页面不在当前大纲中");
-                }
-            }
-            Path deckFilePath = pathService.document(projectId, request.getType(), slideId);
-            byte[] deckFileBytes = fileGateway.readFile(deckFilePath);
-            if (deckFileBytes == null) throw notFound(ErrorCode.FILE_NOT_FOUND);
-            request.getToolContext().getRunState().getReadBaselines().put(deckFilePath.getFileName().toString(), HashUtil.contentHash(deckFileBytes));
+        FileType fileType = request.getFileType();
+        Path filePath = pathService.document(projectId, fileType, slideId);
+        String fileName = filePath.getFileName().toString();
+
+        // 2. 读取文件内容
+        byte[] contentBytes = fileGateway.readFile(filePath);
+        if (contentBytes == null) {
             return Response.builder()
-                    .toolStatus(ToolStatus.COMPLETED)
-                    .content(new String(deckFileBytes, StandardCharsets.UTF_8))
+                    .toolStatus(ToolStatus.FAILED)
+                    .toolError(ToolError.NOT_FOUND)
+                    .reason("文稿文件不存在：" + fileName)
+                    .correction("请核对 project_state 中的文件状态和大纲中的 slide_id；若该文件尚未创建，可直接调用对应的 edit_* 工具创建。")
                     .build();
         }
+
+        // 3. 记录内容基准
+        RunState runState = request.getToolContext().getRunState();
+        String contentHash = HashUtil.contentHash(contentBytes);
+        runState.getReadBaselines().put(fileName, contentHash);
+
+        // 4. 返回完整字符串内容
+        String contentString = new String(contentBytes, StandardCharsets.UTF_8);
+        return Response.builder()
+                .toolStatus(ToolStatus.COMPLETED)
+                .content(contentString)
+                .build();
     }
 
     @Getter
     @SuperBuilder
     @NoArgsConstructor
     public static class Request extends Tool.ToolRequest {
-
-        private DeckFileType type;
+        private FileType fileType;
         private String slideId;
     }
 
     @Getter
     @SuperBuilder
     public static class Response extends Tool.ToolResponse {
-
         private final String content;
     }
 }

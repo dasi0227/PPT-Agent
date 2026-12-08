@@ -1,7 +1,7 @@
 package com.dasi.ppt.agent.domain.project.service;
 
 import com.dasi.ppt.agent.domain.project.model.entity.*;
-import com.dasi.ppt.agent.domain.project.model.enumeration.DeckFileType;
+import com.dasi.ppt.agent.domain.project.model.enumeration.FileType;
 import com.dasi.ppt.agent.domain.project.repository.IProjectRepository;
 import com.dasi.ppt.agent.domain.setting.model.entity.FileOpenSettings;
 import com.dasi.ppt.agent.domain.setting.service.SettingService;
@@ -85,9 +85,9 @@ public class DeckService {
         byte[] constraintBytes = fileGateway.readFile(pathService.constraint(projectId));
         byte[] outlineBytes = fileGateway.readFile(pathService.outline(projectId));
 
-        Meta meta = schemaService.decode(DeckFileType.META, metaBytes, Meta.class);
-        Constraint constraint = schemaService.decode(DeckFileType.CONSTRAINT, constraintBytes, Constraint.class);
-        Outline outline = schemaService.decode(DeckFileType.OUTLINE, outlineBytes, Outline.class);
+        Meta meta = schemaService.decode(FileType.META, metaBytes, Meta.class);
+        Constraint constraint = schemaService.decode(FileType.CONSTRAINT, constraintBytes, Constraint.class);
+        Outline outline = schemaService.decode(FileType.OUTLINE, outlineBytes, Outline.class);
 
         List<Slide> slides = new ArrayList<>();
         if (outline != null) {
@@ -96,7 +96,7 @@ public class DeckService {
                 byte[] html = fileGateway.readFile(pathService.slideHtml(projectId, slideId));
                 Slide slide = Slide.builder()
                         .slideId(slideId)
-                        .spec(schemaService.decode(DeckFileType.SPEC, spec, Spec.class))
+                        .spec(schemaService.decode(FileType.SPEC, spec, Spec.class))
                         .html(html == null ? null : new String(html, StandardCharsets.UTF_8))
                         .specHash(HashUtil.contentHash(spec))
                         .htmlHash(HashUtil.contentHash(html))
@@ -118,30 +118,30 @@ public class DeckService {
 
     public String saveMeta(String projectId, String baseHash, Meta meta) {
         byte[] content = objectMapper.writeValueAsBytes(meta);
-        return saveDocument(projectId, baseHash, content, DeckFileType.META, null, null);
+        return saveDocument(projectId, baseHash, content, FileType.META, null, null);
     }
 
     public String saveOutline(String projectId, String baseHash, Outline outline) {
         byte[] content = objectMapper.writeValueAsBytes(outline);
-        return saveDocument(projectId, baseHash, content, DeckFileType.OUTLINE, null, outline);
+        return saveDocument(projectId, baseHash, content, FileType.OUTLINE, null, outline);
     }
 
     public String saveConstraint(String projectId, String baseHash, Constraint constraint) {
         byte[] content = objectMapper.writeValueAsBytes(constraint);
-        return saveDocument(projectId, baseHash, content, DeckFileType.CONSTRAINT, null, null);
+        return saveDocument(projectId, baseHash, content, FileType.CONSTRAINT, null, null);
     }
 
     public String saveSlideSpec(String projectId, String slideId, String baseHash, Spec spec) {
         byte[] content = objectMapper.writeValueAsBytes(spec);
-        return saveDocument(projectId, baseHash, content, DeckFileType.SPEC, slideId, null);
+        return saveDocument(projectId, baseHash, content, FileType.SPEC, slideId, null);
     }
 
     public String saveSlideHtml(String projectId, String slideId, String baseHash, String html) {
         byte[] content = html.getBytes(StandardCharsets.UTF_8);
-        return saveDocument(projectId, baseHash, content, DeckFileType.HTML, slideId, null);
+        return saveDocument(projectId, baseHash, content, FileType.HTML, slideId, null);
     }
 
-    private String saveDocument(String projectId, String baseHash, byte[] content, DeckFileType fileType, String slideId, Outline outline) {
+    private String saveDocument(String projectId, String baseHash, byte[] content, FileType fileType, String slideId, Outline outline) {
         String contentHash;
         // 1. 对项目上锁
         synchronized (lockService.projectLock(projectId)) {
@@ -159,14 +159,12 @@ public class DeckService {
             if (!Objects.equals(baseHash, HashUtil.contentHash(before))) {
                 throw conflict(ErrorCode.CONTENT_CONFLICT);
             }
-            // 2.4 校验 JSON 文件格式
-            if (fileType != DeckFileType.HTML) {
-                schemaService.validate(fileType, content);
-            }
+            // 2.4 校验文稿文件格式
+            schemaService.validate(fileType, content);
             // 2.5 校验 slideId 真实存在
-            if (fileType == DeckFileType.SPEC || fileType == DeckFileType.HTML) {
+            if (fileType == FileType.SPEC || fileType == FileType.HTML) {
                 byte[] outlineBytes = fileGateway.readFile(pathService.outline(projectId));
-                Outline currentOutline = schemaService.decode(DeckFileType.OUTLINE, outlineBytes, Outline.class);
+                Outline currentOutline = schemaService.decode(FileType.OUTLINE, outlineBytes, Outline.class);
                 if (currentOutline == null || !currentOutline.slideIds().contains(slideId)) {
                     throw invalid("幻灯片不在当前大纲中");
                 }

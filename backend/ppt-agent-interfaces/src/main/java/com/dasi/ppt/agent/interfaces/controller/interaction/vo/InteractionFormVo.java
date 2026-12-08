@@ -2,7 +2,7 @@ package com.dasi.ppt.agent.interfaces.controller.interaction.vo;
 
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolDecision;
 import com.dasi.ppt.agent.domain.agent.model.enumeration.InteractionType;
-import com.dasi.ppt.agent.domain.project.model.enumeration.DeckFileType;
+import com.dasi.ppt.agent.domain.project.model.enumeration.FileType;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import lombok.Builder;
@@ -59,7 +59,7 @@ public class InteractionFormVo {
         private PlanFormVo plan;
         private PermissionFormVo permission;
         private ScopeFormVo scopeForm;
-        private DeckFileType resource;
+        private FileType resource;
         private JsonNode base;
         private JsonNode proposal;
     }

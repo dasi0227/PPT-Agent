@@ -10,7 +10,6 @@ import com.dasi.ppt.agent.domain.agent.service.tool.ToolExecute;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolError;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolType;
-import com.dasi.ppt.agent.domain.shared.exception.BusinessException;
 import com.dasi.ppt.agent.domain.shared.sse.EventPublisher;
 import com.dasi.ppt.agent.domain.shared.sse.SessionChangeArea;
 import com.dasi.ppt.agent.domain.shared.sse.SseEvent;
@@ -162,12 +161,8 @@ public class ToolExecutor implements ToolExecute {
                     toolRequest.setToolContext(toolContext);
                     // 6.3 执行工具
                     toolResponse = tool.execute(toolRequest);
-                } catch (BusinessException ex) {
-                    toolResponse = switch (ex.getErrorCode()) {
-                        case INVALID_ARGUMENT -> buildFailedToolResponse(ToolError.TOOL_ARGUMENT_INVALID, ex.getMessage());
-                        case FILE_NOT_FOUND, ASSET_NOT_FOUND -> buildFailedToolResponse(ToolError.NOT_FOUND, ex.getMessage());
-                        default -> buildFailedToolResponse(ToolError.TOOL_EXECUTE_FAIL, ex.getMessage());
-                    };
+                } catch (Exception ex) {
+                    toolResponse = buildFailedToolResponse(ToolError.TOOL_EXECUTE_FAIL, ex.getMessage());
                 }
             }
 

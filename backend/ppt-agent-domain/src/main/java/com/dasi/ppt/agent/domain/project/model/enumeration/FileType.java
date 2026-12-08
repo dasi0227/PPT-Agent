@@ -8,7 +8,7 @@ import lombok.Getter;
 
 @Getter
 @AllArgsConstructor
-public enum DeckFileType {
+public enum FileType {
     META("meta"),
     CONSTRAINT("constraint"),
     OUTLINE("outline"),
@@ -19,12 +19,12 @@ public enum DeckFileType {
     private final String value;
 
     @JsonCreator
-    public static DeckFileType fromValue(String value) {
-        for (DeckFileType candidate : values()) {
+    public static FileType fromValue(String value) {
+        for (FileType candidate : values()) {
             if (candidate.value.equals(value)) {
                 return candidate;
             }
         }
-        throw new InvalidEnumValueException(DeckFileType.class, value);
+        throw new InvalidEnumValueException(FileType.class, value);
     }
 }

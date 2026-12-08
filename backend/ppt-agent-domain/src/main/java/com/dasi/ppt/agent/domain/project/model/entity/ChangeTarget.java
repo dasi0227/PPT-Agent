@@ -1,6 +1,6 @@
 package com.dasi.ppt.agent.domain.project.model.entity;
 
-import com.dasi.ppt.agent.domain.project.model.enumeration.DeckFileType;
+import com.dasi.ppt.agent.domain.project.model.enumeration.FileType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
@@ -13,7 +13,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class ChangeTarget {
-    private DeckFileType part;
+    private FileType fileType;
     private String path;
     private String slideId;
 }

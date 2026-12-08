@@ -1,6 +1,6 @@
 package com.dasi.ppt.agent.interfaces.controller.history.vo;
 
-import com.dasi.ppt.agent.domain.project.model.enumeration.DeckFileType;
+import com.dasi.ppt.agent.domain.project.model.enumeration.FileType;
 import com.dasi.ppt.agent.domain.project.model.enumeration.ChangeStatus;
 import com.dasi.ppt.agent.domain.project.model.enumeration.DiffRowType;
 import com.dasi.ppt.agent.domain.project.model.enumeration.DiffType;
@@ -19,7 +19,7 @@ public class RunChangesVo {
     @Builder
     @Getter
     public static class ChangeTargetVo {
-        private DeckFileType part;
+        private FileType part;
         private String slideId;
         private String path;
     }

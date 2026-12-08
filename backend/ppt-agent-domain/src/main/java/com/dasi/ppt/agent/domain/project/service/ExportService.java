@@ -2,7 +2,7 @@ package com.dasi.ppt.agent.domain.project.service;
 
 import com.dasi.ppt.agent.domain.asset.service.AssetService;
 import com.dasi.ppt.agent.domain.project.model.entity.*;
-import com.dasi.ppt.agent.domain.project.model.enumeration.DeckFileType;
+import com.dasi.ppt.agent.domain.project.model.enumeration.FileType;
 import com.dasi.ppt.agent.domain.project.model.enumeration.DecorationPosition;
 import com.dasi.ppt.agent.domain.project.model.enumeration.DecorationType;
 import com.dasi.ppt.agent.domain.project.model.enumeration.ExportFormat;
@@ -66,8 +66,8 @@ public class ExportService {
             Project project = projectRepository.findProjectAppearance(projectId);
 
             // 2. 得到 meta（用于装饰）和 outline（用于页面顺序）
-            Meta meta = schemaService.decode(DeckFileType.META, fileGateway.readFile(pathService.meta(projectId)), Meta.class);
-            Outline outline = schemaService.decode(DeckFileType.OUTLINE, fileGateway.readFile(pathService.outline(projectId)), Outline.class);
+            Meta meta = schemaService.decode(FileType.META, fileGateway.readFile(pathService.meta(projectId)), Meta.class);
+            Outline outline = schemaService.decode(FileType.OUTLINE, fileGateway.readFile(pathService.outline(projectId)), Outline.class);
 
             // 3. 得到 slides
             List<ExportSnapshot.Slide> slides = new ArrayList<>();

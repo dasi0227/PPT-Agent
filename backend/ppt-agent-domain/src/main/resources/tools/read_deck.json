@@ -1,6 +1,6 @@
 {
   "name": "read_deck",
-  "description": "Read the complete saved source of one deck file selected by `type` when its content is absent from context or stale. Skip files marked missing in `project_state`. Provide `slide_id` only for `spec` and `html`. Returns JSON or HTML source as a string in `content`.",
+  "description": "Read the complete saved source of one deck file selected by `file_type` when its content is absent from context or stale. Skip files marked missing in `project_state`. Provide `slide_id` only for `spec` and `html`. Returns JSON or HTML source as a string in `content`.",
   "inputSchema": {
     "type": "object",
     "properties": {
@@ -9,7 +9,7 @@
         "description": "Slide ID from the current outline.",
         "pattern": "^sli_[A-Za-z0-9_-]+$"
       },
-      "type": {
+      "file_type": {
         "type": "string",
         "description": "Type of deck file to read.",
         "enum": [
@@ -23,11 +23,11 @@
     },
     "additionalProperties": false,
     "required": [
-      "type"
+      "file_type"
     ],
     "if": {
       "properties": {
-        "type": {
+        "file_type": {
           "enum": [
             "spec",
             "html"
