@@ -22,14 +22,16 @@ public class ReviewPpt implements Tool<ReviewPpt.Request> {
 
     @Getter
     @SuperBuilder
+    @NoArgsConstructor
     public static class Request extends Tool.ToolRequest {
-        private final String demand;
+        private String demand;
     }
 
     @Getter
     @SuperBuilder
+    @NoArgsConstructor
     public static class Response extends Tool.ToolResponse {
-        private final String result;
+        private String result;
     }
 
     @Builder

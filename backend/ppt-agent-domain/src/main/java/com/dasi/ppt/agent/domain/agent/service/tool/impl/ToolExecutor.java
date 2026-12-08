@@ -97,14 +97,14 @@ public class ToolExecutor implements ToolExecute {
         // 1. 缺少 toolCallId 直接返回失败
         if (toolCall.getToolCallId() == null || toolCall.getToolCallId().isBlank()) {
             toolResponse = buildFailedToolResponse(ToolError.TOOL_CALL_INVALID, "缺少工具调用 ID");
-            return buildTextToolResult(toolResponse, false);
+            return buildTextToolResult(objectMapper.writeValueAsString(toolResponse), false);
         }
 
         synchronized (toolContext.getRunState()) {
             // 2. 存在记录直接返回
             if (agentRepository.findToolMessage(run.getId(), toolCall.getToolCallId(), MessageType.TOOL_CALL) != null) {
                 toolResponse = buildFailedToolResponse(ToolError.TOOL_CALL_INVALID, "工具调用已经执行过：" + toolCall.getToolName());
-                return buildTextToolResult(toolResponse, false);
+                return buildTextToolResult(objectMapper.writeValueAsString(toolResponse), false);
             }
 
             // 3. 开始前的落库和推送
@@ -157,7 +157,8 @@ public class ToolExecutor implements ToolExecute {
                     Tool<ToolRequest> tool = (Tool<ToolRequest>) tools.get(toolCall.getToolName());
                     Class<?> requestType = GenericTypeResolver.resolveTypeArgument(tool.getClass(), Tool.class);
                     ToolRequest toolRequest = (ToolRequest) objectMapper.treeToValue(arguments, requestType);
-                    // 6.2 设置共享的上下文
+                    // 6.2 设置本次调用 ID 与共享上下文
+                    toolRequest.setToolCallId(toolCall.getToolCallId());
                     toolRequest.setToolContext(toolContext);
                     // 6.3 执行工具
                     toolResponse = tool.execute(toolRequest);
@@ -181,12 +182,12 @@ public class ToolExecutor implements ToolExecute {
         if (toolResponse instanceof ViewImage.Response viewImageResponse && viewImageResponse.getImage() != null) {
             return buildImageToolResult(viewImageResponse.getImage(), success);
         } else {
-            return buildTextToolResult(toolResponse, success);
+            return buildTextToolResult(objectMapper.writeValueAsString(toolResponse), success);
         }
     }
 
-    private ToolResult buildTextToolResult(ToolResponse text, boolean success) {
-        MessagePart messagePart = TextPart.of(objectMapper.writeValueAsString(text));
+    private ToolResult buildTextToolResult(String text, boolean success) {
+        MessagePart messagePart = TextPart.of(text);
         return ToolResult.builder()
                 .success(success)
                 .messages(List.of(messagePart))

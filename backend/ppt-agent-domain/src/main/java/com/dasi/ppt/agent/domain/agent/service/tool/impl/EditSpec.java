@@ -4,6 +4,7 @@ import com.dasi.ppt.agent.domain.agent.service.tool.Tool;
 import com.dasi.ppt.agent.domain.project.model.entity.Spec;
 import com.dasi.ppt.agent.domain.project.model.enumeration.SlidePurpose;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import org.springframework.stereotype.Component;
@@ -21,17 +22,19 @@ public class EditSpec implements Tool<EditSpec.Request> {
 
     @Getter
     @SuperBuilder
+    @NoArgsConstructor
     public static class Request extends Tool.ToolRequest {
-        private final String slideId;
-        private final String core;
-        private final SlidePurpose purpose;
-        private final String layout;
-        private final List<Spec.Element> elements;
+        private String slideId;
+        private String core;
+        private SlidePurpose purpose;
+        private String layout;
+        private List<Spec.Element> elements;
     }
 
     @Getter
     @SuperBuilder
+    @NoArgsConstructor
     public static class Response extends Tool.ToolResponse {
-        private final Spec content;
+        private Spec content;
     }
 }

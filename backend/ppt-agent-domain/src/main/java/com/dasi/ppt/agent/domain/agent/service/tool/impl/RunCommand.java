@@ -2,6 +2,7 @@ package com.dasi.ppt.agent.domain.agent.service.tool.impl;
 
 import com.dasi.ppt.agent.domain.agent.service.tool.Tool;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import org.springframework.stereotype.Component;
@@ -17,15 +18,17 @@ public class RunCommand implements Tool<RunCommand.Request> {
 
     @Getter
     @SuperBuilder
+    @NoArgsConstructor
     public static class Request extends Tool.ToolRequest {
-        private final String command;
+        private String command;
     }
 
     @Getter
     @SuperBuilder
+    @NoArgsConstructor
     public static class Response extends Tool.ToolResponse {
-        private final Integer exitCode;
-        private final String stdout;
-        private final String stderr;
+        private Integer exitCode;
+        private String stdout;
+        private String stderr;
     }
 }

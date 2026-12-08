@@ -64,6 +64,7 @@ public class LoadSkill implements Tool<LoadSkill.Request> {
 
     @Getter
     @SuperBuilder
+    @NoArgsConstructor
     public static class Response extends Tool.ToolResponse {
     }
 }

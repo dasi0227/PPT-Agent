@@ -19,6 +19,7 @@ public interface Tool<R extends ToolRequest> {
     @AllArgsConstructor
     @NoArgsConstructor
     class ToolRequest {
+        private String toolCallId;
         private ToolContext toolContext;
     }
 

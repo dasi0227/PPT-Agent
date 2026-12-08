@@ -64,6 +64,7 @@ public class LoadComponent implements Tool<LoadComponent.Request> {
 
     @Getter
     @SuperBuilder
+    @NoArgsConstructor
     public static class Response extends Tool.ToolResponse {
     }
 }

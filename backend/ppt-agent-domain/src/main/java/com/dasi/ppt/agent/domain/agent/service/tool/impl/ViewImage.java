@@ -67,9 +67,10 @@ public class ViewImage implements Tool<ViewImage.Request> {
 
     @Getter
     @SuperBuilder
+    @NoArgsConstructor
     public static class Response extends Tool.ToolResponse {
         @JsonIgnore
-        private final byte[] image;
-        private final String screenshotId;
+        private byte[] image;
+        private String screenshotId;
     }
 }

@@ -1,8 +1,10 @@
 package com.dasi.ppt.agent.domain.agent.service.tool.impl;
 
 import com.dasi.ppt.agent.domain.agent.service.tool.Tool;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import org.springframework.stereotype.Component;
@@ -20,26 +22,34 @@ public class AskUser implements Tool<AskUser.Request> {
 
     @Getter
     @SuperBuilder
+    @NoArgsConstructor
     public static class Request extends Tool.ToolRequest {
-        private final List<Question> questions;
+        private List<Question> questions;
+
         @Getter
         @Builder
+        @AllArgsConstructor
+        @NoArgsConstructor
         public static class Question {
-            private final String question;
-            private final String reason;
-            private final List<Option> options;
+            private String question;
+            private String reason;
+            private List<Option> options;
         }
+
         @Getter
         @Builder
+        @AllArgsConstructor
+        @NoArgsConstructor
         public static class Option {
-            private final String label;
-            private final String description;
+            private String label;
+            private String description;
         }
     }
 
     @Getter
     @SuperBuilder
+    @NoArgsConstructor
     public static class Response extends Tool.ToolResponse {
-        private final List<String> answers;
+        private List<String> answers;
     }
 }

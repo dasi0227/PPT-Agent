@@ -67,7 +67,8 @@ public class ReadDeck implements Tool<ReadDeck.Request> {
 
     @Getter
     @SuperBuilder
+    @NoArgsConstructor
     public static class Response extends Tool.ToolResponse {
-        private final String content;
+        private String content;
     }
 }

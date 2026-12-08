@@ -3,6 +3,7 @@ package com.dasi.ppt.agent.domain.agent.service.tool.impl;
 import com.dasi.ppt.agent.domain.agent.model.entity.PlanStep;
 import com.dasi.ppt.agent.domain.agent.service.tool.Tool;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import org.springframework.stereotype.Component;
@@ -20,11 +21,14 @@ public class UpdatePlan implements Tool<UpdatePlan.Request> {
 
     @Getter
     @SuperBuilder
+    @NoArgsConstructor
     public static class Request extends Tool.ToolRequest {
-        private final List<PlanStep> steps;
+        private List<PlanStep> steps;
     }
 
+    @Getter
     @SuperBuilder
+    @NoArgsConstructor
     public static class Response extends Tool.ToolResponse {
     }
 }

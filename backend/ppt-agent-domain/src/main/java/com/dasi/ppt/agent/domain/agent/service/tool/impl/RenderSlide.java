@@ -26,22 +26,27 @@ public class RenderSlide implements Tool<RenderSlide.Request> {
 
     @Getter
     @SuperBuilder
+    @NoArgsConstructor
     public static class Request extends Tool.ToolRequest {
-        private final String slideId;
-        private final Boolean assessQuality;
+        private String slideId;
+        private Boolean assessQuality;
     }
 
     @Getter
     @SuperBuilder
+    @NoArgsConstructor
     public static class Response extends Tool.ToolResponse {
-        private final byte[] screenshot;
-        private final List<String> diagnostics;
-        private final Preview preview;
+        private byte[] screenshot;
+        private List<String> diagnostics;
+        private Preview preview;
+
         @Getter
         @Builder
+        @AllArgsConstructor
+        @NoArgsConstructor
         public static class Preview {
-            private final String feedback;
-            private final PreviewAssessment.Scores scores;
+            private String feedback;
+            private PreviewAssessment.Scores scores;
         }
     }
 
