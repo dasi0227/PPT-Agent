@@ -147,8 +147,8 @@ public class ProjectRepository implements IProjectRepository {
     }
 
     @Override
-    public boolean isProjectBusy(String projectId) {
-        return projectMapper.hasActiveDocumentOperation(projectId);
+    public boolean isProjectBusy(String projectId, String excludeRunId) {
+        return projectMapper.hasActiveDocumentOperation(projectId, excludeRunId);
     }
 
     @Override

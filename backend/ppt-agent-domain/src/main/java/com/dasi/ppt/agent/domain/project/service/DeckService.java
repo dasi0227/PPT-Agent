@@ -117,31 +117,51 @@ public class DeckService {
     }
 
     public String saveMeta(String projectId, String baseHash, Meta meta) {
+        return saveMeta(projectId, baseHash, meta, null);
+    }
+
+    public String saveMeta(String projectId, String baseHash, Meta meta, String runId) {
         byte[] content = objectMapper.writeValueAsBytes(meta);
-        return saveDocument(projectId, baseHash, content, FileType.META, null, null);
+        return saveDocument(projectId, baseHash, content, FileType.META, null, null, runId);
     }
 
     public String saveOutline(String projectId, String baseHash, Outline outline) {
+        return saveOutline(projectId, baseHash, outline, null);
+    }
+
+    public String saveOutline(String projectId, String baseHash, Outline outline, String runId) {
         byte[] content = objectMapper.writeValueAsBytes(outline);
-        return saveDocument(projectId, baseHash, content, FileType.OUTLINE, null, outline);
+        return saveDocument(projectId, baseHash, content, FileType.OUTLINE, null, outline, runId);
     }
 
     public String saveConstraint(String projectId, String baseHash, Constraint constraint) {
+        return saveConstraint(projectId, baseHash, constraint, null);
+    }
+
+    public String saveConstraint(String projectId, String baseHash, Constraint constraint, String runId) {
         byte[] content = objectMapper.writeValueAsBytes(constraint);
-        return saveDocument(projectId, baseHash, content, FileType.CONSTRAINT, null, null);
+        return saveDocument(projectId, baseHash, content, FileType.CONSTRAINT, null, null, runId);
     }
 
     public String saveSlideSpec(String projectId, String slideId, String baseHash, Spec spec) {
+        return saveSlideSpec(projectId, slideId, baseHash, spec, null);
+    }
+
+    public String saveSlideSpec(String projectId, String slideId, String baseHash, Spec spec, String runId) {
         byte[] content = objectMapper.writeValueAsBytes(spec);
-        return saveDocument(projectId, baseHash, content, FileType.SPEC, slideId, null);
+        return saveDocument(projectId, baseHash, content, FileType.SPEC, slideId, null, runId);
     }
 
     public String saveSlideHtml(String projectId, String slideId, String baseHash, String html) {
-        byte[] content = html.getBytes(StandardCharsets.UTF_8);
-        return saveDocument(projectId, baseHash, content, FileType.HTML, slideId, null);
+        return saveSlideHtml(projectId, slideId, baseHash, html, null);
     }
 
-    private String saveDocument(String projectId, String baseHash, byte[] content, FileType fileType, String slideId, Outline outline) {
+    public String saveSlideHtml(String projectId, String slideId, String baseHash, String html, String runId) {
+        byte[] content = html.getBytes(StandardCharsets.UTF_8);
+        return saveDocument(projectId, baseHash, content, FileType.HTML, slideId, null, runId);
+    }
+
+    private String saveDocument(String projectId, String baseHash, byte[] content, FileType fileType, String slideId, Outline outline, String runId) {
         String contentHash;
         // 1. 对项目上锁
         synchronized (lockService.projectLock(projectId)) {
@@ -150,7 +170,7 @@ public class DeckService {
                 throw notFound(ErrorCode.PROJECT_NOT_FOUND);
             }
             // 2.2 校验项目是否正在运行中
-            if (projectRepository.hasPendingFileOperation(projectId) || projectRepository.isProjectBusy(projectId)) {
+            if (projectRepository.hasPendingFileOperation(projectId) || projectRepository.isProjectBusy(projectId, runId)) {
                 throw conflict(ErrorCode.PROJECT_BUSY);
             }
             // 2.3 校验当前文件内容与哈希一致

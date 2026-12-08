@@ -27,7 +27,7 @@ public interface ProjectMapper {
 
     int deleteProject(String projectId);
 
-    boolean hasActiveDocumentOperation(String projectId);
+    boolean hasActiveDocumentOperation(@Param("projectId") String projectId, @Param("excludeRunId") String excludeRunId);
 
     void updateProjectTime(@Param("projectId") String projectId, @Param("updatedAt") long updatedAt);
 }

@@ -70,7 +70,11 @@
     <select id="hasActiveDocumentOperation" resultType="boolean">
         SELECT EXISTS (
             SELECT 1 FROM runs r JOIN sessions s ON s.id = r.session_id
-            WHERE s.project_id = #{projectId} AND r.status IN ('pending', 'running', 'waiting', 'cancelling')
+            WHERE s.project_id = #{projectId}
+              AND r.status IN ('pending', 'running', 'waiting', 'cancelling')
+              <if test="excludeRunId != null">
+                  AND r.id != #{excludeRunId}
+              </if>
         ) OR EXISTS (
             SELECT 1 FROM actions a JOIN sessions s ON s.id = a.session_id
             WHERE s.project_id = #{projectId} AND a.type = 'commit' AND a.status IN ('pending', 'running', 'cancelling')

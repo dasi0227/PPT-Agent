@@ -19,7 +19,11 @@ public interface IProjectRepository {
 
     boolean hasPendingFileOperation(String projectId);
 
-    boolean isProjectBusy(String projectId);
+    default boolean isProjectBusy(String projectId) {
+        return isProjectBusy(projectId, null);
+    }
+
+    boolean isProjectBusy(String projectId, String excludeRunId);
 
     boolean existsProject(String projectId);
 
