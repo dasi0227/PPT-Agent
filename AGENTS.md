@@ -55,18 +55,18 @@
 
 **日志约束**：日志只保留定位实际问题所需的信息，不额外建设 trace 链、诊断快照、指标平台或纯观测状态，也不为此增加接口、回调、配置或依赖。
 
-### Java 规范
+## Java 规范
 
-1. 需要写日志的类直接使用 `@Slf4j` 自动生成的 `log`，禁止注入或手动创建 `Logger`。
-2. 枚举类统一使用 `@Getter` 和 `@AllArgsConstructor`，并且在 `value` 字段上标注 `@JsonValue`，在 `fromValue(String)` 上标注 `@JsonCreator`。
-3. Controller、Service、Repository 等业务 Bean 将注入依赖声明为 `final`，并且通过 `@RequiredArgsConstructor` 生成构造器完成注入。
-4. 对象创建统一通过 `Xxx.builder()` 按字段名赋值，并调用 `build()` 完成构建，禁止使用全参构造器。
-5. 工具类的方法声明为 `static`。
-6. 仅 Builder 构建链和 Stream 流水线要求逐步换行，同层调用的 `.` 对齐。若参数本身也是 Builder 构建链或 Stream 流水线，首个表达式紧跟左括号，后续调用再缩进一级，内层链结束后恢复外层缩进。简单字符串处理可写在一行，如 `name.trim().isEmpty()`。
-7. 参数无效时使用 `invalid()`，资源缺失时使用 `notFound(code)`，状态或版本冲突时使用 `conflict(code)`，按需传入 `message` 覆盖 `defaultMessage`。
-8. 按 ID 局部更新允许只传 ID 时，若所有 `SET` 项都是可选字段，Mapper 统一用 `id = id` 保证 SQL 有效；Service 按需根据影响行数判断资源是否存在。
-9. 禁止用 `var`。
-10. 方法、方法参数、局部变量的命名需要尽可能符合语义，对象命名可以采用所属类的首字母小写的方式。
-11. **`shared/gateway`** 定义领域层访问文件系统、模型、外部进程等基础设施的通用接口。接口以底层能力为边界，`infrastructure` 负责技术实现，业务规则、流程编排和失败补偿由对应领域的 Service 负责。
-12. **`shared/service`** 只存放多个领域模块按相同规则共同使用的服务，仅服务于单个领域的逻辑归入该领域的 `service`。
+###一般规范 
 
+- **日志**：统一使用 `@Slf4j` 自动生成的 `log`，禁止注入或手动创建 `Logger`。
+- **枚举类**：统一使用 `@Getter` 和 `@AllArgsConstructor`，并且在 `value` 字段上标注 `@JsonValue`，在 `fromValue(String)` 上标注 `@JsonCreator`。
+- **业务 Bean**：统一将 Controller、Service、Repository 的注入依赖声明为 `final`，并通过 `@RequiredArgsConstructor` 生成构造器完成注入。
+- **对象创建**：统一通过 `Xxx.builder()` 按字段名赋值，并调用 `build()` 完成构建，禁止使用全参构造器。
+- **对象命名**：方法、方法参数、局部变量的命名需要尽可能符合语义，对象命名可以采用所属类的首字母小写的方式。
+
+### 核心流程
+
+- **平铺直叙，克制拆分**：核心入口方法按执行顺序平铺展开，用编号注释（`// 1.`、`// 2.`、`// 5.1`）清晰标出各阶段职责，确保阅读单个方法即可看清完整链路。禁止把只调用一次的逻辑抽成私有方法（如单次解析、校验、分发、落库），避免阅读时来回跳转。
+
+- **拒绝过度防御与异常吞没**：已被锁、前序查询、Schema 校验或数据库唯一约束保证的前提，不再做重复判空或假设性兜底。只在明确边界捕获可预期的业务异常（如参数解析失败、`BusinessException`）并转为结构化失败结果；禁止在方法顶层使用 `catch (Exception)` 吞没系统异常，非预期异常直接向上抛出交由外层统一处理。
