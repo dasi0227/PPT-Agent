@@ -558,7 +558,7 @@
           <li class="tree-row"><code class="tree-path"><span class="tree-branch">        │   │   └── </span><span class="tree-name">SettingRepository.java</span></code><span class="tree-description">实现 ISettingRepository</span></li>
           <li class="tree-row"><code class="tree-path"><span class="tree-branch">        │   ├── </span><span class="tree-name tree-directory">gateway/</span></code><span class="tree-description">项目文件、模型、JEV、Git、桌面与 Worker 能力适配</span></li>
           <li class="tree-row"><code class="tree-path"><span class="tree-branch">        │   │   ├── </span><span class="tree-name">FileGateway.java</span></code><span class="tree-description">执行文件操作，通过硬链接新建、原子移动替换文件</span></li>
-          <li class="tree-row"><code class="tree-path"><span class="tree-branch">        │   │   ├── </span><span class="tree-name">LlmGateway.java</span></code><span class="tree-description">实现 ILlmGateway，对接 Responses 和 Anthropic Messages，处理协议转换与重试</span></li>
+          <li class="tree-row"><code class="tree-path"><span class="tree-branch">        │   │   ├── </span><span class="tree-name">LlmGateway.java</span></code><span class="tree-description">实现 ILlmGateway，对接 Responses 和 Anthropic Messages，按协议构建请求并在失败时切换备用模型</span></li>
           <li class="tree-row"><code class="tree-path"><span class="tree-branch">        │   │   ├── </span><span class="tree-name">JevGateway.java</span></code><span class="tree-description">通过 HTTP 调用 JEV，文本使用 JSON，含截图的请求使用 multipart/form-data</span></li>
           <li class="tree-row"><code class="tree-path"><span class="tree-branch">        │   │   ├── </span><span class="tree-name">GitGateway.java</span></code><span class="tree-description">实现 IGitGateway，执行暂存、读取差异并核实提交结果</span></li>
           <li class="tree-row"><code class="tree-path"><span class="tree-branch">        │   │   ├── </span><span class="tree-name">PlatformGateway.java</span></code><span class="tree-description">调用本地应用选择器，使用指定或默认应用打开文件</span></li>
@@ -643,28 +643,28 @@
               <td>在编译期为 JevProperties、ShellProperties 生成 IDE 配置元数据。</td>
             </tr>
             <tr>
-              <td><a href="https://spring.io/blog/2026/11/09/spring-ai-2-1-0-RC2-available-now/"><code>org.springframework.ai:<wbr>spring-ai-bom</code></a></td>
-              <td><code>2.1.0-RC2</code><span class="version-source">BOM</span></td>
-              <td>父工程导入 BOM；统一 Spring AI 模块版本，与 Spring Boot 4.2.0-RC2 对齐。</td>
+              <td><a href="https://repo.maven.apache.org/maven2/org/springframework/ai/spring-ai-bom/2.1.0/spring-ai-bom-2.1.0.pom"><code>org.springframework.ai:<wbr>spring-ai-bom</code></a></td>
+              <td><code>2.1.0</code><span class="version-source">BOM</span></td>
+              <td>父工程导入 BOM，统一管理 Spring AI 模块版本。</td>
             </tr>
             <tr>
               <td><a href="https://docs.spring.io/spring-ai/reference/2.1/api/chatmodel.html"><code>org.springframework.ai:<wbr>spring-ai-model</code></a></td>
-              <td><code>2.1.0-RC2</code><span class="version-source">AI BOM 管理</span></td>
+              <td><code>2.1.0</code><span class="version-source">AI BOM 管理</span></td>
               <td>领域模块在 LlmRequest 中直接使用消息接口 Message。</td>
             </tr>
             <tr>
               <td><a href="https://docs.spring.io/spring-ai/docs/2.1.x/api/org/springframework/ai/openai/responses/OpenAiResponsesChatModel.html"><code>org.springframework.ai:<wbr>spring-ai-openai</code></a></td>
-              <td><code>2.1.0-RC2</code><span class="version-source">AI BOM 管理</span></td>
+              <td><code>2.1.0</code><span class="version-source">AI BOM 管理</span></td>
               <td><code>responses</code> 通过 <code>OpenAiResponsesChatModel</code> 调用 <code>/v1/responses</code>。</td>
             </tr>
             <tr>
               <td><a href="https://docs.spring.io/spring-ai/reference/api/chat/anthropic-chat.html"><code>org.springframework.ai:<wbr>spring-ai-anthropic</code></a></td>
-              <td><code>2.1.0-RC2</code><span class="version-source">AI BOM 管理</span></td>
+              <td><code>2.1.0</code><span class="version-source">AI BOM 管理</span></td>
               <td><code>anthropic</code> 通过 <code>AnthropicChatModel</code> 调用 Anthropic Messages。</td>
             </tr>
             <tr>
               <td><a href="https://docs.spring.io/spring-ai/reference/api/chatclient.html"><code>org.springframework.ai:<wbr>spring-ai-client-chat</code></a></td>
-              <td><code>2.1.0-RC2</code><span class="version-source">AI BOM 管理</span></td>
+              <td><code>2.1.0</code><span class="version-source">AI BOM 管理</span></td>
               <td>统一 ChatClient 调用入口；自研 Harness 保留工具执行与循环控制。</td>
             </tr>
             <tr>

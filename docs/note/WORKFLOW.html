@@ -2517,9 +2517,9 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <code>ILlmGateway</code>
 <span class="type">接口</span>
 </th>
-<td><code>LlmRequest</code>（Spring AI 的 <code>List&lt;Message&gt;</code> 与本次开放的工具定义）、模型配置及取消信号</td>
-<td><code>LlmResponse</code>，含正文、推理、Spring AI 原样返回的有序 <code>List&lt;AssistantMessage.ToolCall&gt;</code>、逐次可得用量与必要协议回传数据</td>
-<td>由 <code>infrastructure/gateway/LlmGateway</code> 实现。网关按目标协议发送已组装的消息，报告每次实际请求（含重试）的可得用量。调用场景决定统计归属，主循环对话用量由 RunService 累计。工具执行由 ToolExecutor 负责。</td>
+<td><code>LlmRequest</code>（Spring AI 的 <code>List&lt;Message&gt;</code>、本次开放的工具定义、<code>List&lt;ModelConfigSettings&gt; modelConfigs</code>）及取消信号。调用方将首选模型放在列表首位，配置了备用模型时将其追加在后。</td>
+<td><code>LlmResponse</code>，含 Spring AI 返回的完整助手消息 <code>assistantMessage</code> 和各次调用已报告的用量列表 <code>usages</code>。</td>
+<td>由 <code>infrastructure/gateway/LlmGateway</code> 实现。网关直接用请求中的消息构造 <code>Prompt</code>，推理块的回传由 Spring AI 的模型适配器处理。网关仅接受 Spring AI 结束类别为 <code>COMPLETED</code> 或 <code>TOOL_CALL</code> 且助手消息含有内容块的响应。按响应顺序收集 Spring AI 返回的用量。已返回用量的响应即使被截断或遇到取消，其用量仍保留。调用场景决定统计归属，主循环对话用量由 RunService 累计。工具执行由 ToolExecutor 负责。</td>
 </tr>
 <tr id="class-IJevGateway">
 <th scope="row">
@@ -2595,7 +2595,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>领域模型请求及固定的协议 / 路由配置</td>
 <td>转换后的领域模型响应或可识别错误</td>
-<td>实现 ILlmGateway，由 Spring AI 2.1 的 OpenAiResponsesChatModel 对接 responses，AnthropicChatModel 对接 anthropic。关闭框架自动工具执行。处理请求层有限重试、模型切换、取消、逐次用量报告与协议转换；切换后按目标协议重建请求。操作产物的业务校验与纠错归对应的 Action 实现 或 ContextCompactor。</td>
+<td>实现 ILlmGateway，由 Spring AI 2.1 的 OpenAiResponsesChatModel 对接 responses，AnthropicChatModel 对接 anthropic。关闭框架自动工具执行。同步调用 <code>ChatModel.call</code>，单次请求超时 80 秒，同模型由 SDK 最多重试一次。网关按 <code>modelConfigs</code> 的顺序逐个尝试，每次调用前后检查取消。成功即返回，失败后尝试下一项，取消时立即结束流程。操作产物的业务校验与纠错归对应的 Action 实现 或 ContextCompactor。</td>
 </tr>
 </tbody>
 </table>

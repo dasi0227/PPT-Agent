@@ -1,17 +1,31 @@
 package com.dasi.ppt.agent.domain.shared.exception;
 
-import com.dasi.ppt.agent.domain.shared.gateway.ILlmGateway.LlmResponse;
 import lombok.Getter;
+import org.springframework.ai.chat.metadata.Usage;
 
 import java.util.List;
 
 @Getter
-public class LlmCallException extends RuntimeException {
+public abstract class LlmCallException extends RuntimeException {
 
-    private final List<LlmResponse.Usage> usages;
+    private final List<Usage> usages;
 
-    public LlmCallException(String message, Throwable cause, List<LlmResponse.Usage> usages) {
+    protected LlmCallException(String message, Throwable cause, List<Usage> usages) {
         super(message, cause);
         this.usages = List.copyOf(usages);
+    }
+
+    public static class LlmCallFailedException extends LlmCallException {
+
+        public LlmCallFailedException(Throwable cause, List<Usage> usages) {
+            super("模型调用失败", cause, usages);
+        }
+    }
+
+    public static class LlmCallCancelledException extends LlmCallException {
+
+        public LlmCallCancelledException(List<Usage> usages) {
+            super("模型调用已取消", null, usages);
+        }
     }
 }
