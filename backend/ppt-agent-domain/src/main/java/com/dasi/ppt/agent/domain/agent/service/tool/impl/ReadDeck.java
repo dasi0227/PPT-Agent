@@ -24,6 +24,21 @@ public class ReadDeck implements Tool<ReadDeck.Request> {
     private final IFileGateway fileGateway;
     private final PathService pathService;
 
+    @Getter
+    @SuperBuilder
+    @NoArgsConstructor
+    public static class Request extends Tool.ToolRequest {
+        private FileType fileType;
+        private String slideId;
+    }
+
+    @Getter
+    @SuperBuilder
+    @NoArgsConstructor
+    public static class Response extends Tool.ToolResponse {
+        private String content;
+    }
+
     @Override
     public Response execute(Request request) {
         // 1. 解析文件路径
@@ -55,20 +70,5 @@ public class ReadDeck implements Tool<ReadDeck.Request> {
                 .toolStatus(ToolStatus.COMPLETED)
                 .content(contentString)
                 .build();
-    }
-
-    @Getter
-    @SuperBuilder
-    @NoArgsConstructor
-    public static class Request extends Tool.ToolRequest {
-        private FileType fileType;
-        private String slideId;
-    }
-
-    @Getter
-    @SuperBuilder
-    @NoArgsConstructor
-    public static class Response extends Tool.ToolResponse {
-        private String content;
     }
 }

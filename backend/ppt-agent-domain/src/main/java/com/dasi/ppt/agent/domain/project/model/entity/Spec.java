@@ -17,8 +17,8 @@ import java.util.List;
 public class Spec {
     private SlidePurpose purpose;
     private String core;
-    private List<Element> elements;
     private String layout;
+    private List<Element> elements;
 
     @Builder
     @Getter

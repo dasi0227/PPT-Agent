@@ -15,11 +15,6 @@ import java.util.List;
 @RequiredArgsConstructor
 public class EditHtml implements Tool<EditHtml.Request> {
 
-    @Override
-    public Response execute(Request request) {
-        throw new UnsupportedOperationException();
-    }
-
     @Getter
     @SuperBuilder
     @NoArgsConstructor
@@ -42,5 +37,10 @@ public class EditHtml implements Tool<EditHtml.Request> {
     @SuperBuilder
     @NoArgsConstructor
     public static class Response extends Tool.ToolResponse {
+    }
+
+    @Override
+    public Response execute(Request request) {
+        throw new UnsupportedOperationException();
     }
 }

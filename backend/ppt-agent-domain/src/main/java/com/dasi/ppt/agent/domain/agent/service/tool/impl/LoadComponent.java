@@ -21,6 +21,19 @@ public class LoadComponent implements Tool<LoadComponent.Request> {
 
     private final AssetService assetService;
 
+    @Getter
+    @SuperBuilder
+    @NoArgsConstructor
+    public static class Request extends Tool.ToolRequest {
+        private String componentId;
+    }
+
+    @Getter
+    @SuperBuilder
+    @NoArgsConstructor
+    public static class Response extends Tool.ToolResponse {
+    }
+
     @Override
     public Response execute(Request request) {
         // 1. 提取目标组件 ID 与当前 Run 的已激活组件表
@@ -53,18 +66,5 @@ public class LoadComponent implements Tool<LoadComponent.Request> {
         return Response.builder()
                 .toolStatus(ToolStatus.COMPLETED)
                 .build();
-    }
-
-    @Getter
-    @SuperBuilder
-    @NoArgsConstructor
-    public static class Request extends Tool.ToolRequest {
-        private String componentId;
-    }
-
-    @Getter
-    @SuperBuilder
-    @NoArgsConstructor
-    public static class Response extends Tool.ToolResponse {
     }
 }

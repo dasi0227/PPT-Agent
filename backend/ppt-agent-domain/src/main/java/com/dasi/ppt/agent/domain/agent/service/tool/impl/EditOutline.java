@@ -15,11 +15,6 @@ import java.util.List;
 @RequiredArgsConstructor
 public class EditOutline implements Tool<EditOutline.Request> {
 
-    @Override
-    public Response execute(Request request) {
-        throw new UnsupportedOperationException();
-    }
-
     @Getter
     @SuperBuilder
     @NoArgsConstructor
@@ -42,5 +37,10 @@ public class EditOutline implements Tool<EditOutline.Request> {
     @NoArgsConstructor
     public static class Response extends Tool.ToolResponse {
         private String content;
+    }
+
+    @Override
+    public Response execute(Request request) {
+        throw new UnsupportedOperationException();
     }
 }

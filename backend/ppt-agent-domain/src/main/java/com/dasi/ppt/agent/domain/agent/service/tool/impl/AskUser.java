@@ -15,11 +15,6 @@ import java.util.List;
 @RequiredArgsConstructor
 public class AskUser implements Tool<AskUser.Request> {
 
-    @Override
-    public Response execute(Request request) {
-        throw new UnsupportedOperationException();
-    }
-
     @Getter
     @SuperBuilder
     @NoArgsConstructor
@@ -51,5 +46,10 @@ public class AskUser implements Tool<AskUser.Request> {
     @NoArgsConstructor
     public static class Response extends Tool.ToolResponse {
         private List<String> answers;
+    }
+
+    @Override
+    public Response execute(Request request) {
+        throw new UnsupportedOperationException();
     }
 }

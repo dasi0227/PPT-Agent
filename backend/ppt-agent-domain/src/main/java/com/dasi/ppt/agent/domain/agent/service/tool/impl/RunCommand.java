@@ -11,11 +11,6 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class RunCommand implements Tool<RunCommand.Request> {
 
-    @Override
-    public Response execute(Request request) {
-        throw new UnsupportedOperationException();
-    }
-
     @Getter
     @SuperBuilder
     @NoArgsConstructor
@@ -30,5 +25,10 @@ public class RunCommand implements Tool<RunCommand.Request> {
         private Integer exitCode;
         private String stdout;
         private String stderr;
+    }
+
+    @Override
+    public Response execute(Request request) {
+        throw new UnsupportedOperationException();
     }
 }

@@ -13,11 +13,6 @@ import java.util.List;
 @RequiredArgsConstructor
 public class CreatePlan implements Tool<CreatePlan.Request> {
 
-    @Override
-    public Response execute(Request request) {
-        throw new UnsupportedOperationException();
-    }
-
     @Getter
     @SuperBuilder
     @NoArgsConstructor
@@ -30,5 +25,10 @@ public class CreatePlan implements Tool<CreatePlan.Request> {
     @SuperBuilder
     @NoArgsConstructor
     public static class Response extends Tool.ToolResponse {
+    }
+
+    @Override
+    public Response execute(Request request) {
+        throw new UnsupportedOperationException();
     }
 }

@@ -19,11 +19,6 @@ import java.util.List;
 @RequiredArgsConstructor
 public class RenderSlide implements Tool<RenderSlide.Request> {
 
-    @Override
-    public Response execute(Request request) {
-        throw new UnsupportedOperationException();
-    }
-
     @Getter
     @SuperBuilder
     @NoArgsConstructor
@@ -48,6 +43,11 @@ public class RenderSlide implements Tool<RenderSlide.Request> {
             private String feedback;
             private PreviewAssessment.Scores scores;
         }
+    }
+
+    @Override
+    public Response execute(Request request) {
+        throw new UnsupportedOperationException();
     }
 
     @Builder

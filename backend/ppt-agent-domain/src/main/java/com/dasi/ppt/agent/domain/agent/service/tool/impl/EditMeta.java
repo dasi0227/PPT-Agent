@@ -41,9 +41,28 @@ public class EditMeta implements Tool<EditMeta.Request> {
     private final InteractionExecutor interactionExecutor;
     private final ObjectMapper objectMapper;
 
+    @Getter
+    @SuperBuilder
+    @NoArgsConstructor
+    public static class Request extends Tool.ToolRequest {
+        private String title;
+        private String audience;
+        private String goal;
+        private String language;
+        private String count;
+    }
+
+    @Getter
+    @SuperBuilder
+    @NoArgsConstructor
+    public static class Response extends Tool.ToolResponse {
+        private Meta content;
+    }
+
     @Override
     public Response execute(Request request) {
         // 1. 解析路径并读取当前文件
+        String toolCallId = request.getToolContext().getToolCall().id();
         String projectId = request.getToolContext().getProjectId();
         RunState runState = request.getToolContext().getRunState();
         Run run = runState.getRun();
@@ -98,18 +117,21 @@ public class EditMeta implements Tool<EditMeta.Request> {
 
         // 5. 按设置发起资料审批，并合并用户在审批中的修订
         Meta meta = proposal;
-        InteractionDecision interactionDecision = null;
         String feedback = null;
+        InteractionDecision interactionDecision = null;
         if (runState.getRunConfig().isRequireEditApproval()) {
+            // 5.1 构造审批表单并阻塞等待用户答复
             EditInteraction.Form form = EditInteraction.Form.builder()
                     .resource(FileType.META)
                     .base(current == null ? null : objectMapper.valueToTree(current))
                     .proposal(objectMapper.valueToTree(proposal))
                     .build();
             EditInteraction editInteraction = EditInteraction.builder().form(form).build();
-            EditInteraction.Answer answer = interactionExecutor.await(run, request.getToolContext().getToolCall().id(), editInteraction);
+            EditInteraction.Answer answer = interactionExecutor.await(run, toolCallId, editInteraction);
             interactionDecision = answer.getInteractionDecision();
             feedback = answer.getFeedback();
+
+            // 5.2 用户拒绝时直接返回受阻结果，不写磁盘
             if (interactionDecision == InteractionDecision.REFUSE) {
                 return Response.builder()
                         .toolStatus(ToolStatus.BLOCKED)
@@ -118,6 +140,8 @@ public class EditMeta implements Tool<EditMeta.Request> {
                         .feedback(feedback)
                         .build();
             }
+
+            // 5.3 用户批准且提交修订稿时，解析并覆盖为最终定稿
             if (answer.getDraft() != null) {
                 try {
                     meta = objectMapper.treeToValue(answer.getDraft(), Meta.class);
@@ -126,7 +150,7 @@ public class EditMeta implements Tool<EditMeta.Request> {
                             .toolStatus(ToolStatus.FAILED)
                             .toolError(ToolError.TOOL_ARGUMENT_INVALID)
                             .reason("审批修订稿格式无效：" + ex.getMessage())
-                            .correction("请重新核对 meta 字段格式后提交。")
+                            .correction("请让用户重新核对 meta 字段格式后提交。")
                             .build();
                 }
             }
@@ -169,23 +193,5 @@ public class EditMeta implements Tool<EditMeta.Request> {
                 .feedback(feedback)
                 .content(meta)
                 .build();
-    }
-
-    @Getter
-    @SuperBuilder
-    @NoArgsConstructor
-    public static class Request extends Tool.ToolRequest {
-        private String title;
-        private String audience;
-        private String goal;
-        private String language;
-        private String count;
-    }
-
-    @Getter
-    @SuperBuilder
-    @NoArgsConstructor
-    public static class Response extends Tool.ToolResponse {
-        private Meta content;
     }
 }

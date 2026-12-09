@@ -21,6 +21,19 @@ public class LoadSkill implements Tool<LoadSkill.Request> {
 
     private final AssetService assetService;
 
+    @Getter
+    @SuperBuilder
+    @NoArgsConstructor
+    public static class Request extends Tool.ToolRequest {
+        private String skillId;
+    }
+
+    @Getter
+    @SuperBuilder
+    @NoArgsConstructor
+    public static class Response extends Tool.ToolResponse {
+    }
+
     @Override
     public Response execute(Request request) {
         // 1. 提取目标技能 ID 与当前 Run 的已激活技能表
@@ -53,18 +66,5 @@ public class LoadSkill implements Tool<LoadSkill.Request> {
         return Response.builder()
                 .toolStatus(ToolStatus.COMPLETED)
                 .build();
-    }
-
-    @Getter
-    @SuperBuilder
-    @NoArgsConstructor
-    public static class Request extends Tool.ToolRequest {
-        private String skillId;
-    }
-
-    @Getter
-    @SuperBuilder
-    @NoArgsConstructor
-    public static class Response extends Tool.ToolResponse {
     }
 }

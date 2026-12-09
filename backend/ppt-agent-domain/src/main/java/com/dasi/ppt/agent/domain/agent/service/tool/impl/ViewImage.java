@@ -23,6 +23,22 @@ public class ViewImage implements Tool<ViewImage.Request> {
     private final PathService pathService;
     private final IFileGateway fileGateway;
 
+    @Getter
+    @SuperBuilder
+    @NoArgsConstructor
+    public static class Request extends Tool.ToolRequest {
+        private String slideId;
+    }
+
+    @Getter
+    @SuperBuilder
+    @NoArgsConstructor
+    public static class Response extends Tool.ToolResponse {
+        @JsonIgnore
+        private byte[] image;
+        private String screenshotId;
+    }
+
     @Override
     public Response execute(Request request) {
         // 1. 查询页面最新截图 ID
@@ -56,21 +72,5 @@ public class ViewImage implements Tool<ViewImage.Request> {
                 .image(imageBytes)
                 .screenshotId(screenshotId)
                 .build();
-    }
-
-    @Getter
-    @SuperBuilder
-    @NoArgsConstructor
-    public static class Request extends Tool.ToolRequest {
-        private String slideId;
-    }
-
-    @Getter
-    @SuperBuilder
-    @NoArgsConstructor
-    public static class Response extends Tool.ToolResponse {
-        @JsonIgnore
-        private byte[] image;
-        private String screenshotId;
     }
 }

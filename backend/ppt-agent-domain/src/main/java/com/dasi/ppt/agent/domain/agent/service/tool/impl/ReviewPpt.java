@@ -15,11 +15,6 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class ReviewPpt implements Tool<ReviewPpt.Request> {
 
-    @Override
-    public Response execute(Request request) {
-        throw new UnsupportedOperationException();
-    }
-
     @Getter
     @SuperBuilder
     @NoArgsConstructor
@@ -32,6 +27,11 @@ public class ReviewPpt implements Tool<ReviewPpt.Request> {
     @NoArgsConstructor
     public static class Response extends Tool.ToolResponse {
         private String result;
+    }
+
+    @Override
+    public Response execute(Request request) {
+        throw new UnsupportedOperationException();
     }
 
     @Builder
