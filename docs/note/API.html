@@ -1043,7 +1043,7 @@
                   <li><code>items</code>：当前批次的分组，按创建 seq 升序展示，首次取最新一批；无历史为 []</li>
                   <li><code>items[].seq</code>：分组首条记录的序号，十进制字符串</li>
                   <li><code>items[].created_at</code>：分组开始时间，毫秒时间戳</li>
-                  <li><code>items[].run</code>：对象，仅 Run 分组返回。含字符串 <code>id、status</code>，<code>scope</code> 为幻灯片 ID 数组或 null（全部），<code>[]</code> 表示无授权。<code>active_duration_ms、total_tokens</code> 为非负整数，<code>failure</code> 为 <code>{code, message}</code> 或 null</li>
+                  <li><code>items[].run</code>：对象，仅 Run 分组返回。含字符串 <code>id、status</code>，<code>scope</code> 为幻灯片 ID 数组，<code>[]</code> 表示无授权。<code>active_duration_ms、total_tokens</code> 为非负整数，<code>failure</code> 为 <code>{code, message}</code> 或 null</li>
                   <li><code>items[].run.instructions</code>：全部指令，按 <code>seq</code> 升序，无时为 <code>[]</code>。每项含字符串 <code>id、text</code>、毫秒时间戳 <code>created_at</code>、<code>instruction_status</code>（queued / sent）和有序公开 <code>references</code>（无时为 <code>[]</code>）。被拒输入另含 <code>instruction_decision</code>（disclosure / bypass / irrelevant）</li>
                   <li><code>items[].run.response</code>：最终回复，最多一条。含字符串 <code>id、text</code> 和毫秒时间戳 <code>created_at</code>，未生成时为 null。指令和回复均返回原消息 ID 和完整正文</li>
                   <li><code>items[].run.changes</code>：净差异概况，每项含 <code>target、status</code>（added / modified / deleted）。已知时含增删行数 <code>insertions、deletions</code>。未生成或不可得为 null，确认无变化为 <code>[]</code></li>
@@ -1086,7 +1086,7 @@
                   <li><code>status</code>：pending / running / waiting / cancelling / done / rejected / failed / interrupted / cancelled</li>
                   <li><code>mode</code>：当前执行模式，chat / ask / plan / create</li>
                   <li><code>model</code>：启动时选定的模型配置名</li>
-                  <li><code>scope</code>：当前允许的幻灯片 ID 数组或 null；[] 未授权幻灯片</li>
+                  <li><code>scope</code>：当前允许的幻灯片 ID 数组；[] 表示未授权任何幻灯片</li>
                   <li><code>revision</code>：本次读取的会话版本，十进制字符串</li>
                   <li><code>usage</code>：含 input_tokens、output_tokens、total_tokens、call_count 四个非负整数</li>
                   <li><code>active_duration_ms</code>：已累计的执行毫秒数，扣除等待答复的时间</li>
@@ -1165,7 +1165,7 @@
                   <li><code>result.command</code>：对象或 null。命令对象含 text、exit_code、duration_ms、stdout_preview、stderr_preview，未知值为 null</li>
                   <li><code>result.interaction</code>：对象或 null。交互对象含 type、request、answer。type 与人工模块一致，request 为当时展示的表单内容</li>
                   <li><code>result.interaction.answer</code>：无人工答复时为 null。提问答复为 {answers}，审批答复为 {interaction_decision, feedback}，无反馈时 feedback 为 null</li>
-                  <li><code>result.interaction.applied_scope</code>：仅 scope，处理完成时返回最终允许的幻灯片 ID 数组；null 表示全部，[] 表示未授权幻灯片</li>
+                  <li><code>result.interaction.applied_scope</code>：仅 scope，处理完成时返回最终允许的幻灯片 ID 数组；[] 表示未授权任何幻灯片</li>
                   <li><code>result.preview</code>：对象或 null。评分对象含 slide_id、status（completed / unavailable / stale），完成时含 scores、judges，无法取得时含 reason</li>
                   <li><code>result.preview.scores</code>：<code>content_coverage、expression_clarity、requirement_adherence</code> 均为 0 至 3 的有限数值，允许小数</li>
                   <li><code>result.preview.judges.mismatch</code>：meta_mismatch / content_mismatch / spec_mismatch / visual_mismatch / none</li>
@@ -1224,7 +1224,7 @@
                   <li><code>text</code>：字符串，必填。只发图片或带非空注释的 DOM 选区时可为空字符串</li>
                   <li><code>mode</code>：新开 Run 时必填，chat / ask / plan / create。追加沿用该模式；gossip 仅切换当轮提示词及工具</li>
                   <li><code>model</code>：字符串，新开 Run 时必填。在受理时解析并固定模型及备用路由，整次 Run 复用</li>
-                  <li><code>scope</code>：新开 Run 时必填。追加时省略则沿用，显式提交则与当前范围合并。null 表示全部，对象只含 <code>current_slide_id</code>、<code>slide_ids</code>、<code>chapter_ids</code>（章）或 <code>section_ids</code>（节）之一</li>
+                  <li><code>scope</code>：新开 Run 时必填；追加时省略则沿用，显式提交则与当前范围合并。对象只含 <code>current_slide_id</code>、<code>slide_ids</code>、<code>chapter_ids</code>（章）或 <code>section_ids</code>（节）之一；全选时直接提交全部 <code>slide_ids</code>，无页授权传 <code>slide_ids: []</code></li>
                   <li><code>references</code>：可选，有序引用数组，默认 []；顺序与输入框一致</li>
                   <li><code>references[].type</code>：skill / component 用 asset_id，slide 用 slide_id，image 必填 attachment_id 和 original_name（文件显示名），dom 用下列选区字段。追加仅支持 image / dom</li>
                   <li><code>references[].slide_id</code>：幻灯片或 DOM 引用必填；所属项目由会话确定</li>
@@ -1322,7 +1322,7 @@
                       <li>question：questions 为有序题目数组，每题含 id、question、reason、options，选项含 id、label、可选 description</li>
                       <li>plan：content 为计划正文，steps 为有序步骤标题数组</li>
                       <li>permission：command 为本次请求执行的完整命令</li>
-                      <li>scope：reason 为申请理由，current 和 proposed 分别为当前范围和申请范围，取幻灯片 ID 数组或 null</li>
+                      <li>scope：reason 为申请理由，current 和 proposal 分别为当前范围和申请范围，均为幻灯片 ID 数组</li>
                       <li>edit：resource 取 meta / constraint / outline，base 为申请时的完整文档（原文件不存在时为 null），proposal 为提议的完整文档</li>
                     </ul>
                   </li>

@@ -59,7 +59,7 @@ public class ScopeInteraction implements Interaction<ScopeInteraction.Form, Scop
     public static class Form {
         private String reason;
         private List<String> current;
-        private List<String> proposed;
+        private List<String> proposal;
     }
 
     @Getter

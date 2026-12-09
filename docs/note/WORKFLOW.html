@@ -2319,7 +2319,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>结构化大纲树（pages / chapters）及已读基准</td>
 <td>大纲候选与含正式节点 ID 的大纲定稿对象</td>
-<td>实现 <code>edit_outline</code>。校验已有节点身份并为新节点签发正式 ID，按设置发起资料审批，由 DeckService 校验并提交定稿及清理孤儿页面。</td>
+<td>实现 <code>edit_outline</code>。校验已有节点身份并为新节点签发正式 ID，按设置发起资料审批，由 DeckService 校验并提交定稿及清理孤儿页面，并同步将新增/删除的页面 ID 更新至当前 Run 授权范围。</td>
 </tr>
 <tr id="class-EditSpecTool">
 <th scope="row">
@@ -2390,8 +2390,8 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <code>RequestPrivilegeTool</code>
 </th>
 <td>当前范围之外的目标及申请理由</td>
-<td>范围批准、拒绝或被追加授权满足的结果</td>
-<td>实现 request_privilege；创建 scope 交互，审批通过后将提议范围与当前授权合并。</td>
+<td>范围批准或拒绝的结果及生效范围</td>
+<td>实现 request_privilege；创建 scope 交互，审批通过后更新当前 Run 的授权范围。</td>
 </tr>
 </tbody>
 <tbody>

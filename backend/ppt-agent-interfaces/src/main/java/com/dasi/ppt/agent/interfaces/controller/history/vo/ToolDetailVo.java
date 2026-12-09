@@ -140,7 +140,7 @@ public class ToolDetailVo {
     public static class ScopeFormVo {
         private String reason;
         private List<String> current;
-        private List<String> proposed;
+        private List<String> proposal;
     }
 
     @Getter
