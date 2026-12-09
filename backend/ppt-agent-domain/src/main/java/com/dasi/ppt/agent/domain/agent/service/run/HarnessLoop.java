@@ -5,7 +5,7 @@ import com.dasi.ppt.agent.domain.agent.service.action.builtin.CompactAction;
 import com.dasi.ppt.agent.domain.agent.service.context.ContextService;
 import com.dasi.ppt.agent.domain.agent.service.hook.HookDispatcher;
 import com.dasi.ppt.agent.domain.agent.service.input.InputService;
-import com.dasi.ppt.agent.domain.agent.service.tool.impl.ToolExecutor;
+import com.dasi.ppt.agent.domain.agent.service.tool.ToolExecutor;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

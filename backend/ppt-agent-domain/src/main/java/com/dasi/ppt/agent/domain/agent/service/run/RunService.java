@@ -4,7 +4,7 @@ import com.dasi.ppt.agent.domain.agent.repository.IAgentRepository;
 import com.dasi.ppt.agent.domain.agent.service.history.CheckpointService;
 import com.dasi.ppt.agent.domain.agent.service.hook.HookDispatcher;
 import com.dasi.ppt.agent.domain.agent.service.input.InputService;
-import com.dasi.ppt.agent.domain.agent.service.interaction.InteractionService;
+import com.dasi.ppt.agent.domain.agent.service.interaction.InteractionCoordinator;
 import com.dasi.ppt.agent.domain.shared.service.LockService;
 import com.dasi.ppt.agent.domain.setting.service.SettingService;
 import com.dasi.ppt.agent.domain.shared.sse.EventPublisher;
@@ -23,7 +23,7 @@ public class RunService {
     private final LockService lockService;
     private final HarnessLoop harnessLoop;
     private final HookDispatcher hookDispatcher;
-    private final InteractionService interactionService;
+    private final InteractionCoordinator interactionCoordinator;
     private final EventPublisher eventPublisher;
     private final AsyncTaskExecutor asyncTaskExecutor;
 }

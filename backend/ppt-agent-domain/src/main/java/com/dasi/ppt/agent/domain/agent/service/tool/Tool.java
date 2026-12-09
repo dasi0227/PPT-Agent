@@ -1,8 +1,8 @@
 package com.dasi.ppt.agent.domain.agent.service.tool;
 
 import com.dasi.ppt.agent.domain.agent.service.tool.Tool.ToolRequest;
-import com.dasi.ppt.agent.domain.agent.service.tool.ToolExecute.ToolContext;
-import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolDecision;
+import com.dasi.ppt.agent.domain.agent.service.tool.ToolExecutor.ToolContext;
+import com.dasi.ppt.agent.domain.agent.service.interaction.enumeration.InteractionDecision;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolError;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
 import lombok.AllArgsConstructor;
@@ -29,7 +29,7 @@ public interface Tool<R extends ToolRequest> {
     @NoArgsConstructor
     class ToolResponse {
         private ToolStatus toolStatus;
-        private ToolDecision toolDecision;
+        private InteractionDecision interactionDecision;
         private ToolError toolError;
         private String reason;
         private String correction;

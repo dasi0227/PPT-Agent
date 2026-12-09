@@ -7,6 +7,7 @@ import com.dasi.ppt.agent.domain.shared.exception.RenderUnavailableException;
 import com.dasi.ppt.agent.interfaces.controller.asset.AssetController;
 import com.dasi.ppt.agent.interfaces.controller.export.ExportController;
 import com.dasi.ppt.agent.interfaces.controller.file.FileController;
+import com.dasi.ppt.agent.interfaces.controller.interaction.InteractionController;
 import com.dasi.ppt.agent.interfaces.controller.project.ProjectController;
 import com.dasi.ppt.agent.interfaces.controller.session.SessionController;
 import com.dasi.ppt.agent.interfaces.controller.setting.SettingController;
@@ -23,7 +24,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.multipart.MultipartException;
 
 @Slf4j
-@RestControllerAdvice(assignableTypes = {AssetController.class, ExportController.class, FileController.class, SettingController.class, ProjectController.class, SessionController.class})
+@RestControllerAdvice(assignableTypes = {AssetController.class, ExportController.class, FileController.class, InteractionController.class, SettingController.class, ProjectController.class, SessionController.class})
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(BusinessException.class)

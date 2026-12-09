@@ -1,4 +1,4 @@
-package com.dasi.ppt.agent.domain.agent.service.tool.enumeration;
+package com.dasi.ppt.agent.domain.agent.service.interaction.enumeration;
 
 import com.dasi.ppt.agent.domain.shared.exception.InvalidEnumValueException;
 import com.fasterxml.jackson.annotation.JsonCreator;
@@ -8,7 +8,7 @@ import lombok.Getter;
 
 @Getter
 @AllArgsConstructor
-public enum ToolDecision {
+public enum InteractionDecision {
     APPROVE("approve"),
     REFUSE("refuse");
 
@@ -16,12 +16,12 @@ public enum ToolDecision {
     private final String value;
 
     @JsonCreator
-    public static ToolDecision fromValue(String value) {
-        for (ToolDecision candidate : values()) {
+    public static InteractionDecision fromValue(String value) {
+        for (InteractionDecision candidate : values()) {
             if (candidate.value.equals(value)) {
                 return candidate;
             }
         }
-        throw new InvalidEnumValueException(ToolDecision.class, value);
+        throw new InvalidEnumValueException(InteractionDecision.class, value);
     }
 }

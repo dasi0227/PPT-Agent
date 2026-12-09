@@ -2,11 +2,11 @@ package com.dasi.ppt.agent.domain.agent.service.tool.impl;
 
 import com.dasi.ppt.agent.domain.agent.model.entity.Run;
 import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunStatus;
-import com.dasi.ppt.agent.domain.agent.service.interaction.InteractionService;
+import com.dasi.ppt.agent.domain.agent.service.interaction.InteractionCoordinator;
 import com.dasi.ppt.agent.domain.agent.service.interaction.impl.EditInteraction;
 import com.dasi.ppt.agent.domain.agent.service.run.RunState;
 import com.dasi.ppt.agent.domain.agent.service.tool.Tool;
-import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolDecision;
+import com.dasi.ppt.agent.domain.agent.service.interaction.enumeration.InteractionDecision;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolError;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
 import com.dasi.ppt.agent.domain.project.model.entity.Meta;
@@ -38,7 +38,7 @@ public class EditMeta implements Tool<EditMeta.Request> {
     private final PathService pathService;
     private final SchemaService schemaService;
     private final DeckService deckService;
-    private final InteractionService interactionService;
+    private final InteractionCoordinator interactionCoordinator;
     private final ObjectMapper objectMapper;
 
     @Override
@@ -98,22 +98,22 @@ public class EditMeta implements Tool<EditMeta.Request> {
 
         // 5. 按设置发起资料审批，并合并用户在审批中的修订
         Meta meta = proposal;
-        ToolDecision toolDecision = null;
+        InteractionDecision interactionDecision = null;
         String feedback = null;
         if (runState.getRunConfig().isRequireEditApproval()) {
             EditInteraction.Form form = EditInteraction.Form.builder()
                     .resource(FileType.META)
-                    .base(objectMapper.valueToTree(current))
+                    .base(current == null ? null : objectMapper.valueToTree(current))
                     .proposal(objectMapper.valueToTree(proposal))
                     .build();
             EditInteraction editInteraction = EditInteraction.builder().form(form).build();
-            EditInteraction.Answer answer = interactionService.await(run, request.getToolCallId(), editInteraction);
-            toolDecision = answer.getToolDecision();
+            EditInteraction.Answer answer = interactionCoordinator.await(run, request.getToolCallId(), editInteraction);
+            interactionDecision = answer.getInteractionDecision();
             feedback = answer.getFeedback();
-            if (toolDecision == ToolDecision.REFUSE) {
+            if (interactionDecision == InteractionDecision.REFUSE) {
                 return Response.builder()
                         .toolStatus(ToolStatus.BLOCKED)
-                        .toolDecision(ToolDecision.REFUSE)
+                        .interactionDecision(InteractionDecision.REFUSE)
                         .reason("用户拒绝了基本信息修改。")
                         .feedback(feedback)
                         .build();
@@ -165,7 +165,7 @@ public class EditMeta implements Tool<EditMeta.Request> {
         runState.getReadBaselines().put(fileName, contentHash);
         return Response.builder()
                 .toolStatus(ToolStatus.COMPLETED)
-                .toolDecision(toolDecision)
+                .interactionDecision(interactionDecision)
                 .feedback(feedback)
                 .content(meta)
                 .build();

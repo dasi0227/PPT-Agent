@@ -2,21 +2,58 @@ package com.dasi.ppt.agent.domain.agent.service.interaction.impl;
 
 import com.dasi.ppt.agent.domain.agent.service.interaction.Interaction;
 import com.dasi.ppt.agent.domain.agent.service.interaction.enumeration.InteractionType;
-import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolDecision;
+import com.dasi.ppt.agent.domain.agent.service.interaction.enumeration.InteractionDecision;
 import com.dasi.ppt.agent.domain.project.model.enumeration.FileType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.experimental.SuperBuilder;
 import tools.jackson.databind.JsonNode;
 
-@SuperBuilder
-public class EditInteraction extends Interaction<EditInteraction.Form, EditInteraction.Answer> {
+import java.util.concurrent.CompletableFuture;
+
+import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.invalid;
+
+@Getter
+@Builder
+public class EditInteraction implements Interaction<EditInteraction.Form, EditInteraction.Answer> {
+
+    private final Form form;
+    private final CompletableFuture<Answer> future = new CompletableFuture<>();
+
+    @Override
+    public Answer await() {
+        return future.join();
+    }
+
+    @Override
+    public boolean complete(Answer answer) {
+        return future.complete(answer);
+    }
+
+    @Override
+    public boolean cancel() {
+        return future.cancel(false);
+    }
 
     @Override
     public InteractionType getInteractionType() {
         return InteractionType.EDIT;
+    }
+
+    @Override
+    public Class<Answer> getAnswerType() {
+        return Answer.class;
+    }
+
+    @Override
+    public void validate(Answer answer) {
+        if (answer.getInteractionDecision() == null) {
+            throw invalid("审批决定不能为空");
+        }
+        if (answer.getInteractionDecision() == InteractionDecision.REFUSE && answer.getDraft() != null) {
+            throw invalid("拒绝资料修改时不能提交修订稿");
+        }
     }
 
     @Getter
@@ -34,7 +71,7 @@ public class EditInteraction extends Interaction<EditInteraction.Form, EditInter
     @AllArgsConstructor
     @NoArgsConstructor
     public static class Answer {
-        private ToolDecision toolDecision;
+        private InteractionDecision interactionDecision;
         private JsonNode draft;
         private String feedback;
     }

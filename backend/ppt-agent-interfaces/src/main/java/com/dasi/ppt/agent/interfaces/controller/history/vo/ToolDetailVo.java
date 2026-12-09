@@ -4,11 +4,12 @@ import com.dasi.ppt.agent.domain.agent.service.interaction.enumeration.Interacti
 import com.dasi.ppt.agent.domain.agent.model.enumeration.PreviewIssue;
 import com.dasi.ppt.agent.domain.agent.model.enumeration.PreviewMismatch;
 import com.dasi.ppt.agent.domain.agent.model.enumeration.PreviewStatus;
+import com.dasi.ppt.agent.domain.agent.service.interaction.enumeration.InteractionDecision;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
 import com.dasi.ppt.agent.domain.asset.model.enumeration.AssetType;
 import com.dasi.ppt.agent.domain.project.model.enumeration.FileType;
 import com.dasi.ppt.agent.domain.project.model.enumeration.ChangeStatus;
-import com.dasi.ppt.agent.interfaces.controller.interaction.vo.InteractionFormVo;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -89,9 +90,93 @@ public class ToolDetailVo {
     @NoArgsConstructor
     public static class ToolInteractionVo {
         private InteractionType interactionType;
-        private InteractionFormVo.InteractionRequestVo request;
-        private InteractionFormVo.InteractionAnswerVo answer;
+        private InteractionRequestVo request;
+        private InteractionAnswerVo answer;
         private List<String> appliedScope;
+    }
+
+    @Getter
+    @Builder
+    @AllArgsConstructor
+    @NoArgsConstructor
+    public static class QuestionVo {
+        private String id;
+        private String question;
+        private String reason;
+        private List<QuestionOptionVo> options;
+    }
+
+    @Getter
+    @Builder
+    @AllArgsConstructor
+    @NoArgsConstructor
+    public static class QuestionOptionVo {
+        private String id;
+        private String label;
+        private String description;
+    }
+
+    @Getter
+    @Builder
+    @AllArgsConstructor
+    @NoArgsConstructor
+    public static class PlanFormVo {
+        private String content;
+        private List<String> steps;
+    }
+
+    @Getter
+    @Builder
+    @AllArgsConstructor
+    @NoArgsConstructor
+    public static class PermissionFormVo {
+        private String command;
+    }
+
+    @Getter
+    @Builder
+    @AllArgsConstructor
+    @NoArgsConstructor
+    public static class ScopeFormVo {
+        private String reason;
+        private List<String> current;
+        private List<String> proposed;
+    }
+
+    @Getter
+    @Builder
+    @AllArgsConstructor
+    @NoArgsConstructor
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public static class InteractionRequestVo {
+        private List<QuestionVo> questions;
+        private PlanFormVo plan;
+        private PermissionFormVo permission;
+        private ScopeFormVo scopeForm;
+        private FileType resource;
+        private JsonNode base;
+        private JsonNode proposal;
+    }
+
+    @Builder
+    @Getter
+    @AllArgsConstructor
+    @NoArgsConstructor
+    public static class InteractionAnswerVo {
+        private List<QuestionAnswerVo> answers;
+        private InteractionDecision interactionDecision;
+        private String feedback;
+    }
+
+    @Builder
+    @Getter
+    @AllArgsConstructor
+    @NoArgsConstructor
+    public static class QuestionAnswerVo {
+        private String questionId;
+        private String selectedOptionId;
+        private String customText;
+        private Boolean skipped;
     }
 
     @Builder

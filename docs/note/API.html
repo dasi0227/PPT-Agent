@@ -1096,7 +1096,7 @@
                   <li><code>failure</code>：Run 失败原因 {code, message}，没有为 null</li>
                   <li><code>activity</code>：字符串或 null，无活动或 Run 结束为 null。取值为 <code>run.preparing、run.analyzing、run.retrying、run.canceling、model.fallback、plan.preparing、presentation.meta.reading/updating、presentation.structure.reading/updating、presentation.constraint.reading/updating、slide.content.reading、reference.inspecting、slide.updating、slide.layout.checking、resource.preparing、command.executing、presentation.reviewing</code>，斜线两侧是独立后缀</li>
                   <li><code>commentary</code>：字符串或 null，当前进度说明；无说明或 Run 结束为 null</li>
-                  <li><code>pending</code>：待答项数组，每项含 tool_call_id、type（question / plan / permission / scope / resource）、version；按 ID 读取表单，无待答项或 Run 结束为 []</li>
+                  <li><code>pending</code>：待答工具调用 ID（<code>tool_call_id</code>）字符串数组；按 ID 读取表单，无待答项或 Run 结束为 []</li>
                   <li><code>messages</code>：完整过程消息数组，按 seq 升序；无记录为 []，不分页</li>
                   <li><code>messages[].id</code>：消息 ID</li>
                   <li><code>messages[].seq</code>：会话内创建顺序，十进制字符串</li>
@@ -1164,7 +1164,7 @@
                   <li><code>result.resources</code>：已加载资产的 {type, id, name} 数组或 null</li>
                   <li><code>result.command</code>：对象或 null。命令对象含 text、exit_code、duration_ms、stdout_preview、stderr_preview，未知值为 null</li>
                   <li><code>result.interaction</code>：对象或 null。交互对象含 type、request、answer。type 与人工模块一致，request 为当时展示的表单内容</li>
-                  <li><code>result.interaction.answer</code>：无人工答复时为 null。提问答复为 {answers}，审批答复为 {decision, feedback}，无反馈时 feedback 为 null</li>
+                  <li><code>result.interaction.answer</code>：无人工答复时为 null。提问答复为 {answers}，审批答复为 {interaction_decision, feedback}，无反馈时 feedback 为 null</li>
                   <li><code>result.interaction.applied_scope</code>：仅 scope，处理完成时返回最终允许的幻灯片 ID 数组；null 表示全部，[] 表示未授权幻灯片</li>
                   <li><code>result.preview</code>：对象或 null。评分对象含 slide_id、status（completed / unavailable / stale），完成时含 scores、judges，无法取得时含 reason</li>
                   <li><code>result.preview.scores</code>：<code>content_coverage、expression_clarity、requirement_adherence</code> 均为 0 至 3 的有限数值，允许小数</li>
@@ -1316,88 +1316,36 @@
               </td>
               <td>
                 <ul class="fields">
-                  <li><code>type</code>：question / plan / permission / scope / resource</li>
-                  <li><code>version</code>：当前待答版本，使用读取表单时得到的不透明字符串</li>
-                  <li><code>questions</code>：仅 question，有序题目数组；每题含 id、question、reason、options；选项含 id、label、可选 description</li>
-                  <li><code>plan</code>：仅 plan，含 content（计划正文）、steps（有序步骤标题数组）</li>
-                  <li><code>permission</code>：仅 permission，含字符串 command，保存本次请求执行的完整命令</li>
-                  <li><code>scope</code>：仅 scope，含 reason、current、proposed，两个范围各为幻灯片 ID 数组或 null</li>
-                  <li><code>resource</code>：仅 resource，取 meta / constraint / outline</li>
-                  <li><code>base</code>：仅 resource，申请时的完整文档，先前无文件为 null</li>
-                  <li><code>proposal</code>：仅 resource，Agent 提议的完整文档</li>
+                  <li><code>interaction_type</code>：question / plan / permission / scope / edit</li>
+                  <li><code>form</code>：当前交互的表单对象，字段由 interaction_type 决定
+                    <ul>
+                      <li>question：questions 为有序题目数组，每题含 id、question、reason、options，选项含 id、label、可选 description</li>
+                      <li>plan：content 为计划正文，steps 为有序步骤标题数组</li>
+                      <li>permission：command 为本次请求执行的完整命令</li>
+                      <li>scope：reason 为申请理由，current 和 proposed 分别为当前范围和申请范围，取幻灯片 ID 数组或 null</li>
+                      <li>edit：resource 取 meta / constraint / outline，base 为申请时的完整文档（原文件不存在时为 null），proposal 为提议的完整文档</li>
+                    </ul>
+                  </li>
                 </ul>
               </td>
             </tr>
             <tr>
-              <th scope="row">回答提问</th>
+              <th scope="row">提交人工答复</th>
               <td><code>POST /api/interactions/answer</code></td>
               <td>
                 <ul class="fields">
-                  <li><code>run_id</code>：Run ID</li>
-                  <li><code>tool_call_id</code>：当前待答工具调用 ID</li>
-                  <li><code>version</code>：当前待答版本，使用读取表单时得到的不透明字符串</li>
-                  <li><code>answers</code>：按题 ID 提交对象数组，每题恰好一次</li>
-                  <li><code>answers[].question_id</code>：题目 ID</li>
-                  <li><code>answers[].selected_option_id</code>：选择预设选项时必填选项 ID</li>
-                  <li><code>answers[].custom_text</code>：自填时必填文本</li>
-                  <li><code>answers[].skipped</code>：跳过该题时传 true；与预设、自填三选一</li>
-                </ul>
-              </td>
-              <td>无</td>
-            </tr>
-            <tr>
-              <th scope="row">审批执行计划</th>
-              <td><code>POST /api/interactions/plan</code></td>
-              <td>
-                <ul class="fields">
-                  <li><code>run_id</code>：Run ID</li>
-                  <li><code>tool_call_id</code>：当前待答工具调用 ID</li>
-                  <li><code>version</code>：当前待答版本，使用读取表单时得到的不透明字符串</li>
-                  <li><code>decision</code>：approve / refuse</li>
-                  <li><code>feedback</code>：可选，拒绝时的反馈文本</li>
-                </ul>
-              </td>
-              <td>无</td>
-            </tr>
-            <tr>
-              <th scope="row">审批命令权限</th>
-              <td><code>POST /api/interactions/permission</code></td>
-              <td>
-                <ul class="fields">
-                  <li><code>run_id</code>：Run ID</li>
-                  <li><code>tool_call_id</code>：当前待答工具调用 ID</li>
-                  <li><code>version</code>：当前待答版本，使用读取表单时得到的不透明字符串</li>
-                  <li><code>decision</code>：allow_once / deny</li>
-                  <li><code>feedback</code>：可选，拒绝时的反馈文本</li>
-                </ul>
-              </td>
-              <td>无</td>
-            </tr>
-            <tr>
-              <th scope="row">审批范围扩展</th>
-              <td><code>POST /api/interactions/scope</code></td>
-              <td>
-                <ul class="fields">
-                  <li><code>run_id</code>：Run ID</li>
-                  <li><code>tool_call_id</code>：当前待答工具调用 ID</li>
-                  <li><code>version</code>：当前待答版本，使用读取表单时得到的不透明字符串</li>
-                  <li><code>decision</code>：approve 接受提议的范围，refuse 保留原范围</li>
-                  <li><code>feedback</code>：可选，拒绝时的反馈文本</li>
-                </ul>
-              </td>
-              <td>无</td>
-            </tr>
-            <tr>
-              <th scope="row">审批资料修改</th>
-              <td><code>POST /api/interactions/resource</code></td>
-              <td>
-                <ul class="fields">
-                  <li><code>run_id</code>：Run ID</li>
-                  <li><code>tool_call_id</code>：当前待答工具调用 ID</li>
-                  <li><code>version</code>：当前待答版本，使用读取表单时得到的不透明字符串</li>
-                  <li><code>decision</code>：字符串，必填。approve / reject</li>
-                  <li><code>draft</code>：对象，可选。仅 approve 可传，编辑后提交完整文档，结构同 meta、constraint 或 outline。省略时批准原提案</li>
-                  <li><code>feedback</code>：可选，拒绝时的反馈文本</li>
+                  <li><code>run_id</code>：Run ID，必填</li>
+                  <li><code>tool_call_id</code>：当前待答工具调用 ID，必填</li>
+                  <li><code>interaction_type</code>：交互类型，必填；取 question / plan / permission / scope / edit</li>
+                  <li><code>answer</code>：当前交互的答复对象，必填，字段由 interaction_type 决定
+                    <ul>
+                      <li>question：answers 为按题提交的非空对象数组，每项含 question_id 及 selected_option_id（预设选项）、custom_text（自填文本）、skipped（true）三选一</li>
+                      <li>plan：interaction_decision（approve / refuse），可选 feedback</li>
+                      <li>permission：interaction_decision（approve / refuse），可选 feedback</li>
+                      <li>scope：interaction_decision（approve / refuse），可选 feedback</li>
+                      <li>edit：interaction_decision（approve / refuse），可选 draft（仅 approve 可传，完整文档结构同 meta / constraint / outline；省略时批准原提案），可选 feedback</li>
+                    </ul>
+                  </li>
                 </ul>
               </td>
               <td>无</td>
