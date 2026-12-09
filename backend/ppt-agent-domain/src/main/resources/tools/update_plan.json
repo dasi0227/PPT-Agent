@@ -1,6 +1,6 @@
 {
   "name": "update_plan",
-  "description": "Create or replace the execution checklist in Create Mode. Submit the full list with at most one `processing` step, or `null` to clear it. Submit this call alone.",
+  "description": "Create or replace the execution checklist in Create Mode. Submit the full list with at most one `processing` step, or `null` to clear it. Submit this call alone. Returns the active plan in `plan`, or `null` when cleared.",
   "inputSchema": {
     "type": "object",
     "properties": {
@@ -14,6 +14,8 @@
           "properties": {
             "title": {
               "type": "string",
+              "minLength": 1,
+              "pattern": "\\S",
               "description": "Action or deliverable."
             },
             "plan_step_status": {

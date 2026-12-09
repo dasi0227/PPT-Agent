@@ -49,6 +49,14 @@
                             revision = revision + CASE WHEN title = #{title} THEN 0 ELSE 1 END
         WHERE id = #{sessionId}
     </update>
+    <select id="updateSessionPlan" resultType="long" affectData="true" flushCache="true">
+        UPDATE sessions
+        SET plan = #{plan,jdbcType=VARCHAR},
+            revision = revision + 1,
+            updated_at = MAX(updated_at + 1, #{updatedAt})
+        WHERE id = #{sessionId}
+        RETURNING revision
+    </select>
     <update id="advanceSessionRevision">
         UPDATE sessions SET revision = revision + 1 WHERE id = #{sessionId} AND revision = #{expectedRevision}
     </update>

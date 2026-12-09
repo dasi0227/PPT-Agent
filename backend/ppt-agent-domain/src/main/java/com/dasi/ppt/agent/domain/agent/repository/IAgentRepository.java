@@ -3,6 +3,7 @@ package com.dasi.ppt.agent.domain.agent.repository;
 import com.dasi.ppt.agent.domain.agent.model.entity.ActionExecution;
 import com.dasi.ppt.agent.domain.agent.model.entity.Checkpoint;
 import com.dasi.ppt.agent.domain.agent.model.entity.Message;
+import com.dasi.ppt.agent.domain.agent.model.entity.Plan;
 import com.dasi.ppt.agent.domain.agent.model.entity.Run;
 import com.dasi.ppt.agent.domain.agent.model.entity.Session;
 import com.dasi.ppt.agent.domain.agent.model.enumeration.MessageType;
@@ -22,6 +23,10 @@ public interface IAgentRepository {
     void insertSession(Session session);
 
     void updateSessionTitle(String sessionId, String title, long updatedAt);
+
+    long approvePlan(Run run, Plan plan);
+
+    long updateSessionPlan(String sessionId, Plan plan);
 
     int advanceSessionRevision(String sessionId, long expectedRevision);
 

@@ -7,10 +7,12 @@ import com.dasi.ppt.agent.domain.agent.model.entity.Plan;
 import com.dasi.ppt.agent.domain.agent.model.entity.Run;
 import com.dasi.ppt.agent.domain.agent.model.entity.Session;
 import com.dasi.ppt.agent.domain.agent.model.enumeration.MessageType;
+import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunMode;
 import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunStatus;
 import com.dasi.ppt.agent.domain.agent.repository.IAgentRepository;
 import com.dasi.ppt.agent.infrastructure.persistence.mapper.CheckpointMapper;
 import com.dasi.ppt.agent.infrastructure.persistence.mapper.MessageMapper;
+import com.dasi.ppt.agent.infrastructure.persistence.mapper.RunMapper;
 import com.dasi.ppt.agent.infrastructure.persistence.mapper.SessionMapper;
 import com.dasi.ppt.agent.infrastructure.persistence.po.MessagePo;
 import com.dasi.ppt.agent.infrastructure.persistence.po.SessionPo;
@@ -27,6 +29,7 @@ import java.util.UUID;
 public class AgentRepository implements IAgentRepository {
 
     private final SessionMapper sessionMapper;
+    private final RunMapper runMapper;
     private final MessageMapper messageMapper;
     private final CheckpointMapper checkpointMapper;
     private final ObjectMapper objectMapper;
@@ -62,6 +65,21 @@ public class AgentRepository implements IAgentRepository {
     @Override
     public void updateSessionTitle(String sessionId, String title, long updatedAt) {
         sessionMapper.updateSessionTitle(sessionId, title, updatedAt);
+    }
+
+    @Override
+    @Transactional
+    public long approvePlan(Run run, Plan plan) {
+        long now = System.currentTimeMillis();
+        String planJson = objectMapper.writeValueAsString(plan);
+        runMapper.updateRunMode(run.getId(), RunMode.CREATE.getValue(), now);
+        return sessionMapper.updateSessionPlan(run.getSessionId(), planJson, now);
+    }
+
+    @Override
+    public long updateSessionPlan(String sessionId, Plan plan) {
+        String planJson = plan == null ? null : objectMapper.writeValueAsString(plan);
+        return sessionMapper.updateSessionPlan(sessionId, planJson, System.currentTimeMillis());
     }
 
     @Override
