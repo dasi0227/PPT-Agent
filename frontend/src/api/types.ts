@@ -53,7 +53,7 @@ export interface ConstraintRules {
   prohibitions: string[];
 }
 export interface Constraint {
-  content: ConstraintRules;
+  textual: ConstraintRules;
   visual: ConstraintRules;
 }
 

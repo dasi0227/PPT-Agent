@@ -20,7 +20,7 @@
     },
     "language": {
       "type": "string",
-      "description": "The presentation language, such as zh-CN. Do not repeat it in constraint.content.requirements.",
+      "description": "The presentation language, such as zh-CN. Do not repeat it in constraint.textual.requirements.",
       "anyOf": [
         {
           "maxLength": 0
@@ -33,7 +33,7 @@
     },
     "count": {
       "type": "string",
-      "description": "Desired slide count, such as 10, 11-12 or 约10; may be empty when unresolved. This is a planning requirement, not the actual count derived from Outline. Do not repeat it in constraint.content.requirements.",
+      "description": "Desired slide count, such as 10, 11-12 or 约10; may be empty when unresolved. This is a planning requirement, not the actual count derived from Outline. Do not repeat it in constraint.textual.requirements.",
       "maxLength": 32
     },
     "audience": {
@@ -43,7 +43,7 @@
     },
     "goal": {
       "type": "string",
-      "description": "The intended audience outcome: what they should understand, decide or be able to do. Keep detailed content coverage in constraint.content.requirements.",
+      "description": "The intended audience outcome: what they should understand, decide or be able to do. Keep detailed content coverage in constraint.textual.requirements.",
       "maxLength": 1200
     }
   }

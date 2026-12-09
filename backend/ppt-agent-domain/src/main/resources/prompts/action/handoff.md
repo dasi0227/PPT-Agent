@@ -20,7 +20,7 @@ desc: Prepare a self-contained handoff for another agent.
 
 ## Input
 
-- `<project_context>`: Current basic information, content and visual constraints, ordered outline, and per-slide summaries with resource availability.
+- `<project_context>`: Current basic information, textual and visual constraints, ordered outline, and per-slide summaries with resource availability.
 - `<conversation_history>`: Chronological user requests, additional inputs, and assistant final replies, distinguished by `<user>` and `<assistant>` tags.
 - `<last_revision>`: The complete text of the most recent handoff draft, when revising.
 - `<revision_feedback>`: The user's instructions for revising `<last_revision>`.

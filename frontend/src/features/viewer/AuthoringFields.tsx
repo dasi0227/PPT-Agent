@@ -37,11 +37,11 @@ export function MetaFields({ editor }: { editor: ManagementController<Meta> }) {
 export function ConstraintFields({ editor }: { editor: ManagementController<Constraint> }) {
   const value = editor.value;
   return <>
-    <TextListProperty editor={editor} id="content.requirements" label="内容需求" items={value.content.requirements} maxLength={300}
-      update={(current, requirements) => ({ ...current, content: { ...current.content, requirements } })} />
-    <TextListProperty editor={editor} id="content.prohibitions" label="内容限制" items={value.content.prohibitions} maxLength={300}
-      update={(current, prohibitions) => ({ ...current, content: { ...current.content, prohibitions } })} />
-    <TextListProperty editor={editor} id="visual.requirements" label="视觉需求" items={value.visual.requirements} maxLength={600}
+    <TextListProperty editor={editor} id="textual.requirements" label="文本要求" items={value.textual.requirements} maxLength={300}
+      update={(current, requirements) => ({ ...current, textual: { ...current.textual, requirements } })} />
+    <TextListProperty editor={editor} id="textual.prohibitions" label="文本限制" items={value.textual.prohibitions} maxLength={300}
+      update={(current, prohibitions) => ({ ...current, textual: { ...current.textual, prohibitions } })} />
+    <TextListProperty editor={editor} id="visual.requirements" label="视觉要求" items={value.visual.requirements} maxLength={600}
       update={(current, requirements) => ({ ...current, visual: { ...current.visual, requirements } })} />
     <TextListProperty editor={editor} id="visual.prohibitions" label="视觉限制" items={value.visual.prohibitions} maxLength={600}
       update={(current, prohibitions) => ({ ...current, visual: { ...current.visual, prohibitions } })} />

@@ -7,10 +7,10 @@
       "type": {
         "type": "string",
         "enum": [
-          "content",
+          "textual",
           "visual"
         ],
-        "description": "Constraint domain to update."
+        "description": "Use textual for information, evidence and wording, or visual for appearance and layout."
       },
       "requirements": {
         "type": "array",

@@ -38,7 +38,7 @@ function MissingDocument({ snapshot, document, blocked, notice }: { snapshot: Pr
       } else if (document === 'constraint') {
         await store.saveProjectFile(snapshot.project_id, null, {
           part: 'constraint', content: {
-            content: { requirements: [], prohibitions: [] }, visual: { requirements: [], prohibitions: [] },
+            textual: { requirements: [], prohibitions: [] }, visual: { requirements: [], prohibitions: [] },
           },
         });
       } else {

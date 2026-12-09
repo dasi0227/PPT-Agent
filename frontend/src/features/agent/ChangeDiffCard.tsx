@@ -13,13 +13,13 @@ import { cn } from '../../lib/utils';
 
 const fieldLabels: Record<string, string> = {
   title: '演示标题', language: '演示语言', count: '幻灯片数量', audience: '演示受众', goal: '演示目标',
-  'content.requirements': '内容需求', 'content.prohibitions': '内容限制',
-  'visual.requirements': '视觉需求', 'visual.prohibitions': '视觉限制', core: '核心信息', layout: '布局建议', mode: '文件权限', final_newline: '末尾换行',
+  'textual.requirements': '文本要求', 'textual.prohibitions': '文本限制',
+  'visual.requirements': '视觉要求', 'visual.prohibitions': '视觉限制', core: '核心信息', layout: '布局建议', mode: '文件权限', final_newline: '末尾换行',
   purpose: '页面用途', elements: '内容元素',
 };
 const fieldOrders: Partial<Record<PublicTarget['part'], readonly string[]>> = {
   meta: ['title', 'language', 'count', 'audience', 'goal'],
-  constraint: ['content.requirements', 'content.prohibitions', 'visual.requirements', 'visual.prohibitions'],
+  constraint: ['textual.requirements', 'textual.prohibitions', 'visual.requirements', 'visual.prohibitions'],
 };
 function orderedFields(fields: FieldDiff[], part: PublicTarget['part']): FieldDiff[] {
   const order = fieldOrders[part];

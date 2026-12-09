@@ -12,7 +12,7 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class Constraint {
-    private Rules content;
+    private Rules textual;
     private Rules visual;
 
     @Builder
@@ -22,5 +22,12 @@ public class Constraint {
     public static class Rules {
         private List<String> requirements;
         private List<String> prohibitions;
+    }
+
+    public static Constraint empty() {
+        return Constraint.builder()
+                .textual(Rules.builder().requirements(List.of()).prohibitions(List.of()).build())
+                .visual(Rules.builder().requirements(List.of()).prohibitions(List.of()).build())
+                .build();
     }
 }
