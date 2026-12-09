@@ -465,8 +465,8 @@
               <td><code>INTEGER</code></td>
               <td class="nullable">否</td>
               <td><code>0</code></td>
-              <td>累计主循环对话的实际模型请求次数，含重试。</td>
-              <td class="decision">非负整数；包含未报告 Token 用量的调用。</td>
+              <td>累计主循环对 <code>ILlmGateway.call</code> 的调用次数。</td>
+              <td class="decision">每次网关调用计一次，包含未报告 Token 用量的调用。</td>
             </tr>
             <tr id="runs-active-duration">
               <th scope="row"><code>active_duration</code></th>

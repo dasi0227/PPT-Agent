@@ -45,7 +45,8 @@ public class HistoryPageVo {
         private RunStatus runStatus;
         private List<String> authorizedSlideIds;
         private long activeDurationMs;
-        private long totalTokens;
+        @Builder.Default
+        private Integer totalTokens = 0;
         private RunDetailVo.ExecutionFailureVo failure;
         private List<HistoryInstructionVo> instructions;
         private HistoryReplyVo response;

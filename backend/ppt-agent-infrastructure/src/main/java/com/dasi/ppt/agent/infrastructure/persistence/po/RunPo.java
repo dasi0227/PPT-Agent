@@ -21,10 +21,14 @@ public class RunPo {
     private String runStatus;
     private String changes;
     private String error;
-    private long inputTokens;
-    private long outputTokens;
-    private long totalTokens;
-    private long callCount;
+    @Builder.Default
+    private Integer inputTokens = 0;
+    @Builder.Default
+    private Integer outputTokens = 0;
+    @Builder.Default
+    private Integer totalTokens = 0;
+    @Builder.Default
+    private Integer callCount = 0;
     private long activeDuration;
     private Long activeSince;
     private long createdAt;

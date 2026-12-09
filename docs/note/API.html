@@ -1088,7 +1088,7 @@
                   <li><code>model</code>：启动时选定的模型配置名</li>
                   <li><code>scope</code>：当前允许的幻灯片 ID 数组；[] 表示未授权任何幻灯片</li>
                   <li><code>revision</code>：本次读取的会话版本，十进制字符串</li>
-                  <li><code>usage</code>：含 input_tokens、output_tokens、total_tokens、call_count 四个非负整数</li>
+                  <li><code>usage</code>：含 input_tokens、output_tokens、total_tokens、call_count 四个非负整数，call_count 按主循环调用 LLM 网关的次数累计</li>
                   <li><code>active_duration_ms</code>：已累计的执行毫秒数，扣除等待答复的时间</li>
                   <li><code>active_since</code>：当前计时段开始的毫秒时间戳，停止计时为 null</li>
                   <li><code>created_at</code>：受理时间，毫秒时间戳</li>

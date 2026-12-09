@@ -24,10 +24,14 @@ public class Run {
     private volatile RunStatus runStatus;
     private List<DeckChange> changes;
     private JsonNode error;
-    private long inputTokens;
-    private long outputTokens;
-    private long totalTokens;
-    private long callCount;
+    @Builder.Default
+    private Integer inputTokens = 0;
+    @Builder.Default
+    private Integer outputTokens = 0;
+    @Builder.Default
+    private Integer totalTokens = 0;
+    @Builder.Default
+    private Integer callCount = 0;
     private long activeDuration;
     private Long activeSince;
     private long createdAt;
