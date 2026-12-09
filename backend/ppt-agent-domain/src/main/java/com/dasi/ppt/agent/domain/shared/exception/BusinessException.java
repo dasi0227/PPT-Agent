@@ -7,6 +7,11 @@ public class BusinessException extends RuntimeException {
 
     private final ErrorCode errorCode;
 
+    private BusinessException(ErrorCode errorCode, String message) {
+        super(message);
+        this.errorCode = errorCode;
+    }
+
     public static BusinessException invalid() {
         return invalid(ErrorCode.INVALID_ARGUMENT.getDefaultMessage());
     }
@@ -37,11 +42,6 @@ public class BusinessException extends RuntimeException {
 
     public static BusinessException conflict(ErrorCode errorCode, String message) {
         return new BusinessException(errorCode, message);
-    }
-
-    private BusinessException(ErrorCode errorCode, String message) {
-        super(message);
-        this.errorCode = errorCode;
     }
 
     public static BusinessException failed(ErrorCode errorCode, String message) {

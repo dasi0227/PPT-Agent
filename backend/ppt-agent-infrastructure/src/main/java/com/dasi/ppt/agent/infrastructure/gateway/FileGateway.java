@@ -52,12 +52,79 @@ public class FileGateway implements IFileGateway {
 
     @Override
     public void createFile(Path filePath, byte[] content) {
-        writeFile(filePath, content, false);
+        Path directory = filePath.toAbsolutePath().getParent();
+        try {
+            // 1. 在目标文件所在目录创建临时文件
+            createDirectories(directory);
+            Path temp = Files.createTempFile(directory, WRITING_PREFIX, TEMP_SUFFIX);
+
+            try {
+                // 2. 将全部内容写入临时文件并刷盘
+                try (FileChannel channel = FileChannel.open(temp, StandardOpenOption.WRITE)) {
+                    ByteBuffer buffer = ByteBuffer.wrap(content);
+                    while (buffer.hasRemaining()) {
+                        channel.write(buffer);
+                    }
+                    channel.force(true);
+                }
+
+                // 3. 用硬链接发布完整文件，目标已存在时创建失败
+                Files.createLink(filePath, temp);
+            } catch (IOException | RuntimeException ex) {
+                try {
+                    Files.deleteIfExists(temp);
+                } catch (IOException | RuntimeException cleanupFailure) {
+                    ex.addSuppressed(cleanupFailure);
+                }
+                throw ex;
+            }
+
+            // 4. 发布后删除临时文件名并同步目录，收尾失败时撤销本次发布
+            try {
+                Files.deleteIfExists(temp);
+                syncDirectory(directory);
+            } catch (IOException | RuntimeException ex) {
+                try {
+                    deleteFile(filePath);
+                } catch (RuntimeException cleanupFailure) {
+                    ex.addSuppressed(cleanupFailure);
+                }
+                throw ex;
+            }
+        } catch (IOException ex) {
+            throw new UncheckedIOException(ex);
+        }
     }
 
     @Override
     public void replaceFile(Path filePath, byte[] content) {
-        writeFile(filePath, content, true);
+        Path directory = filePath.toAbsolutePath().getParent();
+        try {
+            // 1. 在目标文件所在目录创建临时文件
+            createDirectories(directory);
+            Path temp = Files.createTempFile(directory, WRITING_PREFIX, TEMP_SUFFIX);
+
+            try {
+                // 2. 将全部内容写入临时文件并刷盘
+                try (FileChannel channel = FileChannel.open(temp, StandardOpenOption.WRITE)) {
+                    ByteBuffer buffer = ByteBuffer.wrap(content);
+                    while (buffer.hasRemaining()) {
+                        channel.write(buffer);
+                    }
+                    channel.force(true);
+                }
+
+                // 3. 原子替换目标文件
+                Files.move(temp, filePath, ATOMIC_MOVE, REPLACE_EXISTING);
+            } finally {
+                Files.deleteIfExists(temp);
+            }
+
+            // 4. 同步目录，持久化目录项变更
+            syncDirectory(directory);
+        } catch (IOException ex) {
+            throw new UncheckedIOException(ex);
+        }
     }
 
     @Override
@@ -69,43 +136,6 @@ public class FileGateway implements IFileGateway {
             // 父目录已缺失时，文件也已删除。
         } catch (IOException ex) {
             throw new UncheckedIOException(ex);
-        }
-    }
-
-    private void writeFile(Path filePath, byte[] content, boolean replaceExisting) {
-        Path directory = filePath.toAbsolutePath().getParent();
-        boolean created = false;
-        try {
-            createDirectories(directory);
-            Path temp = Files.createTempFile(directory, WRITING_PREFIX, TEMP_SUFFIX);
-            try {
-                try (FileChannel fileChannel = FileChannel.open(temp, StandardOpenOption.WRITE)) {
-                    ByteBuffer buffer = ByteBuffer.wrap(content);
-                    while (buffer.hasRemaining()) {
-                        fileChannel.write(buffer);
-                    }
-                    fileChannel.force(true);
-                }
-                if (replaceExisting) {
-                    Files.move(temp, filePath, ATOMIC_MOVE, REPLACE_EXISTING);
-                } else {
-                    Files.createLink(filePath, temp);
-                    created = true;
-                }
-            } finally {
-                Files.deleteIfExists(temp);
-            }
-            syncDirectory(directory);
-        } catch (IOException | RuntimeException ex) {
-            if (created) {
-                try {
-                    deleteFile(filePath);
-                } catch (RuntimeException cleanupFailure) {
-                    ex.addSuppressed(cleanupFailure);
-                }
-            }
-            if (ex instanceof IOException ioFailure) throw new UncheckedIOException(ioFailure);
-            throw (RuntimeException) ex;
         }
     }
 

@@ -1,7 +1,5 @@
 package com.dasi.ppt.agent.domain.shared.constant;
 
-import java.time.Duration;
-
 @SuppressWarnings("unused")
 public class SystemConstant {
 
@@ -31,8 +29,4 @@ public class SystemConstant {
 
     public static final String SYSTEM_OPEN = "system";
     public static final String INHERIT_OPEN = "inherit";
-
-    public static final String NEW_NODE_ID = "new";
-
-    public static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(80);
 }

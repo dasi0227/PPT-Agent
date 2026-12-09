@@ -21,14 +21,15 @@ import org.springframework.ai.tool.definition.ToolDefinition;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Component;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
-
-import static com.dasi.ppt.agent.domain.shared.constant.SystemConstant.REQUEST_TIMEOUT;
 
 @Component
 @RequiredArgsConstructor
 public class LlmGateway implements ILlmGateway {
+
+    private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(80);
 
     private final ObjectProvider<OpenAiResponsesChatModel.Builder> openaiBuilders;
     private final ObjectProvider<AnthropicChatModel.Builder> anthropicBuilders;

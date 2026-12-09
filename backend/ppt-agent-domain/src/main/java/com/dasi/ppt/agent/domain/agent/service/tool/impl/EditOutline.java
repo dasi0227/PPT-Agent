@@ -40,12 +40,13 @@ import java.util.Set;
 import java.util.concurrent.CancellationException;
 
 import static com.dasi.ppt.agent.domain.project.model.enumeration.OutlineNodeType.*;
-import static com.dasi.ppt.agent.domain.shared.constant.SystemConstant.NEW_NODE_ID;
 import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.invalid;
 
 @Component("edit_outline")
 @RequiredArgsConstructor
 public class EditOutline implements Tool<EditOutline.Request> {
+
+    private static final String NEW_NODE_ID = "new";
 
     private final IFileGateway fileGateway;
     private final PathService pathService;

@@ -11,10 +11,10 @@ public interface IFileGateway {
     /** 文件缺失时返回 null。 */
     byte[] readFile(Path filePath);
 
-    /** 完整写入后才发布文件，目标已存在时失败。发布后的收尾操作失败时尝试删除本次新建的文件。 */
+    /** 同目录临时文件写完并刷盘后，以硬链接发布到目标路径。 */
     void createFile(Path filePath, byte[] content);
 
-    /** 原子写入完整内容，目标可以是新文件或已有文件。 */
+    /** 将完整内容写入同目录临时文件，再原子移动到目标路径。 */
     void replaceFile(Path filePath, byte[] content);
 
     /** 删除文件，目标已缺失时直接成功。 */
