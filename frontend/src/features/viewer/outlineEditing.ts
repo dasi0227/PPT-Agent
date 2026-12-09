@@ -37,7 +37,7 @@ export function outlineDestinations(outline: Outline, kind: OutlineKind, parentI
 }
 
 export function newOutlineNode(kind: OutlineKind): OutlineNode {
-  const prefix = kind === 'slide' ? 'sli' : 'sec';
+  const prefix = kind === 'slide' ? 'sli' : kind === 'chapter' ? 'cha' : 'sec';
   const node = { id: `${prefix}_${crypto.randomUUID().replace(/-/g, '')}`, title: { chapter: '新章节', section: '新小节', slide: '新页面' }[kind] };
   if (kind === 'slide') return node;
   const container = { ...node, pages: [] };

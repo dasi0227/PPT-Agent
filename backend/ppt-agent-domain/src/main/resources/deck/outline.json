@@ -46,7 +46,7 @@
       "additionalProperties": false,
       "required": ["id", "title", "pages", "sections"],
       "properties": {
-        "id": {"type": "string", "pattern": "^sec_[A-Za-z0-9_-]+$"},
+        "id": {"type": "string", "pattern": "^cha_[A-Za-z0-9_-]+$"},
         "title": {"type": "string", "minLength": 1, "maxLength": 160},
         "pages": {"type": "array", "maxItems": 200, "items": {"$ref": "#/$defs/slide"}},
         "sections": {"type": "array", "maxItems": 64, "items": {"$ref": "#/$defs/section"}}

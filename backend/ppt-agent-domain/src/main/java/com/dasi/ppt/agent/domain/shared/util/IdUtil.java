@@ -41,6 +41,18 @@ public final class IdUtil {
         return genRandomId();
     }
 
+    public static String genChapterId() {
+        return "cha_" + genRandomId();
+    }
+
+    public static String genSectionId() {
+        return "sec_" + genRandomId();
+    }
+
+    public static String genSlideId() {
+        return "sli_" + genRandomId();
+    }
+
     private static String genUuid() {
         return UUID.randomUUID().toString().replace("-", "");
     }
