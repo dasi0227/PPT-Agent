@@ -2317,9 +2317,9 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <th scope="row">
 <code>EditOutlineTool</code>
 </th>
-<td>完整大纲或顺序文本替换，以及已读基准</td>
-<td>大纲候选与含正式节点 ID 的大纲定稿</td>
-<td>实现 <code>edit_outline</code>。准备大纲源码，按设置发起资料审批，由 DeckService 校验并提交定稿。</td>
+<td>结构化大纲树（pages / chapters）及已读基准</td>
+<td>大纲候选与含正式节点 ID 的大纲定稿对象</td>
+<td>实现 <code>edit_outline</code>。校验已有节点身份并为新节点签发正式 ID，按设置发起资料审批，由 DeckService 校验并提交定稿及清理孤儿页面。</td>
 </tr>
 <tr id="class-EditSpecTool">
 <th scope="row">

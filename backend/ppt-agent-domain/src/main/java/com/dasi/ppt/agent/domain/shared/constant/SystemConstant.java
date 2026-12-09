@@ -29,4 +29,6 @@ public class SystemConstant {
 
     public static final String SYSTEM_OPEN = "system";
     public static final String INHERIT_OPEN = "inherit";
+
+    public static final String NEW_NODE_ID = "new";
 }

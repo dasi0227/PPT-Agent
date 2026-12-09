@@ -1157,7 +1157,7 @@
                   <li><code>arguments</code>：对象，必返；可向用户展示的调用参数，无参数为 {}</li>
                   <li><code>result</code>：必返，值为已保存的工具结果对象，尚无记录时为 null。各工具按其结果类型返回公开字段，字段值为 null 时保留该键</li>
                   <li><code>result.status</code>：字符串，result 非 null 时必返；completed / blocked / failed</li>
-                  <li><code>result.content</code>：三种资料编辑工具成功保存的完整定稿。edit_meta、edit_constraint 为对象，edit_outline 为含正式节点 ID 的大纲 JSON 字符串。受阻或失败时为 null</li>
+                  <li><code>result.content</code>：三种资料编辑工具（edit_meta、edit_constraint、edit_outline）成功保存的完整定稿对象，其中 edit_outline 含正式节点 ID（cha_* / sec_* / sli_*）。受阻或失败时为 null</li>
                   <li><code>result.reason</code>：字符串或 null，说明工具受阻或失败的原因</li>
                   <li><code>result.targets</code>：文稿编辑工具的变更目标数组或 null。每项含 part、path、diff，可选 slide_id。发生变更的目标必返 status（added / modified / deleted）。diff 复用「读取变更差异」每项的 type 与对应差异字段</li>
                   <li><code>result.image</code>：对象或 null。图片对象含 url 与 slide_id，定位调用当时的页面截图</li>

@@ -1,50 +1,137 @@
 {
   "name": "edit_outline",
-  "description": "Create or update the presentation outline. Supply exactly one of `content` (full replacement) or `edits` (targeted replacements). Returns the complete saved JSON source as a string in `content`, including assigned IDs and user revisions made during approval. Use the returned IDs in subsequent calls.\n\n- The root requires ordered `pages` and `chapters` arrays. Use `pages` for a flat deck or `chapters` for a grouped deck. At most one array may contain entries. Every chapter, section and slide has an `id` and a `title`. A chapter may contain direct pages or sections. Sections contain pages. Include unused child arrays as `[]`.\n- Use `\"new\"` for new nodes' IDs; each receives a distinct stable ID. Preserve existing IDs and node types.\n- Omitted existing pages are deleted with their saved spec and HTML.\n- Apply replacements in order; each `old_text` must match exactly once after earlier replacements.\n\nExample `content` source:\n\n```\n{\n  \"pages\": [],\n  \"chapters\": [\n    {\n      \"id\": \"new\",\n      \"title\": \"Introduction\",\n      \"pages\": [\n        { \"id\": \"new\", \"title\": \"Overview\" }\n      ],\n      \"sections\": []\n    },\n    {\n      \"id\": \"new\",\n      \"title\": \"Analysis\",\n      \"pages\": [],\n      \"sections\": [\n        {\n          \"id\": \"new\",\n          \"title\": \"Key findings\",\n          \"pages\": [\n            { \"id\": \"new\", \"title\": \"Supporting evidence\" }\n          ]\n        }\n      ]\n    }\n  ]\n}\n```",
+  "description": "Create or update the presentation outline as a structured tree of `pages` (flat deck) or `chapters` (grouped deck). At most one of `pages` and `chapters` may be non-empty; omitted arrays default to `[]`. Every chapter, section and page requires `id` and `title`. Use `\"new\"` for new nodes' IDs so the server assigns distinct stable IDs (`cha_*`, `sec_*`, `sli_*`); preserve existing IDs for retained nodes. Omitted existing pages are deleted with their saved spec and HTML. Returns the complete saved outline as a JSON object in `content`, including assigned IDs and user revisions made during approval.",
   "inputSchema": {
     "type": "object",
+    "additionalProperties": false,
     "properties": {
-      "content": {
-        "type": "string",
-        "description": "Complete outline JSON source, without Markdown fences."
-      },
-      "edits": {
+      "pages": {
         "type": "array",
+        "maxItems": 200,
         "items": {
-          "type": "object",
-          "properties": {
-            "old_text": {
-              "type": "string",
-              "minLength": 1,
-              "description": "Exact, non-empty source text, including whitespace and enough context for a unique match."
-            },
-            "new_text": {
-              "type": "string",
-              "description": "Literal replacement; an empty string deletes the match."
-            }
-          },
-          "additionalProperties": false,
-          "required": [
-            "old_text",
-            "new_text"
-          ]
+          "$ref": "#/$defs/page"
         },
-        "minItems": 1,
-        "description": "Ordered exact text replacements in the saved outline JSON source."
+        "description": "Ordered direct pages for a flat presentation without chapters."
+      },
+      "chapters": {
+        "type": "array",
+        "maxItems": 32,
+        "items": {
+          "$ref": "#/$defs/chapter"
+        },
+        "description": "Ordered chapters for a grouped presentation."
       }
     },
-    "additionalProperties": false,
-    "oneOf": [
-      {
-        "required": [
-          "content"
-        ]
-      },
-      {
-        "required": [
-          "edits"
-        ]
+    "not": {
+      "required": [
+        "pages",
+        "chapters"
+      ],
+      "properties": {
+        "pages": {
+          "minItems": 1
+        },
+        "chapters": {
+          "minItems": 1
+        }
       }
-    ]
+    },
+    "$defs": {
+      "page": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^(?:new|sli_[A-Za-z0-9_-]+)$",
+            "description": "Existing slide ID (`sli_*`) or `\"new\"` for a new page."
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          }
+        }
+      },
+      "section": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^(?:new|sec_[A-Za-z0-9_-]+)$",
+            "description": "Existing section ID (`sec_*`) or `\"new\"` for a new section."
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "pages": {
+            "type": "array",
+            "maxItems": 200,
+            "items": {
+              "$ref": "#/$defs/page"
+            }
+          }
+        }
+      },
+      "chapter": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^(?:new|cha_[A-Za-z0-9_-]+)$",
+            "description": "Existing chapter ID (`cha_*`) or `\"new\"` for a new chapter."
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "pages": {
+            "type": "array",
+            "maxItems": 200,
+            "items": {
+              "$ref": "#/$defs/page"
+            }
+          },
+          "sections": {
+            "type": "array",
+            "maxItems": 64,
+            "items": {
+              "$ref": "#/$defs/section"
+            }
+          }
+        },
+        "not": {
+          "required": [
+            "pages",
+            "sections"
+          ],
+          "properties": {
+            "pages": {
+              "minItems": 1
+            },
+            "sections": {
+              "minItems": 1
+            }
+          }
+        }
+      }
+    }
   }
 }

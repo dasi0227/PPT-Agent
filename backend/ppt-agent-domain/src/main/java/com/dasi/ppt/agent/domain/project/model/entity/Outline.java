@@ -62,6 +62,26 @@ public class Outline {
         return slideIds;
     }
 
+    public Set<String> nodeIds() {
+        Set<String> nodeIds = new LinkedHashSet<>();
+        for (Page page : pages) {
+            nodeIds.add(page.id);
+        }
+        for (Chapter chapter : chapters) {
+            nodeIds.add(chapter.id);
+            for (Page page : chapter.pages) {
+                nodeIds.add(page.id);
+            }
+            for (Section section : chapter.sections) {
+                nodeIds.add(section.id);
+                for (Page page : section.pages) {
+                    nodeIds.add(page.id);
+                }
+            }
+        }
+        return nodeIds;
+    }
+
     public String findChapterTitle(String slideId) {
         for (Chapter chapter : chapters) {
             if (chapter.pages.stream().anyMatch(page -> slideId.equals(page.id))) {
