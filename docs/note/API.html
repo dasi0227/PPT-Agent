@@ -676,7 +676,7 @@
                   <li><code>models[].id</code>：稳定的模型配置 ID</li>
                   <li><code>models[].name</code>：唯一配置名，1–80 字符</li>
                   <li><code>models[].protocol</code>：responses 或 anthropic</li>
-                  <li><code>models[].base_url</code>：模型基础地址</li>
+                  <li><code>models[].base_url</code>：模型基础地址；Anthropic 填写 <code>/v1/messages</code> 前的地址前缀</li>
                   <li><code>models[].model</code>：上游模型名</li>
                   <li><code>models[].provider</code>：用户选择的模型品牌，用于图标</li>
                   <li><code>routes.main_default</code>：主路默认模型配置 ID</li>
@@ -701,7 +701,7 @@
                   <li><code>id</code>：稳定的模型配置 ID</li>
                   <li><code>name</code>：生效的配置名</li>
                   <li><code>protocol</code>：生效的协议</li>
-                  <li><code>base_url</code>：保存后的模型基础地址</li>
+                  <li><code>base_url</code>：保存后的模型基础地址；Anthropic 填写 <code>/v1/messages</code> 前的地址前缀</li>
                   <li><code>model</code>：上游模型名</li>
                   <li><code>provider</code>：保存的模型品牌</li>
                 </ul>
@@ -714,12 +714,12 @@
                 <ul class="fields">
                   <li><code>name</code>：唯一配置名，提交值不能为空白，最长 80，按原样保存</li>
                   <li><code>protocol</code>：responses 或 anthropic</li>
-                  <li><code>base_url</code>：模型基础地址，提供时需为非空白字符串</li>
+                  <li><code>base_url</code>：模型基础地址，提供时需为非空白字符串。Anthropic 示例为 <code>https://api.anthropic.com</code>，SDK 追加 <code>/v1/messages</code></li>
                   <li><code>provider</code>：模型品牌，可选值为deepseek、kimi、mimo、gpt、claude、gemini、qwen、minimax、glm、grok</li>
                   <li><code>model</code>：非空白的上游模型名</li>
                   <li><code>key</code>：只写的非空白密钥</li>
                 </ul>
-                <p>六个字段均需提供。</p>
+                <p>六个字段均需提供。思考模式由模型默认设置决定。</p>
               </td>
               <td><code>id</code>：新模型配置 ID</td>
             </tr>
@@ -731,7 +731,7 @@
                   <li><code>id</code>：已有模型配置的 ID</li>
                   <li><code>name</code>：唯一配置名，提交值不能为空白，最长 80，按原样保存</li>
                   <li><code>protocol</code>：responses 或 anthropic</li>
-                  <li><code>base_url</code>：模型基础地址，提供时需为非空白字符串</li>
+                  <li><code>base_url</code>：模型基础地址，提供时需为非空白字符串。Anthropic 示例为 <code>https://api.anthropic.com</code>，SDK 追加 <code>/v1/messages</code></li>
                   <li><code>provider</code>：模型品牌，可选值为deepseek、kimi、mimo、gpt、claude、gemini、qwen、minimax、glm、grok</li>
                   <li><code>model</code>：非空白的上游模型名</li>
                   <li><code>key</code>：只写的非空白密钥</li>

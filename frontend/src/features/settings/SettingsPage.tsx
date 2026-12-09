@@ -67,7 +67,7 @@ function ModelCard({ row, edit, open, protocols, busy, saving, changed, error, o
               disabled={busy} className="text-xs" /></label>
             <label><span>地址</span><input aria-label="API 基础地址" inputMode="url" value={edit.base_url}
               onChange={(event) => update('base_url', event.target.value)}
-              spellCheck={false} autoCapitalize="off" placeholder="https://gateway.example.com/v1" /></label>
+              spellCheck={false} autoCapitalize="off" placeholder={edit.protocol === 'anthropic' ? 'https://api.anthropic.com' : 'https://gateway.example.com/v1'} /></label>
             <label><span>协议</span><Select
               aria-label="API 协议" ownerId={row.id} value={edit.protocol}
               onValueChange={(value) => update('protocol', value as ModelProtocol)}
