@@ -941,7 +941,7 @@
               <td>
                 <ul class="fields">
                   <li><code>revision</code>：本次读取的会话版本，十进制字符串</li>
-                  <li><code>plan</code>：生效的计划或 null；含 run_id 和有序 steps，每步有 title、status（pending / processing / completed），最多一步 processing；update_plan 的 steps=null 清空计划</li>
+                  <li><code>plan</code>：生效的计划或 null；含有序 steps，每步有 title、status（pending / processing / completed），最多一步 processing；update_plan 的 steps=null 清空计划</li>
                   <li><code>context</code>：对象，含 <code>current、total、threshold_min、threshold_max、details</code>，均必返且非 null</li>
                   <li><code>context.current</code>：非负整数，各明细项 Token 数之和</li>
                   <li><code>context.total</code>：正整数，总窗口 200000 Token</li>

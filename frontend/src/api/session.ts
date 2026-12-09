@@ -22,7 +22,6 @@ export interface ThreadView extends Omit<Thread, 'naming_revision'>, Revisioned 
   context_revision: Revision;
   plan: PlanState | null;
   plan_revision: Revision;
-  plan_run_id: string | null;
   active_run_id: string | null;
   suggestions: PublicObject | null;
 }

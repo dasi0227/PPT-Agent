@@ -1,6 +1,6 @@
 package com.dasi.ppt.agent.domain.agent.service.tool.impl;
 
-import com.dasi.ppt.agent.domain.agent.model.entity.PlanStep;
+import com.dasi.ppt.agent.domain.agent.model.entity.Plan;
 import com.dasi.ppt.agent.domain.agent.service.tool.Tool;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -18,7 +18,7 @@ public class UpdatePlan implements Tool<UpdatePlan.Request> {
     @SuperBuilder
     @NoArgsConstructor
     public static class Request extends Tool.ToolRequest {
-        private List<PlanStep> steps;
+        private List<Plan.PlanStep> steps;
     }
 
     @Getter

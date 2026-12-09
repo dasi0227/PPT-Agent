@@ -30,10 +30,10 @@ export const AgentPanel: React.FC = () => {
   }, []);
   const toggleRightPanel = useUIStore((state) => state.toggleRightPanel);
   const threadId = useActiveThreadId();
-  const { plan, status, activeRunId } = useActiveSession();
+  const { plan, status, mode } = useActiveSession();
   const clearPlan = useRunStore(state => state.clearPlan);
   const busy = ['creating', 'running', 'waiting', 'recovering', 'canceling'].includes(status);
-  const stopped = plan?.eventRunId !== activeRunId || !busy;
+  const stopped = !busy || mode !== 'create';
 
   return (
     <div ref={setPanelElement} className="agent-panel relative flex h-full flex-col bg-panel">

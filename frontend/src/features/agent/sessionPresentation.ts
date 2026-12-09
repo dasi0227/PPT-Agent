@@ -383,7 +383,7 @@ export function presentSession(source: SessionState): RunSession {
     timelineItems: items, groups, pendingQuestion: pending ? { id: pending.id } : null,
     progress: status === 'canceling' ? { activity: 'run.canceling' } : status === 'recovering' ? { activity: 'run.recovering' }
       : status === 'running' ? run?.progress ?? null : null,
-    plan: source.thread?.plan ? { ...source.thread.plan, eventRunId: source.thread.plan_run_id ?? undefined } : null,
+    plan: source.thread?.plan ?? null,
     planRevision: source.thread?.plan_revision ?? '0',
     nextInputSuggestions: !run && (suggestion || requests.length) ? {
       runId: suggestion?.run_id ?? string(source.thread?.suggestions?.run_id),

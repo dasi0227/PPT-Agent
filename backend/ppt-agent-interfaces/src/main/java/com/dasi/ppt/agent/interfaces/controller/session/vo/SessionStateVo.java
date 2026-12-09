@@ -27,7 +27,6 @@ public class SessionStateVo {
     @AllArgsConstructor
     @NoArgsConstructor
     public static class PlanVo {
-        private String runId;
         private List<PlanStepVo> steps;
     }
 

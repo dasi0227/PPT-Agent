@@ -482,7 +482,6 @@ export interface PlanStep {
 
 export interface PlanState {
   steps: PlanStep[];
-  eventRunId?: string;
 }
 
 export interface PlanProposal {

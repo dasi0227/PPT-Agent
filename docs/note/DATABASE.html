@@ -328,7 +328,7 @@
               <td class="nullable">是</td>
               <td><code>NULL</code></td>
               <td>会话当前生效的执行计划。</td>
-              <td class="decision"><code>{run_id, steps}</code>，每步为 <code>pending / processing / completed</code>，最多一步 processing。<code>update_plan(steps=null)</code> 清空整项。</td>
+              <td class="decision"><code>{steps}</code>，每步为 <code>pending / processing / completed</code>，最多一步 processing。<code>update_plan(steps=null)</code> 清空整项。</td>
             </tr>
             <tr id="sessions-updated-at">
               <th scope="row"><code>updated_at</code></th>
