@@ -2,6 +2,7 @@ package com.dasi.ppt.agent.domain.agent.service.tool.impl;
 
 import com.dasi.ppt.agent.domain.agent.model.entity.Run;
 import com.dasi.ppt.agent.domain.agent.model.entity.RunScope;
+import com.dasi.ppt.agent.domain.agent.repository.IAgentRepository;
 import com.dasi.ppt.agent.domain.agent.service.interaction.InteractionExecutor;
 import com.dasi.ppt.agent.domain.agent.service.interaction.enumeration.InteractionDecision;
 import com.dasi.ppt.agent.domain.agent.service.interaction.impl.EditInteraction;
@@ -32,6 +33,7 @@ import tools.jackson.databind.ObjectMapper;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -50,6 +52,7 @@ public class EditOutline implements Tool<EditOutline.Request> {
     private final SchemaService schemaService;
     private final DeckService deckService;
     private final InteractionExecutor interactionExecutor;
+    private final IAgentRepository agentRepository;
     private final ObjectMapper objectMapper;
 
     @Getter
@@ -159,12 +162,15 @@ public class EditOutline implements Tool<EditOutline.Request> {
                     .correction("请检查 outline 的层级互斥约束、标题长度与节点数量上限后重试。")
                     .build();
         }
-        // 4.2 校验受限 RunScope 下不得删除范围外的已有页面
-        RunScope runScope = run.getRunScope();
-        if (current != null && runScope != null && runScope.getSlideIds() != null) {
+        // 4.2 校验不得删除授权范围外的已有页面
+        if (current != null) {
+            List<String> authorizedSlideIds;
+            synchronized (runState) {
+                authorizedSlideIds = List.copyOf(run.getRunScope().getSlideIds());
+            }
             Set<String> retainedSlideIds = proposal.slideIds();
             List<String> unauthorizedDeletes = current.slideIds().stream()
-                    .filter(slideId -> !retainedSlideIds.contains(slideId) && !runScope.getSlideIds().contains(slideId))
+                    .filter(slideId -> !retainedSlideIds.contains(slideId) && !authorizedSlideIds.contains(slideId))
                     .toList();
             if (!unauthorizedDeletes.isEmpty()) {
                 return Response.builder()
@@ -246,14 +252,29 @@ public class EditOutline implements Tool<EditOutline.Request> {
             throw ex;
         }
 
-        // 8. 更新已读基准、清理已删页面残留基准并返回完整定稿
+        // 8. 更新已读基准、同步页面授权并清理已删页面残留基准，返回完整定稿
         runState.getReadBaselines().put(fileName, contentHash);
-        if (current != null) {
-            Set<String> finalSlideIds = outline.slideIds();
-            for (String oldSlideId : current.slideIds()) {
-                if (!finalSlideIds.contains(oldSlideId)) {
-                    runState.getReadBaselines().remove(pathService.slideSpec(projectId, oldSlideId).getFileName().toString());
-                    runState.getReadBaselines().remove(pathService.slideHtml(projectId, oldSlideId).getFileName().toString());
+        Set<String> oldSlideIds = current != null ? current.slideIds() : Set.of();
+        Set<String> finalSlideIds = outline.slideIds();
+        List<String> addedSlideIds = finalSlideIds.stream()
+                .filter(slideId -> !oldSlideIds.contains(slideId))
+                .toList();
+        List<String> removedSlideIds = oldSlideIds.stream()
+                .filter(slideId -> !finalSlideIds.contains(slideId))
+                .toList();
+        for (String removedSlideId : removedSlideIds) {
+            runState.getReadBaselines().remove(pathService.slideSpec(projectId, removedSlideId).getFileName().toString());
+            runState.getReadBaselines().remove(pathService.slideHtml(projectId, removedSlideId).getFileName().toString());
+        }
+        if (!addedSlideIds.isEmpty() || !removedSlideIds.isEmpty()) {
+            synchronized (runState) {
+                Set<String> updatedSlideIds = new LinkedHashSet<>(run.getRunScope().getSlideIds());
+                boolean scopeChanged = updatedSlideIds.removeAll(removedSlideIds);
+                scopeChanged |= updatedSlideIds.addAll(addedSlideIds);
+                if (scopeChanged) {
+                    RunScope updatedRunScope = RunScope.builder().slideIds(List.copyOf(updatedSlideIds)).build();
+                    agentRepository.updateRunScope(run.getId(), updatedRunScope);
+                    run.setRunScope(updatedRunScope);
                 }
             }
         }

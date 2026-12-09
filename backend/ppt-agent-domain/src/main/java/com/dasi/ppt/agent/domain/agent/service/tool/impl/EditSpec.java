@@ -1,7 +1,6 @@
 package com.dasi.ppt.agent.domain.agent.service.tool.impl;
 
 import com.dasi.ppt.agent.domain.agent.model.entity.Run;
-import com.dasi.ppt.agent.domain.agent.model.entity.RunScope;
 import com.dasi.ppt.agent.domain.agent.service.run.RunState;
 import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunStatus;
 import com.dasi.ppt.agent.domain.agent.service.tool.Tool;
@@ -63,8 +62,11 @@ public class EditSpec implements Tool<EditSpec.Request> {
         String slideId = request.getSlideId();
         RunState runState = request.getToolContext().getRunState();
         Run run = runState.getRun();
-        RunScope runScope = run.getRunScope();
-        if (runScope != null && runScope.getSlideIds() != null && !runScope.getSlideIds().contains(slideId)) {
+        boolean authorized;
+        synchronized (runState) {
+            authorized = run.getRunScope().getSlideIds().contains(slideId);
+        }
+        if (!authorized) {
             return Response.builder()
                     .toolStatus(ToolStatus.FAILED)
                     .toolError(ToolError.OUT_OF_SCOPE)

@@ -25,4 +25,10 @@
             updated_at = MAX(updated_at + 1, #{updatedAt})
         WHERE id = #{runId}
     </update>
+    <update id="updateRunScope">
+        UPDATE runs
+        SET scope = #{runScope},
+            updated_at = MAX(updated_at + 1, #{updatedAt})
+        WHERE id = #{runId}
+    </update>
 </mapper>

@@ -5,6 +5,7 @@ import com.dasi.ppt.agent.domain.agent.model.entity.Checkpoint;
 import com.dasi.ppt.agent.domain.agent.model.entity.Message;
 import com.dasi.ppt.agent.domain.agent.model.entity.Plan;
 import com.dasi.ppt.agent.domain.agent.model.entity.Run;
+import com.dasi.ppt.agent.domain.agent.model.entity.RunScope;
 import com.dasi.ppt.agent.domain.agent.model.entity.Session;
 import com.dasi.ppt.agent.domain.agent.model.enumeration.MessageType;
 import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunMode;
@@ -80,6 +81,12 @@ public class AgentRepository implements IAgentRepository {
     public long updateSessionPlan(String sessionId, Plan plan) {
         String planJson = plan == null ? null : objectMapper.writeValueAsString(plan);
         return sessionMapper.updateSessionPlan(sessionId, planJson, System.currentTimeMillis());
+    }
+
+    @Override
+    public void updateRunScope(String runId, RunScope runScope) {
+        String scopeJson = objectMapper.writeValueAsString(runScope.getSlideIds());
+        runMapper.updateRunScope(runId, scopeJson, System.currentTimeMillis());
     }
 
     @Override

@@ -5,7 +5,6 @@ import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunMode;
 import com.dasi.ppt.agent.domain.project.model.enumeration.DecorationPosition;
 import com.dasi.ppt.agent.domain.project.model.enumeration.DecorationType;
 import com.fasterxml.jackson.annotation.JsonCreator;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -28,15 +27,6 @@ public class AppendRunDto {
     private RunScopeDto runScope;
     private List<InstructionReferenceDto> references;
     private String branchRevision;
-
-    @JsonIgnore
-    @Setter(lombok.AccessLevel.NONE)
-    private boolean scopeProvided;
-
-    public void setRunScope(RunScopeDto runScopeDto) {
-        this.scopeProvided = true;
-        this.runScope = runScopeDto;
-    }
 
     @Getter
     @Builder

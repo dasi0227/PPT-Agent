@@ -5,6 +5,7 @@ import com.dasi.ppt.agent.domain.agent.model.entity.Checkpoint;
 import com.dasi.ppt.agent.domain.agent.model.entity.Message;
 import com.dasi.ppt.agent.domain.agent.model.entity.Plan;
 import com.dasi.ppt.agent.domain.agent.model.entity.Run;
+import com.dasi.ppt.agent.domain.agent.model.entity.RunScope;
 import com.dasi.ppt.agent.domain.agent.model.entity.Session;
 import com.dasi.ppt.agent.domain.agent.model.enumeration.MessageType;
 
@@ -27,6 +28,8 @@ public interface IAgentRepository {
     long approvePlan(Run run, Plan plan);
 
     long updateSessionPlan(String sessionId, Plan plan);
+
+    void updateRunScope(String runId, RunScope runScope);
 
     int advanceSessionRevision(String sessionId, long expectedRevision);
 

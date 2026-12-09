@@ -54,7 +54,7 @@ CREATE TABLE runs (
     session_id TEXT NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
     mode TEXT NOT NULL,
     model TEXT NOT NULL,
-    scope TEXT DEFAULT NULL,
+    scope TEXT NOT NULL DEFAULT '[]',
     status TEXT NOT NULL DEFAULT 'pending',
     changes TEXT DEFAULT NULL,
     error TEXT DEFAULT NULL,
@@ -72,7 +72,7 @@ CREATE TABLE runs (
     CHECK (call_count >= 0),
     CHECK (active_duration >= 0),
     UNIQUE (id, session_id),
-    CHECK (scope IS NULL OR (json_valid(scope) AND json_type(scope) = 'array')),
+    CHECK (json_valid(scope) AND json_type(scope) = 'array'),
     CHECK (changes IS NULL OR (json_valid(changes) AND json_type(changes) = 'array')),
     CHECK (error IS NULL OR (json_valid(error) AND json_type(error) = 'object'))
 );
