@@ -444,8 +444,8 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <g id="loop-wait" class="node waiting" transform="translate(900 1860)">
 <rect width="316" height="100" rx="10"/>
 <text class="node-tag" x="16" y="25">interaction</text>
-<a class="class-link" href="#class-InteractionCoordinator" aria-label="查看 InteractionCoordinator 职责">
-<text class="node-name" x="16" y="50">InteractionCoordinator</text>
+<a class="class-link" href="#class-InteractionExecutor" aria-label="查看 InteractionExecutor 职责">
+<text class="node-name" x="16" y="50">InteractionExecutor</text>
 </a>
 <text class="node-caption" x="16" y="76">等待答复后继续原工具与原 Run</text>
 </g>
@@ -1021,8 +1021,8 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <g id="tool-controls" class="node plain" transform="translate(942 772)">
 <rect width="274" height="120" rx="10"/>
 <text class="node-tag" x="16" y="25">interaction · session</text>
-<a class="class-link" href="#class-InteractionCoordinator" aria-label="查看 InteractionCoordinator 职责">
-<text class="node-name" x="16" y="50">InteractionCoordinator</text>
+<a class="class-link" href="#class-InteractionExecutor" aria-label="查看 InteractionExecutor 职责">
+<text class="node-name" x="16" y="50">InteractionExecutor</text>
 </a>
 <a class="class-link" href="#class-SessionService" aria-label="查看 SessionService 职责">
 <text class="node-name" x="16" y="73">SessionService</text>
@@ -1036,8 +1036,8 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <g id="tool-wait" class="node waiting" transform="translate(636 966)">
 <rect width="274" height="120" rx="10"/>
 <text class="node-tag" x="16" y="25">interaction</text>
-<a class="class-link" href="#class-InteractionCoordinator" aria-label="查看 InteractionCoordinator 职责">
-<text class="node-name" x="16" y="50">InteractionCoordinator</text>
+<a class="class-link" href="#class-InteractionExecutor" aria-label="查看 InteractionExecutor 职责">
+<text class="node-name" x="16" y="50">InteractionExecutor</text>
 </a>
 <text class="node-caption" x="16" y="76">展示候选，等待本次批准</text>
 <text class="node-caption" x="16" y="96">拒绝 / 取消则不应用候选</text>
@@ -2143,9 +2143,9 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <tr class="group-heading">
 <th colspan="4" scope="rowgroup">agent/service/interaction</th>
 </tr>
-<tr id="class-InteractionCoordinator">
+<tr id="class-InteractionExecutor">
 <th scope="row">
-<code>InteractionCoordinator</code>
+<code>InteractionExecutor</code>
 </th>
 <td>待答交互实例（Interaction&lt;F, A&gt;）与用户答复</td>
 <td>有效答复、拒绝或取消信号；同一 Run 的唤醒与待答查询</td>
@@ -2343,7 +2343,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>模型提出的命令、工作目录与已授权能力</td>
 <td>退出码、标准输出、标准错误和本次审批记录</td>
-<td>实现 <code>run_command</code>。通过 InteractionCoordinator 展示完整命令并取得答复，获批后调用 IShellGateway 在项目目录执行一次。拒绝时返回受阻状态和审批记录。</td>
+<td>实现 <code>run_command</code>。通过 InteractionExecutor 展示完整命令并取得答复，获批后调用 IShellGateway 在项目目录执行一次。拒绝时返回受阻状态和审批记录。</td>
 </tr>
 <tr id="class-RenderSlideTool">
 <th scope="row">
@@ -2367,7 +2367,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>待澄清问题与可选答案</td>
 <td>用户选择、自填内容或跳过结果</td>
-<td>实现 ask_user；由 InteractionCoordinator 挂起待答项，答复后继续原 Run。</td>
+<td>实现 ask_user；由 InteractionExecutor 挂起待答项，答复后继续原 Run。</td>
 </tr>
 <tr id="class-CreatePlanTool">
 <th scope="row">
@@ -2412,7 +2412,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>待答读取或人工答复 HTTP 请求</td>
 <td>公开待答表单或空成功响应</td>
-<td>调用 InteractionCoordinator 读取表单并按交互类型分发答复；空响应仅表示答复已受理，实际工具结果仍从详情读取。</td>
+<td>调用 InteractionExecutor 读取表单并按交互类型分发答复；空响应仅表示答复已受理，实际工具结果仍从详情读取。</td>
 </tr>
 <tr id="class-SessionController">
 <th scope="row">

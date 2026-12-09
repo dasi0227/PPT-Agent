@@ -22,7 +22,7 @@ import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.inval
 
 @Service
 @RequiredArgsConstructor
-public class InteractionCoordinator {
+public class InteractionExecutor {
 
     private record InteractionKey(String runId, String toolCallId) {}
 

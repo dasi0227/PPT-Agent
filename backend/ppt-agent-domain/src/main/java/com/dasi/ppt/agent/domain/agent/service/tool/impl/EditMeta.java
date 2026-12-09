@@ -2,7 +2,7 @@ package com.dasi.ppt.agent.domain.agent.service.tool.impl;
 
 import com.dasi.ppt.agent.domain.agent.model.entity.Run;
 import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunStatus;
-import com.dasi.ppt.agent.domain.agent.service.interaction.InteractionCoordinator;
+import com.dasi.ppt.agent.domain.agent.service.interaction.InteractionExecutor;
 import com.dasi.ppt.agent.domain.agent.service.interaction.impl.EditInteraction;
 import com.dasi.ppt.agent.domain.agent.service.run.RunState;
 import com.dasi.ppt.agent.domain.agent.service.tool.Tool;
@@ -38,7 +38,7 @@ public class EditMeta implements Tool<EditMeta.Request> {
     private final PathService pathService;
     private final SchemaService schemaService;
     private final DeckService deckService;
-    private final InteractionCoordinator interactionCoordinator;
+    private final InteractionExecutor interactionExecutor;
     private final ObjectMapper objectMapper;
 
     @Override
@@ -107,7 +107,7 @@ public class EditMeta implements Tool<EditMeta.Request> {
                     .proposal(objectMapper.valueToTree(proposal))
                     .build();
             EditInteraction editInteraction = EditInteraction.builder().form(form).build();
-            EditInteraction.Answer answer = interactionCoordinator.await(run, request.getToolCallId(), editInteraction);
+            EditInteraction.Answer answer = interactionExecutor.await(run, request.getToolCallId(), editInteraction);
             interactionDecision = answer.getInteractionDecision();
             feedback = answer.getFeedback();
             if (interactionDecision == InteractionDecision.REFUSE) {
