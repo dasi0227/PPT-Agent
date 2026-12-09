@@ -19,7 +19,6 @@ public interface Tool<R extends ToolRequest> {
     @AllArgsConstructor
     @NoArgsConstructor
     class ToolRequest {
-        private String toolCallId;
         private ToolContext toolContext;
     }
 
@@ -29,8 +28,8 @@ public interface Tool<R extends ToolRequest> {
     @NoArgsConstructor
     class ToolResponse {
         private ToolStatus toolStatus;
-        private InteractionDecision interactionDecision;
         private ToolError toolError;
+        private InteractionDecision interactionDecision;
         private String reason;
         private String correction;
         private String feedback;

@@ -22,6 +22,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
+import org.springframework.ai.chat.messages.AssistantMessage.ToolCall;
 import org.springframework.ai.chat.messages.part.MediaPart;
 import org.springframework.ai.chat.messages.part.MessagePart;
 import org.springframework.ai.chat.messages.part.TextPart;
@@ -64,6 +65,7 @@ public class ToolExecutor {
     @AllArgsConstructor
     @NoArgsConstructor
     public static class ToolContext {
+        private ToolCall toolCall;
         private String projectId;
         private RunState runState;
         private Set<ToolType> visibleTools;
@@ -113,25 +115,30 @@ public class ToolExecutor {
         return toolSchemas.get(toolType);
     }
 
-    public ToolResult execute(ToolCall toolCall, ToolContext toolContext) {
+    public ToolResult execute(ToolContext toolContext) {
         ToolResponse toolResponse = null;
+
+        ToolCall toolCall = toolContext.getToolCall();
         Run run = toolContext.getRunState().getRun();
 
         // 1. 缺少 toolCallId 直接返回失败
-        if (toolCall.getToolCallId() == null || toolCall.getToolCallId().isBlank()) {
+        if (toolCall.id().isBlank()) {
             toolResponse = buildFailedToolResponse(ToolError.TOOL_CALL_INVALID, "缺少工具调用 ID");
             return buildTextToolResult(objectMapper.writeValueAsString(toolResponse), false);
         }
 
         // 2. 去重并落库推送 TOOL_CALL
         synchronized (toolContext.getRunState()) {
-            if (agentRepository.findToolMessage(run.getId(), toolCall.getToolCallId(), MessageType.TOOL_CALL) != null) {
-                toolResponse = buildFailedToolResponse(ToolError.TOOL_CALL_INVALID, "工具调用已经执行过：" + toolCall.getToolName());
+            if (agentRepository.findToolMessage(run.getId(), toolCall.id(), MessageType.TOOL_CALL) != null) {
+                toolResponse = buildFailedToolResponse(ToolError.TOOL_CALL_INVALID, "工具调用已经执行过：" + toolCall.name());
                 return buildTextToolResult(objectMapper.writeValueAsString(toolResponse), false);
             }
 
-            String callJson = objectMapper.writeValueAsString(toolCall);
-            Long callRevision = agentRepository.appendToolMessage(run, toolCall.getToolCallId(), MessageType.TOOL_CALL, callJson);
+            String callJson = objectMapper.createObjectNode()
+                    .put("name", toolCall.name())
+                    .put("arguments", toolCall.arguments())
+                    .toString();
+            Long callRevision = agentRepository.appendToolMessage(run, toolCall.id(), MessageType.TOOL_CALL, callJson);
             SseEvent.SessionChanged startEvent = SseEvent.SessionChanged.builder()
                     .revision(callRevision.toString())
                     .areas(List.of(SessionChangeArea.RUN, SessionChangeArea.HISTORY, SessionChangeArea.CONTEXT))
@@ -142,26 +149,23 @@ public class ToolExecutor {
         // 3.1 工具存在且可用
         ToolType toolType = null;
         try {
-            toolType = ToolType.fromValue(toolCall.getToolName());
+            toolType = ToolType.fromValue(toolCall.name());
         } catch (IllegalArgumentException ex) {
-            toolResponse = buildFailedToolResponse(ToolError.TOOL_CALL_INVALID, "未知工具：" + toolCall.getToolName());
+            toolResponse = buildFailedToolResponse(ToolError.TOOL_CALL_INVALID, "未知工具：" + toolCall.name());
         }
         if (toolResponse == null && !toolContext.getVisibleTools().contains(toolType)) {
-            toolResponse = buildFailedToolResponse(ToolError.TOOL_CALL_INVALID, "不可用工具：" + toolCall.getToolName());
+            toolResponse = buildFailedToolResponse(ToolError.TOOL_CALL_INVALID, "不可用工具：" + toolCall.name());
         }
 
         // 3.2 参数格式正确
         JsonNode arguments = null;
-        if (toolResponse == null && toolCall.getArguments() == null) {
-            toolResponse = buildFailedToolResponse(ToolError.TOOL_ARGUMENT_INVALID, "工具参数不能为空：" + toolCall.getToolName());
-        }
         if (toolResponse == null) {
             try {
                 arguments = objectMapper.reader()
                         .with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
-                        .readTree(toolCall.getArguments());
+                        .readTree(toolCall.arguments());
             } catch (JacksonException ignored) {
-                toolResponse = buildFailedToolResponse(ToolError.TOOL_ARGUMENT_INVALID, "工具参数解析为 JSON 对象失败：" + toolCall.getToolName());
+                toolResponse = buildFailedToolResponse(ToolError.TOOL_ARGUMENT_INVALID, "工具参数解析为 JSON 对象失败：" + toolCall.name());
             }
         }
 
@@ -177,11 +181,10 @@ public class ToolExecutor {
         if (toolResponse == null) {
             try {
                 // 4.1 解析为请求对象
-                Tool<ToolRequest> tool = (Tool<ToolRequest>) tools.get(toolCall.getToolName());
+                Tool<ToolRequest> tool = (Tool<ToolRequest>) tools.get(toolCall.name());
                 Class<?> requestType = GenericTypeResolver.resolveTypeArgument(tool.getClass(), Tool.class);
                 ToolRequest toolRequest = (ToolRequest) objectMapper.treeToValue(arguments, requestType);
-                // 4.2 设置本次调用 ID 与共享上下文
-                toolRequest.setToolCallId(toolCall.getToolCallId());
+                // 4.2 设置本次工具调用的上下文
                 toolRequest.setToolContext(toolContext);
                 // 4.3 执行工具
                 toolResponse = tool.execute(toolRequest);
@@ -195,7 +198,7 @@ public class ToolExecutor {
         // 5. 结束后的落库和推送
         synchronized (toolContext.getRunState()) {
             String resultJson = objectMapper.writeValueAsString(toolResponse);
-            Long resultRevision = agentRepository.appendToolMessage(run, toolCall.getToolCallId(), MessageType.TOOL_RESULT, resultJson);
+            Long resultRevision = agentRepository.appendToolMessage(run, toolCall.id(), MessageType.TOOL_RESULT, resultJson);
             SseEvent.SessionChanged finishEvent = SseEvent.SessionChanged.builder()
                     .revision(resultRevision.toString())
                     .areas(List.of(SessionChangeArea.RUN, SessionChangeArea.HISTORY, SessionChangeArea.CONTEXT))
@@ -240,13 +243,4 @@ public class ToolExecutor {
                 .build();
     }
 
-    @Data
-    @Builder
-    @AllArgsConstructor
-    @NoArgsConstructor
-    public static class ToolCall {
-        private String toolCallId;
-        private String toolName;
-        private String arguments;
-    }
 }

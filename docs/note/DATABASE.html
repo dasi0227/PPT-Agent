@@ -580,7 +580,7 @@
               <td class="nullable">否</td>
               <td>无</td>
               <td>正文、引用及工具内容。</td>
-              <td class="decision">合法 JSON。<code>instruction</code> 保存 <code>text</code>、有序 <code>references</code> 及可选 <code>scope</code>。DOM 引用保存 <code>type=dom、slide_id、html、comment</code> 和必要定位信息；图片引用保存 <code>type=image、attachment_id</code>；其他引用保留稳定 ID 及必要信息。引用的正文和附件字节由各自存储管理。<code>response / thinking / commentary / summary</code> 保存 JSON 字符串，<code>tool_call</code> 保存 <code>{name, arguments}</code>，<code>tool_result</code> 保存实际结果，保持图文顺序。</td>
+              <td class="decision">合法 JSON。<code>instruction</code> 保存 <code>text</code>、有序 <code>references</code> 及可选 <code>scope</code>。DOM 引用保存 <code>type=dom、slide_id、html、comment</code> 和必要定位信息；图片引用保存 <code>type=image、attachment_id</code>；其他引用保留稳定 ID 及必要信息。引用的正文和附件字节由各自存储管理。<code>response / thinking / commentary / summary</code> 保存 JSON 字符串，<code>tool_call</code> 只保存 <code>{name, arguments}</code>：<code>name</code> 为模型请求的工具名，<code>arguments</code> 原样保存模型返回的参数字符串，解析失败时也保留原文。<code>tool_result</code> 保存实际结果，保持图文顺序。</td>
             </tr>
             <tr id="messages-raw">
               <th scope="row"><code>raw</code></th>
@@ -595,7 +595,7 @@
               <td><code>TEXT</code></td>
               <td class="nullable">是</td>
               <td><code>NULL</code></td>
-              <td>关联工具调用与结果的调用 ID。</td>
+              <td>单独保存模型返回的调用 ID，关联同一 Run 的工具调用与结果。</td>
               <td class="decision"><code>tool_call / tool_result</code> 必填，其他类型为 <code>NULL</code>；同一 Run 的同一调用，两种记录各最多一条。</td>
             </tr>
             <tr id="messages-instruction-decision">

@@ -2125,9 +2125,9 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <th scope="row">
 <code>ToolExecutor</code>
 </th>
-<td>Spring 注入的工具实现、输入判定、模式与授权、Hook 裁剪后的名单、模型工具调用和运行上下文，以及写入所需的候选、审批结果和文件基准</td>
+<td>Spring 注入的工具实现、输入判定、模式与授权、Hook 裁剪后的名单、每次调用的 <code>ToolContext</code>（Spring AI 的 <code>AssistantMessage.ToolCall</code>、项目 ID、RunState 和本轮可见工具），以及写入所需的候选、审批结果和文件基准</td>
 <td>候选工具名、最终工具定义、有序 ToolResult，以及必要的待答状态与修改结果</td>
-<td><code>getToolNames(...)</code> 按输入判定、模式与授权提供候选工具名，gossip 使用空集。HarnessLoop 调用 beforeModelCall 后，将最终名单传给 <code>getToolDefinitions(names)</code>。执行器从注入的 <code>Map&lt;String, Tool&gt;</code> 按名取得工具，按 ToolName 枚举顺序返回定义。<br>收到模型调用后先记录调用，再按固定顺序核对参数、本轮可见性、模式、调用身份与目标授权。拒绝时返回带错误码的 ToolResult，重复调用复用已确认的结果。通过校验后，按工具名查找对应实现并分派。独立只读调用可并行。写入前在项目写锁内复核取消状态、当前授权和获批候选，由 DeckService 核对文件基准。统一保存 ToolResult，将可反馈失败映射为配对 observation，结果可读后通知。仅将已识别、允许反馈给模型的业务异常转换为失败结果。持久化不确定、内部状态损坏和未知异常向上传递至 RunService，取消走取消流程。</td>
+<td><code>getToolNames(...)</code> 按输入判定、模式与授权提供候选工具名，gossip 使用空集。HarnessLoop 调用 beforeModelCall 后，将最终名单传给 <code>getToolDefinitions(names)</code>。执行器从注入的 <code>Map&lt;String, Tool&gt;</code> 按名取得工具，按 ToolName 枚举顺序返回定义。<br><code>execute(toolContext)</code> 从上下文取得模型调用，先记录调用，再按固定顺序核对参数、本轮可见性、模式、调用身份与目标授权。拒绝时返回带错误码的 ToolResult，重复调用复用已确认的结果。通过校验后，按工具名查找对应实现并分派。独立只读调用可并行。写入前在项目写锁内复核取消状态、当前授权和获批候选，由 DeckService 核对文件基准。统一保存 ToolResult，将可反馈失败映射为配对 observation，结果可读后通知。仅将已识别、允许反馈给模型的业务异常转换为失败结果。持久化不确定、内部状态损坏和未知异常向上传递至 RunService，取消走取消流程。</td>
 </tr>
 <tr id="class-Tool">
 <th scope="row">
@@ -2136,7 +2136,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>已验证的工具参数与当前运行上下文</td>
 <td>ToolResult，或待主流程处理的候选变更 / 人工交互请求</td>
-<td>每个组件通过 <code>getDefinition(ToolName)</code> 接收 ToolExecutor 传入的工具名并生成定义，通过 <code>execute(call, state)</code> 执行调用。工具返回自己的具体结果类型，按状态携带产物或失败反馈。深层调用的异常交由 ToolExecutor 边界识别，不在各处改写 RunState.error，也不把所有 Exception 转为 observation。审批中的候选继续走原交互流程。</td>
+<td>执行器将模型参数解析为具体工具的 <code>ToolRequest</code>，设置本次调用的 <code>ToolContext</code>，再调用 <code>Tool.execute(toolRequest)</code>。需要关联审批时，工具从上下文读取 <code>toolCall.id()</code>。工具返回自己的具体结果类型，按状态携带产物或失败反馈。深层调用的异常交由 ToolExecutor 边界识别，不在各处改写 RunState.error，也不把所有 Exception 转为 observation。审批中的候选继续走原交互流程。</td>
 </tr>
 </tbody>
 <tbody>
@@ -2279,7 +2279,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>页面 ID（slide_id）</td>
 <td>截图内容及截图 ID</td>
-<td>实现 view_image，按项目归属解析指定页面的最新历史截图并校验存在性，供模型理解页面视觉效果。</td>
+<td>实现 view_image，按项目和页面查询最新历史截图：以调用正文的 <code>$.name = render_slide</code> 筛选调用，按 <code>run_id</code> 和 <code>tool_call_id</code> 关联成功结果并校验截图存在性，供模型理解页面视觉效果。</td>
 </tr>
 <tr id="class-LoadSkillTool">
 <th scope="row">
@@ -2518,7 +2518,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <span class="type">接口</span>
 </th>
 <td><code>LlmRequest</code>（Spring AI 的 <code>List&lt;Message&gt;</code> 与本次开放的工具定义）、模型配置及取消信号</td>
-<td><code>LlmResponse</code>，含正文、推理、有序工具调用、逐次可得用量与必要协议回传数据</td>
+<td><code>LlmResponse</code>，含正文、推理、Spring AI 原样返回的有序 <code>List&lt;AssistantMessage.ToolCall&gt;</code>、逐次可得用量与必要协议回传数据</td>
 <td>由 <code>infrastructure/gateway/LlmGateway</code> 实现。网关按目标协议发送已组装的消息，报告每次实际请求（含重试）的可得用量。调用场景决定统计归属，主循环对话用量由 RunService 累计。工具执行由 ToolExecutor 负责。</td>
 </tr>
 <tr id="class-IJevGateway">

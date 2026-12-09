@@ -1,6 +1,5 @@
 package com.dasi.ppt.agent.infrastructure.gateway;
 
-import com.dasi.ppt.agent.domain.agent.service.tool.ToolExecutor;
 import com.dasi.ppt.agent.domain.setting.model.entity.ModelConfigSettings;
 import com.dasi.ppt.agent.domain.shared.exception.LlmCallCancelledException;
 import com.dasi.ppt.agent.domain.shared.exception.LlmCallException;
@@ -187,13 +186,6 @@ public class LlmGateway implements ILlmGateway, DisposableBean {
         if (assistantMessage.getParts().isEmpty() || (reason != null && INCOMPLETE_REASONS.contains(reason.toLowerCase(Locale.ROOT)))) {
             throw new IllegalStateException("模型响应未完成：" + reason);
         }
-        List<ToolExecutor.ToolCall> toolCalls = assistantMessage.getToolCalls().stream()
-                .map(tool -> ToolExecutor.ToolCall.builder()
-                        .toolCallId(tool.id())
-                        .toolName(tool.name())
-                        .arguments(tool.arguments())
-                        .build())
-                .toList();
         String reasoning = assistantMessage.getReasoning().stream()
                 .map(part -> part.text() == null ? part.summary() : part.text())
                 .filter(Objects::nonNull)
@@ -202,7 +194,7 @@ public class LlmGateway implements ILlmGateway, DisposableBean {
                 .modelConfigId(modelConfig.getId())
                 .text(assistantMessage.getText())
                 .reasoning(reasoning.isEmpty() ? null : reasoning)
-                .toolCalls(toolCalls)
+                .toolCalls(assistantMessage.getToolCalls())
                 .usages(List.copyOf(usages))
                 .raw(replayData(modelConfig, assistantMessage))
                 .build();

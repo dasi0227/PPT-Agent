@@ -107,7 +107,7 @@ public class EditMeta implements Tool<EditMeta.Request> {
                     .proposal(objectMapper.valueToTree(proposal))
                     .build();
             EditInteraction editInteraction = EditInteraction.builder().form(form).build();
-            EditInteraction.Answer answer = interactionExecutor.await(run, request.getToolCallId(), editInteraction);
+            EditInteraction.Answer answer = interactionExecutor.await(run, request.getToolContext().getToolCall().id(), editInteraction);
             interactionDecision = answer.getInteractionDecision();
             feedback = answer.getFeedback();
             if (interactionDecision == InteractionDecision.REFUSE) {

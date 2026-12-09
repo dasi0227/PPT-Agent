@@ -1,12 +1,12 @@
 package com.dasi.ppt.agent.domain.shared.gateway;
 
-import com.dasi.ppt.agent.domain.agent.service.tool.ToolExecutor;
 import com.dasi.ppt.agent.domain.setting.model.entity.ModelConfigSettings;
 import com.dasi.ppt.agent.domain.shared.exception.LlmCallException;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.springframework.ai.chat.messages.AssistantMessage.ToolCall;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.tool.definition.ToolDefinition;
 import tools.jackson.databind.JsonNode;
@@ -35,7 +35,7 @@ public interface ILlmGateway {
         private String modelConfigId;
         private String text;
         private String reasoning;
-        private List<ToolExecutor.ToolCall> toolCalls;
+        private List<ToolCall> toolCalls;
         private List<Usage> usages;
         private JsonNode raw;
 

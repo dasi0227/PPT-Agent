@@ -29,7 +29,7 @@
         FROM sessions s JOIN messages result ON result.session_id = s.id
         JOIN messages call ON call.run_id = result.run_id AND call.tool_call_id = result.tool_call_id
         WHERE s.project_id = #{projectId} AND result.type = 'tool_result' AND call.type = 'tool_call'
-          AND json_extract(call.content, '$.tool_name') = 'render_slide'
+          AND json_extract(call.content, '$.name') = 'render_slide'
           AND json_extract(result.content, '$.tool_status') = 'completed'
           AND json_extract(result.content, '$.image.slide_id') = #{slideId}
           AND json_extract(result.content, '$.image.id') IS NOT NULL
