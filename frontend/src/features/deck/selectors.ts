@@ -4,10 +4,10 @@ export interface FlatOutlineSlide { node: OutlineSlideNode; chapter?: OutlineCha
 
 export function flattenOutline(outline?: Outline): FlatOutlineSlide[] {
   if (!outline) return [];
-  const result: FlatOutlineSlide[] = outline.slides.map((node, index) => ({ node, ordinal: index + 1 }));
+  const result: FlatOutlineSlide[] = outline.pages.map((node, index) => ({ node, ordinal: index + 1 }));
   outline.chapters.forEach((chapter) => {
-    chapter.slides.forEach((node) => result.push({ node, chapter, ordinal: result.length + 1 }));
-    chapter.sections.forEach((section) => section.slides.forEach((node) => result.push({ node, chapter, section, ordinal: result.length + 1 })));
+    chapter.pages.forEach((node) => result.push({ node, chapter, ordinal: result.length + 1 }));
+    chapter.sections.forEach((section) => section.pages.forEach((node) => result.push({ node, chapter, section, ordinal: result.length + 1 })));
   });
   return result;
 }

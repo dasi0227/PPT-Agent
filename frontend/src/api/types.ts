@@ -27,13 +27,13 @@ export type SlidePurpose =
   | 'other';
 
 export interface Outline {
-  slides: OutlineSlideNode[];
+  pages: OutlineSlideNode[];
   chapters: OutlineChapter[];
 }
 
 export interface OutlineSlideNode { id: string; title: string }
-export interface OutlineSection { id: string; title: string; slides: OutlineSlideNode[] }
-export interface OutlineChapter { id: string; title: string; slides: OutlineSlideNode[]; sections: OutlineSection[] }
+export interface OutlineSection { id: string; title: string; pages: OutlineSlideNode[] }
+export interface OutlineChapter { id: string; title: string; pages: OutlineSlideNode[]; sections: OutlineSection[] }
 
 export interface Meta {
   title: string; language: string; count: string; audience: string; goal: string;

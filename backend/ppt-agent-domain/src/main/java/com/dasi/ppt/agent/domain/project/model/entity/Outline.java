@@ -1,11 +1,6 @@
 package com.dasi.ppt.agent.domain.project.model.entity;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -16,7 +11,6 @@ import java.util.Set;
 @AllArgsConstructor
 @NoArgsConstructor
 public class Outline {
-    @JsonProperty("slides")
     private List<Page> pages;
     private List<Chapter> chapters;
 
@@ -27,7 +21,6 @@ public class Outline {
     public static class Chapter {
         private String id;
         private String title;
-        @JsonProperty("slides")
         private List<Page> pages;
         private List<Section> sections;
     }
@@ -39,7 +32,6 @@ public class Outline {
     public static class Section {
         private String id;
         private String title;
-        @JsonProperty("slides")
         private List<Page> pages;
     }
 
@@ -50,37 +42,6 @@ public class Outline {
     public static class Page {
         private String id;
         private String title;
-    }
-
-    public PagePosition findPagePosition(String slideId) {
-        PagePosition pagePosition = PagePosition.builder()
-                .build();
-        pagePosition.countPages(pages, slideId, null);
-        for (Chapter chapter : chapters) {
-            pagePosition.countPages(chapter.pages, slideId, chapter.title);
-            for (Section section : chapter.sections) {
-                pagePosition.countPages(section.pages, slideId, chapter.title);
-            }
-        }
-        return pagePosition.pageNumber == 0 ? null : pagePosition;
-    }
-
-    @Getter
-    @Builder
-    public static class PagePosition {
-        private int pageNumber;
-        private int totalPages;
-        private String chapterTitle;
-
-        private void countPages(List<Page> pages, String slideId, String chapterTitle) {
-            for (Page page : pages) {
-                totalPages++;
-                if (pageNumber == 0 && slideId.equals(page.id)) {
-                    pageNumber = totalPages;
-                    this.chapterTitle = chapterTitle;
-                }
-            }
-        }
     }
 
     public Set<String> slideIds() {
@@ -101,4 +62,17 @@ public class Outline {
         return slideIds;
     }
 
+    public String findChapterTitle(String slideId) {
+        for (Chapter chapter : chapters) {
+            if (chapter.pages.stream().anyMatch(page -> slideId.equals(page.id))) {
+                return chapter.title;
+            }
+            for (Section section : chapter.sections) {
+                if (section.pages.stream().anyMatch(page -> slideId.equals(page.id))) {
+                    return chapter.title;
+                }
+            }
+        }
+        return null;
+    }
 }

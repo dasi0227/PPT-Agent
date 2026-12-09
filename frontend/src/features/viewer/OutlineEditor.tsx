@@ -179,13 +179,13 @@ export function OutlineEditor({ value, version, blocked, notice, commit, saveDra
     const index = item.siblings.findIndex(value => value.id === node.id);
     const destinations = outlineDestinations(displayed, kind, item.parent?.id);
     const chapter = node as OutlineChapter;
-    const promote = !draftMode && kind === 'section' && (node as OutlineSection).slides.length > 0;
-    const removeDisabled = !draftMode && (kind === 'chapter' ? Boolean(chapter.slides.length || chapter.sections.length)
+    const promote = !draftMode && kind === 'section' && (node as OutlineSection).pages.length > 0;
+    const removeDisabled = !draftMode && (kind === 'chapter' ? Boolean(chapter.pages.length || chapter.sections.length)
       : promote && item.parent && 'sections' in item.parent ? item.parent.sections.length > 1 : false);
     return <DropdownMenu><DropdownMenuTrigger asChild><IconButton label={`${node.title}操作`} disabled={locked}><Ellipsis /></IconButton></DropdownMenuTrigger>
       <DropdownMenuContent align="end" sideOffset={6}>
         <DropdownMenuItem onSelect={() => start(node.id)}><Pencil className="mr-2 h-3.5 w-3.5" />编辑{labels[kind]}</DropdownMenuItem>
-        {kind !== 'slide' && !(kind === 'chapter' && chapter.sections.length) && <DropdownMenuItem disabled={(node as OutlineSection).slides.length >= 200} onSelect={() => add('slide', node.id)}><FilePlus2 className="mr-2 h-3.5 w-3.5" />新增页面</DropdownMenuItem>}
+        {kind !== 'slide' && !(kind === 'chapter' && chapter.sections.length) && <DropdownMenuItem disabled={(node as OutlineSection).pages.length >= 200} onSelect={() => add('slide', node.id)}><FilePlus2 className="mr-2 h-3.5 w-3.5" />新增页面</DropdownMenuItem>}
         {kind === 'chapter' && <DropdownMenuItem disabled={chapter.sections.length >= 64} onSelect={() => add('section', node.id)}><FolderPlus className="mr-2 h-3.5 w-3.5" />新增小节</DropdownMenuItem>}
         <DropdownMenuSeparator />
         <DropdownMenuItem disabled={index === 0} onSelect={() => siblingMove(node.id, -1)}><ArrowUp className="mr-2 h-3.5 w-3.5" />上移</DropdownMenuItem>
@@ -232,7 +232,7 @@ export function OutlineEditor({ value, version, blocked, notice, commit, saveDra
   }
   const allFolded = displayed.chapters.length > 0 && displayed.chapters.every(chapter => collapsed.has(chapter.id));
   const deletingItem = deleting && findOutlineNode(value, deleting.id);
-  const promote = !draftMode && deletingItem?.kind === 'section' && (deletingItem.node as OutlineSection).slides.length > 0;
+  const promote = !draftMode && deletingItem?.kind === 'section' && (deletingItem.node as OutlineSection).pages.length > 0;
   const feedback = busy ? undefined : error || (stale ? '目录已更新，请取消后重新编辑。' : undefined);
   const status = feedback ? <span className="management-feedback" role="alert">{feedback}</span> : undefined;
   if (showJSON && !edit && !busy) return <JSONPreview title="目录结构" value={value} notice={notice} />;
@@ -248,16 +248,16 @@ export function OutlineEditor({ value, version, blocked, notice, commit, saveDra
       <div ref={root} className="outline-tree" data-empty={empty || undefined}>
         {empty && <IllustratedEmptyState illustration="outline" />}
         {!displayed.chapters.length && <>
-          {displayed.slides.length > 0 && slideRows(displayed.slides)}
-          <Button variant="ghost" className="outline-add-page" disabled={locked || displayed.slides.length >= 200} onClick={() => add('slide')}><Plus />新增页面</Button>
+          {displayed.pages.length > 0 && slideRows(displayed.pages)}
+          <Button variant="ghost" className="outline-add-page" disabled={locked || displayed.pages.length >= 200} onClick={() => add('slide')}><Plus />新增页面</Button>
         </>}
         {displayed.chapters.map((chapter, chapterIndex) => <section className="outline-chapter" key={chapter.id}>
           {row(chapter, 'chapter', chapterIndex + 1)}
           {!collapsed.has(chapter.id) && <div className="outline-chapter-children">
             {chapter.sections.length ? chapter.sections.map((sub, subIndex) => <section className="outline-section" key={sub.id}>
               {row(sub, 'section', `${chapterIndex + 1}.${subIndex + 1}`)}
-              {!collapsed.has(sub.id) && <div className="outline-section-children">{slideRows(sub.slides, sub.id)}</div>}
-            </section>) : slideRows(chapter.slides, chapter.id)}
+              {!collapsed.has(sub.id) && <div className="outline-section-children">{slideRows(sub.pages, sub.id)}</div>}
+            </section>) : slideRows(chapter.pages, chapter.id)}
           </div>}
         </section>)}
         <Button variant="ghost" className="outline-add-chapter" disabled={locked || displayed.chapters.length >= 32} onClick={() => add('chapter')}><FolderPlus />新增章节</Button>

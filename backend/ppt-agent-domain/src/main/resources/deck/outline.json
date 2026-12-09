@@ -2,17 +2,17 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://ppt-agent.local/schemas/outline.schema.json",
   "title": "PPT Outline",
-  "description": "Ordered slides or chapters at the root. The outline owns slide order and title.",
+  "description": "Ordered pages or chapters at the root. The outline owns slide order and title.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["slides", "chapters"],
+  "required": ["pages", "chapters"],
   "properties": {
-    "slides": {"type": "array", "maxItems": 200, "items": {"$ref": "#/$defs/slide"}},
+    "pages": {"type": "array", "maxItems": 200, "items": {"$ref": "#/$defs/slide"}},
     "chapters": {"type": "array", "maxItems": 32, "items": {"$ref": "#/$defs/chapter"}}
   },
   "not": {
     "properties": {
-      "slides": {"minItems": 1},
+      "pages": {"minItems": 1},
       "chapters": {"minItems": 1}
     }
   },
@@ -34,26 +34,26 @@
     "section": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "title", "slides"],
+      "required": ["id", "title", "pages"],
       "properties": {
         "id": {"type": "string", "pattern": "^sec_[A-Za-z0-9_-]+$"},
         "title": {"type": "string", "minLength": 1, "maxLength": 160},
-        "slides": {"type": "array", "maxItems": 200, "items": {"$ref": "#/$defs/slide"}}
+        "pages": {"type": "array", "maxItems": 200, "items": {"$ref": "#/$defs/slide"}}
       }
     },
     "chapter": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "title", "slides", "sections"],
+      "required": ["id", "title", "pages", "sections"],
       "properties": {
         "id": {"type": "string", "pattern": "^sec_[A-Za-z0-9_-]+$"},
         "title": {"type": "string", "minLength": 1, "maxLength": 160},
-        "slides": {"type": "array", "maxItems": 200, "items": {"$ref": "#/$defs/slide"}},
+        "pages": {"type": "array", "maxItems": 200, "items": {"$ref": "#/$defs/slide"}},
         "sections": {"type": "array", "maxItems": 64, "items": {"$ref": "#/$defs/section"}}
       },
       "not": {
         "properties": {
-          "slides": {"minItems": 1},
+          "pages": {"minItems": 1},
           "sections": {"minItems": 1}
         }
       },

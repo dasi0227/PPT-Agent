@@ -388,7 +388,7 @@ export function DeckNavigator() {
           data-testid="deck-navigator-scroll"
           className="deck-navigator-scroll scrollbar-none flex min-h-0 flex-1 flex-col overflow-y-auto px-2 pb-8 pt-2"
         >
-          {snapshot.outline.chapters.length === 0 && snapshot.outline.slides.length === 0 ? (
+          {snapshot.outline.chapters.length === 0 && snapshot.outline.pages.length === 0 ? (
             <div
               data-testid="deck-navigator-empty"
               className="flex min-h-32 flex-1 items-center justify-center text-center text-xs text-text-400"
@@ -397,10 +397,10 @@ export function DeckNavigator() {
             </div>
           ) : (
             <>
-              {renderPages(snapshot.outline.slides)}
+              {renderPages(snapshot.outline.pages)}
               {snapshot.outline.chapters.map((chapter, chapterIndex) => {
                 const chapterCollapsed = collapsed[chapter.id];
-                const isEmpty = chapter.slides.length === 0 && chapter.sections.length === 0;
+                const isEmpty = chapter.pages.length === 0 && chapter.sections.length === 0;
                 return (
               <section
                 key={chapter.id}
@@ -474,7 +474,7 @@ export function DeckNavigator() {
 
                 {!chapterCollapsed && (
                   <div className="overflow-hidden">
-                    {renderPages(chapter.slides, chapter.id)}
+                    {renderPages(chapter.pages, chapter.id)}
 
                     {chapter.sections.map((section, sectionIndex) => (
                       <div key={section.id}>
@@ -497,23 +497,23 @@ export function DeckNavigator() {
                               <DropdownMenuSeparator />
                               <DropdownMenuItem
                                 destructive
-                                disabled={section.slides.length > 0 && chapter.sections.length > 1}
+                                disabled={section.pages.length > 0 && chapter.sections.length > 1}
                                 onSelect={() => setDeleteTarget({
                                   hash: outlineHash,
                                   scene: snapshot?.scene_revision,
                                   kind: 'section',
                                   id: section.id,
                                   title: section.title,
-                                  promote: section.slides.length > 0,
+                                  promote: section.pages.length > 0,
                                 })}
                               >
                                 <MenuIcon><Trash2 className="h-3.5 w-3.5" /></MenuIcon>
-                                {section.slides.length > 0 ? '取消子节' : '删除子节'}
+                                {section.pages.length > 0 ? '取消子节' : '删除子节'}
                               </DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>
                         </div>
-                        {renderPages(section.slides, section.id)}
+                        {renderPages(section.pages, section.id)}
                       </div>
                     ))}
                   </div>
@@ -580,9 +580,9 @@ export function DeckNavigator() {
                 className="w-full rounded-md border border-border bg-panel px-3 py-2 text-sm text-text-900 transition-colors focus:outline-none"
               />
             </label>
-            {newSectionTarget && newSectionTarget.chapter.slides.length > 0 && (
+            {newSectionTarget && newSectionTarget.chapter.pages.length > 0 && (
               <p className="mt-2 text-xs text-text-400">
-                现有 {newSectionTarget.chapter.slides.length} 页将移入这个子节。
+                现有 {newSectionTarget.chapter.pages.length} 页将移入这个子节。
               </p>
             )}
             {error && <p className="mt-2 text-xs text-danger">{error}</p>}

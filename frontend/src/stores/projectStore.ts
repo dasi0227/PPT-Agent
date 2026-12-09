@@ -46,7 +46,7 @@ function asSnapshot(project: Project, files: ProjectFiles, appearance: Appearanc
     ...appearance,
     meta: files.meta,
     constraint: files.constraint,
-    outline: files.outline ?? { slides: [], chapters: [] },
+    outline: files.outline ?? { pages: [], chapters: [] },
     hashes,
     slides_by_id: Object.fromEntries(slides),
   };

@@ -22,6 +22,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -79,8 +80,10 @@ public class ThumbnailService {
             byte[] outlineBytes = fileGateway.readFile(pathService.outline(projectId));
             Outline outline = schemaService.decode(FileType.OUTLINE, outlineBytes, Outline.class);
             if (outline == null) return null;
-            Outline.PagePosition pagePosition = outline.findPagePosition(slideId);
-            if (pagePosition == null) return null;
+            List<String> slideIds = List.copyOf(outline.slideIds());
+            int pageNumber = slideIds.indexOf(slideId) + 1;
+            int totalPages = slideIds.size();
+            if (pageNumber == 0) return null;
             byte[] html = fileGateway.readFile(pathService.slideHtml(projectId, slideId));
             if (html == null) return null;
             byte[] metaBytes = fileGateway.readFile(pathService.meta(projectId));
@@ -96,9 +99,9 @@ public class ThumbnailService {
                     .themeCss(project.getTheme() == null ? null : assetService.getAssetDetail(project.getTheme()).getContent())
                     .positions(decorations)
                     .deckTitle(meta == null ? null : meta.getTitle())
-                    .chapterTitle(pagePosition.getChapterTitle())
-                    .pageNumber(pagePosition.getPageNumber())
-                    .totalPages(pagePosition.getTotalPages())
+                    .chapterTitle(outline.findChapterTitle(slideId))
+                    .pageNumber(pageNumber)
+                    .totalPages(totalPages)
                     .logo(project.isLogoPresent() ? projectRepository.findProjectLogo(projectId) : null)
                     .build();
         });

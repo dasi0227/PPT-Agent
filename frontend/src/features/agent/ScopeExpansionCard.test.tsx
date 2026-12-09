@@ -44,9 +44,9 @@ const snapshot: ProjectContentSnapshot = {
   appearance: null,
   hashes: {},
   meta: { title: 'Demo', goal: '', audience: '', language: 'zh-CN', count: '待明确' },
-  outline: { slides: [], chapters: [{
+  outline: { pages: [], chapters: [{
     id: 'chapter-1', title: '', sections: [],
-    slides: [
+    pages: [
       { id: 'sli_one', title: '开场' },
       { id: 'sli_middle', title: '过渡' },
       { id: 'sli_two', title: '结论' },
