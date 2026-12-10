@@ -1567,7 +1567,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <a class="class-link" href="#class-IGitGateway" aria-label="查看 IGitGateway 职责">
 <text class="node-name" x="16" y="96">IGitGateway</text>
 </a>
-<text class="node-caption" x="16" y="122">Git 材料 → 模型分析 → Git 提交核实</text>
+<text class="node-caption" x="16" y="122">Git 材料 → 模型分析 → Git 提交</text>
 </g>
 <g id="dispatch-context" class="node plain" transform="translate(24 690)">
 <rect width="360" height="104" rx="10"/>
@@ -2224,7 +2224,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>提交请求、项目 Git 状态、用户要求及取消信号</td>
 <td>已确认的 Git 提交事实或明确失败</td>
-<td>通过 IGitGateway 获取状态、暂存及差异，调用 CommitPromptAssembler 与 ILlmGateway 分析并生成提交意图，再由 IGitGateway 提交和核实。已确认提交不因随后取消而改记失败。</td>
+<td>通过 IGitGateway 获取状态、暂存及差异，调用 CommitPromptAssembler 与 ILlmGateway 分析并生成提交意图，再由 IGitGateway 核对暂存快照、执行提交并返回回执。已确认提交不因随后取消而改记失败。</td>
 </tr>
 </tbody>
 <tbody>

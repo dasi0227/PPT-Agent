@@ -81,6 +81,11 @@
                 <artifactId>webp-imageio</artifactId>
                 <version>0.11.0</version>
             </dependency>
+            <dependency>
+                <groupId>org.eclipse.jgit</groupId>
+                <artifactId>org.eclipse.jgit</artifactId>
+                <version>7.8.1.202611041320-r</version>
+            </dependency>
         </dependencies>
     </dependencyManagement>
 

@@ -4,6 +4,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import java.util.concurrent.CancellationException;
 
 public final class CancellationSignal {
 
@@ -12,6 +13,12 @@ public final class CancellationSignal {
 
     public boolean isCancelled() {
         return cancelled;
+    }
+
+    public void throwIfCancelled() {
+        if (cancelled || Thread.currentThread().isInterrupted()) {
+            throw new CancellationException("用户取消执行");
+        }
     }
 
     public Registration onCancel(Runnable action) {

@@ -27,7 +27,7 @@ public class CommitPromptAssembler implements PromptAssembler<CommitPromptAssemb
     @AllArgsConstructor
     @NoArgsConstructor
     public static class Input {
-        private IGitGateway.StagedChanges changes;
+        private IGitGateway.StageResult changes;
         private String userInstruction;
     }
 }
