@@ -9,6 +9,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @ConfigurationProperties("ppt.jev")
 public class JevProperties {
 
+    private String baseUrl = "https://api.typesafe.ai/v1/systemone";
     private String model;
     private String key;
 }

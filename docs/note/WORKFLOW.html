@@ -2526,9 +2526,9 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <code>IJevGateway</code>
 <span class="type">接口</span>
 </th>
-<td>结构化问题、提示词材料及输入基准</td>
-<td>Intent、Prune、Rename 或 Preview 判定结果</td>
-<td>由 <code>infrastructure/gateway/JevGateway</code> 实现。网关将拼装器提供的材料和问题发送到同一 HTTP 接口并解析结果。Intent、Prune、Rename 由对应 Hook 发起，发送 JSON。RenderSlideTool 按需发起 Preview，使用 multipart/form-data 上传截图。整次协议异常抛出错误码为 <code>JEV_CALL_FAILED</code> 的 <code>GatewayException</code>。JEV 调用在主模型 Hook 生命周期之外执行。</td>
+<td><code>JevRequest</code>（文本 <code>text</code>、可选截图 <code>image</code> 和按题号索引的 <code>Map&lt;String, TypeSafeQuestion&gt;</code>）及取消信号 <code>CancellationSignal</code></td>
+<td><code>JevResponse</code>，包含按题号索引的 <code>nouls</code>、<code>choices</code>、<code>scores</code> 三组 SDK 答案</td>
+<td>由 <code>infrastructure/gateway/JevGateway</code> 实现。网关向 JEV 的 <code>/systemone</code> 接口发送请求，纯文本使用 JSON，含截图时缩放为 PNG 并使用 multipart/form-data。网关在发送前、调用失败后和处理结果时检查取消信号，已取消时抛出 <code>CancellationException</code>。单次调用超时为 20 秒。遇到 I/O 异常或非成功 HTTP 状态时，网关等待 250 毫秒后重试一次。整次协议异常抛出错误码为 <code>JEV_CALL_FAILED</code> 的 <code>GatewayException</code>，单题答案缺失或协议无效时忽略该题，交由调用方按业务规则处理。JEV 调用在主模型 Hook 生命周期之外执行。</td>
 </tr>
 <tr id="class-IShellGateway">
 <th scope="row">
