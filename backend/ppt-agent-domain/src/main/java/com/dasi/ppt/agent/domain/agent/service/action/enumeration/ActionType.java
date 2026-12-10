@@ -1,4 +1,4 @@
-package com.dasi.ppt.agent.domain.agent.service.action;
+package com.dasi.ppt.agent.domain.agent.service.action.enumeration;
 
 import com.dasi.ppt.agent.domain.shared.exception.BusinessException;
 import com.fasterxml.jackson.annotation.JsonCreator;

@@ -2,7 +2,6 @@ package com.dasi.ppt.agent.domain.shared.gateway;
 
 import com.dasi.ppt.agent.domain.agent.model.entity.CancellationSignal;
 import com.dasi.ppt.agent.domain.setting.model.entity.ModelConfigSettings;
-import com.dasi.ppt.agent.domain.shared.exception.GatewayException;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -16,7 +15,7 @@ import java.util.List;
 
 public interface ILlmGateway {
 
-    LlmResponse call(LlmRequest llmRequest, CancellationSignal cancellation) throws GatewayException;
+    LlmResponse call(LlmRequest llmRequest, CancellationSignal cancellation);
 
     @Builder
     @Getter

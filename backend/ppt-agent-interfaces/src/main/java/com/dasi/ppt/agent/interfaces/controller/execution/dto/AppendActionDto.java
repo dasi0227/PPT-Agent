@@ -1,6 +1,6 @@
 package com.dasi.ppt.agent.interfaces.controller.execution.dto;
 
-import com.dasi.ppt.agent.domain.agent.service.action.ActionType;
+import com.dasi.ppt.agent.domain.agent.service.action.enumeration.ActionType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;

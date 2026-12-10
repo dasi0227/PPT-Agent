@@ -1,19 +1,18 @@
 package com.dasi.ppt.agent.domain.agent.model.entity;
 
+import lombok.Getter;
+
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.CancellationException;
 
+@Getter
 public final class CancellationSignal {
 
     private final Set<Registration> registrations = new LinkedHashSet<>();
     private volatile boolean cancelled;
-
-    public boolean isCancelled() {
-        return cancelled;
-    }
 
     public void throwIfCancelled() {
         if (cancelled || Thread.currentThread().isInterrupted()) {

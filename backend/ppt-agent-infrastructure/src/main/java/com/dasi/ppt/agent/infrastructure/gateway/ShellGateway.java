@@ -1,5 +1,6 @@
 package com.dasi.ppt.agent.infrastructure.gateway;
 
+import com.dasi.ppt.agent.domain.agent.model.entity.CancellationSignal;
 import com.dasi.ppt.agent.domain.shared.constant.SystemConstant;
 import com.dasi.ppt.agent.domain.shared.exception.ErrorCode;
 import com.dasi.ppt.agent.domain.shared.exception.GatewayException;
@@ -12,7 +13,6 @@ import org.springframework.stereotype.Component;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.Base64;
@@ -20,8 +20,9 @@ import java.util.concurrent.CancellationException;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
-import java.util.function.BooleanSupplier;
 
 @Slf4j
 @Component
@@ -31,74 +32,105 @@ public class ShellGateway implements IShellGateway {
     private final ShellProperties shellProperties;
 
     @Override
-    public CommandResult execute(Path workingDirectory, String command, BooleanSupplier cancellationRequested) {
-        checkCancellation(cancellationRequested);
-        ProcessBuilder shell = shell(command).directory(workingDirectory.toFile());
-        try {
-            Process process = shell.start();
-            try {
-                try (OutputStream stdin = process.getOutputStream()) {
-                    if (!SystemConstant.IS_WINDOWS) stdin.write(command.getBytes(StandardCharsets.UTF_8));
-                }
-                AtomicLong outputBytes = new AtomicLong();
-                FutureTask<String> stdout = readOutput(process.getInputStream(), outputBytes);
-                FutureTask<String> stderr = readOutput(process.getErrorStream(), outputBytes);
-                long deadline = System.nanoTime() + shellProperties.getTimeout().toNanos();
-                while (process.isAlive() || !stdout.isDone() || !stderr.isDone()) {
-                    checkCancellation(cancellationRequested);
-                    checkOutputLimit(outputBytes.get());
-                    if (System.nanoTime() - deadline >= 0) {
-                        throw new GatewayException(ErrorCode.COMMAND_TIMEOUT, "命令执行超时");
-                    }
-                    TimeUnit.MILLISECONDS.sleep(50);
-                }
-                checkCancellation(cancellationRequested);
-                checkOutputLimit(outputBytes.get());
-                return CommandResult.builder()
-                        .exitCode(process.exitValue())
-                        .stdout(stdout.get())
-                        .stderr(stderr.get())
-                        .build();
-            } finally {
-                if (process.isAlive()) {
-                    try {
-                        process.descendants().forEach(ProcessHandle::destroyForcibly);
-                    } catch (RuntimeException ex) {
-                        log.warn("停止命令子进程失败，pid={}", process.pid(), ex);
-                    } finally {
-                        process.destroyForcibly();
-                    }
-                }
-            }
-        } catch (InterruptedException ex) {
-            Thread.currentThread().interrupt();
-            throw new CancellationException();
-        } catch (IOException | ExecutionException ex) {
-            throw new GatewayException(ErrorCode.COMMAND_NOT_AVAILABLE, "无法启动 Shell 或读取命令输出", ex);
-        }
-    }
+    public CommandResult execute(Path workingDirectory, String command, CancellationSignal cancellation) {
+        // 1. 启动前检查取消信号
+        cancellation.throwIfCancelled();
 
-    private ProcessBuilder shell(String command) {
+        // 2. 按平台构造 Shell 启动命令
+        ProcessBuilder processBuilder;
         if (SystemConstant.IS_WINDOWS) {
             Path powershell = Path.of(System.getenv("SystemRoot"), "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
             String script = "[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)\n" + command;
             String encoded = Base64.getEncoder().encodeToString(script.getBytes(StandardCharsets.UTF_16LE));
-            return new ProcessBuilder(powershell.toString(), "-NoLogo", "-NoProfile", "-NonInteractive",
+            processBuilder = new ProcessBuilder(powershell.toString(), "-NoLogo", "-NoProfile", "-NonInteractive",
                     "-OutputFormat", "Text", "-EncodedCommand", encoded);
+        } else {
+            processBuilder = new ProcessBuilder("/bin/bash", "-c", command);
         }
-        // Pass the script as UTF-8 independently of the JVM's native argument encoding.
-        // Bash consumes the script before exec so the command itself sees EOF on stdin.
-        return new ProcessBuilder("/bin/bash", "-c", "IFS= read -r -d '' script; exec /bin/bash -c \"$script\"");
+        processBuilder.directory(workingDirectory.toFile());
+
+        // 3. 启动进程并并发读取标准输出与标准错误
+        Process process;
+        try {
+            process = processBuilder.start();
+        } catch (IOException ex) {
+            throw new GatewayException(ErrorCode.COMMAND_NOT_AVAILABLE, "无法启动 Shell 进程", ex);
+        }
+
+        AtomicLong outputBytes = new AtomicLong();
+        AtomicBoolean outputLimitExceeded = new AtomicBoolean();
+        FutureTask<String> stdout = readOutput(process, process.getInputStream(), outputBytes, outputLimitExceeded);
+        FutureTask<String> stderr = readOutput(process, process.getErrorStream(), outputBytes, outputLimitExceeded);
+
+        try (CancellationSignal.Registration ignored = cancellation.onCancel(() -> {
+            destroyTree(process);
+            stdout.cancel(true);
+            stderr.cancel(true);
+        })) {
+            cancellation.throwIfCancelled();
+            process.getOutputStream().close();
+
+            // 4. 在超时时间内等待进程退出，优先响应取消与输出超限
+            long timeoutNanos = shellProperties.getTimeout().toNanos();
+            long deadline = System.nanoTime() + timeoutNanos;
+            boolean finished = process.waitFor(timeoutNanos, TimeUnit.NANOSECONDS);
+            cancellation.throwIfCancelled();
+            if (outputLimitExceeded.get()) {
+                throw new GatewayException(ErrorCode.COMMAND_OUTPUT_LIMIT, "命令输出超过上限");
+            }
+            if (!finished) {
+                destroyTree(process);
+                throw new GatewayException(ErrorCode.COMMAND_TIMEOUT, "命令执行超时");
+            }
+
+            // 5. 在剩余超时内取回完整输出并组装结果
+            String stdoutText = stdout.get(Math.max(0L, deadline - System.nanoTime()), TimeUnit.NANOSECONDS);
+            String stderrText = stderr.get(Math.max(0L, deadline - System.nanoTime()), TimeUnit.NANOSECONDS);
+            cancellation.throwIfCancelled();
+            if (outputLimitExceeded.get()) {
+                throw new GatewayException(ErrorCode.COMMAND_OUTPUT_LIMIT, "命令输出超过上限");
+            }
+
+            return CommandResult.builder()
+                    .exitCode(process.exitValue())
+                    .stdout(stdoutText)
+                    .stderr(stderrText)
+                    .build();
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+            throw new CancellationException();
+        } catch (TimeoutException ex) {
+            cancellation.throwIfCancelled();
+            if (outputLimitExceeded.get()) {
+                throw new GatewayException(ErrorCode.COMMAND_OUTPUT_LIMIT, "命令输出超过上限");
+            }
+            throw new GatewayException(ErrorCode.COMMAND_TIMEOUT, "命令执行超时", ex);
+        } catch (IOException | ExecutionException ex) {
+            cancellation.throwIfCancelled();
+            if (outputLimitExceeded.get()) {
+                throw new GatewayException(ErrorCode.COMMAND_OUTPUT_LIMIT, "命令输出超过上限");
+            }
+            Throwable cause = ex instanceof ExecutionException ? ex.getCause() : ex;
+            throw new GatewayException(ErrorCode.COMMAND_NOT_AVAILABLE, "读取命令输出失败", cause);
+        } finally {
+            destroyTree(process);
+            stdout.cancel(true);
+            stderr.cancel(true);
+        }
     }
 
-    private FutureTask<String> readOutput(InputStream stream, AtomicLong outputBytes) {
+    private FutureTask<String> readOutput(Process process, InputStream stream, AtomicLong outputBytes, AtomicBoolean outputLimitExceeded) {
         FutureTask<String> reader = new FutureTask<>(() -> {
             try (stream) {
                 ByteArrayOutputStream output = new ByteArrayOutputStream();
                 byte[] buffer = new byte[8192];
                 int count;
                 while ((count = stream.read(buffer)) != -1) {
-                    checkOutputLimit(outputBytes.addAndGet(count));
+                    if (outputBytes.addAndGet(count) > shellProperties.getMaxOutputBytes()) {
+                        outputLimitExceeded.set(true);
+                        destroyTree(process);
+                        return "";
+                    }
                     output.write(buffer, 0, count);
                 }
                 return output.toString(StandardCharsets.UTF_8);
@@ -110,15 +142,14 @@ public class ShellGateway implements IShellGateway {
         return reader;
     }
 
-    private void checkOutputLimit(long bytes) {
-        if (bytes > shellProperties.getMaxOutputBytes()) {
-            throw new GatewayException(ErrorCode.COMMAND_OUTPUT_LIMIT, "命令输出超过上限");
-        }
-    }
-
-    private void checkCancellation(BooleanSupplier cancellationRequested) {
-        if (Thread.currentThread().isInterrupted() || cancellationRequested.getAsBoolean()) {
-            throw new CancellationException();
+    private void destroyTree(Process process) {
+        if (!process.isAlive()) return;
+        try {
+            process.descendants().forEach(ProcessHandle::destroyForcibly);
+        } catch (RuntimeException ex) {
+            log.warn("停止命令子进程失败，pid={}", process.pid(), ex);
+        } finally {
+            process.destroyForcibly();
         }
     }
 }

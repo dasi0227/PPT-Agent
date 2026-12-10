@@ -48,7 +48,7 @@ public class LlmGateway implements ILlmGateway {
         // 2. 按请求中的顺序尝试模型
         for (ModelConfigSettings modelConfig : llmRequest.getModelConfigs()) {
             // 2.1 开始前检查一次
-            checkCancel(cancellation);
+            cancellation.throwIfCancelled();
             // 2.2 构造请求客户端
             ChatModel chatModel = switch (modelConfig.getProtocol()) {
                 case RESPONSES -> openaiBuilders.getObject()
@@ -82,14 +82,14 @@ public class LlmGateway implements ILlmGateway {
             } catch (CancellationException ex) {
                 throw ex;
             } catch (RuntimeException ex) {
-                checkCancel(cancellation);
+                cancellation.throwIfCancelled();
                 lastFailure = ex;
                 continue;
             }
 
             // 2.4 先记录已返回的用量，再检查取消
             usages.add(chatResponse.getMetadata().getUsage());
-            checkCancel(cancellation);
+            cancellation.throwIfCancelled();
 
             // 2.5 校验响应，失败时保留原因并尝试下一个模型
             Generation generation = chatResponse.getResult();
@@ -131,11 +131,5 @@ public class LlmGateway implements ILlmGateway {
                 throw new IllegalStateException("工具由 ToolExecutor 执行");
             }
         };
-    }
-
-    private void checkCancel(CancellationSignal cancellation) {
-        if (cancellation.isCancelled() || Thread.currentThread().isInterrupted()) {
-            throw new CancellationException("模型调用已取消");
-        }
     }
 }

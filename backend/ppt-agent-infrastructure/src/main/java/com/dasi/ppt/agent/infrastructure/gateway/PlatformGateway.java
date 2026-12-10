@@ -45,10 +45,7 @@ public class PlatformGateway implements IPlatformGateway {
         try {
             String selected;
             if (IS_MAC) {
-                selected = run(new ProcessBuilder("osascript", "-e", MAC_PICK_APPLICATION));
-                if (selected.endsWith("\n")) {
-                    selected = selected.substring(0, selected.length() - 1);
-                }
+                selected = run(new ProcessBuilder("osascript", "-e", MAC_PICK_APPLICATION)).stripTrailing();
             } else if (IS_WINDOWS) {
                 selected = run(powerShell(WINDOWS_PICK_APPLICATION));
             } else {
