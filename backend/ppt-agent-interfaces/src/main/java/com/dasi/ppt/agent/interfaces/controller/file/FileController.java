@@ -3,7 +3,8 @@ package com.dasi.ppt.agent.interfaces.controller.file;
 import com.dasi.ppt.agent.domain.project.service.AttachmentService;
 import com.dasi.ppt.agent.domain.project.service.DeckService;
 import com.dasi.ppt.agent.domain.project.service.ThumbnailService;
-import com.dasi.ppt.agent.domain.shared.exception.RenderUnavailableException;
+import com.dasi.ppt.agent.domain.shared.exception.ErrorCode;
+import com.dasi.ppt.agent.domain.shared.exception.GatewayException;
 import com.dasi.ppt.agent.interfaces.controller.IdVo;
 import com.dasi.ppt.agent.interfaces.controller.file.dto.OpenProjectFileDto;
 import com.dasi.ppt.agent.interfaces.controller.file.dto.UploadAttachmentDto;
@@ -38,7 +39,10 @@ public class FileController {
                     .cacheControl(CacheControl.noCache().cachePrivate())
                     .eTag(DigestUtils.md5DigestAsHex(image))
                     .body(image);
-        } catch (RenderUnavailableException ex) {
+        } catch (GatewayException ex) {
+            if (ex.getErrorCode() != ErrorCode.RENDER_UNAVAILABLE) {
+                throw ex;
+            }
             log.warn("缩略图渲染失败，项目 {}，幻灯片 {}", projectId, slideId, ex);
             return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).build();
         }

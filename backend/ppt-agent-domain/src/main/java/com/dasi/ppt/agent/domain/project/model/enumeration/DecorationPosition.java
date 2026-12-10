@@ -1,6 +1,6 @@
 package com.dasi.ppt.agent.domain.project.model.enumeration;
 
-import com.dasi.ppt.agent.domain.shared.exception.InvalidEnumValueException;
+import com.dasi.ppt.agent.domain.shared.exception.BusinessException;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 import lombok.AllArgsConstructor;
@@ -27,6 +27,6 @@ public enum DecorationPosition {
                 return candidate;
             }
         }
-        throw new InvalidEnumValueException(DecorationPosition.class, value);
+        throw BusinessException.invalid(DecorationPosition.class, value);
     }
 }

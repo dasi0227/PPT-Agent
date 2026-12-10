@@ -1816,7 +1816,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>新开、追加或取消请求；对话调用用量、已提交修改事实与主循环结束结果</td>
 <td>受理的 Run；状态变化与最终持久结果</td>
-<td>组织受理、模型配置固定、后台执行和统一收尾；协调会话占用与初始检查点。在同一受理临界区将模型配置、执行开关与审查文件基准固定在内存，受理成功后释放锁并调度。收尾时将自动建议所需材料交给异步事件，再释放本 Run 的执行材料。累计并保存主循环对话用量；通过 <code>RunChangeSet</code> 按本 Run 的成功提交记录汇总净差异，抵消自身撤销的修改。完成条件满足后通过 IAgentRepository 将最终回复、回复后检查点、净差异与终态一起保存；传播至 Run 边界的异常按具体原因及 HarnessErrorCode 处理；取消独立收尾，保留已确认修改和已发生用量。完成提交成功后调用 afterRunCompleted；Hook 不负责终态提交。</td>
+<td>组织受理、模型配置固定、后台执行和统一收尾；协调会话占用与初始检查点。在同一受理临界区将模型配置、执行开关与审查文件基准固定在内存，受理成功后释放锁并调度。收尾时将自动建议所需材料交给异步事件，再释放本 Run 的执行材料。累计并保存主循环对话用量；通过 <code>RunChangeSet</code> 按本 Run 的成功提交记录汇总净差异，抵消自身撤销的修改。完成条件满足后通过 IAgentRepository 将最终回复、回复后检查点、净差异与终态一起保存；传播至 Run 边界的异常按具体原因及 HarnessErrorCode 处理；取消独立收尾，保留已确认修改和此前成功调用累计的 token 用量。完成提交成功后调用 afterRunCompleted；Hook 不负责终态提交。</td>
 </tr>
 <tr id="class-RunState">
 <th scope="row"><code>RunState</code><span class="type">Run 内存状态</span></th>
@@ -2496,7 +2496,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>会话、Run、操作与检查点的查询及业务变更</td>
 <td>会话数据及对应 revision、执行状态、持久消息、操作产物和恢复基准</td>
-<td>由 <code>infrastructure/repository/AgentRepository</code> 实现，按业务操作协调各表 Mapper。<br>Run 受理时固定指令归属与序号，将首条及追加指令分别与发送前检查点同事务写入，对话用量去重累计。Run 收尾时一并提交最终回复、回复后检查点、净差异和终态。失败、取消或中断时保留已确认修改和已发生用量。<br>会话数据与对应版本一致地读取，受影响数据与版本变更在同一事务提交。按请求标识受理操作，写回时核对占用与修订基准，一并保存产物、关联业务变更和终态。compact 的摘要、上下文位置与 done 在同一事务提交。<br>检查点用于保存普通及返回快照和清理分支，不保存周期性 Loop 运行快照。历史切换在同一事务内恢复计划、上下文消息顺序和历史位置，处理返回快照并按预期版本推进会话版本。</td>
+<td>由 <code>infrastructure/repository/AgentRepository</code> 实现，按业务操作协调各表 Mapper。<br>Run 受理时固定指令归属与序号，将首条及追加指令分别与发送前检查点同事务写入，对话用量去重累计。Run 收尾时一并提交最终回复、回复后检查点、净差异和终态。失败、取消或中断时保留已确认修改和此前成功调用累计的 token 用量。<br>会话数据与对应版本一致地读取，受影响数据与版本变更在同一事务提交。按请求标识受理操作，写回时核对占用与修订基准，一并保存产物、关联业务变更和终态。compact 的摘要、上下文位置与 done 在同一事务提交。<br>检查点用于保存普通及返回快照和清理分支，不保存周期性 Loop 运行快照。历史切换在同一事务内恢复计划、上下文消息顺序和历史位置，处理返回快照并按预期版本推进会话版本。</td>
 </tr>
 <tr id="class-IProjectRepository">
 <th scope="row">
@@ -2519,7 +2519,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td><code>LlmRequest</code>（Spring AI 的 <code>List&lt;Message&gt;</code>、本次开放的工具定义、<code>List&lt;ModelConfigSettings&gt; modelConfigs</code>）及取消信号。调用方将首选模型放在列表首位，配置了备用模型时将其追加在后。</td>
 <td><code>LlmResponse</code>，含 Spring AI 返回的完整助手消息 <code>assistantMessage</code> 和各次调用已报告的用量列表 <code>usages</code>。</td>
-<td>由 <code>infrastructure/gateway/LlmGateway</code> 实现。网关直接用请求中的消息构造 <code>Prompt</code>，推理块的回传由 Spring AI 的模型适配器处理。网关仅接受 Spring AI 结束类别为 <code>COMPLETED</code> 或 <code>TOOL_CALL</code> 且助手消息含有内容块的响应。按响应顺序收集 Spring AI 返回的用量。已返回用量的响应即使被截断或遇到取消，其用量仍保留。调用场景决定统计归属，主循环对话用量由 RunService 累计。工具执行由 ToolExecutor 负责。</td>
+<td>由 <code>infrastructure/gateway/LlmGateway</code> 实现。网关直接用请求中的消息构造 <code>Prompt</code>，推理块的回传由 Spring AI 的模型适配器处理。网关仅接受 Spring AI 结束类别为 <code>COMPLETED</code> 或 <code>TOOL_CALL</code> 且助手消息含有内容块的响应。网关成功时按响应顺序返回本次调用各候选模型已报告的用量。所有候选模型均失败时抛出携带 <code>LLM_CALL_FAILED</code> 和最后一次失败原因的 <code>GatewayException</code>；取消时直接抛出 <code>CancellationException</code>，停止模型回退。本次调用失败或取消时丢弃该次 token 用量。调用场景决定统计归属，主循环对话用量由 RunService 累计。工具执行由 ToolExecutor 负责。</td>
 </tr>
 <tr id="class-IJevGateway">
 <th scope="row">
@@ -2528,7 +2528,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>结构化问题、提示词材料及输入基准</td>
 <td>Intent、Prune、Rename 或 Preview 判定结果</td>
-<td>由 <code>infrastructure/gateway/JevGateway</code> 实现。网关将拼装器提供的材料和问题发送到同一 HTTP 接口并解析结果。Intent、Prune、Rename 由对应 Hook 发起，发送 JSON。RenderSlideTool 按需发起 Preview，使用 multipart/form-data 上传截图。JEV 调用在主模型 Hook 生命周期之外执行。</td>
+<td>由 <code>infrastructure/gateway/JevGateway</code> 实现。网关将拼装器提供的材料和问题发送到同一 HTTP 接口并解析结果。Intent、Prune、Rename 由对应 Hook 发起，发送 JSON。RenderSlideTool 按需发起 Preview，使用 multipart/form-data 上传截图。整次协议异常抛出错误码为 <code>JEV_CALL_FAILED</code> 的 <code>GatewayException</code>。JEV 调用在主模型 Hook 生命周期之外执行。</td>
 </tr>
 <tr id="class-IShellGateway">
 <th scope="row">

@@ -20,6 +20,10 @@ public class BusinessException extends RuntimeException {
         return new BusinessException(ErrorCode.INVALID_ARGUMENT, message);
     }
 
+    public static BusinessException invalid(Class<? extends Enum<?>> enumType, String value) {
+        return invalid(enumType.getSimpleName() + " 的取值无效：" + value);
+    }
+
     public static BusinessException illegal() {
         return illegal(ErrorCode.ILLEGAL_STATE.getDefaultMessage());
     }

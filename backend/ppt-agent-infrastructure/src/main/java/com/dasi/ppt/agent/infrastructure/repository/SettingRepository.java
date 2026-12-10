@@ -9,7 +9,6 @@ import com.dasi.ppt.agent.domain.setting.model.enumeration.LlmProtocol;
 import com.dasi.ppt.agent.domain.setting.model.enumeration.ModelProvider;
 import com.dasi.ppt.agent.domain.setting.model.enumeration.ModelRoute;
 import com.dasi.ppt.agent.domain.setting.repository.ISettingRepository;
-import com.dasi.ppt.agent.domain.shared.exception.InvalidEnumValueException;
 import com.dasi.ppt.agent.infrastructure.persistence.mapper.BehaviorSettingsMapper;
 import com.dasi.ppt.agent.infrastructure.persistence.mapper.FileOpenSettingsMapper;
 import com.dasi.ppt.agent.infrastructure.persistence.mapper.LlmConfigMapper;
@@ -248,18 +247,14 @@ public class SettingRepository implements ISettingRepository {
 
     private static ModelConfigSettings toEntity(LlmConfigPo llmConfigPo) {
         if (llmConfigPo == null) return null;
-        try {
-            return ModelConfigSettings.builder()
-                    .id(llmConfigPo.getId())
-                    .name(llmConfigPo.getName())
-                    .protocol(LlmProtocol.fromValue(llmConfigPo.getProtocol()))
-                    .provider(ModelProvider.fromValue(llmConfigPo.getProvider()))
-                    .baseUrl(llmConfigPo.getBaseUrl())
-                    .model(llmConfigPo.getModel())
-                    .build();
-        } catch (InvalidEnumValueException ex) {
-            throw new DataRetrievalFailureException("settings_models 包含无效的枚举值", ex);
-        }
+        return ModelConfigSettings.builder()
+                .id(llmConfigPo.getId())
+                .name(llmConfigPo.getName())
+                .protocol(LlmProtocol.fromValue(llmConfigPo.getProtocol()))
+                .provider(ModelProvider.fromValue(llmConfigPo.getProvider()))
+                .baseUrl(llmConfigPo.getBaseUrl())
+                .model(llmConfigPo.getModel())
+                .build();
     }
 
     private static LlmConfigPo toPo(ModelConfigSettings modelConfig) {

@@ -1,6 +1,6 @@
 package com.dasi.ppt.agent.domain.shared.sse;
 
-import com.dasi.ppt.agent.domain.shared.exception.InvalidEnumValueException;
+import com.dasi.ppt.agent.domain.shared.exception.BusinessException;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 import lombok.AllArgsConstructor;
@@ -27,6 +27,6 @@ public enum SessionChangeArea {
                 return candidate;
             }
         }
-        throw new InvalidEnumValueException(SessionChangeArea.class, value);
+        throw BusinessException.invalid(SessionChangeArea.class, value);
     }
 }

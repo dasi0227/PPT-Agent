@@ -10,6 +10,7 @@ import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolError;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolType;
 import com.dasi.ppt.agent.domain.agent.service.tool.impl.ViewImage;
+import com.dasi.ppt.agent.domain.shared.exception.BusinessException;
 import com.dasi.ppt.agent.domain.shared.sse.EventPublisher;
 import com.dasi.ppt.agent.domain.shared.sse.SessionChangeArea;
 import com.dasi.ppt.agent.domain.shared.sse.SseEvent;
@@ -150,7 +151,7 @@ public class ToolExecutor {
         ToolType toolType = null;
         try {
             toolType = ToolType.fromValue(toolCall.name());
-        } catch (IllegalArgumentException ex) {
+        } catch (BusinessException ex) {
             toolResponse = buildFailedToolResponse(ToolError.TOOL_CALL_INVALID, "未知工具：" + toolCall.name());
         }
         if (toolResponse == null && !toolContext.getVisibleTools().contains(toolType)) {

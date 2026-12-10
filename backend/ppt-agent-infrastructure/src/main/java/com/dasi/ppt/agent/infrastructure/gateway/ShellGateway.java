@@ -1,7 +1,8 @@
 package com.dasi.ppt.agent.infrastructure.gateway;
 
 import com.dasi.ppt.agent.domain.shared.constant.SystemConstant;
-import com.dasi.ppt.agent.domain.shared.exception.ShellExecutionException;
+import com.dasi.ppt.agent.domain.shared.exception.ErrorCode;
+import com.dasi.ppt.agent.domain.shared.exception.GatewayException;
 import com.dasi.ppt.agent.domain.shared.gateway.IShellGateway;
 import com.dasi.ppt.agent.infrastructure.properties.ShellProperties;
 import lombok.RequiredArgsConstructor;
@@ -47,7 +48,7 @@ public class ShellGateway implements IShellGateway {
                     checkCancellation(cancellationRequested);
                     checkOutputLimit(outputBytes.get());
                     if (System.nanoTime() - deadline >= 0) {
-                        throw new ShellExecutionException("COMMAND_TIMEOUT", "命令执行超时", null);
+                        throw new GatewayException(ErrorCode.COMMAND_TIMEOUT, "命令执行超时");
                     }
                     TimeUnit.MILLISECONDS.sleep(50);
                 }
@@ -73,7 +74,7 @@ public class ShellGateway implements IShellGateway {
             Thread.currentThread().interrupt();
             throw new CancellationException();
         } catch (IOException | ExecutionException ex) {
-            throw new ShellExecutionException("COMMAND_NOT_AVAILABLE", "无法启动 Shell 或读取命令输出", ex);
+            throw new GatewayException(ErrorCode.COMMAND_NOT_AVAILABLE, "无法启动 Shell 或读取命令输出", ex);
         }
     }
 
@@ -111,7 +112,7 @@ public class ShellGateway implements IShellGateway {
 
     private void checkOutputLimit(long bytes) {
         if (bytes > shellProperties.getMaxOutputBytes()) {
-            throw new ShellExecutionException("COMMAND_OUTPUT_LIMIT", "命令输出超过上限", null);
+            throw new GatewayException(ErrorCode.COMMAND_OUTPUT_LIMIT, "命令输出超过上限");
         }
     }
 

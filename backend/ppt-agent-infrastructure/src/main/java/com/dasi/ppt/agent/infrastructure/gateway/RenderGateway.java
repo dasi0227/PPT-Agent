@@ -3,7 +3,8 @@ package com.dasi.ppt.agent.infrastructure.gateway;
 import com.dasi.ppt.agent.domain.project.model.entity.ExportResult;
 import com.dasi.ppt.agent.domain.project.model.entity.ExportSnapshot;
 import com.dasi.ppt.agent.domain.project.model.enumeration.ExportFormat;
-import com.dasi.ppt.agent.domain.shared.exception.RenderUnavailableException;
+import com.dasi.ppt.agent.domain.shared.exception.ErrorCode;
+import com.dasi.ppt.agent.domain.shared.exception.GatewayException;
 import com.dasi.ppt.agent.domain.shared.gateway.IRenderGateway;
 import com.dasi.ppt.agent.domain.shared.util.HashUtil;
 import lombok.RequiredArgsConstructor;
@@ -86,7 +87,7 @@ public class RenderGateway implements IRenderGateway {
                     .layoutIssues(issues)
                     .build();
         } catch (IOException ex) {
-            throw new RenderUnavailableException("无法取得页面截图", ex);
+            throw new GatewayException(ErrorCode.RENDER_UNAVAILABLE, "无法取得页面截图", ex);
         } finally {
             FileSystemUtils.deleteRecursively(directory.toFile());
         }
@@ -125,7 +126,7 @@ public class RenderGateway implements IRenderGateway {
             if (process != null) {
                 process.destroy();
             }
-            throw new RenderUnavailableException("无法生成导出文件", ex);
+            throw new GatewayException(ErrorCode.RENDER_UNAVAILABLE, "无法生成导出文件", ex);
         }
     }
 
@@ -215,10 +216,10 @@ public class RenderGateway implements IRenderGateway {
             try {
                 workerResponse = objectMapper.readTree(Files.readAllBytes(responsePath));
             } catch (JacksonException ex) {
-                throw new RenderUnavailableException("无法解析渲染进程返回的结果", ex);
+                throw new GatewayException(ErrorCode.RENDER_UNAVAILABLE, "无法解析渲染进程返回的结果", ex);
             }
             if (!workerResponse.path("ok").asBoolean()) {
-                throw new RenderUnavailableException(workerResponse.path("error").asString("渲染失败"), null);
+                throw new GatewayException(ErrorCode.RENDER_UNAVAILABLE, workerResponse.path("error").asString("渲染失败"));
             }
             return workerResponse.path("diagnostics");
         } catch (InterruptedException ex) {
@@ -246,7 +247,7 @@ public class RenderGateway implements IRenderGateway {
         try {
             return Files.createTempDirectory("ppt-render-");
         } catch (IOException ex) {
-            throw new RenderUnavailableException("无法创建渲染工作目录", ex);
+            throw new GatewayException(ErrorCode.RENDER_UNAVAILABLE, "无法创建渲染工作目录", ex);
         }
     }
 }

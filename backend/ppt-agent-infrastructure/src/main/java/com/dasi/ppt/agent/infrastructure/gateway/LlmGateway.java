@@ -2,7 +2,8 @@ package com.dasi.ppt.agent.infrastructure.gateway;
 
 import com.dasi.ppt.agent.domain.agent.model.entity.CancellationSignal;
 import com.dasi.ppt.agent.domain.setting.model.entity.ModelConfigSettings;
-import com.dasi.ppt.agent.domain.shared.exception.LlmCallException;
+import com.dasi.ppt.agent.domain.shared.exception.ErrorCode;
+import com.dasi.ppt.agent.domain.shared.exception.GatewayException;
 import com.dasi.ppt.agent.domain.shared.gateway.ILlmGateway;
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.anthropic.AnthropicChatModel;
@@ -24,6 +25,7 @@ import org.springframework.stereotype.Component;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CancellationException;
 
 @Component
 @RequiredArgsConstructor
@@ -46,7 +48,7 @@ public class LlmGateway implements ILlmGateway {
         // 2. 按请求中的顺序尝试模型
         for (ModelConfigSettings modelConfig : llmRequest.getModelConfigs()) {
             // 2.1 开始前检查一次
-            checkCancel(cancellation, usages);
+            checkCancel(cancellation);
             // 2.2 构造请求客户端
             ChatModel chatModel = switch (modelConfig.getProtocol()) {
                 case RESPONSES -> openaiBuilders.getObject()
@@ -77,15 +79,17 @@ public class LlmGateway implements ILlmGateway {
             ChatResponse chatResponse;
             try {
                 chatResponse = chatModel.call(prompt);
+            } catch (CancellationException ex) {
+                throw ex;
             } catch (RuntimeException ex) {
-                checkCancel(cancellation, usages);
+                checkCancel(cancellation);
                 lastFailure = ex;
                 continue;
             }
 
             // 2.4 先记录已返回的用量，再检查取消
             usages.add(chatResponse.getMetadata().getUsage());
-            checkCancel(cancellation, usages);
+            checkCancel(cancellation);
 
             // 2.5 校验响应，失败时保留原因并尝试下一个模型
             Generation generation = chatResponse.getResult();
@@ -111,8 +115,8 @@ public class LlmGateway implements ILlmGateway {
                     .build();
         }
 
-        // 3. 所有模型均失败，保留最后一次失败原因和已报告用量
-        throw new LlmCallException.LlmCallFailedException(lastFailure, usages);
+        // 3. 所有模型均失败，保留最后一次失败原因
+        throw new GatewayException(ErrorCode.LLM_CALL_FAILED, ErrorCode.LLM_CALL_FAILED.getDefaultMessage(), lastFailure);
     }
 
     private ToolCallback toolDefinition(ToolDefinition toolDefinition) {
@@ -129,9 +133,9 @@ public class LlmGateway implements ILlmGateway {
         };
     }
 
-    private void checkCancel(CancellationSignal cancellation, List<Usage> usages) {
+    private void checkCancel(CancellationSignal cancellation) {
         if (cancellation.isCancelled() || Thread.currentThread().isInterrupted()) {
-            throw new LlmCallException.LlmCallCancelledException(usages);
+            throw new CancellationException("模型调用已取消");
         }
     }
 }

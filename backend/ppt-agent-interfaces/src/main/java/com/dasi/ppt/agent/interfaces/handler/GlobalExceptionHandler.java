@@ -2,8 +2,7 @@ package com.dasi.ppt.agent.interfaces.handler;
 
 import com.dasi.ppt.agent.domain.shared.exception.BusinessException;
 import com.dasi.ppt.agent.domain.shared.exception.ErrorCode;
-import com.dasi.ppt.agent.domain.shared.exception.InvalidEnumValueException;
-import com.dasi.ppt.agent.domain.shared.exception.RenderUnavailableException;
+import com.dasi.ppt.agent.domain.shared.exception.GatewayException;
 import com.dasi.ppt.agent.interfaces.controller.asset.AssetController;
 import com.dasi.ppt.agent.interfaces.controller.export.ExportController;
 import com.dasi.ppt.agent.interfaces.controller.file.FileController;
@@ -40,15 +39,18 @@ public class GlobalExceptionHandler {
         return ErrorResponse.of(ErrorCode.INVALID_ARGUMENT, message);
     }
 
-    @ExceptionHandler({HttpMessageNotReadableException.class, ServletRequestBindingException.class, InvalidEnumValueException.class,
+    @ExceptionHandler({HttpMessageNotReadableException.class, ServletRequestBindingException.class,
             MultipartException.class, InvalidParameterException.class})
     public ErrorResponse invalidRequest(Exception ex, HttpServletRequest httpRequest) {
         log.warn("请求解析失败：path={}，code={}，message={}", httpRequest.getRequestURI(), ErrorCode.INVALID_ARGUMENT.getValue(), ex.getMessage(), ex);
         return ErrorResponse.of(ErrorCode.INVALID_ARGUMENT);
     }
 
-    @ExceptionHandler(RenderUnavailableException.class)
-    public ResponseEntity<ErrorResponse> renderUnavailable(RenderUnavailableException ex, HttpServletRequest httpRequest) {
+    @ExceptionHandler(GatewayException.class)
+    public ResponseEntity<ErrorResponse> gatewayError(GatewayException ex, HttpServletRequest httpRequest) {
+        if (ex.getErrorCode() != ErrorCode.RENDER_UNAVAILABLE) {
+            return ResponseEntity.ok(internalError(ex, httpRequest));
+        }
         log.warn("渲染服务失败：path={}", httpRequest.getRequestURI(), ex);
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
                 .body(ErrorResponse.of(ErrorCode.INTERNAL_ERROR, ex.getMessage()));

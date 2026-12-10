@@ -30,7 +30,17 @@ public enum ErrorCode {
     STALE_BASE("STALE_BASE", "修订基准已过期"),
     STALE_REVISION("STALE_REVISION", "版本已过期，请刷新后重试"),
     INTERACTION_CLOSED("INTERACTION_CLOSED", "交互事项已关闭或已答复"),
-    BRANCH_CONFIRMATION_REQUIRED("BRANCH_CONFIRMATION_REQUIRED", "请先确认分支操作");
+    BRANCH_CONFIRMATION_REQUIRED("BRANCH_CONFIRMATION_REQUIRED", "请先确认分支操作"),
+    GIT_REPO_INVALID("GIT_REPO_INVALID", "项目 Git 仓库状态无效"),
+    GIT_STAGE_FAILED("GIT_STAGE_FAILED", "暂存项目文稿失败"),
+    GIT_COMMIT_FAILED("GIT_COMMIT_FAILED", "Git 提交失败"),
+    GIT_COMMIT_UNCERTAIN("GIT_COMMIT_UNCERTAIN", "无法确认 Git 提交结果"),
+    COMMAND_NOT_AVAILABLE("COMMAND_NOT_AVAILABLE", "无法执行 Shell 命令"),
+    COMMAND_OUTPUT_LIMIT("COMMAND_OUTPUT_LIMIT", "命令输出超过上限"),
+    COMMAND_TIMEOUT("COMMAND_TIMEOUT", "命令执行超时"),
+    JEV_CALL_FAILED("JEV_CALL_FAILED", "JEV 调用失败"),
+    LLM_CALL_FAILED("LLM_CALL_FAILED", "模型调用失败"),
+    RENDER_UNAVAILABLE("RENDER_UNAVAILABLE", "渲染服务不可用");
 
     @JsonValue
     private final String value;
@@ -43,6 +53,6 @@ public enum ErrorCode {
                 return candidate;
             }
         }
-        throw new InvalidEnumValueException(ErrorCode.class, value);
+        throw BusinessException.invalid(ErrorCode.class, value);
     }
 }
