@@ -54,21 +54,13 @@ public class RequestPrivilege implements Tool<RequestPrivilege.Request> {
 
     @Override
     public Response execute(Request request) {
-        // 1. 解析上下文，校验申请理由并对目标页面去重
+        // 1. 解析上下文，修剪申请理由并对目标页面去重
         String toolCallId = request.getToolContext().getToolCall().id();
         String projectId = request.getToolContext().getProjectId();
         RunState runState = request.getToolContext().getRunState();
         Run run = runState.getRun();
         List<String> slideIds = List.copyOf(new LinkedHashSet<>(request.getSlideIds()));
         String reason = request.getReason().trim();
-        if (reason.isEmpty()) {
-            return Response.builder()
-                    .toolStatus(ToolStatus.FAILED)
-                    .toolError(ToolError.TOOL_ARGUMENT_INVALID)
-                    .reason("申请权限理由不能为空。")
-                    .correction("请说明需要扩展页面权限的具体原因后重试。")
-                    .build();
-        }
 
         // 2. 校验申请的目标页面均存在于当前大纲中
         byte[] outlineBytes = fileGateway.readFile(pathService.outline(projectId));

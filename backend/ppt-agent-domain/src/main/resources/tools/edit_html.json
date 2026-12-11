@@ -7,11 +7,18 @@
       "slide_id": {
         "type": "string",
         "pattern": "^sli_[A-Za-z0-9_-]+$",
-        "description": "Slide ID from the current outline."
+        "description": "Slide ID from the current outline.",
+        "errorMessage": {
+          "type": "请传入字符串。",
+          "pattern": "页面 ID 须以 sli_ 开头，后接至少一个英文字母、数字、下划线或连字符。"
+        }
       },
       "content": {
         "type": "string",
-        "description": "Complete HTML document, without Markdown fences."
+        "description": "Complete HTML document, without Markdown fences.",
+        "errorMessage": {
+          "type": "请传入字符串。"
+        }
       },
       "edits": {
         "type": "array",
@@ -21,21 +28,37 @@
             "old_text": {
               "type": "string",
               "minLength": 1,
-              "description": "Exact, non-empty source text, including whitespace."
+              "description": "Exact, non-empty source text, including whitespace.",
+              "errorMessage": {
+                "type": "请传入字符串。",
+                "minLength": "请至少填写一个字符。"
+              }
             },
             "new_text": {
               "type": "string",
-              "description": "Literal replacement; an empty string deletes the match."
+              "description": "Literal replacement; an empty string deletes the match.",
+              "errorMessage": {
+                "type": "请传入字符串。"
+              }
             }
           },
           "additionalProperties": false,
           "required": [
             "old_text",
             "new_text"
-          ]
+          ],
+          "errorMessage": {
+            "type": "请传入对象。",
+            "additionalProperties": "请移除未定义的字段 {0}。",
+            "required": "缺少必填字段 {0}。"
+          }
         },
         "minItems": 1,
-        "description": "Ordered exact text replacements in the saved HTML."
+        "description": "Ordered exact text replacements in the saved HTML.",
+        "errorMessage": {
+          "type": "请传入数组。",
+          "minItems": "请至少提供 1 项。"
+        }
       }
     },
     "additionalProperties": false,
@@ -46,13 +69,25 @@
       {
         "required": [
           "content"
-        ]
+        ],
+        "errorMessage": {
+          "required": "缺少必填字段 {0}。"
+        }
       },
       {
         "required": [
           "edits"
-        ]
+        ],
+        "errorMessage": {
+          "required": "缺少必填字段 {0}。"
+        }
       }
-    ]
+    ],
+    "errorMessage": {
+      "type": "请传入对象。",
+      "additionalProperties": "请移除未定义的字段 {0}。",
+      "required": "缺少必填字段 {0}。",
+      "oneOf": "请在 content（完整 HTML）和 edits（局部替换）中选择一项提交。"
+    }
   }
 }

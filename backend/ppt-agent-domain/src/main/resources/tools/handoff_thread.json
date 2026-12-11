@@ -6,17 +6,28 @@
     "properties": {
       "title": {
         "type": "string",
-        "description": "Single-line plain-text title identifying the work or stage."
+        "description": "Single-line plain-text title identifying the work or stage.",
+        "errorMessage": {
+          "type": "请传入字符串。"
+        }
       },
       "content": {
         "type": "string",
-        "description": "Self-contained Markdown brief, ready to send as the receiving Agent's first message."
+        "description": "Self-contained Markdown brief, ready to send as the receiving Agent's first message.",
+        "errorMessage": {
+          "type": "请传入字符串。"
+        }
       }
     },
     "additionalProperties": false,
     "required": [
       "title",
       "content"
-    ]
+    ],
+    "errorMessage": {
+      "type": "请传入对象。",
+      "additionalProperties": "请移除未定义的字段 {0}。",
+      "required": "缺少必填字段 {0}。"
+    }
   }
 }

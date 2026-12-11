@@ -7,12 +7,21 @@
       "slide_id": {
         "type": "string",
         "description": "Slide ID from the current outline.",
-        "pattern": "^sli_[A-Za-z0-9_-]+$"
+        "pattern": "^sli_[A-Za-z0-9_-]+$",
+        "errorMessage": {
+          "type": "请传入字符串。",
+          "pattern": "页面 ID 须以 sli_ 开头，后接至少一个英文字母、数字、下划线或连字符。"
+        }
       }
     },
     "required": [
       "slide_id"
     ],
-    "additionalProperties": false
+    "additionalProperties": false,
+    "errorMessage": {
+      "type": "请传入对象。",
+      "required": "缺少必填字段 {0}。",
+      "additionalProperties": "请移除未定义的字段 {0}。"
+    }
   }
 }

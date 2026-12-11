@@ -8,13 +8,27 @@
         "type": "array",
         "items": {
           "type": "string",
-          "pattern": "^sli_[A-Za-z0-9_-]+$"
+          "pattern": "^sli_[A-Za-z0-9_-]+$",
+          "errorMessage": {
+            "type": "请传入字符串。",
+            "pattern": "页面 ID 须以 sli_ 开头，后接至少一个英文字母、数字、下划线或连字符。"
+          }
         },
         "minItems": 1,
-        "description": "Slide IDs to add to the authorized scope."
+        "description": "Slide IDs to add to the authorized scope.",
+        "errorMessage": {
+          "type": "请传入数组。",
+          "minItems": "请至少提供 1 项。"
+        }
       },
       "reason": {
         "type": "string",
+        "$comment": "String.trim() removes leading and trailing characters through U+0020.",
+        "pattern": "[^\\u0000-\\u0020]",
+        "errorMessage": {
+          "type": "请传入字符串。",
+          "pattern": "申请权限理由不能为空。请说明需要扩展页面权限的具体原因后重试。"
+        },
         "description": "User-facing reason for expanding the authorized slide scope."
       }
     },
@@ -22,6 +36,11 @@
     "required": [
       "slide_ids",
       "reason"
-    ]
+    ],
+    "errorMessage": {
+      "type": "请传入对象。",
+      "additionalProperties": "请移除未定义的字段 {0}。",
+      "required": "缺少必填字段 {0}。"
+    }
   }
 }

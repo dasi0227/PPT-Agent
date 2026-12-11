@@ -17,6 +17,7 @@ import com.dasi.ppt.agent.domain.shared.sse.SseEvent;
 import com.networknt.schema.Error;
 import com.networknt.schema.Schema;
 import com.networknt.schema.SchemaRegistry;
+import com.networknt.schema.SchemaRegistryConfig;
 import com.networknt.schema.SpecificationVersion;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -83,7 +84,8 @@ public class ToolExecutor {
 
     // 静态代码块，将所有预先制定好的 tool schema 一次性加载为内存对象来处理
     {
-        SchemaRegistry schemaRegistry = SchemaRegistry.withDefaultDialect(SpecificationVersion.DRAFT_2020_12);
+        SchemaRegistryConfig config = SchemaRegistryConfig.builder().errorMessageKeyword("errorMessage").build();
+        SchemaRegistry schemaRegistry = SchemaRegistry.withDefaultDialect(SpecificationVersion.DRAFT_2020_12, builder -> builder.schemaRegistryConfig(config));
         for (ToolType toolType : ToolType.values()) {
             ClassPathResource toolResource = new ClassPathResource(TOOL_DEFINITION_PATH_FORMAT.formatted(toolType.getValue()));
             try (InputStream input = toolResource.getInputStream()) {

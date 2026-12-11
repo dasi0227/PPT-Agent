@@ -7,16 +7,29 @@
       "requests": {
         "type": "array",
         "items": {
-          "type": "string"
+          "type": "string",
+          "errorMessage": {
+            "type": "请传入字符串。"
+          }
         },
         "maxItems": 3,
         "uniqueItems": true,
-        "description": "Up to three distinct, self-contained requests, each a ready-to-send line in the user's language."
+        "description": "Up to three distinct, self-contained requests, each a ready-to-send line in the user's language.",
+        "errorMessage": {
+          "type": "请传入数组。",
+          "maxItems": "最多允许 3 项。",
+          "uniqueItems": "请删除数组中的重复项。"
+        }
       }
     },
     "additionalProperties": false,
     "required": [
       "requests"
-    ]
+    ],
+    "errorMessage": {
+      "type": "请传入对象。",
+      "additionalProperties": "请移除未定义的字段 {0}。",
+      "required": "缺少必填字段 {0}。"
+    }
   }
 }

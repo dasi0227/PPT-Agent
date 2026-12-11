@@ -6,13 +6,23 @@
     "properties": {
       "command": {
         "type": "string",
-        "minLength": 1,
+        "$comment": "The excluded characters match Java String.isBlank().",
+        "pattern": "[^\\u0009-\\u000D\\u001C-\\u0020\\u1680\\u2000-\\u2006\\u2008-\\u200A\\u2028\\u2029\\u205F\\u3000]",
+        "errorMessage": {
+          "type": "请传入字符串。",
+          "pattern": "执行命令不能为空。请提供有效的 bash 命令后重试。"
+        },
         "description": "The exact {{shell}} command to show for approval and execute in the project directory."
       }
     },
     "additionalProperties": false,
     "required": [
       "command"
-    ]
+    ],
+    "errorMessage": {
+      "type": "请传入对象。",
+      "additionalProperties": "请移除未定义的字段 {0}。",
+      "required": "缺少必填字段 {0}。"
+    }
   }
 }

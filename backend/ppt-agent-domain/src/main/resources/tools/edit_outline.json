@@ -11,7 +11,11 @@
         "items": {
           "$ref": "#/$defs/page"
         },
-        "description": "Ordered direct pages for a flat presentation without chapters."
+        "description": "Ordered direct pages for a flat presentation without chapters.",
+        "errorMessage": {
+          "type": "请传入数组。",
+          "maxItems": "最多允许 200 项。"
+        }
       },
       "chapters": {
         "type": "array",
@@ -19,7 +23,11 @@
         "items": {
           "$ref": "#/$defs/chapter"
         },
-        "description": "Ordered chapters for a grouped presentation."
+        "description": "Ordered chapters for a grouped presentation.",
+        "errorMessage": {
+          "type": "请传入数组。",
+          "maxItems": "最多允许 32 项。"
+        }
       }
     },
     "not": {
@@ -48,13 +56,27 @@
           "id": {
             "type": "string",
             "pattern": "^(?:new|sli_[A-Za-z0-9_-]+)$",
-            "description": "Existing slide ID (`sli_*`) or `\"new\"` for a new page."
+            "description": "Existing slide ID (`sli_*`) or `\"new\"` for a new page.",
+            "errorMessage": {
+              "type": "请传入字符串。",
+              "pattern": "新增节点请填写 new。已有节点的 ID 须以 sli_ 开头，后接至少一个英文字母、数字、下划线或连字符。"
+            }
           },
           "title": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 160
+            "maxLength": 160,
+            "errorMessage": {
+              "type": "请传入字符串。",
+              "minLength": "请至少填写一个字符。",
+              "maxLength": "最多允许 160 个字符。"
+            }
           }
+        },
+        "errorMessage": {
+          "type": "请传入对象。",
+          "additionalProperties": "请移除未定义的字段 {0}。",
+          "required": "缺少必填字段 {0}。"
         }
       },
       "section": {
@@ -68,20 +90,38 @@
           "id": {
             "type": "string",
             "pattern": "^(?:new|sec_[A-Za-z0-9_-]+)$",
-            "description": "Existing section ID (`sec_*`) or `\"new\"` for a new section."
+            "description": "Existing section ID (`sec_*`) or `\"new\"` for a new section.",
+            "errorMessage": {
+              "type": "请传入字符串。",
+              "pattern": "新增节点请填写 new。已有节点的 ID 须以 sec_ 开头，后接至少一个英文字母、数字、下划线或连字符。"
+            }
           },
           "title": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 160
+            "maxLength": 160,
+            "errorMessage": {
+              "type": "请传入字符串。",
+              "minLength": "请至少填写一个字符。",
+              "maxLength": "最多允许 160 个字符。"
+            }
           },
           "pages": {
             "type": "array",
             "maxItems": 200,
             "items": {
               "$ref": "#/$defs/page"
+            },
+            "errorMessage": {
+              "type": "请传入数组。",
+              "maxItems": "最多允许 200 项。"
             }
           }
+        },
+        "errorMessage": {
+          "type": "请传入对象。",
+          "additionalProperties": "请移除未定义的字段 {0}。",
+          "required": "缺少必填字段 {0}。"
         }
       },
       "chapter": {
@@ -95,18 +135,31 @@
           "id": {
             "type": "string",
             "pattern": "^(?:new|cha_[A-Za-z0-9_-]+)$",
-            "description": "Existing chapter ID (`cha_*`) or `\"new\"` for a new chapter."
+            "description": "Existing chapter ID (`cha_*`) or `\"new\"` for a new chapter.",
+            "errorMessage": {
+              "type": "请传入字符串。",
+              "pattern": "新增节点请填写 new。已有节点的 ID 须以 cha_ 开头，后接至少一个英文字母、数字、下划线或连字符。"
+            }
           },
           "title": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 160
+            "maxLength": 160,
+            "errorMessage": {
+              "type": "请传入字符串。",
+              "minLength": "请至少填写一个字符。",
+              "maxLength": "最多允许 160 个字符。"
+            }
           },
           "pages": {
             "type": "array",
             "maxItems": 200,
             "items": {
               "$ref": "#/$defs/page"
+            },
+            "errorMessage": {
+              "type": "请传入数组。",
+              "maxItems": "最多允许 200 项。"
             }
           },
           "sections": {
@@ -114,6 +167,10 @@
             "maxItems": 64,
             "items": {
               "$ref": "#/$defs/section"
+            },
+            "errorMessage": {
+              "type": "请传入数组。",
+              "maxItems": "最多允许 64 项。"
             }
           }
         },
@@ -130,8 +187,19 @@
               "minItems": 1
             }
           }
+        },
+        "errorMessage": {
+          "type": "请传入对象。",
+          "additionalProperties": "请移除未定义的字段 {0}。",
+          "required": "缺少必填字段 {0}。",
+          "not": "同一章的 pages 和 sections 最多只能有一个非空。"
         }
       }
+    },
+    "errorMessage": {
+      "type": "请传入对象。",
+      "additionalProperties": "请移除未定义的字段 {0}。",
+      "not": "大纲根节点的 pages 和 chapters 最多只能有一个非空。"
     }
   }
 }

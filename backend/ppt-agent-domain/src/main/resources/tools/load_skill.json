@@ -7,12 +7,21 @@
       "skill_id": {
         "type": "string",
         "description": "Skill ID from `available_skills`.",
-        "minLength": 1
+        "minLength": 1,
+        "errorMessage": {
+          "type": "请传入字符串。",
+          "minLength": "请至少填写一个字符。"
+        }
       }
     },
     "additionalProperties": false,
     "required": [
       "skill_id"
-    ]
+    ],
+    "errorMessage": {
+      "type": "请传入对象。",
+      "additionalProperties": "请移除未定义的字段 {0}。",
+      "required": "缺少必填字段 {0}。"
+    }
   }
 }

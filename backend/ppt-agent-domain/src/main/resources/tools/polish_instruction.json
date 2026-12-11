@@ -6,17 +6,28 @@
     "properties": {
       "title": {
         "type": "string",
-        "description": "Single-line plain-text title describing the wording change, or indicating no revision."
+        "description": "Single-line plain-text title describing the wording change, or indicating no revision.",
+        "errorMessage": {
+          "type": "请传入字符串。"
+        }
       },
       "content": {
         "type": "string",
-        "description": "Complete ready-to-send draft."
+        "description": "Complete ready-to-send draft.",
+        "errorMessage": {
+          "type": "请传入字符串。"
+        }
       }
     },
     "additionalProperties": false,
     "required": [
       "title",
       "content"
-    ]
+    ],
+    "errorMessage": {
+      "type": "请传入对象。",
+      "additionalProperties": "请移除未定义的字段 {0}。",
+      "required": "缺少必填字段 {0}。"
+    }
   }
 }

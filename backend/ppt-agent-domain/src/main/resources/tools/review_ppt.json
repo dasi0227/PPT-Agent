@@ -6,12 +6,20 @@
     "properties": {
       "demand": {
         "type": "string",
-        "description": "Self-contained review request covering scope, user requirements, constraints and acceptance criteria. Include the necessary and relevant conversation context because the reviewer cannot access the conversation history."
+        "description": "Self-contained review request covering scope, user requirements, constraints and acceptance criteria. Include the necessary and relevant conversation context because the reviewer cannot access the conversation history.",
+        "errorMessage": {
+          "type": "请传入字符串。"
+        }
       }
     },
     "additionalProperties": false,
     "required": [
       "demand"
-    ]
+    ],
+    "errorMessage": {
+      "type": "请传入对象。",
+      "additionalProperties": "请移除未定义的字段 {0}。",
+      "required": "缺少必填字段 {0}。"
+    }
   }
 }

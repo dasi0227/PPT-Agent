@@ -11,11 +11,17 @@
           "properties": {
             "question": {
               "type": "string",
-              "description": "Complete user-visible question."
+              "description": "Complete user-visible question.",
+              "errorMessage": {
+                "type": "请传入字符串。"
+              }
             },
             "reason": {
               "type": "string",
-              "description": "Brief user-visible explanation of why the answer is needed and what it affects."
+              "description": "Brief user-visible explanation of why the answer is needed and what it affects.",
+              "errorMessage": {
+                "type": "请传入字符串。"
+              }
             },
             "options": {
               "type": "array",
@@ -24,35 +30,64 @@
                 "properties": {
                   "label": {
                     "type": "string",
-                    "description": "Distinct option label; append `(Recommended)` if strongly recommended."
+                    "description": "Distinct option label; append `(Recommended)` if strongly recommended.",
+                    "errorMessage": {
+                      "type": "请传入字符串。"
+                    }
                   },
                   "description": {
                     "type": "string",
-                    "description": "Concrete meaning, effect or tradeoff of this option."
+                    "description": "Concrete meaning, effect or tradeoff of this option.",
+                    "errorMessage": {
+                      "type": "请传入字符串。"
+                    }
                   }
                 },
                 "additionalProperties": false,
                 "required": [
                   "label"
-                ]
+                ],
+                "errorMessage": {
+                  "type": "请传入对象。",
+                  "additionalProperties": "请移除未定义的字段 {0}。",
+                  "required": "缺少必填字段 {0}。"
+                }
               },
               "maxItems": 3,
-              "description": "Up to three single-choice answers. Omit this field or use [] for free-text only."
+              "description": "Up to three single-choice answers. Omit this field or use [] for free-text only.",
+              "errorMessage": {
+                "type": "请传入数组。",
+                "maxItems": "最多允许 3 项。"
+              }
             }
           },
           "additionalProperties": false,
           "required": [
             "question",
             "reason"
-          ]
+          ],
+          "errorMessage": {
+            "type": "请传入对象。",
+            "additionalProperties": "请移除未定义的字段 {0}。",
+            "required": "缺少必填字段 {0}。"
+          }
         },
         "minItems": 1,
-        "description": "Ordered questions, each addressing one fact or decision."
+        "description": "Ordered questions, each addressing one fact or decision.",
+        "errorMessage": {
+          "type": "请传入数组。",
+          "minItems": "请至少提供 1 项。"
+        }
       }
     },
     "additionalProperties": false,
     "required": [
       "questions"
-    ]
+    ],
+    "errorMessage": {
+      "type": "请传入对象。",
+      "additionalProperties": "请移除未定义的字段 {0}。",
+      "required": "缺少必填字段 {0}。"
+    }
   }
 }

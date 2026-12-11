@@ -7,21 +7,37 @@
       "title": {
         "type": "string",
         "pattern": "^(feat|fix|refactor|perf|chore|docs): .+",
-        "description": "Single-line plain-text summary in the format `<feat|fix|refactor|perf|chore|docs>: <primary change>`."
+        "description": "Single-line plain-text summary in the format `<feat|fix|refactor|perf|chore|docs>: <primary change>`.",
+        "errorMessage": {
+          "type": "请传入字符串。",
+          "pattern": "请按「类型: 摘要」填写提交标题，类型可选 feat、fix、refactor、perf、chore 或 docs。"
+        }
       },
       "items": {
         "type": "array",
         "items": {
-          "type": "string"
+          "type": "string",
+          "errorMessage": {
+            "type": "请传入字符串。"
+          }
         },
         "uniqueItems": true,
-        "description": "Distinct change summaries, one sentence per coherent change."
+        "description": "Distinct change summaries, one sentence per coherent change.",
+        "errorMessage": {
+          "type": "请传入数组。",
+          "uniqueItems": "请删除数组中的重复项。"
+        }
       }
     },
     "additionalProperties": false,
     "required": [
       "title",
       "items"
-    ]
+    ],
+    "errorMessage": {
+      "type": "请传入对象。",
+      "additionalProperties": "请移除未定义的字段 {0}。",
+      "required": "缺少必填字段 {0}。"
+    }
   }
 }

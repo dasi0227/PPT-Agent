@@ -16,7 +16,12 @@
               "type": "string",
               "minLength": 1,
               "pattern": "\\S",
-              "description": "Action or deliverable."
+              "description": "Action or deliverable.",
+              "errorMessage": {
+                "type": "请传入字符串。",
+                "minLength": "请至少填写一个非空白字符。",
+                "pattern": "请至少填写一个非空白字符。"
+              }
             },
             "plan_step_status": {
               "type": "string",
@@ -25,14 +30,23 @@
                 "processing",
                 "completed"
               ],
-              "description": "Current step progress."
+              "description": "Current step progress.",
+              "errorMessage": {
+                "type": "请传入字符串。",
+                "enum": "可选值为 pending、processing、completed。"
+              }
             }
           },
           "additionalProperties": false,
           "required": [
             "title",
             "plan_step_status"
-          ]
+          ],
+          "errorMessage": {
+            "type": "请传入对象。",
+            "additionalProperties": "请移除未定义的字段 {0}。",
+            "required": "缺少必填字段 {0}。"
+          }
         },
         "minItems": 1,
         "contains": {
@@ -44,12 +58,22 @@
         },
         "minContains": 0,
         "maxContains": 1,
-        "description": "Complete ordered checklist, or null to clear it."
+        "description": "Complete ordered checklist, or null to clear it.",
+        "errorMessage": {
+          "type": "请传入数组或 null。",
+          "minItems": "请至少提供 1 项。",
+          "contains": "同一时间最多只能有一个步骤处于 processing 状态。"
+        }
       }
     },
     "additionalProperties": false,
     "required": [
       "steps"
-    ]
+    ],
+    "errorMessage": {
+      "type": "请传入对象。",
+      "additionalProperties": "请移除未定义的字段 {0}。",
+      "required": "缺少必填字段 {0}。"
+    }
   }
 }

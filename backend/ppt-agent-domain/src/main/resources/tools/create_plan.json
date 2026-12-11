@@ -8,7 +8,12 @@
         "type": "string",
         "minLength": 1,
         "pattern": "\\S",
-        "description": "Complete Markdown proposal with five level-2 sections, in order: Request Restatement, Proposed Approach, Ordered Steps, Intended Outcome, Acceptance Criteria. Write the plan and headings in the user's language."
+        "description": "Complete Markdown proposal with five level-2 sections, in order: Request Restatement, Proposed Approach, Ordered Steps, Intended Outcome, Acceptance Criteria. Write the plan and headings in the user's language.",
+        "errorMessage": {
+          "type": "请传入字符串。",
+          "minLength": "请至少填写一个非空白字符。",
+          "pattern": "请至少填写一个非空白字符。"
+        }
       },
       "steps": {
         "type": "array",
@@ -16,15 +21,29 @@
         "items": {
           "type": "string",
           "minLength": 1,
-          "pattern": "\\S"
+          "pattern": "\\S",
+          "errorMessage": {
+            "type": "请传入字符串。",
+            "minLength": "请至少填写一个非空白字符。",
+            "pattern": "请至少填写一个非空白字符。"
+          }
         },
-        "description": "Execution step titles for progress tracking, matching the plan body's steps in order and scope."
+        "description": "Execution step titles for progress tracking, matching the plan body's steps in order and scope.",
+        "errorMessage": {
+          "type": "请传入数组。",
+          "minItems": "请至少提供 1 项。"
+        }
       }
     },
     "additionalProperties": false,
     "required": [
       "content",
       "steps"
-    ]
+    ],
+    "errorMessage": {
+      "type": "请传入对象。",
+      "additionalProperties": "请移除未定义的字段 {0}。",
+      "required": "缺少必填字段 {0}。"
+    }
   }
 }

@@ -10,11 +10,18 @@
           "rename",
           "keep"
         ],
-        "description": "`rename` for a missing or outdated title; `keep` when it still fits or context is insufficient."
+        "description": "`rename` for a missing or outdated title; `keep` when it still fits or context is insufficient.",
+        "errorMessage": {
+          "type": "请传入字符串。",
+          "enum": "可选值为 rename、keep。"
+        }
       },
       "title": {
         "type": "string",
-        "description": "Single-line plain-text title identifying the main topic or current work stage."
+        "description": "Single-line plain-text title identifying the main topic or current work stage.",
+        "errorMessage": {
+          "type": "请传入字符串。"
+        }
       }
     },
     "additionalProperties": false,
@@ -31,14 +38,25 @@
     "then": {
       "required": [
         "title"
-      ]
+      ],
+      "errorMessage": {
+        "required": "重命名时必须提供 title。"
+      }
     },
     "else": {
       "not": {
         "required": [
           "title"
         ]
+      },
+      "errorMessage": {
+        "not": "保留原标题时，请省略 title。"
       }
+    },
+    "errorMessage": {
+      "type": "请传入对象。",
+      "additionalProperties": "请移除未定义的字段 {0}。",
+      "required": "缺少必填字段 {0}。"
     }
   }
 }

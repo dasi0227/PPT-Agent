@@ -6,17 +6,28 @@
     "properties": {
       "title": {
         "type": "string",
-        "description": "Single-line plain-text title identifying the task, stage or key decision."
+        "description": "Single-line plain-text title identifying the task, stage or key decision.",
+        "errorMessage": {
+          "type": "请传入字符串。"
+        }
       },
       "content": {
         "type": "string",
-        "description": "Complete Markdown summary preserving the context needed to continue."
+        "description": "Complete Markdown summary preserving the context needed to continue.",
+        "errorMessage": {
+          "type": "请传入字符串。"
+        }
       }
     },
     "additionalProperties": false,
     "required": [
       "title",
       "content"
-    ]
+    ],
+    "errorMessage": {
+      "type": "请传入对象。",
+      "additionalProperties": "请移除未定义的字段 {0}。",
+      "required": "缺少必填字段 {0}。"
+    }
   }
 }

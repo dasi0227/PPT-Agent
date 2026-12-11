@@ -10,26 +10,74 @@
           "textual",
           "visual"
         ],
-        "description": "Use textual for information, evidence and wording, or visual for appearance and layout."
+        "description": "Use textual for information, evidence and wording, or visual for appearance and layout.",
+        "errorMessage": {
+          "type": "请传入字符串。",
+          "enum": "可选值为 textual、visual。"
+        }
       },
       "requirements": {
-        "type": "array",
-        "items": {
-          "type": "string"
-        },
+        "$ref": "#/$defs/rules",
         "description": "Complete list of requirements for the selected domain."
       },
       "prohibitions": {
-        "type": "array",
-        "items": {
-          "type": "string"
-        },
+        "$ref": "#/$defs/rules",
         "description": "Complete list of restrictions for the selected domain."
+      }
+    },
+    "if": {
+      "properties": { "type": { "const": "textual" } }
+    },
+    "then": {
+      "properties": {
+        "requirements": { "$ref": "#/$defs/textualLimit" },
+        "prohibitions": { "$ref": "#/$defs/textualLimit" }
+      }
+    },
+    "else": {
+      "properties": {
+        "requirements": { "$ref": "#/$defs/visualLimit" },
+        "prohibitions": { "$ref": "#/$defs/visualLimit" }
+      }
+    },
+    "$defs": {
+      "rules": {
+        "type": "array",
+        "maxItems": 32,
+        "errorMessage": {
+          "type": "请传入数组。",
+          "maxItems": "每个列表最多包含 32 条约束。"
+        },
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "errorMessage": {
+            "type": "请传入字符串。",
+            "minLength": "约束内容不能为空。要清空列表，请传入空数组。"
+          }
+        }
+      },
+      "textualLimit": {
+        "items": {
+          "maxLength": 300,
+          "errorMessage": { "maxLength": "每条文本约束最多包含 300 个字符。" }
+        }
+      },
+      "visualLimit": {
+        "items": {
+          "maxLength": 600,
+          "errorMessage": { "maxLength": "每条视觉约束最多包含 600 个字符。" }
+        }
       }
     },
     "additionalProperties": false,
     "required": [
       "type"
-    ]
+    ],
+    "errorMessage": {
+      "type": "请传入对象。",
+      "additionalProperties": "请移除未定义的字段 {0}。",
+      "required": "缺少必填字段 {0}。"
+    }
   }
 }

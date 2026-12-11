@@ -7,13 +7,22 @@
       "slide_id": {
         "type": "string",
         "pattern": "^sli_[A-Za-z0-9_-]+$",
-        "description": "Slide ID from the current outline."
+        "description": "Slide ID from the current outline.",
+        "errorMessage": {
+          "type": "请传入字符串。",
+          "pattern": "页面 ID 须以 sli_ 开头，后接至少一个英文字母、数字、下划线或连字符。"
+        }
       },
       "core": {
         "type": "string",
         "minLength": 1,
         "maxLength": 500,
-        "description": "Main audience takeaway, not the slide title, a content inventory or layout instructions."
+        "description": "Main audience takeaway, not the slide title, a content inventory or layout instructions.",
+        "errorMessage": {
+          "type": "请传入字符串。",
+          "minLength": "请至少填写一个字符。",
+          "maxLength": "最多允许 500 个字符。"
+        }
       },
       "elements": {
         "type": "array",
@@ -38,24 +47,46 @@
                 "diagram",
                 "code",
                 "asset"
-              ]
+              ],
+              "errorMessage": {
+                "enum": "可选值为 text、list、metric、quote、table、chart、diagram、code、asset。"
+              }
             },
             "intent": {
               "type": "string",
               "minLength": 1,
               "maxLength": 1200,
-              "description": "Message, facts, evidence or relationship this element conveys and its relevance to the slide."
+              "description": "Message, facts, evidence or relationship this element conveys and its relevance to the slide.",
+              "errorMessage": {
+                "type": "请传入字符串。",
+                "minLength": "请至少填写一个字符。",
+                "maxLength": "最多允许 1200 个字符。"
+              }
             }
           },
-          "description": "One planned content element, pairing a representation type with its communication intent."
+          "description": "One planned content element, pairing a representation type with its communication intent.",
+          "errorMessage": {
+            "type": "请传入对象。",
+            "additionalProperties": "请移除未定义的字段 {0}。",
+            "required": "缺少必填字段 {0}。"
+          }
         },
-        "description": "Complete list of content units in reading order."
+        "description": "Complete list of content units in reading order.",
+        "errorMessage": {
+          "type": "请传入数组。",
+          "maxItems": "最多允许 32 项。"
+        }
       },
       "layout": {
         "type": "string",
         "minLength": 1,
         "maxLength": 80,
-        "description": "Spatial arrangement and reading order, e.g. 'chart left, explanation right'; not HTML or CSS."
+        "description": "Spatial arrangement and reading order, e.g. 'chart left, explanation right'; not HTML or CSS.",
+        "errorMessage": {
+          "type": "请传入字符串。",
+          "minLength": "请至少填写一个字符。",
+          "maxLength": "最多允许 80 个字符。"
+        }
       },
       "purpose": {
         "type": "string",
@@ -71,12 +102,21 @@
           "conclusion",
           "other"
         ],
-        "description": "Dominant narrative role. Use content_other for body-content roles outside the listed content categories, and other for page roles outside the listed categories."
+        "description": "Dominant narrative role. Use content_other for body-content roles outside the listed content categories, and other for page roles outside the listed categories.",
+        "errorMessage": {
+          "type": "请传入字符串。",
+          "enum": "可选值为 cover、introduction、transition、content_explanation、content_comparison、content_example、content_guidance、content_other、conclusion、other。"
+        }
       }
     },
     "additionalProperties": false,
     "required": [
       "slide_id"
-    ]
+    ],
+    "errorMessage": {
+      "type": "请传入对象。",
+      "additionalProperties": "请移除未定义的字段 {0}。",
+      "required": "缺少必填字段 {0}。"
+    }
   }
 }
