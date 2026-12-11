@@ -36,7 +36,7 @@ export interface RunView extends Run, Revisioned {
   created_at: number;
   updated_at: number;
   active_duration_ms: number;
-  active_since: number | null;
+  active_since: number;
 }
 
 export type CommandView = Omit<CommandExecution, 'input'> & Revisioned & { input: PublicObject | null; content_ref?: string };
@@ -275,8 +275,7 @@ function entity(value: unknown, kind: EntityKind, threadId: string): void {
       requireValue(row.model === null || typeof row.model === 'string', 'run.model');
       requireValue(typeof row.can_continue === 'boolean', 'run.can_continue');
       for (const key of ['progress', 'usage', 'terminal', 'context_window']) nullableObject(row[key], `run.${key}`);
-      for (const key of ['created_at', 'updated_at', 'active_duration_ms']) numeric(row[key], `run.${key}`);
-      if (row.active_since !== null) numeric(row.active_since, 'run.active_since');
+      for (const key of ['created_at', 'updated_at', 'active_duration_ms', 'active_since']) numeric(row[key], `run.${key}`);
       break;
     case 'command':
       text(row.attempt_id, 'command.attempt_id');

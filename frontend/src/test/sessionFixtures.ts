@@ -11,7 +11,7 @@ export const runFixture = (overrides: Partial<RunView> = {}): RunView => ({
   id: 'r1', thread_id: 't1', project_id: 'p1', scene_revision: '1', entity_revision: '1', updated_seq: '1',
   status: 'running', mode: 'create', model: 'model', can_continue: false,
   scope: { slide_ids: [], source: { kind: 'all_pages' }, include_run_created_slides: true, revision: '1' },
-  progress: null, usage: null, terminal: null, context_window: null, active_duration_ms: 2000, active_since: null,
+  progress: null, usage: null, terminal: null, context_window: null, active_duration_ms: 2000, active_since: 0,
   created_at: 1000, updated_at: 1000, ...overrides,
 });
 export const groupFixture = (overrides: Partial<TimelineGroup> = {}): TimelineGroup => ({

@@ -64,7 +64,7 @@ function RunningRunHeader({ clock, logoSrc, usage, waiting }: { clock: RunClock;
   const tokens = formatRunTokenUsage(usage);
   useEffect(() => {
     setNow(Date.now());
-    if (clock.runningSince === null) return;
+    if (clock.runningSince === 0) return;
     const timer = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(timer);
   }, [clock.runningSince]);
@@ -269,7 +269,7 @@ export const Timeline: React.FC<{
       return (
         <React.Fragment key={entry.item.id}>
           {renderItem(entry.item, animateEntry)}
-          <RunningRunHeader clock={session.runClock ?? { elapsedMs: 0, runningSince: null }} logoSrc={runningLogoSrc} usage={session.tokenUsageByRun[activeRunId ?? '']} waiting={status === 'waiting'} />
+          <RunningRunHeader clock={session.runClock ?? { elapsedMs: 0, runningSince: 0 }} logoSrc={runningLogoSrc} usage={session.tokenUsageByRun[activeRunId ?? '']} waiting={status === 'waiting'} />
         </React.Fragment>
       );
     }
