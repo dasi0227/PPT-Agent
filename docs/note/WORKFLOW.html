@@ -912,10 +912,10 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <text class="node-name" x="16" y="50">ReadDeckTool</text>
 </a>
 <text class="node-caption" x="258" y="50" text-anchor="end">read_deck</text>
-<a class="class-link" href="#class-ViewImageTool" aria-label="查看 ViewImageTool 职责">
-<text class="node-name" x="16" y="73">ViewImageTool</text>
+<a class="class-link" href="#class-ViewSlide" aria-label="查看 ViewSlide 职责">
+<text class="node-name" x="16" y="73">ViewSlide</text>
 </a>
-<text class="node-caption" x="258" y="73" text-anchor="end">view_image</text>
+<text class="node-caption" x="258" y="73" text-anchor="end">view_slide</text>
 <a class="class-link" href="#class-LoadSkillTool" aria-label="查看 LoadSkillTool 职责">
 <text class="node-name" x="16" y="96">LoadSkillTool</text>
 </a>
@@ -955,8 +955,8 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <a class="class-link" href="#class-RunCommandTool" aria-label="查看 RunCommandTool 职责">
 <text class="node-name" x="16" y="50">RunCommandTool</text>
 </a>
-<a class="class-link" href="#class-RenderSlideTool" aria-label="查看 RenderSlideTool 职责">
-<text class="node-name" x="16" y="73">RenderSlideTool</text>
+<a class="class-link" href="#class-RenderSlide" aria-label="查看 RenderSlide 职责">
+<text class="node-name" x="16" y="73">RenderSlide</text>
 </a>
 <a class="class-link" href="#class-ReviewPptTool" aria-label="查看 ReviewPptTool 职责">
 <text class="node-name" x="16" y="96">ReviewPptTool</text>
@@ -1651,8 +1651,8 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <a class="class-link" href="#class-ToolPruneHook" aria-label="查看 ToolPruneHook 职责">
 <text class="node-name" x="16" y="73">ToolPruneHook</text>
 </a>
-<a class="class-link" href="#class-RenderSlideTool" aria-label="查看 RenderSlideTool 职责">
-<text class="node-name" x="16" y="96">RenderSlideTool</text>
+<a class="class-link" href="#class-RenderSlide" aria-label="查看 RenderSlide 职责">
+<text class="node-name" x="16" y="96">RenderSlide</text>
 </a>
 <text class="node-caption" x="16" y="126">各自使用对应场景的组装器</text>
 </g>
@@ -1754,7 +1754,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <code>BeforeRunCompletedEvent</code>
 <span class="type">不可变事件</span>
 </th>
-<td>主流程准备的候选回复、模式、计划、授权、产物与本次任务所需校验结果</td>
+<td>主流程准备的候选回复、模式、计划、授权、产物与仍待截图检查的页面 ID。主流程按任务明确要求的页面，通过截图索引核对检查记录所指的截图是否对应当前渲染输入。</td>
 <td>完成检查生命周期的不可变输入</td>
 <td>由主流程控制输入边界、处理剩余输入后准备；只提供完成检查材料，不提供修改输入开关、Run 状态或提交终态的能力。</td>
 </tr>
@@ -1810,13 +1810,13 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>新开、追加或取消请求；对话调用用量、已提交修改事实与主循环结束结果</td>
 <td>受理的 Run；状态变化与最终持久结果</td>
-<td>组织受理、模型配置固定、后台执行和统一收尾；协调会话占用与初始检查点。在同一受理临界区将模型配置、执行开关与审查文件基准固定在内存，受理成功后释放锁并调度。收尾时将自动建议所需材料交给异步事件，再释放本 Run 的执行材料。累计并保存主循环对话用量；通过 <code>RunChangeSet</code> 按本 Run 的成功提交记录汇总净差异，抵消自身撤销的修改。完成条件满足后通过 IAgentRepository 将最终回复、回复后检查点、净差异与终态一起保存；传播至 Run 边界的异常按具体原因及 HarnessErrorCode 处理；取消独立收尾，保留已确认修改和此前成功调用累计的 token 用量。完成提交成功后调用 afterRunCompleted；Hook 不负责终态提交。</td>
+<td>组织受理、模型配置固定、后台执行和统一收尾；协调会话占用与初始检查点。在同一受理临界区将模型配置、执行开关与审查文件基准固定在内存，受理成功后释放锁并调度。收尾时将自动建议所需材料交给异步事件，再释放本 Run 的执行材料。在 <code>RunState.runStat</code> 中累计主循环用量和有效执行毫秒数并持久化，停止计时时将 <code>activeSince</code> 置为 0。在 <code>RunState.changes</code> 中按目标归集本 Run 成功提交的净修改，抵消自身撤销的修改。完成条件满足后从 <code>RunState.changes</code> 的值生成本次净差异列表，通过 IAgentRepository 与最终回复、回复后检查点及终态一起保存；传播至 Run 边界的异常按具体原因及 HarnessErrorCode 处理；取消独立收尾，保留已确认修改和此前成功调用累计的 token 用量。完成提交成功后调用 afterRunCompleted；Hook 不负责终态提交。</td>
 </tr>
 <tr id="class-RunState">
 <th scope="row"><code>RunState</code><span class="type">Run 内存状态</span></th>
-<td>受理时固定的 <code>RunConfig</code> 与审查基准，当轮实际路由与最近一次完整请求的 <code>ContextEstimate</code></td>
+<td>基本信息 <code>runInfo</code>、当前模式 <code>runMode</code>、页面授权 <code>runScope</code>、执行状态 <code>runStatus</code> 和统计 <code>runStat</code>，以及受理时固定的 <code>RunConfig</code> 与审查基准</td>
 <td>本次执行材料及最近一次完整的上下文估算</td>
-<td>由 RunService 按 Run 创建并释放。ContextService 按完整请求计算总量与明细并整体替换估算，SessionService 读取该值。</td>
+<td>RunService 受理时组装 RunState，同时传入本次 Run 的统计。模式、授权、状态和用量按原有事务写入 runs 表，工具读取 RunState 中的生效值。ContextService 按完整请求更新上下文估算，SessionService 读取该值。收尾后释放 RunState。</td>
 </tr>
 <tr id="class-HarnessLoop">
 <th scope="row">
@@ -2090,8 +2090,8 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <code>PreviewPromptAssembler</code>
 </th>
 <td>项目资料、页面规范、HTML 与截图</td>
-<td>Preview 判定材料与问题</td>
-<td>拼装 decision_preview、meta、constraint、spec、HTML 与截图，附带内容与视觉检查问题；供 RenderSlideTool 调用 IJevGateway。</td>
+<td>单页质量评分的提示词文本</td>
+<td>拼装 decision_preview、meta、constraint、spec 和 HTML。RenderSlide 将文本、当前截图和三道打分题交给 IJevGateway。</td>
 </tr>
 </tbody>
 <tbody>
@@ -2122,7 +2122,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>已验证的工具参数与当前运行上下文</td>
 <td>ToolResult，或待主流程处理的候选变更 / 人工交互请求</td>
-<td>执行器将模型参数解析为具体工具的 <code>ToolRequest</code>，设置本次调用的 <code>ToolContext</code>，再调用 <code>Tool.execute(toolRequest)</code>。需要关联审批时，工具从上下文读取 <code>toolCall.id()</code>。工具返回自己的具体结果类型，按状态携带产物或失败反馈。深层调用的异常交由 ToolExecutor 边界识别，不在各处改写 RunState.error，也不把所有 Exception 转为 observation。审批中的候选继续走原交互流程。</td>
+<td>执行器将模型参数解析为具体工具的 <code>ToolRequest</code>，设置本次调用的 <code>ToolContext</code>，再调用 <code>Tool.execute(toolRequest)</code>。需要关联审批时，工具从上下文读取 <code>toolCall.id()</code>。工具返回自己的具体结果类型，按状态携带产物或失败反馈。深层调用的异常交由 ToolExecutor 边界识别，只有导致整个 Run 失败的错误才记录到 <code>RunInfo.errorCode</code> 和 <code>RunInfo.errorMessage</code>，不把所有 Exception 转为 observation。审批中的候选继续走原交互流程。</td>
 </tr>
 </tbody>
 <tbody>
@@ -2259,13 +2259,13 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <td>资源内容、版本基准与可用观察结果</td>
 <td>实现 read_deck，按类型读取单个演示文稿文件的完整源码，并记录后续修改所依赖的内容基准。</td>
 </tr>
-<tr id="class-ViewImageTool">
+<tr id="class-ViewSlide">
 <th scope="row">
-<code>ViewImageTool</code>
+<code>ViewSlide</code>
 </th>
-<td>页面 ID（slide_id）</td>
+<td><code>slide_id</code> 或 <code>screenshot_id</code>，二选一</td>
 <td>截图内容及截图 ID</td>
-<td>实现 view_image，按项目和页面查询最新历史截图：以调用正文的 <code>$.name = render_slide</code> 筛选调用，按 <code>run_id</code> 和 <code>tool_call_id</code> 关联成功结果并校验截图存在性，供模型理解页面视觉效果。</td>
+<td>实现 <code>view_slide</code>。按页面 ID 查看时，按 <code>run_id</code> 和 <code>tool_call_id</code> 关联当前项目中该页面的 <code>render_slide</code> 调用和成功结果，读取最新截图。按截图 ID 查看时，直接读取当前项目内该 ID 对应的截图。截图缺失时返回 <code>NOT_FOUND</code>。</td>
 </tr>
 <tr id="class-LoadSkillTool">
 <th scope="row">
@@ -2331,13 +2331,13 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <td>退出码、标准输出、标准错误和本次审批记录</td>
 <td>实现 <code>run_command</code>。通过 InteractionExecutor 展示完整命令并取得答复，获批后调用 IShellGateway 在项目目录执行一次。拒绝时返回受阻状态和审批记录。</td>
 </tr>
-<tr id="class-RenderSlideTool">
+<tr id="class-RenderSlide">
 <th scope="row">
-<code>RenderSlideTool</code>
+<code>RenderSlide</code>
 </th>
-<td>幻灯片及当前渲染输入；可选评分要求</td>
+<td>幻灯片、当前渲染输入与可选开关 <code>need_assess</code></td>
 <td>截图、版面检查与可选评分结果</td>
-<td>实现 render_slide；调用渲染 worker，按最新综合输入基准更新截图索引，历史截图随项目保留，当前缩略图可重建。可选评分使用 PreviewPromptAssembler 组装材料后调用 IJevGateway，结果及复用基准存入 tool_result。</td>
+<td>实现 render_slide。调用渲染 worker，按最新综合输入基准更新截图索引，历史截图随项目保留，当前缩略图可重建。工具结果通过 <code>screenshot_id</code> 引用本次截图，页面 ID 取自配对的工具调用参数。仅当 <code>need_assess</code> 为 true 时调用 JEV 评估内容覆盖度、表达清晰度和要求符合度，三项得分直接保存到 <code>preview</code>。省略开关、传 false 或评分不可用时 <code>preview</code> 为 null，已生成的截图仍可使用。复用评分时核对当时的评估输入。</td>
 </tr>
 <tr id="class-ReviewPptTool">
 <th scope="row">
@@ -2345,7 +2345,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>当前需求、项目源码及本 Run 的实际修改</td>
 <td>内容审查结论与可执行改进意见</td>
-<td>实现 review_ppt。用 ReviewPromptAssembler 独立组装请求，按本 Run 固定的主模型和主路备用配置调用 ILlmGateway。结合受理时固定的内存文件基准、已提交净差异与当前源文件审查，检查点失效后仍可审查。结果交回主循环。</td>
+<td>实现 review_ppt。用 ReviewPromptAssembler 独立组装请求，使用 <code>runConfig.selectedModel</code> 和 <code>runConfig.mainFallback</code> 调用 ILlmGateway。结合受理时固定的内存文件基准、已提交净差异与当前源文件审查，检查点失效后仍可审查。结果交回主循环。</td>
 </tr>
 <tr id="class-AskUserTool">
 <th scope="row">
@@ -2468,7 +2468,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>模型选择与所需行为设置</td>
 <td>已校验的模型 / 路由与行为配置</td>
-<td>归 domain/setting/service，提供全局模型、路由和行为设置。RunService 在受理时组装 RunConfig，主循环、审批判断及该 Run 的自动操作复用这份配置。手动操作在自身受理时取配置，show_tool_failures 即时影响展示。</td>
+<td>归 domain/setting/service，提供全局模型、路由和行为设置。RunService 受理时根据请求选定主模型，将配置保存到 <code>runConfig.selectedModel</code>，供主循环和 review_ppt 使用。创建 Run 记录时将 <code>selectedModel.getName()</code> 写入 <code>runs.model</code>，供历史查询和检查点读取。主路备用配置、旁路路由、审批与自动操作开关也固定在 <code>RunConfig</code> 中。手动操作在自身受理时取设置，show_tool_failures 即时影响展示。</td>
 </tr>
 </tbody>
 <tbody>

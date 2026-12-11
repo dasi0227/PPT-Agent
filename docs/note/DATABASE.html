@@ -350,7 +350,7 @@
             <h2 id="runs-heading"><code>runs</code></h2>
             <span class="table-label">执行任务</span>
           </div>
-          <p class="table-purpose">一行对应一次 Agent 任务；等待回答或审批沿用当前 Run，任务结束后重新发起新 Run。</p>
+          <p class="table-purpose">一行对应一次 Agent 任务。等待回答或审批沿用当前 Run，任务结束后重新发起新 Run。RunStat 的四项用量和两项计时分别存为非负 64 位整数，默认均为 0。</p>
         </div>
         <span class="status">已确定</span>
       </header>
@@ -473,16 +473,16 @@
               <td><code>INTEGER</code></td>
               <td class="nullable">否</td>
               <td><code>0</code></td>
-              <td>已累计的有效执行时长。</td>
+              <td>已累计的有效执行毫秒数。</td>
               <td class="decision">不计等待回答和审批的时间。</td>
             </tr>
             <tr id="runs-active-since">
               <th scope="row"><code>active_since</code></th>
               <td><code>INTEGER</code></td>
-              <td class="nullable">是</td>
-              <td><code>NULL</code></td>
-              <td>当前有效计时段的起点。</td>
-              <td class="decision">非计时状态为 <code>NULL</code>。</td>
+              <td class="nullable">否</td>
+              <td><code>0</code></td>
+              <td>当前有效计时段开始的毫秒时间戳。</td>
+              <td class="decision">正数表示正在计时，<code>0</code> 表示未计时。</td>
             </tr>
             <tr id="runs-created-at">
               <th scope="row"><code>created_at</code></th>
@@ -1564,16 +1564,16 @@
               <td>唯一的智能体设置记录。</td>
               <td class="decision">固定为 <code>1</code>，全表一行。</td>
             </tr>
-            <tr id="settings-behavior-auto-rename-enabled">
-              <th scope="row"><code>auto_rename_enabled</code></th>
+            <tr id="settings-behavior-enable-auto-rename">
+              <th scope="row"><code>enable_auto_rename</code></th>
               <td><code>INTEGER</code></td>
               <td class="nullable">否</td>
               <td><code>1</code></td>
               <td>是否自动生成和更新会话名称。</td>
               <td class="decision"><code>0 / 1</code>。</td>
             </tr>
-            <tr id="settings-behavior-auto-suggest-enabled">
-              <th scope="row"><code>auto_suggest_enabled</code></th>
+            <tr id="settings-behavior-enable-auto-suggest">
+              <th scope="row"><code>enable_auto_suggest</code></th>
               <td><code>INTEGER</code></td>
               <td class="nullable">否</td>
               <td><code>1</code></td>
