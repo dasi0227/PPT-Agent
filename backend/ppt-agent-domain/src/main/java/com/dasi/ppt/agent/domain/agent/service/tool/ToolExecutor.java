@@ -48,11 +48,11 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CancellationException;
 
-import static com.dasi.ppt.agent.domain.shared.constant.SystemConstant.TOOL_DEFINITION_PATH_FORMAT;
-
 @Component
 @RequiredArgsConstructor
 public class ToolExecutor {
+
+    private static final String TOOL_DEFINITION_PATH_FORMAT = "tools/%s.json";
 
     private final Map<String, Tool<?>> tools;
     private final Map<ToolType, ToolDefinition> toolDefinitions = new EnumMap<>(ToolType.class);

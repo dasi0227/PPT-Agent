@@ -12,6 +12,10 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class FileOpenSettings {
+
+    public static final String SYSTEM_OPEN = "system";
+    public static final String INHERIT_OPEN = "inherit";
+
     private String defaultOpen;
     private String jsonOpen;
     private String htmlOpen;

@@ -26,7 +26,8 @@ import java.nio.file.Path;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.util.*;
 
-import static com.dasi.ppt.agent.domain.shared.constant.SystemConstant.*;
+import static com.dasi.ppt.agent.domain.setting.model.entity.FileOpenSettings.INHERIT_OPEN;
+import static com.dasi.ppt.agent.domain.setting.model.entity.FileOpenSettings.SYSTEM_OPEN;
 import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.*;
 
 @Service

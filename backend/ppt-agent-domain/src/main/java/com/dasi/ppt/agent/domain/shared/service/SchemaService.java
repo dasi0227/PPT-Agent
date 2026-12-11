@@ -22,13 +22,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import static com.dasi.ppt.agent.domain.shared.constant.SystemConstant.DECK_SCHEMA_PATH_FORMAT;
 import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.illegal;
 import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.invalid;
 
 @Service
 @RequiredArgsConstructor
 public class SchemaService {
+
+    private static final String DECK_SCHEMA_PATH_FORMAT = "deck/%s.json";
 
     private final ObjectMapper objectMapper;
     private final Map<FileType, Schema> schemas = new EnumMap<>(FileType.class);

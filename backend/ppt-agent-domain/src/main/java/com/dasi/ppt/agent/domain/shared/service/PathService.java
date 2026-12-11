@@ -9,22 +9,26 @@ import java.nio.file.Path;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import static com.dasi.ppt.agent.domain.shared.constant.SystemConstant.ATTACHMENT_DIR;
-import static com.dasi.ppt.agent.domain.shared.constant.SystemConstant.ATTACHMENT_SUFFIX;
-import static com.dasi.ppt.agent.domain.shared.constant.SystemConstant.CONSTRAINT_FILE;
-import static com.dasi.ppt.agent.domain.shared.constant.SystemConstant.HTML_SUFFIX;
-import static com.dasi.ppt.agent.domain.shared.constant.SystemConstant.META_FILE;
-import static com.dasi.ppt.agent.domain.shared.constant.SystemConstant.OUTLINE_FILE;
 import static com.dasi.ppt.agent.domain.shared.constant.SystemConstant.PROJECT_FILE;
-import static com.dasi.ppt.agent.domain.shared.constant.SystemConstant.SCREENSHOT_DIR;
-import static com.dasi.ppt.agent.domain.shared.constant.SystemConstant.SCREENSHOT_SUFFIX;
-import static com.dasi.ppt.agent.domain.shared.constant.SystemConstant.SPEC_SUFFIX;
-import static com.dasi.ppt.agent.domain.shared.constant.SystemConstant.THUMBNAIL_DIR;
-import static com.dasi.ppt.agent.domain.shared.constant.SystemConstant.THUMBNAIL_SUFFIX;
 
 @Slf4j
 @Component
 public class PathService {
+
+    private static final String META_FILE = ".meta.json";
+    private static final String CONSTRAINT_FILE = ".constraint.json";
+    private static final String OUTLINE_FILE = ".outline.json";
+
+    private static final String SPEC_SUFFIX = ".json";
+    private static final String HTML_SUFFIX = ".html";
+    private static final String ATTACHMENT_SUFFIX = ".png";
+    private static final String SCREENSHOT_SUFFIX = ".png";
+    private static final String THUMBNAIL_SUFFIX = ".webp";
+
+    private static final String RUNTIME_DIR = ".runtime/";
+    private static final String ATTACHMENT_DIR = RUNTIME_DIR + "attachments/";
+    private static final String SCREENSHOT_DIR = RUNTIME_DIR + "screenshots/";
+    private static final String THUMBNAIL_DIR = RUNTIME_DIR + "thumbnails/";
 
     private static final String DELETING_DIRECTORY_PREFIX = ".deleting-";
     private static final Pattern PROJECT_FILE_NAME = Pattern.compile(PROJECT_FILE);
