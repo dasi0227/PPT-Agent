@@ -3,7 +3,7 @@ package com.dasi.ppt.agent.domain.setting.service;
 import com.dasi.ppt.agent.domain.setting.model.entity.*;
 import com.dasi.ppt.agent.domain.setting.model.enumeration.ModelRoute;
 import com.dasi.ppt.agent.domain.setting.repository.ISettingRepository;
-import com.dasi.ppt.agent.domain.shared.exception.ErrorCode;
+import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
 import com.dasi.ppt.agent.domain.shared.util.IdUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

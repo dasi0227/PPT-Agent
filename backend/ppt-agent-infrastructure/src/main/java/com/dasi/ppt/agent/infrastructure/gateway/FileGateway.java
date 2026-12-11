@@ -1,6 +1,6 @@
 package com.dasi.ppt.agent.infrastructure.gateway;
 
-import com.dasi.ppt.agent.domain.shared.gateway.IFileGateway;
+import com.dasi.ppt.agent.domain.gateway.IFileGateway;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;

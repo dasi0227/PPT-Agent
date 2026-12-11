@@ -1,6 +1,6 @@
 package com.dasi.ppt.agent.domain.project.model.entity;
 
-import com.dasi.ppt.agent.domain.project.model.enumeration.ChangeStatus;
+import com.dasi.ppt.agent.domain.shared.enumeration.ChangeStatus;
 import com.dasi.ppt.agent.domain.project.model.enumeration.DiffType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;

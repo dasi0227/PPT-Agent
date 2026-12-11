@@ -3,7 +3,7 @@ package com.dasi.ppt.agent.domain.agent.service.interaction;
 import com.dasi.ppt.agent.domain.agent.model.entity.Run;
 import com.dasi.ppt.agent.domain.agent.service.interaction.enumeration.InteractionType;
 import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunStatus;
-import com.dasi.ppt.agent.domain.shared.exception.ErrorCode;
+import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
 import com.dasi.ppt.agent.domain.shared.sse.EventPublisher;
 import com.dasi.ppt.agent.domain.shared.sse.SseEvent;
 import lombok.RequiredArgsConstructor;

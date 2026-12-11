@@ -1,7 +1,7 @@
-package com.dasi.ppt.agent.domain.shared.gateway;
+package com.dasi.ppt.agent.domain.gateway;
 
 import com.dasi.ppt.agent.domain.agent.model.entity.CancellationSignal;
-import com.dasi.ppt.agent.domain.project.model.enumeration.ChangeStatus;
+import com.dasi.ppt.agent.domain.shared.enumeration.ChangeStatus;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;

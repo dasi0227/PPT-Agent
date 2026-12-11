@@ -1,6 +1,6 @@
 package com.dasi.ppt.agent.interfaces.controller.asset;
 
-import com.dasi.ppt.agent.domain.asset.model.enumeration.AssetType;
+import com.dasi.ppt.agent.domain.shared.enumeration.AssetType;
 import com.dasi.ppt.agent.domain.asset.service.AssetService;
 import com.dasi.ppt.agent.interfaces.controller.IdVo;
 import com.dasi.ppt.agent.interfaces.controller.asset.dto.*;

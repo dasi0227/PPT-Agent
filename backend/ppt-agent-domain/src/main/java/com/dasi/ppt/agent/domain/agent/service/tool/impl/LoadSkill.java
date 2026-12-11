@@ -4,7 +4,7 @@ import com.dasi.ppt.agent.domain.agent.service.tool.Tool;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolError;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
 import com.dasi.ppt.agent.domain.asset.model.entity.Asset;
-import com.dasi.ppt.agent.domain.asset.model.enumeration.AssetType;
+import com.dasi.ppt.agent.domain.shared.enumeration.AssetType;
 import com.dasi.ppt.agent.domain.asset.service.AssetService;
 import com.dasi.ppt.agent.domain.shared.exception.BusinessException;
 import lombok.Getter;

@@ -1,6 +1,6 @@
 package com.dasi.ppt.agent.domain.project.model.entity;
 
-import com.dasi.ppt.agent.domain.project.model.enumeration.FileType;
+import com.dasi.ppt.agent.domain.shared.enumeration.FileType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;

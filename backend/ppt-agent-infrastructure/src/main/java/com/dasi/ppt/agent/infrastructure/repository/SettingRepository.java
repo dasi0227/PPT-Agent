@@ -5,7 +5,7 @@ import com.dasi.ppt.agent.domain.setting.model.entity.FileOpenSettings;
 import com.dasi.ppt.agent.domain.setting.model.entity.ModelConfigSettings;
 import com.dasi.ppt.agent.domain.setting.model.entity.ModelRouteSettings;
 import com.dasi.ppt.agent.domain.setting.model.entity.ShortcutSettings;
-import com.dasi.ppt.agent.domain.setting.model.enumeration.LlmProtocol;
+import com.dasi.ppt.agent.domain.shared.enumeration.LlmProtocol;
 import com.dasi.ppt.agent.domain.setting.model.enumeration.ModelProvider;
 import com.dasi.ppt.agent.domain.setting.model.enumeration.ModelRoute;
 import com.dasi.ppt.agent.domain.setting.repository.ISettingRepository;

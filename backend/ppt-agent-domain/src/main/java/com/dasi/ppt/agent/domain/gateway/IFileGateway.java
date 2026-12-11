@@ -1,4 +1,4 @@
-package com.dasi.ppt.agent.domain.shared.gateway;
+package com.dasi.ppt.agent.domain.gateway;
 
 import java.nio.file.Path;
 import java.util.List;

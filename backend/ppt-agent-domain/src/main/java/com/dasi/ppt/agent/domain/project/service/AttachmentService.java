@@ -1,8 +1,8 @@
 package com.dasi.ppt.agent.domain.project.service;
 
 import com.dasi.ppt.agent.domain.project.repository.IProjectRepository;
-import com.dasi.ppt.agent.domain.shared.exception.ErrorCode;
-import com.dasi.ppt.agent.domain.shared.gateway.IFileGateway;
+import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
+import com.dasi.ppt.agent.domain.gateway.IFileGateway;
 import com.dasi.ppt.agent.domain.shared.service.PathService;
 import com.dasi.ppt.agent.domain.shared.service.LockService;
 import com.dasi.ppt.agent.domain.shared.util.IdUtil;

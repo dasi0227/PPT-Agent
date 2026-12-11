@@ -1,4 +1,4 @@
-package com.dasi.ppt.agent.domain.project.model.enumeration;
+package com.dasi.ppt.agent.domain.shared.enumeration;
 
 import com.dasi.ppt.agent.domain.shared.exception.BusinessException;
 import com.fasterxml.jackson.annotation.JsonCreator;
@@ -8,21 +8,21 @@ import lombok.Getter;
 
 @Getter
 @AllArgsConstructor
-public enum ExportFormat {
-    PNG("png"),
-    PDF("pdf"),
-    HTML("html");
+public enum ProjectChangeArea {
+    CONTENT("content"),
+    APPEARANCE("appearance"),
+    SESSIONS("sessions");
 
     @JsonValue
     private final String value;
 
     @JsonCreator
-    public static ExportFormat fromValue(String value) {
-        for (ExportFormat candidate : values()) {
+    public static ProjectChangeArea fromValue(String value) {
+        for (ProjectChangeArea candidate : values()) {
             if (candidate.value.equals(value)) {
                 return candidate;
             }
         }
-        throw BusinessException.invalid(ExportFormat.class, value);
+        throw BusinessException.invalid(ProjectChangeArea.class, value);
     }
 }

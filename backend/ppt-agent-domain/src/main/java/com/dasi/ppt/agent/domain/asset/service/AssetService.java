@@ -2,11 +2,11 @@ package com.dasi.ppt.agent.domain.asset.service;
 
 import com.dasi.ppt.agent.domain.asset.model.entity.Asset;
 import com.dasi.ppt.agent.domain.asset.model.entity.Tag;
-import com.dasi.ppt.agent.domain.asset.model.enumeration.AssetType;
+import com.dasi.ppt.agent.domain.shared.enumeration.AssetType;
 import com.dasi.ppt.agent.domain.asset.repository.IAssetRepository;
-import com.dasi.ppt.agent.domain.shared.exception.ErrorCode;
+import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
 import com.dasi.ppt.agent.domain.shared.service.NotifyService;
-import com.dasi.ppt.agent.domain.shared.sse.ProjectChangeArea;
+import com.dasi.ppt.agent.domain.shared.enumeration.ProjectChangeArea;
 import com.dasi.ppt.agent.domain.shared.util.IdUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

@@ -6,7 +6,7 @@ import com.dasi.ppt.agent.domain.agent.model.enumeration.InstructionDecision;
 import com.dasi.ppt.agent.domain.agent.model.enumeration.InstructionReferenceType;
 import com.dasi.ppt.agent.domain.agent.model.enumeration.InstructionStatus;
 import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunStatus;
-import com.dasi.ppt.agent.domain.project.model.enumeration.ChangeStatus;
+import com.dasi.ppt.agent.domain.shared.enumeration.ChangeStatus;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;

@@ -2,7 +2,7 @@ package com.dasi.ppt.agent.domain.asset.repository;
 
 import com.dasi.ppt.agent.domain.asset.model.entity.Asset;
 import com.dasi.ppt.agent.domain.asset.model.entity.Tag;
-import com.dasi.ppt.agent.domain.asset.model.enumeration.AssetType;
+import com.dasi.ppt.agent.domain.shared.enumeration.AssetType;
 
 import java.util.List;
 

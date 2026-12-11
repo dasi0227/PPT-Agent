@@ -1,4 +1,4 @@
-package com.dasi.ppt.agent.domain.asset.model.enumeration;
+package com.dasi.ppt.agent.domain.shared.enumeration;
 
 import com.dasi.ppt.agent.domain.shared.exception.BusinessException;
 import com.fasterxml.jackson.annotation.JsonCreator;
@@ -8,22 +8,22 @@ import lombok.Getter;
 
 @Getter
 @AllArgsConstructor
-public enum AssetType {
-    THEME("theme"),
-    COMPONENT("component"),
-    SKILL("skill"),
-    SNIPPET("snippet");
+public enum DecorationType {
+    SLIDE_PAGINATION("slide_pagination"),
+    DECK_TITLE("deck_title"),
+    CHAPTER_TITLE("chapter_title"),
+    LOGO("logo");
 
     @JsonValue
     private final String value;
 
     @JsonCreator
-    public static AssetType fromValue(String value) {
-        for (AssetType candidate : values()) {
+    public static DecorationType fromValue(String value) {
+        for (DecorationType candidate : values()) {
             if (candidate.value.equals(value)) {
                 return candidate;
             }
         }
-        throw BusinessException.invalid(AssetType.class, value);
+        throw BusinessException.invalid(DecorationType.class, value);
     }
 }

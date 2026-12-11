@@ -1,7 +1,7 @@
 package com.dasi.ppt.agent.interfaces.controller.project.vo;
 
 import com.dasi.ppt.agent.domain.project.model.entity.Project;
-import com.dasi.ppt.agent.domain.project.model.enumeration.DecorationPosition;
+import com.dasi.ppt.agent.domain.shared.enumeration.DecorationPosition;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;

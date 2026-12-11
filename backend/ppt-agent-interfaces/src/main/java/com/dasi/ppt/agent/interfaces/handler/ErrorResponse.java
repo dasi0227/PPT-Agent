@@ -1,6 +1,6 @@
 package com.dasi.ppt.agent.interfaces.handler;
 
-import com.dasi.ppt.agent.domain.shared.exception.ErrorCode;
+import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;

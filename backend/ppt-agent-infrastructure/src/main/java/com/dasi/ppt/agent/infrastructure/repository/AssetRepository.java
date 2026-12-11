@@ -2,7 +2,7 @@ package com.dasi.ppt.agent.infrastructure.repository;
 
 import com.dasi.ppt.agent.domain.asset.model.entity.Asset;
 import com.dasi.ppt.agent.domain.asset.model.entity.Tag;
-import com.dasi.ppt.agent.domain.asset.model.enumeration.AssetType;
+import com.dasi.ppt.agent.domain.shared.enumeration.AssetType;
 import com.dasi.ppt.agent.domain.asset.repository.IAssetRepository;
 import com.dasi.ppt.agent.infrastructure.persistence.mapper.AssetMapper;
 import com.dasi.ppt.agent.infrastructure.persistence.mapper.AssetTagMapper;

@@ -1,4 +1,4 @@
-package com.dasi.ppt.agent.domain.project.model.enumeration;
+package com.dasi.ppt.agent.domain.shared.enumeration;
 
 import com.dasi.ppt.agent.domain.shared.exception.BusinessException;
 import com.fasterxml.jackson.annotation.JsonCreator;
@@ -8,22 +8,21 @@ import lombok.Getter;
 
 @Getter
 @AllArgsConstructor
-public enum DecorationType {
-    SLIDE_PAGINATION("slide_pagination"),
-    DECK_TITLE("deck_title"),
-    CHAPTER_TITLE("chapter_title"),
-    LOGO("logo");
+public enum ExportFormat {
+    PNG("png"),
+    PDF("pdf"),
+    HTML("html");
 
     @JsonValue
     private final String value;
 
     @JsonCreator
-    public static DecorationType fromValue(String value) {
-        for (DecorationType candidate : values()) {
+    public static ExportFormat fromValue(String value) {
+        for (ExportFormat candidate : values()) {
             if (candidate.value.equals(value)) {
                 return candidate;
             }
         }
-        throw BusinessException.invalid(DecorationType.class, value);
+        throw BusinessException.invalid(ExportFormat.class, value);
     }
 }

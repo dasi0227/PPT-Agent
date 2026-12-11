@@ -5,7 +5,7 @@ import com.dasi.ppt.agent.domain.agent.model.enumeration.MessageType;
 import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunMode;
 import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunStatus;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
-import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunActivity;
+import com.dasi.ppt.agent.domain.shared.enumeration.RunActivity;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;

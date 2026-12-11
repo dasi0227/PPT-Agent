@@ -1,9 +1,9 @@
 package com.dasi.ppt.agent.infrastructure.gateway;
 
 import com.dasi.ppt.agent.domain.agent.model.entity.CancellationSignal;
-import com.dasi.ppt.agent.domain.shared.exception.ErrorCode;
+import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
 import com.dasi.ppt.agent.domain.shared.exception.GatewayException;
-import com.dasi.ppt.agent.domain.shared.gateway.IShellGateway;
+import com.dasi.ppt.agent.domain.gateway.IShellGateway;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 

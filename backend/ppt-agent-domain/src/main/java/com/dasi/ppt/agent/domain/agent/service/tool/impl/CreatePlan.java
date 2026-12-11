@@ -13,7 +13,7 @@ import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunStatus;
 import com.dasi.ppt.agent.domain.agent.service.tool.Tool;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
 import com.dasi.ppt.agent.domain.shared.service.NotifyService;
-import com.dasi.ppt.agent.domain.shared.sse.SessionChangeArea;
+import com.dasi.ppt.agent.domain.shared.enumeration.SessionChangeArea;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;

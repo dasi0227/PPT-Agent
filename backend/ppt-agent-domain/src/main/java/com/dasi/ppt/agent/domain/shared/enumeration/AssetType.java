@@ -1,4 +1,4 @@
-package com.dasi.ppt.agent.domain.setting.model.enumeration;
+package com.dasi.ppt.agent.domain.shared.enumeration;
 
 import com.dasi.ppt.agent.domain.shared.exception.BusinessException;
 import com.fasterxml.jackson.annotation.JsonCreator;
@@ -8,20 +8,22 @@ import lombok.Getter;
 
 @Getter
 @AllArgsConstructor
-public enum LlmProtocol {
-    RESPONSES("responses"),
-    ANTHROPIC("anthropic");
+public enum AssetType {
+    THEME("theme"),
+    COMPONENT("component"),
+    SKILL("skill"),
+    SNIPPET("snippet");
 
     @JsonValue
     private final String value;
 
     @JsonCreator
-    public static LlmProtocol fromValue(String value) {
-        for (LlmProtocol candidate : values()) {
+    public static AssetType fromValue(String value) {
+        for (AssetType candidate : values()) {
             if (candidate.value.equals(value)) {
                 return candidate;
             }
         }
-        throw BusinessException.invalid(LlmProtocol.class, value);
+        throw BusinessException.invalid(AssetType.class, value);
     }
 }

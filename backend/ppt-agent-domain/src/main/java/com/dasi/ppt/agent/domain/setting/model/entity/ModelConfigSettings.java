@@ -1,6 +1,6 @@
 package com.dasi.ppt.agent.domain.setting.model.entity;
 
-import com.dasi.ppt.agent.domain.setting.model.enumeration.LlmProtocol;
+import com.dasi.ppt.agent.domain.shared.enumeration.LlmProtocol;
 import com.dasi.ppt.agent.domain.setting.model.enumeration.ModelProvider;
 import lombok.*;
 

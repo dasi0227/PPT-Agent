@@ -1,6 +1,6 @@
 package com.dasi.ppt.agent.domain.agent.service.context.assembler;
 
-import com.dasi.ppt.agent.domain.shared.gateway.ILlmGateway.LlmRequest;
+import com.dasi.ppt.agent.domain.gateway.ILlmGateway.LlmRequest;
 import com.dasi.ppt.agent.domain.agent.service.context.PromptAssembler;
 import lombok.AllArgsConstructor;
 import lombok.Builder;

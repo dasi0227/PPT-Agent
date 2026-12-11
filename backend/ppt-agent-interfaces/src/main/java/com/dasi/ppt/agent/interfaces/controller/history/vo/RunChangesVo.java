@@ -1,7 +1,7 @@
 package com.dasi.ppt.agent.interfaces.controller.history.vo;
 
-import com.dasi.ppt.agent.domain.project.model.enumeration.FileType;
-import com.dasi.ppt.agent.domain.project.model.enumeration.ChangeStatus;
+import com.dasi.ppt.agent.domain.shared.enumeration.FileType;
+import com.dasi.ppt.agent.domain.shared.enumeration.ChangeStatus;
 import com.dasi.ppt.agent.domain.project.model.enumeration.DiffRowType;
 import com.dasi.ppt.agent.domain.project.model.enumeration.DiffType;
 import com.dasi.ppt.agent.domain.project.model.enumeration.OutlineNodeType;

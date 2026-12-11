@@ -1,5 +1,6 @@
 package com.dasi.ppt.agent.domain.shared.exception;
 
+import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
 import lombok.Getter;
 
 @Getter

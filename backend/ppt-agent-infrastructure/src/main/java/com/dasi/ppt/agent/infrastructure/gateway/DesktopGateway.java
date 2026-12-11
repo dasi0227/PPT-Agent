@@ -1,7 +1,7 @@
 package com.dasi.ppt.agent.infrastructure.gateway;
 
-import com.dasi.ppt.agent.domain.shared.gateway.IDesktopGateway;
-import com.dasi.ppt.agent.domain.shared.exception.ErrorCode;
+import com.dasi.ppt.agent.domain.gateway.IDesktopGateway;
+import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;

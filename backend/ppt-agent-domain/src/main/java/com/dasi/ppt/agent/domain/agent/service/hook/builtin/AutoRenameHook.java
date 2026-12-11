@@ -1,6 +1,6 @@
 package com.dasi.ppt.agent.domain.agent.service.hook.builtin;
 
-import com.dasi.ppt.agent.domain.shared.gateway.IJevGateway;
+import com.dasi.ppt.agent.domain.gateway.IJevGateway;
 import com.dasi.ppt.agent.domain.agent.model.entity.BeforeInputProcessedEvent;
 import com.dasi.ppt.agent.domain.agent.service.action.ActionExecutor;
 import com.dasi.ppt.agent.domain.agent.service.context.assembler.RechristenPromptAssembler;

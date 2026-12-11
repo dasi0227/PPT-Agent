@@ -1,7 +1,7 @@
 package com.dasi.ppt.agent.interfaces.controller.setting.vo;
 
 import com.dasi.ppt.agent.domain.setting.model.entity.ModelConfigSettings;
-import com.dasi.ppt.agent.domain.setting.model.enumeration.LlmProtocol;
+import com.dasi.ppt.agent.domain.shared.enumeration.LlmProtocol;
 import com.dasi.ppt.agent.domain.setting.model.enumeration.ModelProvider;
 import lombok.AllArgsConstructor;
 import lombok.Builder;

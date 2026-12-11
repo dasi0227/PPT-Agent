@@ -1,7 +1,7 @@
 package com.dasi.ppt.agent.interfaces.handler;
 
 import com.dasi.ppt.agent.domain.shared.exception.BusinessException;
-import com.dasi.ppt.agent.domain.shared.exception.ErrorCode;
+import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
 import com.dasi.ppt.agent.domain.shared.exception.GatewayException;
 import com.dasi.ppt.agent.interfaces.controller.asset.AssetController;
 import com.dasi.ppt.agent.interfaces.controller.export.ExportController;

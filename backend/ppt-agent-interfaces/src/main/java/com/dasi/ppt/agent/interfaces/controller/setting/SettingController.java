@@ -1,7 +1,7 @@
 package com.dasi.ppt.agent.interfaces.controller.setting;
 
 import com.dasi.ppt.agent.domain.setting.service.SettingService;
-import com.dasi.ppt.agent.domain.shared.gateway.IDesktopGateway;
+import com.dasi.ppt.agent.domain.gateway.IDesktopGateway;
 import com.dasi.ppt.agent.interfaces.controller.IdVo;
 import com.dasi.ppt.agent.interfaces.controller.setting.dto.CreateModelDto;
 import com.dasi.ppt.agent.interfaces.controller.setting.dto.DeleteModelDto;

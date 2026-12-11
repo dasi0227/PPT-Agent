@@ -1,6 +1,6 @@
 package com.dasi.ppt.agent.domain.shared.service;
 
-import com.dasi.ppt.agent.domain.project.model.enumeration.FileType;
+import com.dasi.ppt.agent.domain.shared.enumeration.FileType;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;

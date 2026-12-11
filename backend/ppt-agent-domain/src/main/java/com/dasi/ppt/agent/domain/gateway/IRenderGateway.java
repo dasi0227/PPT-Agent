@@ -1,8 +1,8 @@
-package com.dasi.ppt.agent.domain.shared.gateway;
+package com.dasi.ppt.agent.domain.gateway;
 
-import com.dasi.ppt.agent.domain.project.model.enumeration.DecorationPosition;
-import com.dasi.ppt.agent.domain.project.model.enumeration.DecorationType;
-import com.dasi.ppt.agent.domain.project.model.enumeration.ExportFormat;
+import com.dasi.ppt.agent.domain.shared.enumeration.DecorationPosition;
+import com.dasi.ppt.agent.domain.shared.enumeration.DecorationType;
+import com.dasi.ppt.agent.domain.shared.enumeration.ExportFormat;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;

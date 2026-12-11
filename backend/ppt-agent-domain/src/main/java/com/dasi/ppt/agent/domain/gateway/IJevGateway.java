@@ -1,4 +1,4 @@
-package com.dasi.ppt.agent.domain.shared.gateway;
+package com.dasi.ppt.agent.domain.gateway;
 
 import com.dasi.ppt.agent.domain.agent.model.entity.CancellationSignal;
 import io.github.premocloud.typesafe.ChoiceAnswer;

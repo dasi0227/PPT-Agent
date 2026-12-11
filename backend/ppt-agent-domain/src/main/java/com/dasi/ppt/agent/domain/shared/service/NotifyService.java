@@ -2,8 +2,8 @@ package com.dasi.ppt.agent.domain.shared.service;
 
 import com.dasi.ppt.agent.domain.project.repository.IProjectRepository;
 import com.dasi.ppt.agent.domain.shared.sse.EventPublisher;
-import com.dasi.ppt.agent.domain.shared.sse.ProjectChangeArea;
-import com.dasi.ppt.agent.domain.shared.sse.SessionChangeArea;
+import com.dasi.ppt.agent.domain.shared.enumeration.ProjectChangeArea;
+import com.dasi.ppt.agent.domain.shared.enumeration.SessionChangeArea;
 import com.dasi.ppt.agent.domain.shared.sse.SseEvent;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

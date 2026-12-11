@@ -1,11 +1,11 @@
 package com.dasi.ppt.agent.infrastructure.gateway;
 
 import com.dasi.ppt.agent.domain.agent.model.entity.CancellationSignal;
-import com.dasi.ppt.agent.domain.project.model.enumeration.ChangeStatus;
+import com.dasi.ppt.agent.domain.shared.enumeration.ChangeStatus;
 import com.dasi.ppt.agent.domain.shared.constant.SystemConstant;
-import com.dasi.ppt.agent.domain.shared.exception.ErrorCode;
+import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
 import com.dasi.ppt.agent.domain.shared.exception.GatewayException;
-import com.dasi.ppt.agent.domain.shared.gateway.IGitGateway;
+import com.dasi.ppt.agent.domain.gateway.IGitGateway;
 import org.eclipse.jgit.api.Git;
 import org.eclipse.jgit.api.errors.GitAPIException;
 import org.eclipse.jgit.api.errors.JGitInternalException;

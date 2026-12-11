@@ -3,7 +3,7 @@ package com.dasi.ppt.agent.interfaces.controller.file;
 import com.dasi.ppt.agent.domain.project.service.AttachmentService;
 import com.dasi.ppt.agent.domain.project.service.DeckService;
 import com.dasi.ppt.agent.domain.project.service.ThumbnailService;
-import com.dasi.ppt.agent.domain.shared.exception.ErrorCode;
+import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
 import com.dasi.ppt.agent.domain.shared.exception.GatewayException;
 import com.dasi.ppt.agent.interfaces.controller.IdVo;
 import com.dasi.ppt.agent.interfaces.controller.file.dto.OpenProjectFileDto;

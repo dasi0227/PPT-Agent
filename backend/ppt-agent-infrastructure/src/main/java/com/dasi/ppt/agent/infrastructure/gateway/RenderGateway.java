@@ -1,11 +1,11 @@
 package com.dasi.ppt.agent.infrastructure.gateway;
 
-import com.dasi.ppt.agent.domain.project.model.enumeration.DecorationPosition;
-import com.dasi.ppt.agent.domain.project.model.enumeration.DecorationType;
-import com.dasi.ppt.agent.domain.shared.exception.ErrorCode;
+import com.dasi.ppt.agent.domain.shared.enumeration.DecorationPosition;
+import com.dasi.ppt.agent.domain.shared.enumeration.DecorationType;
+import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
 import com.dasi.ppt.agent.domain.shared.exception.GatewayException;
-import com.dasi.ppt.agent.domain.shared.gateway.IRenderGateway;
-import com.dasi.ppt.agent.domain.shared.gateway.IRenderGateway.ExportRequest.ExportSlide;
+import com.dasi.ppt.agent.domain.gateway.IRenderGateway;
+import com.dasi.ppt.agent.domain.gateway.IRenderGateway.ExportRequest.ExportSlide;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.DataNode;
 import org.jsoup.nodes.Document;
