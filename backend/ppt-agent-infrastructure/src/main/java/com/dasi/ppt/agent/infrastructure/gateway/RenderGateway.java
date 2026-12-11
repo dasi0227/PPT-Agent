@@ -1,18 +1,15 @@
 package com.dasi.ppt.agent.infrastructure.gateway;
 
-import com.dasi.ppt.agent.domain.project.model.entity.ExportResult;
-import com.dasi.ppt.agent.domain.project.model.entity.ExportSnapshot;
-import com.dasi.ppt.agent.domain.project.model.enumeration.ExportFormat;
+import com.dasi.ppt.agent.domain.project.model.enumeration.DecorationPosition;
+import com.dasi.ppt.agent.domain.project.model.enumeration.DecorationType;
 import com.dasi.ppt.agent.domain.shared.exception.ErrorCode;
 import com.dasi.ppt.agent.domain.shared.exception.GatewayException;
 import com.dasi.ppt.agent.domain.shared.gateway.IRenderGateway;
-import com.dasi.ppt.agent.domain.shared.util.HashUtil;
-import lombok.RequiredArgsConstructor;
+import com.dasi.ppt.agent.domain.shared.gateway.IRenderGateway.ExportRequest.ExportSlide;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.DataNode;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 import org.springframework.util.FileSystemUtils;
@@ -24,7 +21,6 @@ import java.io.BufferedInputStream;
 import java.io.DataInputStream;
 import java.io.IOException;
 import java.io.OutputStream;
-import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -37,44 +33,84 @@ import java.util.concurrent.CancellationException;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
 
-import static com.dasi.ppt.agent.domain.shared.constant.SystemConstant.ATTACHMENT_DIR;
 import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.invalid;
 
 @Component
-@RequiredArgsConstructor
 public class RenderGateway implements IRenderGateway {
 
+    private static final String NODE_EXECUTABLE = "node";
+    private static final String WORKER_SCRIPT = "render-worker/worker.mjs";
+    private static final int RENDER_TIMEOUT_SECONDS = 60;
     private static final Pattern CSS_REFERENCE = Pattern.compile("(?i)(?:url\\(\\s*|@import\\s+)[\"']?([^\"')\\s]+)");
-    private static final Pattern SRCSET_REFERENCE = Pattern.compile("(?:^|,\\s*)(data:\\S+|[^,\\s]+)", Pattern.CASE_INSENSITIVE);
-    private static final Pattern ATTACHMENT = Pattern.compile("(?i)(?:^|/)(?:" + Pattern.quote(ATTACHMENT_DIR) + "|api/(?:v1/)?projects/[^/]+/attachments/|attachments/[0-9a-f]{32}\\b)");
-    private static final Pattern SCHEME = Pattern.compile("^[a-zA-Z][a-zA-Z0-9+.-]*:");
+    private static final Pattern URL_SCHEME_PREFIX = Pattern.compile("^[a-zA-Z][a-zA-Z0-9+.-]*:");
 
     private final ObjectMapper objectMapper;
-    private final String baseCss = resource("base.css");
-    private final String decorations = resource("decorations.js");
+    private final String baseCss;
+    private final String decorations;
 
-    @Value("${PPT_RENDER_WORKER:render-worker/worker.mjs}")
-    private String worker;
-    @Value("${PPT_RENDER_NODE:node}")
-    private String node;
-
-    @Override
-    public String renderHash(RenderMaterial renderMaterial) {
-        return HashUtil.contentHash(objectMapper.writeValueAsBytes(List.of(baseCss, decorations, renderMaterial)));
+    public RenderGateway(ObjectMapper objectMapper) throws IOException {
+        this.objectMapper = objectMapper;
+        this.baseCss = new ClassPathResource("render/base.css").getContentAsString(StandardCharsets.UTF_8);
+        this.decorations = new ClassPathResource("render/decorations.js").getContentAsString(StandardCharsets.UTF_8);
     }
 
     @Override
-    public RenderResult render(RenderMaterial renderMaterial) {
-        Path directory = temporaryDirectory();
+    public RenderResult render(RenderRequest request) {
+        // 1. 创建本次截图的工作目录
+        Path directory;
         try {
+            directory = Files.createTempDirectory("ppt-render-");
+        } catch (IOException ex) {
+            throw new GatewayException(ErrorCode.RENDER_UNAVAILABLE, "无法创建渲染工作目录", ex);
+        }
+        try {
+            // 2. 组装单页 HTML、样式和装饰参数，写入 worker 请求
+            String css = styles(request.getThemeCss());
+            Map<String, Object> frame = commonFrame(request.getTotalPages(), request.getDeckTitle(),
+                    request.getPositions(), request.getLogo());
+            frame.put("slide_id", request.getSlideId());
+            frame.put("ordinal", request.getPageNumber());
+            frame.put("chapter", request.getChapterTitle() == null ? null : Map.of("title", request.getChapterTitle()));
             Path screenshotPath = directory.resolve("slide.png");
             Map<String, Object> renderJob = Map.of("type", "snapshot",
-                    "html", html(renderMaterial),
-                    "frame", frame(renderMaterial),
-                    "styles", styles(renderMaterial.getThemeCss()),
+                    "html", html(request.getHtml(), css),
+                    "frame", frame,
+                    "styles", css,
                     "decorations_js", decorations,
                     "screenshot_path", screenshotPath.toString());
-            JsonNode diagnostics = execute(directory, renderJob);
+            Path requestPath = directory.resolve("request.json");
+            Files.write(requestPath, objectMapper.writeValueAsBytes(renderJob));
+
+            // 3. 等待 worker 退出，超时或中断时回收进程树
+            Path responsePath = directory.resolve("response.json");
+            Process process = workerProcess("--job", requestPath.toString()).redirectOutput(responsePath.toFile()).start();
+            try {
+                if (!process.waitFor(RENDER_TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
+                    throw new IOException("渲染进程超时");
+                }
+            } catch (InterruptedException ex) {
+                Thread.currentThread().interrupt();
+                throw new CancellationException();
+            } finally {
+                if (process.isAlive()) {
+                    process.descendants().forEach(ProcessHandle::destroyForcibly);
+                    process.destroyForcibly();
+                }
+            }
+
+            // 4. 解析 worker 响应并返回截图和版面检查结果
+            byte[] response = Files.readAllBytes(responsePath);
+            if (response.length == 0) throw new IOException("渲染进程未返回结果");
+            JsonNode workerResponse;
+            try {
+                workerResponse = objectMapper.readTree(response);
+            } catch (JacksonException ex) {
+                throw new GatewayException(ErrorCode.RENDER_UNAVAILABLE, "无法解析渲染进程返回的结果", ex);
+            }
+            if (!workerResponse.path("ok").asBoolean()) {
+                throw new GatewayException(ErrorCode.RENDER_UNAVAILABLE, workerResponse.path("error").asString("渲染失败"));
+            }
+            JsonNode diagnostics = workerResponse.path("diagnostics");
             List<String> issues = new ArrayList<>();
             for (String diagnosticField : List.of("out_of_bounds", "text_clipping", "failed_resources", "console_errors")) {
                 for (JsonNode diagnostic : diagnostics.path(diagnosticField)) {
@@ -93,56 +129,67 @@ public class RenderGateway implements IRenderGateway {
     }
 
     @Override
-    public ExportResult export(ExportSnapshot exportSnapshot, ExportFormat exportFormat) {
+    public ExportResult export(ExportRequest request) {
+        // 1. 组装整稿公共样式、装饰参数和各页 HTML
+        String css = styles(request.getThemeCss());
         List<Map<String, Object>> pages = new ArrayList<>();
-        for (int index = 0; index < exportSnapshot.getSlides().size(); index++) {
-            RenderMaterial renderMaterial = exportSnapshot.renderInput(index);
+        for (ExportSlide slide : request.getSlides()) {
             Map<String, Object> page = new LinkedHashMap<>();
-            page.put("id", renderMaterial.getSlideId());
-            page.put("title", exportSnapshot.getSlides().get(index).getTitle());
-            page.put("chapter", renderMaterial.getChapterTitle());
-            page.put("html", html(renderMaterial));
+            page.put("id", slide.getSlideId());
+            page.put("title", slide.getTitle());
+            page.put("chapter", slide.getChapterTitle());
+            page.put("html", html(slide.getHtml(), css));
             pages.add(page);
         }
-        Map<String, Object> exportRequest = Map.of("format", exportFormat.getValue(), "title", exportSnapshot.getProjectName(),
-                "frame", commonFrame(exportSnapshot.renderInput(0)), "pages", pages,
-                "styles", styles(exportSnapshot.getThemeCss()), "decorations_js", decorations);
-        Process process = null;
+        Map<String, Object> frame = commonFrame(pages.size(), request.getDeckTitle(), request.getPositions(), request.getLogo());
+        Map<String, Object> exportJob = Map.of("format", request.getFormat().getValue(), "title", request.getProjectName(),
+                "frame", frame, "pages", pages,
+                "styles", css, "decorations_js", decorations);
+
+        // 2. 启动导出进程并写入请求
+        Process process;
         try {
             process = workerProcess("--export").start();
+        } catch (IOException ex) {
+            throw new GatewayException(ErrorCode.RENDER_UNAVAILABLE, "无法生成导出文件", ex);
+        }
+        boolean streamTransferred = false;
+        try {
             try (OutputStream stdin = process.getOutputStream()) {
-                objectMapper.writeValue(stdin, exportRequest);
+                objectMapper.writeValue(stdin, exportJob);
             }
-            // worker 完成生成后，先发送四字节长度和 JSON 文件信息，随后直接发送成品。
+            // 3. 读取长度前缀和 JSON 文件信息，将剩余成品流交给调用方
             DataInputStream exportStream = new DataInputStream(new BufferedInputStream(process.getInputStream()));
-            JsonNode exportHeader = objectMapper.readTree(exportStream.readNBytes(exportStream.readInt()));
-            return ExportResult.builder()
+            int headerLength = exportStream.readInt();
+            if (headerLength < 0) throw new IOException("无效的导出文件头长度");
+            byte[] header = exportStream.readNBytes(headerLength);
+            if (header.length != headerLength) throw new IOException("导出文件头不完整");
+            JsonNode exportHeader = objectMapper.readTree(header);
+            ExportResult result = ExportResult.builder()
                     .filename(exportHeader.required("filename").asString())
                     .size(exportHeader.required("size").asLong())
                     .content(exportStream)
                     .build();
-        } catch (IOException | RuntimeException ex) {
-            if (process != null) {
-                process.destroy();
-            }
+            streamTransferred = true;
+            return result;
+        } catch (IOException | JacksonException ex) {
             throw new GatewayException(ErrorCode.RENDER_UNAVAILABLE, "无法生成导出文件", ex);
+        } finally {
+            if (!streamTransferred) process.destroy();
         }
     }
 
-    private String html(RenderMaterial renderMaterial) {
-        Document document = Jsoup.parse(renderMaterial.getHtml());
+    private String html(String sourceHtml, String css) {
+        Document document = Jsoup.parse(sourceHtml);
         document.outputSettings().prettyPrint(false);
         document.select("link#base-link, link#theme-link, link[href$=/common/base.css], link[href$=/common/tokens.css]").remove();
-        String css = styles(renderMaterial.getThemeCss());
         Element base = document.selectFirst("base[href]");
         boolean remoteBase = base != null && base.attr("href").matches("(?i)^(?:https?:)?//.+");
-        for (Element element : document.select("[src], [href], [srcset], [poster], object[data], [style], style")) {
+        for (Element element : document.select("[src], [href], [poster], object[data], [style], style")) {
             for (String attribute : List.of("src", "href", "poster")) {
                 if (element.hasAttr(attribute)) checkReference(element.attr(attribute), remoteBase);
             }
             if (element.normalName().equals("object")) checkReference(element.attr("data"), remoteBase);
-            SRCSET_REFERENCE.matcher(element.attr("srcset")).results()
-                    .forEach(match -> checkReference(match.group(1), remoteBase));
             String inlineCss = element.normalName().equals("style") ? element.data() : element.attr("style");
             checkCssReferences(inlineCss, remoteBase);
         }
@@ -162,11 +209,11 @@ public class RenderGateway implements IRenderGateway {
 
     private void checkReference(String reference, boolean remoteBase) {
         String url = reference.strip();
-        if (url.isEmpty() || url.startsWith("#") || url.regionMatches(true, 0, "data:", 0, 5)) return;
-        if (ATTACHMENT.matcher(url).find() || url.regionMatches(true, 0, "file:", 0, 5)
+        if (url.isEmpty() || url.startsWith("#")) return;
+        if (url.regionMatches(true, 0, "file:", 0, 5)
                 || url.matches("^[A-Za-z]:[/\\\\].*") || url.startsWith("\\\\")
-                || (!remoteBase && !url.startsWith("//") && !SCHEME.matcher(url).find())) {
-            throw invalid("幻灯片不能引用会话附件或本地文件");
+                || (!remoteBase && !url.startsWith("//") && !URL_SCHEME_PREFIX.matcher(url).find())) {
+            throw invalid("幻灯片引用了无法随文稿导出的文件：" + url);
         }
     }
 
@@ -175,78 +222,24 @@ public class RenderGateway implements IRenderGateway {
         return css.replaceAll("(?i)</style", "<\\\\/style");
     }
 
-    private Map<String, Object> frame(RenderMaterial renderMaterial) {
-        Map<String, Object> frame = commonFrame(renderMaterial);
-        frame.put("slide_id", renderMaterial.getSlideId());
-        frame.put("ordinal", renderMaterial.getPageNumber());
-        frame.put("chapter", renderMaterial.getChapterTitle() == null ? null : Map.of("title", renderMaterial.getChapterTitle()));
-        return frame;
-    }
-
-    private Map<String, Object> commonFrame(RenderMaterial renderMaterial) {
+    private Map<String, Object> commonFrame(int totalPages, String deckTitle,
+                                            Map<DecorationType, DecorationPosition> positions, byte[] logo) {
         Map<String, Object> frame = new LinkedHashMap<>();
         frame.put("canvas", Map.of("width", 1920, "height", 1080, "aspect_ratio", "16:9"));
-        frame.put("total", renderMaterial.getTotalPages());
-        frame.put("deck_title", renderMaterial.getDeckTitle());
-        frame.put("decorations", renderMaterial.getPositions());
-        frame.put("logo", renderMaterial.getLogo() == null ? null : Map.of("src", "data:image/png;base64," + Base64.getEncoder().encodeToString(renderMaterial.getLogo())));
+        frame.put("total", totalPages);
+        frame.put("deck_title", deckTitle);
+        frame.put("decorations", positions);
+        frame.put("logo", logo == null ? null : Map.of("src", "data:image/png;base64," + Base64.getEncoder().encodeToString(logo)));
         return frame;
-    }
-
-    private static String resource(String resourceName) {
-        try {
-            return new ClassPathResource("runtime/" + resourceName).getContentAsString(StandardCharsets.UTF_8);
-        } catch (IOException ex) {
-            throw new UncheckedIOException(ex);
-        }
-    }
-
-    private JsonNode execute(Path directory, Map<String, Object> renderJob) throws IOException {
-        Path requestPath = directory.resolve("request.json");
-        Path responsePath = directory.resolve("response.json");
-        Files.write(requestPath, objectMapper.writeValueAsBytes(renderJob));
-        Process process = workerProcess("--job", requestPath.toString()).redirectOutput(responsePath.toFile()).start();
-        try {
-            if (!process.waitFor(60, TimeUnit.SECONDS)) {
-                throw new IOException("渲染进程超时");
-            }
-            if (Files.size(responsePath) == 0) throw new IOException("渲染进程未返回结果");
-            JsonNode workerResponse;
-            try {
-                workerResponse = objectMapper.readTree(Files.readAllBytes(responsePath));
-            } catch (JacksonException ex) {
-                throw new GatewayException(ErrorCode.RENDER_UNAVAILABLE, "无法解析渲染进程返回的结果", ex);
-            }
-            if (!workerResponse.path("ok").asBoolean()) {
-                throw new GatewayException(ErrorCode.RENDER_UNAVAILABLE, workerResponse.path("error").asString("渲染失败"));
-            }
-            return workerResponse.path("diagnostics");
-        } catch (InterruptedException ex) {
-            Thread.currentThread().interrupt();
-            throw new CancellationException();
-        } finally {
-            if (process.isAlive()) {
-                process.descendants().forEach(ProcessHandle::destroyForcibly);
-                process.destroyForcibly();
-            }
-        }
     }
 
     private ProcessBuilder workerProcess(String... arguments) {
-        List<String> command = new ArrayList<>(List.of(node, Path.of(worker).toAbsolutePath().normalize().toString()));
+        List<String> command = new ArrayList<>(List.of(NODE_EXECUTABLE, Path.of(WORKER_SCRIPT).toAbsolutePath().toString()));
         command.addAll(List.of(arguments));
         ProcessBuilder builder = new ProcessBuilder(command).redirectError(ProcessBuilder.Redirect.INHERIT);
         if ("1".equals(System.getenv("PPT_RENDER_ELECTRON"))) {
             builder.environment().put("ELECTRON_RUN_AS_NODE", "1");
         }
         return builder;
-    }
-
-    private Path temporaryDirectory() {
-        try {
-            return Files.createTempDirectory("ppt-render-");
-        } catch (IOException ex) {
-            throw new GatewayException(ErrorCode.RENDER_UNAVAILABLE, "无法创建渲染工作目录", ex);
-        }
     }
 }

@@ -1,7 +1,7 @@
 package com.dasi.ppt.agent.interfaces.controller.export;
 
-import com.dasi.ppt.agent.domain.project.model.entity.ExportResult;
 import com.dasi.ppt.agent.domain.project.service.ExportService;
+import com.dasi.ppt.agent.domain.shared.gateway.IRenderGateway.ExportResult;
 import com.dasi.ppt.agent.interfaces.controller.export.dto.CreateExportDto;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

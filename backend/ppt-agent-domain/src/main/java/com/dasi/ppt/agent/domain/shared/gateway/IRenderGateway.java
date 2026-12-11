@@ -1,31 +1,29 @@
 package com.dasi.ppt.agent.domain.shared.gateway;
 
-import com.dasi.ppt.agent.domain.project.model.entity.ExportResult;
-import com.dasi.ppt.agent.domain.project.model.entity.ExportSnapshot;
 import com.dasi.ppt.agent.domain.project.model.enumeration.DecorationPosition;
 import com.dasi.ppt.agent.domain.project.model.enumeration.DecorationType;
 import com.dasi.ppt.agent.domain.project.model.enumeration.ExportFormat;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
+import lombok.Data;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+import java.io.InputStream;
 import java.util.List;
 import java.util.Map;
 
 public interface IRenderGateway {
 
-    String renderHash(RenderMaterial renderMaterial);
+    RenderResult render(RenderRequest renderRequest);
 
-    RenderResult render(RenderMaterial renderMaterial);
-
-    ExportResult export(ExportSnapshot exportSnapshot, ExportFormat exportFormat);
+    ExportResult export(ExportRequest exportRequest);
 
     @Builder
     @Getter
     @AllArgsConstructor
     @NoArgsConstructor
-    class RenderMaterial {
+    class RenderRequest {
         private String slideId;
         private String html;
         private String themeCss;
@@ -44,5 +42,40 @@ public interface IRenderGateway {
     class RenderResult {
         private byte[] screenshot;
         private List<String> layoutIssues;
+    }
+
+    @Builder
+    @Getter
+    @AllArgsConstructor
+    @NoArgsConstructor
+    class ExportRequest {
+        private ExportFormat format;
+        private String projectName;
+        private String deckTitle;
+        private List<ExportSlide> slides;
+        private String themeCss;
+        private Map<DecorationType, DecorationPosition> positions;
+        private byte[] logo;
+
+        @Builder
+        @Getter
+        @AllArgsConstructor
+        @NoArgsConstructor
+        public static class ExportSlide {
+            private String slideId;
+            private String title;
+            private String html;
+            private String chapterTitle;
+        }
+    }
+
+    @Data
+    @Builder
+    @AllArgsConstructor
+    @NoArgsConstructor
+    class ExportResult {
+        private String filename;
+        private long size;
+        private InputStream content;
     }
 }

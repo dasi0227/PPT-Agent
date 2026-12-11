@@ -43,7 +43,7 @@ public class SystemController {
 
     @GetMapping("/runtime/{fileName}")
     public ResponseEntity<Resource> resource(@PathVariable String fileName) throws IOException {
-        Resource resource = resourceLoader.getResource("classpath:runtime/" + fileName);
+        Resource resource = resourceLoader.getResource("classpath:render/" + fileName);
         if (!resource.isReadable()) {
             return ResponseEntity.notFound().build();
         }
