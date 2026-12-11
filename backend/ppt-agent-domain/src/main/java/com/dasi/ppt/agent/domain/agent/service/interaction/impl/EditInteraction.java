@@ -8,33 +8,13 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.experimental.SuperBuilder;
 import tools.jackson.databind.JsonNode;
-
-import java.util.concurrent.CompletableFuture;
 
 import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.invalid;
 
-@Getter
-@Builder
-public class EditInteraction implements Interaction<EditInteraction.Form, EditInteraction.Answer> {
-
-    private final Form form;
-    private final CompletableFuture<Answer> future = new CompletableFuture<>();
-
-    @Override
-    public Answer await() {
-        return future.join();
-    }
-
-    @Override
-    public boolean complete(Answer answer) {
-        return future.complete(answer);
-    }
-
-    @Override
-    public boolean cancel() {
-        return future.cancel(false);
-    }
+@SuperBuilder
+public class EditInteraction extends Interaction<EditInteraction.Form, EditInteraction.Answer> {
 
     @Override
     public InteractionType getInteractionType() {

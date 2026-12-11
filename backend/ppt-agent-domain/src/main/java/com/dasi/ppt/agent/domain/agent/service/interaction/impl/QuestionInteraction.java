@@ -6,37 +6,18 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.experimental.SuperBuilder;
 
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.CompletableFuture;
 
 import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.invalid;
 
-@Getter
-@Builder
-public class QuestionInteraction implements Interaction<QuestionInteraction.Form, QuestionInteraction.Answer> {
-
-    private final Form form;
-    private final CompletableFuture<Answer> future = new CompletableFuture<>();
-
-    @Override
-    public Answer await() {
-        return future.join();
-    }
-
-    @Override
-    public boolean complete(Answer answer) {
-        return future.complete(answer);
-    }
-
-    @Override
-    public boolean cancel() {
-        return future.cancel(false);
-    }
+@SuperBuilder
+public class QuestionInteraction extends Interaction<QuestionInteraction.Form, QuestionInteraction.Answer> {
 
     @Override
     public InteractionType getInteractionType() {

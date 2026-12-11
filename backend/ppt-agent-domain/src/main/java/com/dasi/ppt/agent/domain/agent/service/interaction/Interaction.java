@@ -1,21 +1,33 @@
 package com.dasi.ppt.agent.domain.agent.service.interaction;
 
 import com.dasi.ppt.agent.domain.agent.service.interaction.enumeration.InteractionType;
+import lombok.Getter;
+import lombok.experimental.SuperBuilder;
 
-public interface Interaction<F, A> {
+import java.util.concurrent.CompletableFuture;
 
-    F getForm();
+@Getter
+@SuperBuilder
+public abstract class Interaction<F, A> {
 
-    InteractionType getInteractionType();
+    private final F form;
+    private final CompletableFuture<A> future = new CompletableFuture<>();
 
-    Class<A> getAnswerType();
+    public abstract InteractionType getInteractionType();
 
-    void validate(A answer);
+    public abstract Class<A> getAnswerType();
 
-    A await();
+    public abstract void validate(A answer);
 
-    boolean complete(A answer);
+    public final A await() {
+        return future.join();
+    }
 
-    boolean cancel();
+    public final boolean complete(A answer) {
+        return future.complete(answer);
+    }
 
+    public final boolean cancel() {
+        return future.cancel(false);
+    }
 }

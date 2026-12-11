@@ -7,32 +7,12 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-
-import java.util.concurrent.CompletableFuture;
+import lombok.experimental.SuperBuilder;
 
 import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.invalid;
 
-@Getter
-@Builder
-public class PermissionInteraction implements Interaction<PermissionInteraction.Form, PermissionInteraction.Answer> {
-
-    private final Form form;
-    private final CompletableFuture<Answer> future = new CompletableFuture<>();
-
-    @Override
-    public Answer await() {
-        return future.join();
-    }
-
-    @Override
-    public boolean complete(Answer answer) {
-        return future.complete(answer);
-    }
-
-    @Override
-    public boolean cancel() {
-        return future.cancel(false);
-    }
+@SuperBuilder
+public class PermissionInteraction extends Interaction<PermissionInteraction.Form, PermissionInteraction.Answer> {
 
     @Override
     public InteractionType getInteractionType() {
