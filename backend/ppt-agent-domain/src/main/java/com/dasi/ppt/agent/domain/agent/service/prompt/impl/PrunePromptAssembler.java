@@ -1,19 +1,34 @@
 package com.dasi.ppt.agent.domain.agent.service.prompt.impl;
 
-import com.dasi.ppt.agent.domain.agent.model.entity.BeforeModelCallEvent;
+import com.dasi.ppt.agent.domain.agent.model.entity.Message;
 import com.dasi.ppt.agent.domain.agent.service.prompt.PromptAssembler;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.ResourceLoader;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
+
 @Component
 @RequiredArgsConstructor
-public class PrunePromptAssembler implements PromptAssembler<BeforeModelCallEvent, String> {
+public class PrunePromptAssembler implements PromptAssembler<PrunePromptAssembler.Input, String> {
 
     private final ResourceLoader resourceLoader;
 
+    @Builder
+    @Getter
+    @AllArgsConstructor
+    @NoArgsConstructor
+    public static class Input {
+        private List<Message> history;
+        private String userInput;
+    }
+
     @Override
-    public String assemble(BeforeModelCallEvent beforeModelCallEvent) {
+    public String assemble(Input pruneInput) {
         throw new UnsupportedOperationException();
     }
 }
