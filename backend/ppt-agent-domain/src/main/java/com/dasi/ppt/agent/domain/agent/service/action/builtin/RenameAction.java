@@ -6,7 +6,7 @@ import com.dasi.ppt.agent.domain.agent.model.entity.RunConfig;
 import com.dasi.ppt.agent.domain.agent.service.action.result.RenameResult;
 import com.dasi.ppt.agent.domain.agent.repository.IAgentRepository;
 import com.dasi.ppt.agent.domain.agent.service.action.Action;
-import com.dasi.ppt.agent.domain.agent.service.context.assembler.RenamePromptAssembler;
+import com.dasi.ppt.agent.domain.agent.service.prompt.impl.RenamePromptAssembler;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

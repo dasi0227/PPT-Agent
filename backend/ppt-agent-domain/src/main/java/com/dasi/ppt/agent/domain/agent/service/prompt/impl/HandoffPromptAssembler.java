@@ -1,14 +1,13 @@
-package com.dasi.ppt.agent.domain.agent.service.context.assembler;
+package com.dasi.ppt.agent.domain.agent.service.prompt.impl;
 
-import com.dasi.ppt.agent.domain.gateway.ILlmGateway.LlmRequest;
-import com.dasi.ppt.agent.domain.agent.model.entity.Message;
-import com.dasi.ppt.agent.domain.agent.service.context.PromptAssembler;
+import com.dasi.ppt.agent.domain.agent.service.prompt.PromptAssembler;
 import com.dasi.ppt.agent.domain.project.model.entity.Deck;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
+import org.springframework.ai.chat.messages.Message;
 import org.springframework.core.io.ResourceLoader;
 import org.springframework.stereotype.Component;
 
@@ -16,12 +15,12 @@ import java.util.List;
 
 @Component
 @RequiredArgsConstructor
-public class HandoffPromptAssembler implements PromptAssembler<HandoffPromptAssembler.Input, LlmRequest> {
+public class HandoffPromptAssembler implements PromptAssembler<HandoffPromptAssembler.Input, List<Message>> {
 
     private final ResourceLoader resourceLoader;
 
     @Override
-    public LlmRequest assemble(Input handoffInput) {
+    public List<Message> assemble(Input handoffInput) {
         throw new UnsupportedOperationException();
     }
 
@@ -31,7 +30,7 @@ public class HandoffPromptAssembler implements PromptAssembler<HandoffPromptAsse
     @NoArgsConstructor
     public static class Input {
         private Deck projectContext;
-        private List<Message> history;
+        private List<com.dasi.ppt.agent.domain.agent.model.entity.Message> history;
         private String lastRevision;
         private String revisionFeedback;
         private String userInstruction;

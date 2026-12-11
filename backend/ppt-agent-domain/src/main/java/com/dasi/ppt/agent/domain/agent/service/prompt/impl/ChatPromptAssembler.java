@@ -1,20 +1,22 @@
-package com.dasi.ppt.agent.domain.agent.service.context.assembler;
+package com.dasi.ppt.agent.domain.agent.service.prompt.impl;
 
-import com.dasi.ppt.agent.domain.gateway.ILlmGateway.LlmRequest;
 import com.dasi.ppt.agent.domain.agent.service.context.ContextService;
-import com.dasi.ppt.agent.domain.agent.service.context.PromptAssembler;
+import com.dasi.ppt.agent.domain.agent.service.prompt.PromptAssembler;
 import lombok.RequiredArgsConstructor;
+import org.springframework.ai.chat.messages.Message;
 import org.springframework.core.io.ResourceLoader;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
+
 @Component
 @RequiredArgsConstructor
-public class ChatPromptAssembler implements PromptAssembler<ContextService.Turn, LlmRequest> {
+public class ChatPromptAssembler implements PromptAssembler<ContextService.Turn, List<Message>> {
 
     private final ResourceLoader resourceLoader;
 
     @Override
-    public LlmRequest assemble(ContextService.Turn turn) {
+    public List<Message> assemble(ContextService.Turn turn) {
         throw new UnsupportedOperationException();
     }
 }

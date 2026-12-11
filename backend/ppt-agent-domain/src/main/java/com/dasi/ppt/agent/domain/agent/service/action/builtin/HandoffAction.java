@@ -6,7 +6,7 @@ import com.dasi.ppt.agent.domain.agent.model.entity.RunConfig;
 import com.dasi.ppt.agent.domain.agent.service.action.result.HandoffResult;
 import com.dasi.ppt.agent.domain.agent.repository.IAgentRepository;
 import com.dasi.ppt.agent.domain.agent.service.action.Action;
-import com.dasi.ppt.agent.domain.agent.service.context.assembler.HandoffPromptAssembler;
+import com.dasi.ppt.agent.domain.agent.service.prompt.impl.HandoffPromptAssembler;
 import com.dasi.ppt.agent.domain.project.service.DeckService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;

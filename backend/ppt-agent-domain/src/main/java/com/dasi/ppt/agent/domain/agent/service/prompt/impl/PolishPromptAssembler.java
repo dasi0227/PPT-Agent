@@ -1,24 +1,25 @@
-package com.dasi.ppt.agent.domain.agent.service.context.assembler;
+package com.dasi.ppt.agent.domain.agent.service.prompt.impl;
 
-import com.dasi.ppt.agent.domain.gateway.IGitGateway;
-import com.dasi.ppt.agent.domain.gateway.ILlmGateway.LlmRequest;
-import com.dasi.ppt.agent.domain.agent.service.context.PromptAssembler;
+import com.dasi.ppt.agent.domain.agent.service.prompt.PromptAssembler;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
+import org.springframework.ai.chat.messages.Message;
 import org.springframework.core.io.ResourceLoader;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
+
 @Component
 @RequiredArgsConstructor
-public class CommitPromptAssembler implements PromptAssembler<CommitPromptAssembler.Input, LlmRequest> {
+public class PolishPromptAssembler implements PromptAssembler<PolishPromptAssembler.Input, List<Message>> {
 
     private final ResourceLoader resourceLoader;
 
     @Override
-    public LlmRequest assemble(Input commitInput) {
+    public List<Message> assemble(Input polishInput) {
         throw new UnsupportedOperationException();
     }
 
@@ -27,7 +28,9 @@ public class CommitPromptAssembler implements PromptAssembler<CommitPromptAssemb
     @AllArgsConstructor
     @NoArgsConstructor
     public static class Input {
-        private IGitGateway.StageResult changes;
+        private String userDraft;
+        private String lastRevision;
+        private String revisionFeedback;
         private String userInstruction;
     }
 }
