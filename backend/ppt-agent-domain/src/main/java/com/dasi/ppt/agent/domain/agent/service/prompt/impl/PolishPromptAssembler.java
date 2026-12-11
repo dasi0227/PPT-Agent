@@ -26,7 +26,6 @@ public class PolishPromptAssembler implements PromptAssembler<PolishPromptAssemb
         private String userDraft;
         private String lastRevision;
         private String revisionFeedback;
-        private String userInstruction;
     }
 
     @Override
