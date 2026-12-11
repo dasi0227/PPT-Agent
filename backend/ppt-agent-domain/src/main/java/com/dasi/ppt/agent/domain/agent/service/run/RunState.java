@@ -1,6 +1,5 @@
 package com.dasi.ppt.agent.domain.agent.service.run;
 
-import com.dasi.ppt.agent.domain.agent.model.entity.CancellationSignal;
 import com.dasi.ppt.agent.domain.agent.model.entity.ContextEstimate;
 import com.dasi.ppt.agent.domain.agent.model.entity.RunChangeSet;
 import com.dasi.ppt.agent.domain.agent.model.entity.RunConfig;
@@ -25,7 +24,6 @@ public class RunState {
     private final Map<String, String> readBaselines = new LinkedHashMap<>();
     private final Map<String, Asset> activeSkills = new LinkedHashMap<>();
     private final Map<String, Asset> activeComponents = new LinkedHashMap<>();
-    private final CancellationSignal cancellationSignal = new CancellationSignal();
 
     private Run run;
     private RunConfig runConfig;

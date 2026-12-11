@@ -1,6 +1,5 @@
 package com.dasi.ppt.agent.infrastructure.gateway;
 
-import com.dasi.ppt.agent.domain.agent.model.entity.CancellationSignal;
 import com.dasi.ppt.agent.domain.agent.model.enumeration.QuestionType;
 import com.dasi.ppt.agent.domain.shared.exception.BusinessException;
 import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
@@ -30,6 +29,7 @@ import java.time.Duration;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CancellationException;
 
 @Slf4j
 @Component
@@ -46,10 +46,9 @@ public class JevGateway implements IJevGateway {
     private final ObjectMapper objectMapper;
 
     @Override
-    public JevResponse evaluate(JevRequest jevRequest, CancellationSignal cancellation) {
+    public JevResponse evaluate(JevRequest jevRequest) {
 
         // 1. 构造请求载荷
-        cancellation.throwIfCancelled();
         String text = jevRequest.getText();
         byte[] image = jevRequest.getImage();
 
@@ -101,7 +100,6 @@ public class JevGateway implements IJevGateway {
         }
 
         // 2. 构造并发送请求
-        cancellation.throwIfCancelled();
         Request httpRequest = new Request.Builder()
                 .url(jevProperties.getBaseUrl())
                 .header("Authorization", "Bearer " + jevProperties.getKey())
@@ -110,22 +108,18 @@ public class JevGateway implements IJevGateway {
                 .build();
         byte[] responseBody;
         for (int attempt = 1; ; attempt++) {
-            cancellation.throwIfCancelled();
             try (Response response = httpClient.newCall(httpRequest).execute()) {
                 if (response.isSuccessful()) {
                     responseBody = response.body().byteStream().readNBytes(MAX_RESPONSE_BYTES + 1);
                     if (responseBody.length > MAX_RESPONSE_BYTES) {
-                        cancellation.throwIfCancelled();
                         throw new GatewayException(ErrorCode.JEV_CALL_FAILED, "JEV 响应体超过大小上限");
                     }
                     break;
                 }
-                cancellation.throwIfCancelled();
                 if (attempt == MAX_ATTEMPTS) {
                     throw new GatewayException(ErrorCode.JEV_CALL_FAILED, "JEV 请求失败：" + response.code());
                 }
             } catch (IOException ex) {
-                cancellation.throwIfCancelled();
                 if (attempt == MAX_ATTEMPTS) {
                     throw new GatewayException(ErrorCode.JEV_CALL_FAILED, "JEV 请求失败", ex);
                 }
@@ -134,12 +128,11 @@ public class JevGateway implements IJevGateway {
                 Thread.sleep(RETRY_DELAY.toMillis());
             } catch (InterruptedException ex) {
                 Thread.currentThread().interrupt();
-                cancellation.throwIfCancelled();
+                throw new CancellationException();
             }
         }
 
         // 3. 校验答案集合和题号
-        cancellation.throwIfCancelled();
         JsonNode answers;
         try {
             answers = objectMapper.readTree(responseBody).path("answers");
@@ -182,7 +175,6 @@ public class JevGateway implements IJevGateway {
         }
 
         // 5. 返回响应
-        cancellation.throwIfCancelled();
         return JevResponse.builder()
                 .nouls(Map.copyOf(nouls))
                 .choices(Map.copyOf(choices))

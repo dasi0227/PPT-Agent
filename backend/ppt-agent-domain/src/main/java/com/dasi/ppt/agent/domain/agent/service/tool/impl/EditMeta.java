@@ -1,7 +1,6 @@
 package com.dasi.ppt.agent.domain.agent.service.tool.impl;
 
 import com.dasi.ppt.agent.domain.agent.model.entity.Run;
-import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunStatus;
 import com.dasi.ppt.agent.domain.agent.service.interaction.InteractionExecutor;
 import com.dasi.ppt.agent.domain.agent.service.interaction.impl.EditInteraction;
 import com.dasi.ppt.agent.domain.agent.service.run.RunState;
@@ -28,7 +27,6 @@ import tools.jackson.databind.ObjectMapper;
 
 import java.nio.file.Path;
 import java.util.Objects;
-import java.util.concurrent.CancellationException;
 
 @Component("edit_meta")
 @RequiredArgsConstructor
@@ -156,12 +154,7 @@ public class EditMeta implements Tool<EditMeta.Request> {
             }
         }
 
-        // 6. 写入前复核取消状态
-        if (run.getRunStatus() == RunStatus.CANCELLING || run.getRunStatus() == RunStatus.CANCELLED) {
-            throw new CancellationException();
-        }
-
-        // 7. 由 DeckService 在项目写锁内复核基准与提交
+        // 6. 由 DeckService 在项目写锁内复核基准与提交
         String contentHash;
         try {
             contentHash = deckService.saveMeta(projectId, currentHash, meta, run.getId());
@@ -185,7 +178,7 @@ public class EditMeta implements Tool<EditMeta.Request> {
             throw ex;
         }
 
-        // 8. 更新已读基准并返回完整定稿
+        // 7. 更新已读基准并返回完整定稿
         runState.getReadBaselines().put(fileName, contentHash);
         return Response.builder()
                 .toolStatus(ToolStatus.COMPLETED)

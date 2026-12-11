@@ -4,8 +4,6 @@ import com.dasi.ppt.agent.domain.agent.model.entity.Run;
 import com.dasi.ppt.agent.domain.agent.service.interaction.InteractionExecutor;
 import com.dasi.ppt.agent.domain.agent.service.interaction.enumeration.InteractionDecision;
 import com.dasi.ppt.agent.domain.agent.service.interaction.impl.PermissionInteraction;
-import com.dasi.ppt.agent.domain.agent.service.run.RunState;
-import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunStatus;
 import com.dasi.ppt.agent.domain.agent.service.tool.Tool;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolError;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
@@ -17,8 +15,6 @@ import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import org.springframework.stereotype.Component;
-
-import java.util.concurrent.CancellationException;
 
 @Component("run_command")
 @RequiredArgsConstructor
@@ -49,8 +45,7 @@ public class RunCommand implements Tool<RunCommand.Request> {
         // 1. 读取执行上下文与命令原文
         String toolCallId = request.getToolContext().getToolCall().id();
         String projectId = request.getToolContext().getProjectId();
-        RunState runState = request.getToolContext().getRunState();
-        Run run = runState.getRun();
+        Run run = request.getToolContext().getRunState().getRun();
         String command = request.getCommand();
 
         // 2. 构造命令审批表单并阻塞等待用户答复
@@ -72,20 +67,14 @@ public class RunCommand implements Tool<RunCommand.Request> {
                     .build();
         }
 
-        // 4. 获批后复核取消状态
-        if (run.getRunStatus() == RunStatus.CANCELLING || run.getRunStatus() == RunStatus.CANCELLED) {
-            throw new CancellationException();
-        }
-        runState.getCancellationSignal().throwIfCancelled();
-
-        // 5. 在项目目录执行一次 Shell 命令
+        // 4. 在项目目录执行一次 Shell 命令
         IShellGateway.ShellRequest shellRequest = IShellGateway.ShellRequest.builder()
                 .path(pathService.projectDirectory(projectId))
                 .command(command)
                 .build();
         IShellGateway.ShellResult shellResult;
         try {
-            shellResult = shellGateway.execute(shellRequest, runState.getCancellationSignal());
+            shellResult = shellGateway.execute(shellRequest);
         } catch (GatewayException ex) {
             return Response.builder()
                     .toolStatus(ToolStatus.FAILED)
@@ -97,7 +86,7 @@ public class RunCommand implements Tool<RunCommand.Request> {
                     .build();
         }
 
-        // 6. 返回退出码、标准输出、标准错误与审批记录
+        // 5. 返回退出码、标准输出、标准错误与审批记录
         return Response.builder()
                 .toolStatus(ToolStatus.COMPLETED)
                 .interactionDecision(interactionDecision)

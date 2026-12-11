@@ -1,6 +1,5 @@
 package com.dasi.ppt.agent.domain.gateway;
 
-import com.dasi.ppt.agent.domain.agent.model.entity.CancellationSignal;
 import com.dasi.ppt.agent.domain.setting.model.entity.ModelConfigSettings;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -15,7 +14,7 @@ import java.util.List;
 
 public interface ILlmGateway {
 
-    LlmResponse call(LlmRequest llmRequest, CancellationSignal cancellation);
+    LlmResponse call(LlmRequest llmRequest);
 
     @Builder
     @Getter

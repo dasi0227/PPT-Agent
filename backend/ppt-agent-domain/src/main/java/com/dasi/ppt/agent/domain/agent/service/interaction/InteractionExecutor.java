@@ -2,8 +2,8 @@ package com.dasi.ppt.agent.domain.agent.service.interaction;
 
 import com.dasi.ppt.agent.domain.agent.model.entity.Run;
 import com.dasi.ppt.agent.domain.agent.service.interaction.enumeration.InteractionType;
-import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunStatus;
 import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
+import com.dasi.ppt.agent.domain.shared.service.ThreadService;
 import com.dasi.ppt.agent.domain.shared.sse.EventPublisher;
 import com.dasi.ppt.agent.domain.shared.sse.SseEvent;
 import lombok.RequiredArgsConstructor;
@@ -13,9 +13,11 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
+import java.util.concurrent.Future;
 
 import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.conflict;
 import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.invalid;
@@ -28,18 +30,19 @@ public class InteractionExecutor {
 
     private final EventPublisher eventPublisher;
     private final ObjectMapper objectMapper;
+    private final ThreadService threadService;
     private final ConcurrentMap<InteractionKey, Interaction<?, ?>> pendingInteraction = new ConcurrentHashMap<>();
 
     public <A> A await(Run run, String toolCallId, Interaction<?, A> interaction) {
         // 1. 登记待答交互
+        Future<?> task = Objects.requireNonNull(threadService.current(), "等待交互前必须绑定 Run 任务");
         InteractionKey interactionKey = new InteractionKey(run.getId(), toolCallId);
         if (pendingInteraction.putIfAbsent(interactionKey, interaction) != null) {
             throw conflict(ErrorCode.INTERACTION_CLOSED);
         }
 
-        // 2. 检查取消状态，消除与 cancelRun 的并发窗口
-        RunStatus status = run.getRunStatus();
-        if (status == RunStatus.CANCELLING || status == RunStatus.CANCELLED) {
+        // 2. 登记后复核任务，覆盖 cancelRun 先于登记的情况
+        if (task.isCancelled()) {
             pendingInteraction.remove(interactionKey, interaction);
             throw new CancellationException();
         }

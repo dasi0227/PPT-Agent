@@ -7,7 +7,6 @@ import com.dasi.ppt.agent.domain.agent.service.interaction.InteractionExecutor;
 import com.dasi.ppt.agent.domain.agent.service.interaction.enumeration.InteractionDecision;
 import com.dasi.ppt.agent.domain.agent.service.interaction.impl.EditInteraction;
 import com.dasi.ppt.agent.domain.agent.service.run.RunState;
-import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunStatus;
 import com.dasi.ppt.agent.domain.agent.service.tool.Tool;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolError;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
@@ -37,7 +36,6 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
-import java.util.concurrent.CancellationException;
 
 import static com.dasi.ppt.agent.domain.project.model.enumeration.OutlineNodeType.*;
 import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.invalid;
@@ -224,12 +222,7 @@ public class EditOutline implements Tool<EditOutline.Request> {
             }
         }
 
-        // 6. 写入前复核取消状态
-        if (run.getRunStatus() == RunStatus.CANCELLING || run.getRunStatus() == RunStatus.CANCELLED) {
-            throw new CancellationException();
-        }
-
-        // 7. 由 DeckService 在项目写锁内复核基准、校验结构并原子提交（含孤儿页面清理）
+        // 6. 由 DeckService 在项目写锁内复核基准、校验结构并原子提交（含孤儿页面清理）
         String contentHash;
         try {
             contentHash = deckService.saveOutline(projectId, currentHash, outline, run.getId());
@@ -253,7 +246,7 @@ public class EditOutline implements Tool<EditOutline.Request> {
             throw ex;
         }
 
-        // 8. 更新已读基准、同步页面授权并清理已删页面残留基准，返回完整定稿
+        // 7. 更新已读基准、同步页面授权并清理已删页面残留基准，返回完整定稿
         runState.getReadBaselines().put(fileName, contentHash);
         Set<String> oldSlideIds = current != null ? current.slideIds() : Set.of();
         Set<String> finalSlideIds = outline.slideIds();

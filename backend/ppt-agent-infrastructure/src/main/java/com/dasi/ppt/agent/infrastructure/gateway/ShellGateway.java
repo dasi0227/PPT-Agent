@@ -1,6 +1,5 @@
 package com.dasi.ppt.agent.infrastructure.gateway;
 
-import com.dasi.ppt.agent.domain.agent.model.entity.CancellationSignal;
 import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
 import com.dasi.ppt.agent.domain.shared.exception.GatewayException;
 import com.dasi.ppt.agent.domain.gateway.IShellGateway;
@@ -25,15 +24,12 @@ public class ShellGateway implements IShellGateway {
     private static final int MAX_OUTPUT_BYTES = 8 * 1024 * 1024;
 
     @Override
-    public ShellResult execute(ShellRequest request, CancellationSignal cancellation) {
-        cancellation.throwIfCancelled();
-
+    public ShellResult execute(ShellRequest request) {
         // 1. 构造 Bash 启动命令
         ProcessBuilder processBuilder = new ProcessBuilder("/bin/bash", "-c", request.getCommand());
         processBuilder.directory(request.getPath().toFile());
 
         // 2. 启动进程，并发读取标准输出与标准错误
-        cancellation.throwIfCancelled();
         Process process;
         try {
             process = processBuilder.start();
@@ -49,7 +45,6 @@ public class ShellGateway implements IShellGateway {
             // 3. 等待进程退出或超时
             process.getOutputStream().close();
             boolean finished = process.waitFor(TIMEOUT_NANOS, TimeUnit.NANOSECONDS);
-            cancellation.throwIfCancelled();
             if (!finished) {
                 throw new GatewayException(ErrorCode.COMMAND_TIMEOUT, "命令执行超时");
             }
@@ -57,7 +52,6 @@ public class ShellGateway implements IShellGateway {
             // 4. 取回保留的输出并组装结果
             String stdoutText = stdout.get();
             String stderrText = stderr.get();
-            cancellation.throwIfCancelled();
             return ShellResult.builder()
                     .exitCode(process.exitValue())
                     .stdout(stdoutText)

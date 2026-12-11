@@ -5,7 +5,6 @@ import com.dasi.ppt.agent.domain.agent.service.interaction.InteractionExecutor;
 import com.dasi.ppt.agent.domain.agent.service.interaction.enumeration.InteractionDecision;
 import com.dasi.ppt.agent.domain.agent.service.interaction.impl.EditInteraction;
 import com.dasi.ppt.agent.domain.agent.service.run.RunState;
-import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunStatus;
 import com.dasi.ppt.agent.domain.agent.service.tool.Tool;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolError;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
@@ -29,7 +28,6 @@ import tools.jackson.databind.ObjectMapper;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Objects;
-import java.util.concurrent.CancellationException;
 
 @Component("edit_constraint")
 @RequiredArgsConstructor
@@ -165,12 +163,7 @@ public class EditConstraint implements Tool<EditConstraint.Request> {
             }
         }
 
-        // 6. 写入前复核取消状态
-        if (run.getRunStatus() == RunStatus.CANCELLING || run.getRunStatus() == RunStatus.CANCELLED) {
-            throw new CancellationException();
-        }
-
-        // 7. 由 DeckService 在项目写锁内复核基准与提交
+        // 6. 由 DeckService 在项目写锁内复核基准与提交
         String contentHash;
         try {
             contentHash = deckService.saveConstraint(projectId, currentHash, constraint, run.getId());
@@ -194,7 +187,7 @@ public class EditConstraint implements Tool<EditConstraint.Request> {
             throw ex;
         }
 
-        // 8. 更新已读基准并返回完整定稿
+        // 7. 更新已读基准并返回完整定稿
         runState.getReadBaselines().put(fileName, contentHash);
         return Response.builder()
                 .toolStatus(ToolStatus.COMPLETED)

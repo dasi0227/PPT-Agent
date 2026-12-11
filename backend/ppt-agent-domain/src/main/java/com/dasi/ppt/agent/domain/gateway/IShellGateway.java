@@ -1,6 +1,5 @@
 package com.dasi.ppt.agent.domain.gateway;
 
-import com.dasi.ppt.agent.domain.agent.model.entity.CancellationSignal;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -10,7 +9,7 @@ import java.nio.file.Path;
 
 public interface IShellGateway {
 
-    ShellResult execute(ShellRequest request, CancellationSignal cancellation);
+    ShellResult execute(ShellRequest request);
 
     @Builder
     @Getter

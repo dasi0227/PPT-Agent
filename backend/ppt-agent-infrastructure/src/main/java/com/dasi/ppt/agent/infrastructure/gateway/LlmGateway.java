@@ -1,6 +1,5 @@
 package com.dasi.ppt.agent.infrastructure.gateway;
 
-import com.dasi.ppt.agent.domain.agent.model.entity.CancellationSignal;
 import com.dasi.ppt.agent.domain.setting.model.entity.ModelConfigSettings;
 import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
 import com.dasi.ppt.agent.domain.shared.exception.GatewayException;
@@ -37,7 +36,7 @@ public class LlmGateway implements ILlmGateway {
     private final ObjectProvider<AnthropicChatModel.Builder> anthropicBuilders;
 
     @Override
-    public LlmResponse call(LlmRequest llmRequest, CancellationSignal cancellation) {
+    public LlmResponse call(LlmRequest llmRequest) {
         RuntimeException lastFailure = null;
 
         // 1. 准备提示词、用量列表和工具定义
@@ -47,9 +46,7 @@ public class LlmGateway implements ILlmGateway {
 
         // 2. 按请求中的顺序尝试模型
         for (ModelConfigSettings modelConfig : llmRequest.getModelConfigs()) {
-            // 2.1 开始前检查一次
-            cancellation.throwIfCancelled();
-            // 2.2 构造请求客户端
+            // 2.1 构造请求客户端
             ChatModel chatModel = switch (modelConfig.getProtocol()) {
                 case RESPONSES -> openaiBuilders.getObject()
                         .options(OpenAiResponsesChatOptions.builder()
@@ -75,23 +72,24 @@ public class LlmGateway implements ILlmGateway {
                         .build();
             };
 
-            // 2.3 执行模型调用，抛出异常时先检查取消，再尝试下一个模型
+            // 2.2 调用模型，透传 SDK 在读取响应时可能包装的取消异常
             ChatResponse chatResponse;
             try {
                 chatResponse = chatModel.call(prompt);
-            } catch (CancellationException ex) {
-                throw ex;
             } catch (RuntimeException ex) {
-                cancellation.throwIfCancelled();
+                for (Throwable cause = ex; cause != null; cause = cause.getCause()) {
+                    if (cause instanceof CancellationException cancellation) {
+                        throw cancellation;
+                    }
+                }
                 lastFailure = ex;
                 continue;
             }
 
-            // 2.4 先记录已返回的用量，再检查取消
+            // 2.3 记录已返回的用量
             usages.add(chatResponse.getMetadata().getUsage());
-            cancellation.throwIfCancelled();
 
-            // 2.5 校验响应，失败时保留原因并尝试下一个模型
+            // 2.4 校验响应，失败时保留原因并尝试下一个模型
             Generation generation = chatResponse.getResult();
             if (generation == null) {
                 lastFailure = new IllegalStateException("模型返回空响应");
@@ -108,7 +106,7 @@ public class LlmGateway implements ILlmGateway {
                 continue;
             }
 
-            // 2.6 返回成功响应和累计用量
+            // 2.5 返回成功响应和累计用量
             return LlmResponse.builder()
                     .assistantMessage(assistantMessage)
                     .usages(usages)

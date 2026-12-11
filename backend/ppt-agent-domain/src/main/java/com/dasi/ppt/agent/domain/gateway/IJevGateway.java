@@ -1,6 +1,5 @@
 package com.dasi.ppt.agent.domain.gateway;
 
-import com.dasi.ppt.agent.domain.agent.model.entity.CancellationSignal;
 import io.github.premocloud.typesafe.ChoiceAnswer;
 import io.github.premocloud.typesafe.NoulAnswer;
 import io.github.premocloud.typesafe.ScoreAnswer;
@@ -14,7 +13,7 @@ import java.util.Map;
 
 public interface IJevGateway {
 
-    JevResponse evaluate(JevRequest request, CancellationSignal cancellation);
+    JevResponse evaluate(JevRequest request);
 
     @Builder
     @Getter

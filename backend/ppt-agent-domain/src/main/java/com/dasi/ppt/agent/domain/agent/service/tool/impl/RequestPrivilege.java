@@ -7,7 +7,6 @@ import com.dasi.ppt.agent.domain.agent.service.interaction.InteractionExecutor;
 import com.dasi.ppt.agent.domain.agent.service.interaction.enumeration.InteractionDecision;
 import com.dasi.ppt.agent.domain.agent.service.interaction.impl.ScopeInteraction;
 import com.dasi.ppt.agent.domain.agent.service.run.RunState;
-import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunStatus;
 import com.dasi.ppt.agent.domain.agent.service.tool.Tool;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolError;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
@@ -25,7 +24,6 @@ import org.springframework.stereotype.Component;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.concurrent.CancellationException;
 
 @Component("request_privilege")
 @RequiredArgsConstructor
@@ -106,12 +104,9 @@ public class RequestPrivilege implements Tool<RequestPrivilege.Request> {
                     .build();
         }
 
-        // 6. 在 RunState 锁内复核取消状态，落库并更新内存中的授权范围
+        // 6. 在 RunState 锁内落库并更新内存中的授权范围
         RunScope appliedRunScope = RunScope.builder().slideIds(proposal).build();
         synchronized (runState) {
-            if (run.getRunStatus() == RunStatus.CANCELLING || run.getRunStatus() == RunStatus.CANCELLED) {
-                throw new CancellationException();
-            }
             if (changed) {
                 agentRepository.updateRunScope(run.getId(), appliedRunScope);
                 run.setRunScope(appliedRunScope);

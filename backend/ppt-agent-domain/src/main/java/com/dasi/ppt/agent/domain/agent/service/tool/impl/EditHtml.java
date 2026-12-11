@@ -2,7 +2,6 @@ package com.dasi.ppt.agent.domain.agent.service.tool.impl;
 
 import com.dasi.ppt.agent.domain.agent.model.entity.Run;
 import com.dasi.ppt.agent.domain.agent.service.run.RunState;
-import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunStatus;
 import com.dasi.ppt.agent.domain.agent.service.tool.Tool;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolError;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
@@ -26,7 +25,6 @@ import org.springframework.stereotype.Component;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.concurrent.CancellationException;
 
 @Component("edit_html")
 @RequiredArgsConstructor
@@ -159,12 +157,7 @@ public class EditHtml implements Tool<EditHtml.Request> {
             }
         }
 
-        // 5. 写入前复核取消状态
-        if (run.getRunStatus() == RunStatus.CANCELLING || run.getRunStatus() == RunStatus.CANCELLED) {
-            throw new CancellationException();
-        }
-
-        // 6. 由 DeckService 在项目写锁内复核基准、校验结构与大纲并提交
+        // 5. 由 DeckService 在项目写锁内复核基准、校验结构与大纲并提交
         String contentHash;
         try {
             contentHash = deckService.saveSlideHtml(projectId, slideId, currentHash, html, run.getId());
@@ -188,7 +181,7 @@ public class EditHtml implements Tool<EditHtml.Request> {
             throw ex;
         }
 
-        // 7. 更新已读基准并返回完成状态
+        // 6. 更新已读基准并返回完成状态
         runState.getReadBaselines().put(fileName, contentHash);
         return Response.builder()
                 .toolStatus(ToolStatus.COMPLETED)

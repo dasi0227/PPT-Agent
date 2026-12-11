@@ -9,7 +9,6 @@ import com.dasi.ppt.agent.domain.agent.service.interaction.enumeration.Interacti
 import com.dasi.ppt.agent.domain.agent.service.interaction.impl.PlanInteraction;
 import com.dasi.ppt.agent.domain.agent.service.run.RunState;
 import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunMode;
-import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunStatus;
 import com.dasi.ppt.agent.domain.agent.service.tool.Tool;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
 import com.dasi.ppt.agent.domain.shared.service.NotifyService;
@@ -21,7 +20,6 @@ import lombok.experimental.SuperBuilder;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
-import java.util.concurrent.CancellationException;
 
 @Component("create_plan")
 @RequiredArgsConstructor
@@ -73,7 +71,7 @@ public class CreatePlan implements Tool<CreatePlan.Request> {
                     .build();
         }
 
-        // 3. 组装生效计划，并在 RunState 锁内复核取消状态后原子提交计划与模式切换
+        // 3. 组装生效计划，并在 RunState 锁内原子提交计划与模式切换
         List<Plan.PlanStep> planSteps = request.getSteps().stream()
                 .map(title -> Plan.PlanStep.builder()
                         .title(title)
@@ -84,9 +82,6 @@ public class CreatePlan implements Tool<CreatePlan.Request> {
 
         long revision;
         synchronized (runState) {
-            if (run.getRunStatus() == RunStatus.CANCELLING || run.getRunStatus() == RunStatus.CANCELLED) {
-                throw new CancellationException();
-            }
             revision = agentRepository.approvePlan(run, plan);
             run.setRunMode(RunMode.CREATE);
         }

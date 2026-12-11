@@ -1,6 +1,5 @@
 package com.dasi.ppt.agent.infrastructure.gateway;
 
-import com.dasi.ppt.agent.domain.agent.model.entity.CancellationSignal;
 import com.dasi.ppt.agent.domain.shared.enumeration.ChangeStatus;
 import com.dasi.ppt.agent.domain.shared.constant.SystemConstant;
 import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
@@ -49,9 +48,8 @@ public class GitGateway implements IGitGateway {
     private static final String DEFAULT_AUTHOR_EMAIL = "dasi@local";
 
     @Override
-    public StageResult stage(StageRequest request, CancellationSignal cancellation) {
+    public StageResult stage(StageRequest request) {
         // 1. 准备项目独立 git 仓库
-        cancellation.throwIfCancelled();
         Path repoDir = request.getRepoDir();
         Path gitDir = repoDir.resolve(Constants.DOT_GIT);
         Git git;
@@ -71,7 +69,6 @@ public class GitGateway implements IGitGateway {
 
         try (git) {
             // 2. 检查 git 仓库可用
-            cancellation.throwIfCancelled();
             Repository repo = git.getRepository();
             if (repo.getRepositoryState() != RepositoryState.SAFE) {
                 throw new GatewayException(ErrorCode.GIT_REPO_INVALID, "Git 仓库存在未完成的操作：" + repo.getRepositoryState().getDescription());
@@ -85,7 +82,6 @@ public class GitGateway implements IGitGateway {
             }
 
             // 3. 按文稿白名单扫描根目录文件并重建默认暂存区
-            cancellation.throwIfCancelled();
             List<String> sourceFiles;
             try (Stream<Path> entries = Files.list(repoDir)) {
                 sourceFiles = entries
@@ -97,7 +93,6 @@ public class GitGateway implements IGitGateway {
             }
 
             // 4.1 锁住 Git 暂存区，准备重建索引
-            cancellation.throwIfCancelled();
             String branchRef = headRef.getTarget().getName();
             ObjectId headId = headRef.getObjectId();
             ObjectId treeId;
@@ -105,8 +100,6 @@ public class GitGateway implements IGitGateway {
             try (ObjectInserter inserter = repo.newObjectInserter()) {
                 DirCacheBuilder builder = index.builder();
                 for (String fileName : sourceFiles) {
-                    cancellation.throwIfCancelled();
-
                     // 4.2 把文件内容写成 Git blob 对象
                     Path filePath = repoDir.resolve(fileName);
                     byte[] content = Files.readAllBytes(filePath);
@@ -133,12 +126,11 @@ public class GitGateway implements IGitGateway {
                     throw new GatewayException(ErrorCode.GIT_STAGE_FAILED, "写入默认暂存区失败");
                 }
             } finally {
-                // 4.7 确保异常或取消时也能释放暂存区锁
+                // 4.7 释放暂存区锁
                 index.unlock();
             }
 
             // 5. 对比 HEAD 的目录快照与本次暂存快照，收集文件状态、增删行数和具体差异
-            cancellation.throwIfCancelled();
             ByteArrayOutputStream diffOutput = new ByteArrayOutputStream();
             try (DiffFormatter formatter = new DiffFormatter(diffOutput)) {
                 // 5.1 重命名按删除和新增处理，补丁保留两行上下文
@@ -152,7 +144,6 @@ public class GitGateway implements IGitGateway {
                 // 5.3 逐文件收集状态、增删行数和补丁
                 List<FileChange> files = new ArrayList<>(diffEntries.size());
                 for (DiffEntry entry : diffEntries) {
-                    cancellation.throwIfCancelled();
                     ChangeStatus status = switch (entry.getChangeType()) {
                         case ADD -> ChangeStatus.ADDED;
                         case MODIFY -> ChangeStatus.MODIFIED;
@@ -196,9 +187,8 @@ public class GitGateway implements IGitGateway {
     }
 
     @Override
-    public CommitResult commit(CommitRequest request, CancellationSignal cancellation) {
+    public CommitResult commit(CommitRequest request) {
         // 1. 校验提交参数
-        cancellation.throwIfCancelled();
         StagedSnapshot stagedSnapshot = request.getStagedSnapshot();
         String message = request.getMessage();
         if (message == null || message.isBlank()) {
@@ -240,7 +230,6 @@ public class GitGateway implements IGitGateway {
             );
 
             // 4. 执行提交
-            cancellation.throwIfCancelled();
             RevCommit commit;
             try {
                 commit = Git.wrap(repo).commit()
