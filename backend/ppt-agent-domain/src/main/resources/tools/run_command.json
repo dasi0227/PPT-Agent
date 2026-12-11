@@ -1,6 +1,6 @@
 {
   "name": "run_command",
-  "description": "Run {{shell}} from the project directory after the user approves the exact command. File writes take effect immediately. Prefer dedicated tools for structured resource changes and localized HTML edits. Use project-relative paths. Do not modify protected application data or run Git commit or push. The command result includes the user's approval `decision` and `feedback`. When the process exits, it also includes `exit_code`, `stdout` and `stderr`.",
+  "description": "Run bash from the project directory after the user approves the exact command. File writes take effect immediately. Prefer dedicated tools for structured resource changes and localized HTML edits. Use project-relative paths. Do not modify protected application data or run Git commit or push. The command result includes the user's approval `decision` and `feedback`. When the process exits, it also includes `exit_code`, `stdout` and `stderr`.",
   "inputSchema": {
     "type": "object",
     "properties": {
@@ -12,7 +12,7 @@
           "type": "请传入字符串。",
           "pattern": "执行命令不能为空。请提供有效的 bash 命令后重试。"
         },
-        "description": "The exact {{shell}} command to show for approval and execute in the project directory."
+        "description": "The exact bash command to show for approval and execute in the project directory."
       }
     },
     "additionalProperties": false,
