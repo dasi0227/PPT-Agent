@@ -2,7 +2,7 @@ package com.dasi.ppt.agent.domain.shared.gateway;
 
 import java.nio.file.Path;
 
-public interface IPlatformGateway {
+public interface IDesktopGateway {
 
     Path pickApp();
 

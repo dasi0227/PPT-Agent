@@ -7,7 +7,7 @@ import com.dasi.ppt.agent.domain.setting.model.entity.FileOpenSettings;
 import com.dasi.ppt.agent.domain.setting.service.SettingService;
 import com.dasi.ppt.agent.domain.shared.exception.ErrorCode;
 import com.dasi.ppt.agent.domain.shared.gateway.IFileGateway;
-import com.dasi.ppt.agent.domain.shared.gateway.IPlatformGateway;
+import com.dasi.ppt.agent.domain.shared.gateway.IDesktopGateway;
 import com.dasi.ppt.agent.domain.shared.service.NotifyService;
 import com.dasi.ppt.agent.domain.shared.service.PathService;
 import com.dasi.ppt.agent.domain.shared.service.LockService;
@@ -40,7 +40,7 @@ public class DeckService {
     private final LockService lockService;
     private final NotifyService notifyService;
     private final SettingService settingService;
-    private final IPlatformGateway platformGateway;
+    private final IDesktopGateway desktopGateway;
     private final IFileGateway fileGateway;
 
     // 利用操作系统根据对应的应用程序打开文件
@@ -58,7 +58,7 @@ public class DeckService {
         Path application = SYSTEM_OPEN.equals(applicationSetting) ? null : Path.of(applicationSetting);
         // 3. 调用底层打开
         Path documentPath = resolveDocumentForOpen(projectId, fileName);
-        platformGateway.openFile(documentPath, application);
+        desktopGateway.openFile(documentPath, application);
     }
 
     private Path resolveDocumentForOpen(String projectId, String fileName) {

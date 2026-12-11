@@ -1,6 +1,6 @@
 package com.dasi.ppt.agent.infrastructure.gateway;
 
-import com.dasi.ppt.agent.domain.shared.gateway.IPlatformGateway;
+import com.dasi.ppt.agent.domain.shared.gateway.IDesktopGateway;
 import com.dasi.ppt.agent.domain.shared.exception.ErrorCode;
 import org.springframework.stereotype.Component;
 
@@ -13,7 +13,7 @@ import static com.dasi.ppt.agent.domain.shared.constant.SystemConstant.IS_WINDOW
 import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.failed;
 
 @Component
-public class PlatformGateway implements IPlatformGateway {
+public class DesktopGateway implements IDesktopGateway {
 
     private static final String MAC_PICK_APPLICATION = """
             try

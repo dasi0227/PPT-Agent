@@ -1,7 +1,7 @@
 package com.dasi.ppt.agent.interfaces.controller.setting;
 
 import com.dasi.ppt.agent.domain.setting.service.SettingService;
-import com.dasi.ppt.agent.domain.shared.gateway.IPlatformGateway;
+import com.dasi.ppt.agent.domain.shared.gateway.IDesktopGateway;
 import com.dasi.ppt.agent.interfaces.controller.IdVo;
 import com.dasi.ppt.agent.interfaces.controller.setting.dto.CreateModelDto;
 import com.dasi.ppt.agent.interfaces.controller.setting.dto.DeleteModelDto;
@@ -31,7 +31,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class SettingController {
 
     private final SettingService settingService;
-    private final IPlatformGateway platformGateway;
+    private final IDesktopGateway desktopGateway;
 
     @GetMapping("/fileopen")
     public FileOpenSettingsVo getFileOpenSettings() {
@@ -45,7 +45,7 @@ public class SettingController {
 
     @PostMapping("/fileopen/pick")
     public PickApplicationVo pickApplication() {
-        return PickApplicationVo.toVo(platformGateway.pickApp());
+        return PickApplicationVo.toVo(desktopGateway.pickApp());
     }
 
     @GetMapping("/shortcuts")
