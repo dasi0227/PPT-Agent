@@ -39,6 +39,3 @@ ppt:
   jev:
     model: ${PPT_AGENT_JEV_MODEL}
     key: ${PPT_AGENT_JEV_KEY}
-  shell:
-    timeout: 120s
-    max-output-bytes: 8388608

@@ -477,7 +477,7 @@
           <li class="tree-row"><code class="tree-path"><span class="tree-branch">│       │   │       └── </span><span class="tree-name">SettingService.java</span></code><span class="tree-description">读写分组设置，选择本地应用，向 Run 受理流程提供模型、路由和行为设置</span></li>
           <li class="tree-row"><code class="tree-path"><span class="tree-branch">│       │   └── </span><span class="tree-name tree-directory">shared/</span></code><span class="tree-description">跨领域通知、模型、异常、常量与辅助类</span></li>
           <li class="tree-row"><code class="tree-path"><span class="tree-branch">│       │       ├── </span><span class="tree-name tree-directory">gateway/</span></code><span class="tree-description">领域层调用外部能力的接口</span></li>
-          <li class="tree-row"><code class="tree-path"><span class="tree-branch">│       │       │   ├── </span><span class="tree-name">IShellGateway.java</span></code><span class="tree-description">执行本机命令，通过 CommandResult 返回退出码、标准输出和标准错误</span></li>
+          <li class="tree-row"><code class="tree-path"><span class="tree-branch">│       │       │   ├── </span><span class="tree-name">IShellGateway.java</span></code><span class="tree-description">接收 ShellRequest 执行本机命令，通过 ShellResult 返回退出码、标准输出和标准错误</span></li>
           <li class="tree-row"><code class="tree-path"><span class="tree-branch">│       │       │   ├── </span><span class="tree-name">IFileGateway.java</span></code><span class="tree-description">按 Path 列举、读取、仅新建、原子替换和删除文件</span></li>
           <li class="tree-row"><code class="tree-path"><span class="tree-branch">│       │       │   ├── </span><span class="tree-name">IGitGateway.java</span></code><span class="tree-description">定义 StageRequest、StageResult、CommitRequest 和 CommitResult，按项目目录重建默认暂存区、读取文稿差异，核对暂存快照后提交</span></li>
           <li class="tree-row"><code class="tree-path"><span class="tree-branch">│       │       │   ├── </span><span class="tree-name">IJevGateway.java</span></code><span class="tree-description">定义 JevRequest 和 JevResponse，取得意图、工具裁剪、命名条件和预览评分的协议化判定</span></li>
@@ -550,8 +550,7 @@
           <li class="tree-row"><code class="tree-path"><span class="tree-branch">    └── </span><span class="tree-name tree-directory">src/main/</span></code><span class="tree-description"></span></li>
           <li class="tree-row"><code class="tree-path"><span class="tree-branch">        ├── </span><span class="tree-name tree-directory">java/com/dasi/ppt/agent/infrastructure/</span></code><span class="tree-description"></span></li>
           <li class="tree-row"><code class="tree-path"><span class="tree-branch">        │   ├── </span><span class="tree-name tree-directory">properties/</span></code><span class="tree-description">基础设施配置参数</span></li>
-          <li class="tree-row"><code class="tree-path"><span class="tree-branch">        │   │   ├── </span><span class="tree-name">JevProperties.java</span></code><span class="tree-description">JEV 连接地址、模型与密钥配置</span></li>
-          <li class="tree-row"><code class="tree-path"><span class="tree-branch">        │   │   └── </span><span class="tree-name">ShellProperties.java</span></code><span class="tree-description">本机命令的执行超时与输出上限配置</span></li>
+          <li class="tree-row"><code class="tree-path"><span class="tree-branch">        │   │   └── </span><span class="tree-name">JevProperties.java</span></code><span class="tree-description">JEV 连接地址、模型与密钥配置</span></li>
           <li class="tree-row"><code class="tree-path"><span class="tree-branch">        │   ├── </span><span class="tree-name tree-directory">repository/</span></code><span class="tree-description">仓储实现与 Entity／PO 转换</span></li>
           <li class="tree-row"><code class="tree-path"><span class="tree-branch">        │   │   ├── </span><span class="tree-name">AgentRepository.java</span></code><span class="tree-description">实现 IAgentRepository，调用各表 Mapper 完成查询与跨表业务事务</span></li>
           <li class="tree-row"><code class="tree-path"><span class="tree-branch">        │   │   ├── </span><span class="tree-name">ProjectRepository.java</span></code><span class="tree-description">持久化项目记录，处理项目删除目录的暂存与恢复，提交文稿并按 SQLite 撤销记录还原</span></li>
@@ -641,7 +640,7 @@
             <tr>
               <td><a href="https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-configuration-processor/4.2.0-RC2/spring-boot-configuration-processor-4.2.0-RC2.pom"><code>org.springframework.boot:<wbr>spring-boot-configuration-processor</code></a></td>
               <td><code>4.2.0-RC2</code><span class="version-source">Boot 管理</span></td>
-              <td>在编译期为 JevProperties、ShellProperties 生成 IDE 配置元数据。</td>
+              <td>在编译期为 JevProperties 生成 IDE 配置元数据。</td>
             </tr>
             <tr>
               <td><a href="https://repo.maven.apache.org/maven2/org/springframework/ai/spring-ai-bom/2.1.0/spring-ai-bom-2.1.0.pom"><code>org.springframework.ai:<wbr>spring-ai-bom</code></a></td>

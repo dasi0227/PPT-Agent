@@ -10,13 +10,22 @@ import java.nio.file.Path;
 
 public interface IShellGateway {
 
-    CommandResult execute(Path workingDirectory, String command, CancellationSignal cancellation);
+    ShellResult execute(ShellRequest request, CancellationSignal cancellation);
 
     @Builder
     @Getter
     @AllArgsConstructor
     @NoArgsConstructor
-    class CommandResult {
+    class ShellRequest {
+        private Path path;
+        private String command;
+    }
+
+    @Builder
+    @Getter
+    @AllArgsConstructor
+    @NoArgsConstructor
+    class ShellResult {
         private int exitCode;
         private String stdout;
         private String stderr;

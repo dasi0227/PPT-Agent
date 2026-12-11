@@ -2535,9 +2535,9 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <code>IShellGateway</code>
 <span class="type">接口</span>
 </th>
-<td>工作目录、命令与取消信号</td>
-<td>退出码、标准输出和标准错误</td>
-<td>由 <code>infrastructure/gateway/ShellGateway</code> 实现。启动本机 Shell 进程，处理超时、取消及输出限制。</td>
+<td><code>ShellRequest</code>（工作目录、命令）与取消信号</td>
+<td><code>ShellResult</code>（退出码、标准输出和标准错误）</td>
+<td>由 <code>infrastructure/gateway/ShellGateway</code> 实现。启动本机 Shell 进程，处理超时与取消。标准输出和标准错误按读取顺序合计保留最多 8 MiB，超出部分继续读取并丢弃。命令退出后返回实际退出码和保留的输出。</td>
 </tr>
 <tr id="class-IRenderGateway">
 <th scope="row">
