@@ -1,25 +1,12 @@
 package com.dasi.ppt.agent.domain.agent.service.context;
 
-import com.dasi.ppt.agent.domain.agent.model.entity.InstructionReference;
-import com.dasi.ppt.agent.domain.agent.model.entity.Message;
 import com.dasi.ppt.agent.domain.agent.repository.IAgentRepository;
-import com.dasi.ppt.agent.domain.agent.service.prompt.impl.AskPromptAssembler;
-import com.dasi.ppt.agent.domain.agent.service.prompt.impl.ChatPromptAssembler;
-import com.dasi.ppt.agent.domain.agent.service.prompt.impl.CreatePromptAssembler;
-import com.dasi.ppt.agent.domain.agent.service.prompt.impl.PlanPromptAssembler;
-import com.dasi.ppt.agent.domain.agent.service.run.RunState;
+import com.dasi.ppt.agent.domain.agent.service.prompt.impl.GossipPromptAssembler;
+import com.dasi.ppt.agent.domain.agent.service.prompt.impl.ModePromptAssembler;
 import com.dasi.ppt.agent.domain.asset.service.AssetService;
-import com.dasi.ppt.agent.domain.project.model.entity.Deck;
 import com.dasi.ppt.agent.domain.project.service.DeckService;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
-import org.springframework.ai.tool.definition.ToolDefinition;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -28,20 +15,6 @@ public class ContextService {
     private final IAgentRepository agentRepository;
     private final DeckService deckService;
     private final AssetService assetService;
-    private final ChatPromptAssembler chatPromptAssembler;
-    private final AskPromptAssembler askPromptAssembler;
-    private final PlanPromptAssembler planPromptAssembler;
-    private final CreatePromptAssembler createPromptAssembler;
-
-    @Builder
-    @Getter
-    @AllArgsConstructor
-    @NoArgsConstructor
-    public static class Turn {
-        private RunState runState;
-        private List<Message> history;
-        private List<InstructionReference> references;
-        private Deck deck;
-        private List<ToolDefinition> toolDefinitions;
-    }
+    private final ModePromptAssembler modePromptAssembler;
+    private final GossipPromptAssembler gossipPromptAssembler;
 }
