@@ -11,7 +11,7 @@ import tools.jackson.databind.cfg.CoercionInputShape;
 import tools.jackson.databind.cfg.EnumFeature;
 import tools.jackson.databind.type.LogicalType;
 
-@Configuration(proxyBeanMethods = false)
+@Configuration
 public class JacksonConfiguration {
 
     @Bean

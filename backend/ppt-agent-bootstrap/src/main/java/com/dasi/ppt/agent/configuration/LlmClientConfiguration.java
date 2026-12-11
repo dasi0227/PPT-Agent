@@ -17,7 +17,7 @@ import java.time.Duration;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.Future;
 
-@Configuration(proxyBeanMethods = false)
+@Configuration
 public class LlmClientConfiguration {
 
     private final RunCancellationInterceptor runCancellationInterceptor;

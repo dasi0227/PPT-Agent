@@ -18,7 +18,7 @@ import org.springframework.ai.openai.responses.OpenAiResponsesChatModel;
 import org.springframework.ai.openai.responses.OpenAiResponsesChatOptions;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.definition.ToolDefinition;
-import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.ObjectFactory;
 import org.springframework.stereotype.Component;
 
 import java.time.Duration;
@@ -32,8 +32,8 @@ public class LlmGateway implements ILlmGateway {
 
     private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(80);
 
-    private final ObjectProvider<OpenAiResponsesChatModel.Builder> openaiBuilders;
-    private final ObjectProvider<AnthropicChatModel.Builder> anthropicBuilders;
+    private final ObjectFactory<OpenAiResponsesChatModel.Builder> openaiBuilder;
+    private final ObjectFactory<AnthropicChatModel.Builder> anthropicBuilder;
 
     @Override
     public LlmResponse call(LlmRequest llmRequest) {
@@ -48,7 +48,7 @@ public class LlmGateway implements ILlmGateway {
         for (ModelConfigSettings modelConfig : llmRequest.getModelConfigs()) {
             // 2.1 构造请求客户端
             ChatModel chatModel = switch (modelConfig.getProtocol()) {
-                case RESPONSES -> openaiBuilders.getObject()
+                case RESPONSES -> openaiBuilder.getObject()
                         .options(OpenAiResponsesChatOptions.builder()
                                 .baseUrl(modelConfig.getBaseUrl())
                                 .apiKey(modelConfig.getKey())
@@ -59,7 +59,7 @@ public class LlmGateway implements ILlmGateway {
                                 .toolCallbacks(toolCallbacks)
                                 .build())
                         .build();
-                case ANTHROPIC -> anthropicBuilders.getObject()
+                case ANTHROPIC -> anthropicBuilder.getObject()
                         .options(AnthropicChatOptions.builder()
                                 .baseUrl(modelConfig.getBaseUrl())
                                 .apiKey(modelConfig.getKey())
