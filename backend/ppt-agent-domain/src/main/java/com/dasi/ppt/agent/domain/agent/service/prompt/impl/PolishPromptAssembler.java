@@ -18,11 +18,6 @@ public class PolishPromptAssembler implements PromptAssembler<PolishPromptAssemb
 
     private final ResourceLoader resourceLoader;
 
-    @Override
-    public List<Message> assemble(Input polishInput) {
-        throw new UnsupportedOperationException();
-    }
-
     @Builder
     @Getter
     @AllArgsConstructor
@@ -32,5 +27,10 @@ public class PolishPromptAssembler implements PromptAssembler<PolishPromptAssemb
         private String lastRevision;
         private String revisionFeedback;
         private String userInstruction;
+    }
+
+    @Override
+    public List<Message> assemble(Input polishInput) {
+        throw new UnsupportedOperationException();
     }
 }

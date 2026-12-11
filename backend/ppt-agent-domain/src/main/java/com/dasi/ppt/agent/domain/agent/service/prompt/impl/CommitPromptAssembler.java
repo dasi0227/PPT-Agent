@@ -19,11 +19,6 @@ public class CommitPromptAssembler implements PromptAssembler<CommitPromptAssemb
 
     private final ResourceLoader resourceLoader;
 
-    @Override
-    public List<Message> assemble(Input commitInput) {
-        throw new UnsupportedOperationException();
-    }
-
     @Builder
     @Getter
     @AllArgsConstructor
@@ -31,5 +26,10 @@ public class CommitPromptAssembler implements PromptAssembler<CommitPromptAssemb
     public static class Input {
         private IGitGateway.StageResult changes;
         private String userInstruction;
+    }
+
+    @Override
+    public List<Message> assemble(Input commitInput) {
+        throw new UnsupportedOperationException();
     }
 }

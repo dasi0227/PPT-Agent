@@ -18,11 +18,6 @@ public class CompactPromptAssembler implements PromptAssembler<CompactPromptAsse
 
     private final ResourceLoader resourceLoader;
 
-    @Override
-    public List<Message> assemble(Input compactInput) {
-        throw new UnsupportedOperationException();
-    }
-
     @Builder
     @Getter
     @AllArgsConstructor
@@ -31,5 +26,10 @@ public class CompactPromptAssembler implements PromptAssembler<CompactPromptAsse
         private String previousSummary;
         private List<com.dasi.ppt.agent.domain.agent.model.entity.Message> compressedContext;
         private List<com.dasi.ppt.agent.domain.agent.model.entity.Message> retainedContext;
+    }
+
+    @Override
+    public List<Message> assemble(Input compactInput) {
+        throw new UnsupportedOperationException();
     }
 }

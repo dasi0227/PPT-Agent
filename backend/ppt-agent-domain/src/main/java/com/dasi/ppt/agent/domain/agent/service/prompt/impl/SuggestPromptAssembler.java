@@ -20,11 +20,6 @@ public class SuggestPromptAssembler implements PromptAssembler<SuggestPromptAsse
 
     private final ResourceLoader resourceLoader;
 
-    @Override
-    public List<Message> assemble(Input suggestInput) {
-        throw new UnsupportedOperationException();
-    }
-
     @Builder
     @Getter
     @AllArgsConstructor
@@ -34,5 +29,10 @@ public class SuggestPromptAssembler implements PromptAssembler<SuggestPromptAsse
         private Plan currentPlan;
         private List<com.dasi.ppt.agent.domain.agent.model.entity.Message> history;
         private String userInstruction;
+    }
+
+    @Override
+    public List<Message> assemble(Input suggestInput) {
+        throw new UnsupportedOperationException();
     }
 }

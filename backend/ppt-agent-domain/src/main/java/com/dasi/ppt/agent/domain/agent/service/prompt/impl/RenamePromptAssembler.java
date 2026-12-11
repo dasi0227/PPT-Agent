@@ -18,11 +18,6 @@ public class RenamePromptAssembler implements PromptAssembler<RenamePromptAssemb
 
     private final ResourceLoader resourceLoader;
 
-    @Override
-    public List<Message> assemble(Input renameInput) {
-        throw new UnsupportedOperationException();
-    }
-
     @Builder
     @Getter
     @AllArgsConstructor
@@ -31,5 +26,10 @@ public class RenamePromptAssembler implements PromptAssembler<RenamePromptAssemb
         private String currentTitle;
         private List<com.dasi.ppt.agent.domain.agent.model.entity.Message> history;
         private String userInstruction;
+    }
+
+    @Override
+    public List<Message> assemble(Input renameInput) {
+        throw new UnsupportedOperationException();
     }
 }

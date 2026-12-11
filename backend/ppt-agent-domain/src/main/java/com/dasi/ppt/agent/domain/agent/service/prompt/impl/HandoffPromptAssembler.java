@@ -19,11 +19,6 @@ public class HandoffPromptAssembler implements PromptAssembler<HandoffPromptAsse
 
     private final ResourceLoader resourceLoader;
 
-    @Override
-    public List<Message> assemble(Input handoffInput) {
-        throw new UnsupportedOperationException();
-    }
-
     @Builder
     @Getter
     @AllArgsConstructor
@@ -34,5 +29,10 @@ public class HandoffPromptAssembler implements PromptAssembler<HandoffPromptAsse
         private String lastRevision;
         private String revisionFeedback;
         private String userInstruction;
+    }
+
+    @Override
+    public List<Message> assemble(Input handoffInput) {
+        throw new UnsupportedOperationException();
     }
 }
