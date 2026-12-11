@@ -319,7 +319,7 @@ export const PreviewWorkspace: React.FC<PreviewWorkspaceProps> = ({ sidebarContr
     const selectionID = `sel_${typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2)}`;
     const next: DOMSelection = { ...raw, selection_id: selectionID, marker_no: state.nextMarkerByThread[threadId] ?? 1 };
     const encoder = new TextEncoder();
-    const totalBytes = [...selections, next].reduce((sum, item) => sum + encoder.encode(JSON.stringify({ dom_targets: item.dom_targets ?? [], decoration_targets: item.decoration_targets ?? [] })).byteLength, 0);
+    const totalBytes = [...selections, next].reduce((sum, item) => sum + encoder.encode(JSON.stringify(item.targets)).byteLength, 0);
     if (totalBytes > 256 * 1024) {
       showGlobalWarning('选择内容过大，请缩小范围。');
       const retry = selectionMode; setSelectionMode('none'); window.setTimeout(() => setSelectionMode(retry), 0);
@@ -549,13 +549,13 @@ export const PreviewWorkspace: React.FC<PreviewWorkspaceProps> = ({ sidebarContr
                       const current = references.find((reference) => reference.kind === 'dom' && reference.selection.selection_id === item.selection_id);
                       if (current?.kind !== 'dom') return;
                       if (item.snapshot) {
-                        state.updateThreadDOMSelection(activeThreadId, item.selection_id, { rect:item.snapshot.rect, dom_targets:item.snapshot.dom_targets, decoration_targets:item.snapshot.decoration_targets, status:item.status });
+                        state.updateThreadDOMSelection(activeThreadId, item.selection_id, { rect:item.snapshot.rect, targets:item.snapshot.targets, status:item.status });
                         return;
                       }
                       const targetStatuses = new Map((item.targets ?? []).map((target) => [target.target_id, target.status]));
-                      const domTargets = current.selection.dom_targets?.map((target) => ({ ...target, status: targetStatuses.get(target.target_id) ?? target.status }));
-                      const targetsChanged = domTargets?.some((target, index) => target.status !== current.selection.dom_targets?.[index]?.status) ?? false;
-                      if (current.selection.status !== item.status || targetsChanged) state.updateThreadDOMSelection(activeThreadId, item.selection_id, { status: item.status, dom_targets: domTargets });
+                      const domTargets = current.selection.targets.map((target) => ({ ...target, status: targetStatuses.get(target.target_id) ?? target.status }));
+                      const targetsChanged = domTargets.some((target, index) => target.status !== current.selection.targets[index].status);
+                      if (current.selection.status !== item.status || targetsChanged) state.updateThreadDOMSelection(activeThreadId, item.selection_id, { status: item.status, targets: domTargets });
                     });
                   }}
                 />

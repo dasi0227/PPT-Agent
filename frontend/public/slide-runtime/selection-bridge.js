@@ -6,17 +6,7 @@
   document.head.appendChild(interactionTokens);
   const slideID = document.currentScript?.dataset.slideId || '';
   const blocked = new Set(['HTML', 'BODY', 'HEAD', 'SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE']);
-  const styleKeys = [
-    'display', 'position', 'top', 'right', 'bottom', 'left', 'width', 'height',
-    'min-width', 'min-height', 'max-width', 'max-height', 'box-sizing',
-    'overflow', 'overflow-x', 'overflow-y', 'flex', 'flex-direction', 'flex-wrap',
-    'align-items', 'align-content', 'justify-content', 'justify-items', 'gap',
-    'row-gap', 'column-gap', 'grid-template-columns', 'grid-template-rows',
-    'grid-column', 'grid-row', 'font-family', 'font-size', 'font-weight',
-    'font-style', 'line-height', 'letter-spacing', 'text-align', 'text-transform',
-    'color', 'background', 'background-color', 'border', 'border-radius',
-    'opacity', 'transform', 'transform-origin', 'clip-path', 'z-index',
-  ];
+  const { targetSnapshot, hashText, clip } = window.PPTSelectionTarget;
   let mode = 'none';
   let sessionID = '';
   let htmlHash = '';
@@ -90,123 +80,6 @@
     return rect.width > 0 && rect.height > 0;
   }
 
-  function clip(value, max) {
-    return String(value || '').slice(0, max);
-  }
-
-  function safeValue(value) {
-    const text = String(value || '');
-    const scheme = text.trim().match(/^(data|blob|javascript):/i);
-    return scheme ? `[${scheme[1].toLowerCase()}-url-removed]` : clip(text, 512);
-  }
-
-  function safeClone(element) {
-    const clone = element.cloneNode(true);
-    clone.querySelectorAll('script,style,noscript,template').forEach((node) => node.remove());
-    [clone, ...clone.querySelectorAll('*')].forEach((node) => {
-      [...node.attributes].forEach((attribute) => {
-        const name = attribute.name.toLowerCase();
-        if (name.startsWith('on') || name === 'srcdoc' || name === 'value' || name === 'checked' || name === 'selected') node.removeAttribute(attribute.name);
-        else node.setAttribute(attribute.name, safeValue(attribute.value));
-      });
-      if (node.tagName === 'INPUT' || node.tagName === 'TEXTAREA' || node.tagName === 'SELECT') node.textContent = '';
-    });
-    let html = clone.outerHTML;
-    const encoder = new TextEncoder();
-    const truncated = encoder.encode(html).byteLength > 16384;
-    if (truncated) {
-      let low = 0;
-      let high = html.length;
-      while (low < high) {
-        const middle = Math.ceil((low + high) / 2);
-        if (encoder.encode(html.slice(0, middle)).byteLength <= 16384) low = middle;
-        else high = middle - 1;
-      }
-      html = html.slice(0, low);
-    }
-    return { html, truncated };
-  }
-
-  function siblingIndex(element) {
-    if (!element.parentElement) return 0;
-    return [...element.parentElement.children].filter((node) => node.tagName === element.tagName).indexOf(element);
-  }
-
-  function ancestorSummary(element) {
-    const out = [];
-    let current = element.parentElement;
-    while (current && out.length < 8 && current !== document.body) {
-      out.push({ tag: current.tagName.toLowerCase(), stable_id: clip(current.id, 128), class_summary: clip(current.className, 256), sibling_index: siblingIndex(current) });
-      current = current.parentElement;
-    }
-    return out;
-  }
-
-  function hashText(value) {
-    let hash = 2166136261;
-    for (let index = 0; index < value.length; index += 1) hash = Math.imul(hash ^ value.charCodeAt(index), 16777619);
-    return `fnv1a:${(hash >>> 0).toString(16)}`;
-  }
-
-  function selectors(element) {
-    const out = [];
-    if (element.id) out.push(`#${CSS.escape(element.id)}`);
-    const classes = [...element.classList].slice(0, 3).map((name) => `.${CSS.escape(name)}`).join('');
-    if (classes) out.push(`${element.tagName.toLowerCase()}${classes}`);
-    out.push(`${element.tagName.toLowerCase()}:nth-of-type(${siblingIndex(element) + 1})`);
-    return out.slice(0, 3);
-  }
-
-  function edges(style, prefix, suffix) {
-    const number = (key) => Number.parseFloat(style.getPropertyValue(key)) || 0;
-    return {
-      top: number(`${prefix}-top${suffix}`), right: number(`${prefix}-right${suffix}`),
-      bottom: number(`${prefix}-bottom${suffix}`), left: number(`${prefix}-left${suffix}`),
-    };
-  }
-
-  function targetSnapshot(element) {
-    const style = getComputedStyle(element);
-    const rect = visibleRect(element);
-    const padding = edges(style, 'padding', '');
-    const border = edges(style, 'border', '-width');
-    const margin = edges(style, 'margin', '');
-    const isFormControl = ['INPUT', 'TEXTAREA', 'SELECT'].includes(element.tagName);
-    const textSummary = isFormControl ? '' : clip(element.textContent?.replace(/\s+/g, ' ').trim(), 1000);
-    const ancestors = ancestorSummary(element);
-    const classes = [...element.classList].sort().slice(0, 16);
-    const attributes = {};
-    [...element.attributes].forEach((attribute) => {
-      const name = attribute.name.toLowerCase();
-      if (name.startsWith('on') || ['srcdoc', 'value', 'checked', 'selected'].includes(name)) return;
-      if (['id', 'class', 'role', 'title', 'alt', 'href', 'src'].includes(name) || name.startsWith('aria-') || name.startsWith('data-')) attributes[name] = safeValue(attribute.value);
-    });
-    const keyAttributes = Object.keys(attributes).sort().map((key) => `${key}=${attributes[key]}`).slice(0, 16);
-    const fingerprint = {
-      tag: element.tagName.toLowerCase(), stable_id: clip(element.id, 128), classes,
-      key_attributes: keyAttributes, sibling_index: siblingIndex(element),
-      text_summary_hash: hashText(textSummary), ancestors,
-    };
-    const computedStyle = {};
-    styleKeys.forEach((key) => { const value = style.getPropertyValue(key); if (value) computedStyle[key] = clip(value, 512); });
-    const safe = safeClone(element);
-    return {
-      target_id: `target_${hashText(JSON.stringify(fingerprint)).slice(6)}`,
-      fingerprint, candidate_selectors: selectors(element), tag: element.tagName.toLowerCase(),
-      attributes, text_summary: textSummary, outer_html: safe.html, outer_html_truncated: safe.truncated,
-      ancestors, rect, status: 'active',
-      box_model: {
-        content: {
-          x: rect.x + border.left + padding.left, y: rect.y + border.top + padding.top,
-          width: Math.max(0, rect.width - border.left - border.right - padding.left - padding.right),
-          height: Math.max(0, rect.height - border.top - border.bottom - padding.top - padding.bottom),
-        },
-        padding, border, margin,
-      },
-      computed_style: computedStyle,
-    };
-  }
-
   function send(type, detail = {}) {
     window.parent.postMessage({ bridge: 'ppt-dom-selection-v1', type, slide_id: slideID, session_id: sessionID, ...detail }, '*');
   }
@@ -217,7 +90,7 @@
     return {
       selection_id: '', marker_no: 0, kind, comment: '', slide_id: slideID,
       html_hash: htmlHash, canvas: { width: 1920, height: 1080 },
-      rect, status: 'active', dom_targets: targets, decoration_targets: [],
+      rect, status: 'active', targets,
       dedupe_key: hashText(`${slideID}|${htmlHash}|${kind}${regionIdentity}|${fingerprints}`),
     };
   }
@@ -227,7 +100,7 @@
       send('innerSelectionRejected', { message: '选择内容过多，请缩小范围。' });
       return false;
     }
-    const targets = elements.map(targetSnapshot);
+    const targets = elements.map((element) => targetSnapshot(element, visibleRect(element)));
     const ids = new Map(elements.map((element, index) => [element, targets[index].target_id]));
     elements.forEach((element, index) => {
       let parent = element.parentElement;
@@ -235,7 +108,7 @@
       if (parent) targets[index].parent_target_id = ids.get(parent);
     });
     const value = selection(kind, rect, targets);
-    const bytes = new TextEncoder().encode(JSON.stringify({ dom_targets: targets, decoration_targets: [] })).byteLength;
+    const bytes = new TextEncoder().encode(JSON.stringify(targets)).byteLength;
     if (bytes > 128 * 1024) {
       send('innerSelectionRejected', { message: '选择内容过大，请缩小范围。' });
       return false;
@@ -316,10 +189,6 @@
       const item = visibleRect(element);
       return item.x >= rect.x && item.y >= rect.y && item.x + item.width <= rect.x + rect.width && item.y + item.height <= rect.y + rect.height;
     });
-    if (!elements.length) {
-      send('innerSelectionEmpty', { message: '未选中任何元素，请重新框选。' });
-      return;
-    }
     emitSelection('region', rect, elements);
   }, true);
 
@@ -345,8 +214,14 @@
   }
 
   function refreshSelection(selection) {
-    const targets=[];
-    for (const target of selection.dom_targets || []) {
+    const targets = [];
+    for (const target of selection.targets) {
+      // The parent frame has already resolved elements in its own document.
+      if (target.target_id.startsWith('frame:')) {
+        if (target.status === 'content_deleted') return { selection_id: selection.selection_id, status: 'content_deleted', needs_reselect: true };
+        targets.push(target);
+        continue;
+      }
       let found=null;
       for (const selector of target.candidate_selectors || []) {
         try {
@@ -355,9 +230,9 @@
         } catch { /* Unresolvable selections require a new user selection. */ }
       }
       if(!found)return {selection_id:selection.selection_id,status:'content_deleted',needs_reselect:true};
-      targets.push({...targetSnapshot(found),target_id:target.target_id,parent_target_id:target.parent_target_id});
+      targets.push({...targetSnapshot(found, visibleRect(found)),target_id:target.target_id,parent_target_id:target.parent_target_id});
     }
-    return {selection_id:selection.selection_id,status:'active',snapshot:{...selection,dom_targets:targets,status:'active'}};
+    return {selection_id:selection.selection_id,status:'active',snapshot:{...selection,targets,status:'active'}};
   }
 
   window.addEventListener('message', (event) => {
@@ -365,8 +240,12 @@
     if (event.data.type === 'innerProbeSelections' && event.data.session_id === sessionID && Array.isArray(event.data.selections)) {
       const statuses = event.data.selections.map((selection) => {
         if(event.data.refresh)return refreshSelection(selection);
-        const targets = (selection.dom_targets || []).map((target) => ({ target_id: target.target_id, status: targetPresence(target) === 'missing' ? 'content_deleted' : 'active' }));
-        return { selection_id: selection.selection_id, status: (selection.decoration_targets || []).length > 0 || targets.some((target) => target.status === 'active') ? 'active' : 'content_deleted', targets };
+        const targets = selection.targets.map((target) => {
+          if (target.target_id.startsWith('frame:')) return target;
+          const status = targetPresence(target) === 'missing' ? 'content_deleted' : 'active';
+          return { target_id: target.target_id, status };
+        });
+        return { selection_id: selection.selection_id, status: targets.some((target) => target.status === 'active') ? 'active' : 'content_deleted', targets };
       });
       send('innerSelectionPresence', { statuses });
       return;

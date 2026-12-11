@@ -138,11 +138,10 @@ export interface DOMTarget {
   ancestors?: DOMAncestor[]; parent_target_id?: string; rect: CanvasRect; box_model: DOMBoxModel;
   computed_style?: Record<string, string>; status?: DOMSelectionStatus;
 }
-export interface DecorationTarget { type: 'slide_pagination' | 'chapter_title' | 'logo' | 'deck_title'; placement: string; text: string; rect: CanvasRect }
 export interface DOMSelection {
   selection_id: string; marker_no: number; kind: 'element' | 'region'; comment: string;
   slide_id: string; html_hash: string; canvas: { width: 1920; height: 1080 };
-  rect: CanvasRect; status: DOMSelectionStatus; dom_targets?: DOMTarget[]; decoration_targets?: DecorationTarget[];
+  rect: CanvasRect; status: DOMSelectionStatus; targets: DOMTarget[];
   dedupe_key?: string;
 }
 export interface PublicDOMSelection { selection_id: string; marker_no: number; comment: string; status: DOMSelectionStatus }

@@ -57,21 +57,19 @@ function isFingerprint(value: unknown, tag: string): boolean {
     && (value.ancestors === undefined || (Array.isArray(value.ancestors) && value.ancestors.length <= 8));
 }
 
+const maxSelectionTargets = 50 + 4; // Slide elements and selectable frame elements
+
 function isDOMSelectionSnapshot(value: unknown): boolean {
   if (!isRecord(value) || !['element', 'region'].includes(String(value.kind)) || typeof value.slide_id !== 'string'
     || typeof value.html_hash !== 'string' || value.status !== 'active'
     || !isRecord(value.canvas) || value.canvas.width !== 1920 || value.canvas.height !== 1080 || !isPositiveRect(value.rect)
-    || !Array.isArray(value.dom_targets) || value.dom_targets.length > 50 || !Array.isArray(value.decoration_targets)
-    || value.dom_targets.length + value.decoration_targets.length === 0) return false;
-  const domValid = value.dom_targets.every((target) => isRecord(target) && typeof target.target_id === 'string' && target.target_id.length > 0
+    || !Array.isArray(value.targets) || value.targets.length === 0 || value.targets.length > maxSelectionTargets) return false;
+  return value.targets.every((target) => isRecord(target) && typeof target.target_id === 'string' && target.target_id.length > 0
     && typeof target.tag === 'string' && target.tag.length > 0 && isPositiveRect(target.rect)
     && isFingerprint(target.fingerprint, target.tag)
     && Array.isArray(target.candidate_selectors) && target.candidate_selectors.length <= 3 && target.candidate_selectors.every((item) => typeof item === 'string')
     && isRecord(target.box_model) && isRect(target.box_model.content) && isEdges(target.box_model.padding) && isEdges(target.box_model.border) && isEdges(target.box_model.margin)
     && isStringRecord(target.attributes ?? {}) && isStringRecord(target.computed_style ?? {}));
-  const decorationsValid = value.decoration_targets.every((target) => isRecord(target) && ['slide_pagination', 'chapter_title', 'logo', 'deck_title'].includes(String(target.type))
-    && typeof target.placement === 'string' && typeof target.text === 'string' && isPositiveRect(target.rect));
-  return domValid && decorationsValid;
 }
 
 function isSessionMessage(value: Record<string, unknown>): boolean {
@@ -90,7 +88,7 @@ export function parseRuntimeEvent(value: unknown): RuntimeEvent | null {
   if (value.type === 'selectionCreated') {
     if (!isSessionMessage(value) || !isDOMSelectionSnapshot(value.selection)) return null;
     const selection = value.selection as Record<string, unknown>;
-    if (new TextEncoder().encode(JSON.stringify({ dom_targets: selection.dom_targets, decoration_targets: selection.decoration_targets })).byteLength > 128 * 1024) return null;
+    if (new TextEncoder().encode(JSON.stringify(selection.targets)).byteLength > 128 * 1024) return null;
     return value as RuntimeEvent;
   }
   if (value.type === 'selectionCanceled' && isSessionMessage(value)) return value as RuntimeEvent;
