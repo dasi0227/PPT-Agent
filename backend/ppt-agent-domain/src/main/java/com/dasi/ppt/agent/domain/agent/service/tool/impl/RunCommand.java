@@ -1,6 +1,6 @@
 package com.dasi.ppt.agent.domain.agent.service.tool.impl;
 
-import com.dasi.ppt.agent.domain.agent.model.entity.Run;
+import com.dasi.ppt.agent.domain.agent.service.run.entity.Run;
 import com.dasi.ppt.agent.domain.agent.service.interaction.InteractionExecutor;
 import com.dasi.ppt.agent.domain.agent.service.interaction.enumeration.InteractionDecision;
 import com.dasi.ppt.agent.domain.agent.service.interaction.impl.PermissionInteraction;

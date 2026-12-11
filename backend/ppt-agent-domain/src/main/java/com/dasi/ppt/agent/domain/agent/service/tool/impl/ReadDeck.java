@@ -1,6 +1,6 @@
 package com.dasi.ppt.agent.domain.agent.service.tool.impl;
 
-import com.dasi.ppt.agent.domain.agent.service.run.RunState;
+import com.dasi.ppt.agent.domain.agent.service.run.entity.RunState;
 import com.dasi.ppt.agent.domain.agent.service.tool.Tool;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolError;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;

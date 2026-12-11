@@ -1,12 +1,12 @@
 package com.dasi.ppt.agent.domain.agent.service.tool.impl;
 
-import com.dasi.ppt.agent.domain.agent.model.entity.Run;
-import com.dasi.ppt.agent.domain.agent.model.entity.RunScope;
+import com.dasi.ppt.agent.domain.agent.service.run.entity.Run;
+import com.dasi.ppt.agent.domain.agent.service.run.entity.RunScope;
 import com.dasi.ppt.agent.domain.agent.repository.IAgentRepository;
 import com.dasi.ppt.agent.domain.agent.service.interaction.InteractionExecutor;
 import com.dasi.ppt.agent.domain.agent.service.interaction.enumeration.InteractionDecision;
 import com.dasi.ppt.agent.domain.agent.service.interaction.impl.EditInteraction;
-import com.dasi.ppt.agent.domain.agent.service.run.RunState;
+import com.dasi.ppt.agent.domain.agent.service.run.entity.RunState;
 import com.dasi.ppt.agent.domain.agent.service.tool.Tool;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolError;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
@@ -165,7 +165,7 @@ public class EditOutline implements Tool<EditOutline.Request> {
         if (current != null) {
             List<String> authorizedSlideIds;
             synchronized (runState) {
-                authorizedSlideIds = List.copyOf(run.getRunScope().getSlideIds());
+                authorizedSlideIds = List.copyOf(runState.getRunScope().getSlideIds());
             }
             Set<String> retainedSlideIds = proposal.slideIds();
             List<String> unauthorizedDeletes = current.slideIds().stream()
@@ -262,13 +262,13 @@ public class EditOutline implements Tool<EditOutline.Request> {
         }
         if (!addedSlideIds.isEmpty() || !removedSlideIds.isEmpty()) {
             synchronized (runState) {
-                Set<String> updatedSlideIds = new LinkedHashSet<>(run.getRunScope().getSlideIds());
+                Set<String> updatedSlideIds = new LinkedHashSet<>(runState.getRunScope().getSlideIds());
                 boolean scopeChanged = updatedSlideIds.removeAll(removedSlideIds);
                 scopeChanged |= updatedSlideIds.addAll(addedSlideIds);
                 if (scopeChanged) {
                     RunScope updatedRunScope = RunScope.builder().slideIds(List.copyOf(updatedSlideIds)).build();
                     agentRepository.updateRunScope(run.getId(), updatedRunScope);
-                    run.setRunScope(updatedRunScope);
+                    runState.setRunScope(updatedRunScope);
                 }
             }
         }

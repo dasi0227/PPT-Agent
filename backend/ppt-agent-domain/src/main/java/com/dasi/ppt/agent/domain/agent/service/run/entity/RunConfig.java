@@ -1,20 +1,17 @@
-package com.dasi.ppt.agent.domain.agent.model.entity;
+package com.dasi.ppt.agent.domain.agent.service.run.entity;
 
 import com.dasi.ppt.agent.domain.agent.service.action.enumeration.ActionType;
 import com.dasi.ppt.agent.domain.setting.model.entity.ModelConfigSettings;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.util.Map;
 
 @Builder
-@Getter
+@Data
 @NoArgsConstructor
 @AllArgsConstructor
 public class RunConfig {
-    private ModelConfigSettings main;
+    private ModelConfigSettings selectedModel;
     private ModelConfigSettings mainFallback;
     private ModelConfigSettings sideDefault;
     private ModelConfigSettings sideFallback;

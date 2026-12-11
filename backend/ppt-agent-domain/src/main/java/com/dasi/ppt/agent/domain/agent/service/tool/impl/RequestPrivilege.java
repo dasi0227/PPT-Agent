@@ -1,12 +1,12 @@
 package com.dasi.ppt.agent.domain.agent.service.tool.impl;
 
-import com.dasi.ppt.agent.domain.agent.model.entity.Run;
-import com.dasi.ppt.agent.domain.agent.model.entity.RunScope;
+import com.dasi.ppt.agent.domain.agent.service.run.entity.Run;
+import com.dasi.ppt.agent.domain.agent.service.run.entity.RunScope;
 import com.dasi.ppt.agent.domain.agent.repository.IAgentRepository;
 import com.dasi.ppt.agent.domain.agent.service.interaction.InteractionExecutor;
 import com.dasi.ppt.agent.domain.agent.service.interaction.enumeration.InteractionDecision;
 import com.dasi.ppt.agent.domain.agent.service.interaction.impl.ScopeInteraction;
-import com.dasi.ppt.agent.domain.agent.service.run.RunState;
+import com.dasi.ppt.agent.domain.agent.service.run.entity.RunState;
 import com.dasi.ppt.agent.domain.agent.service.tool.Tool;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolError;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
@@ -77,7 +77,7 @@ public class RequestPrivilege implements Tool<RequestPrivilege.Request> {
         }
 
         // 3. 计算当前授权与提议范围
-        List<String> current = List.copyOf(run.getRunScope().getSlideIds());
+        List<String> current = List.copyOf(runState.getRunScope().getSlideIds());
         Set<String> merged = new LinkedHashSet<>(current);
         boolean changed = merged.addAll(slideIds);
         List<String> proposal = List.copyOf(merged);
@@ -100,7 +100,7 @@ public class RequestPrivilege implements Tool<RequestPrivilege.Request> {
                     .interactionDecision(InteractionDecision.REFUSE)
                     .reason("用户拒绝了扩大页面授权范围的申请。")
                     .feedback(feedback)
-                    .runScope(run.getRunScope())
+                    .runScope(runState.getRunScope())
                     .build();
         }
 
@@ -109,7 +109,7 @@ public class RequestPrivilege implements Tool<RequestPrivilege.Request> {
         synchronized (runState) {
             if (changed) {
                 agentRepository.updateRunScope(run.getId(), appliedRunScope);
-                run.setRunScope(appliedRunScope);
+                runState.setRunScope(appliedRunScope);
             }
         }
 

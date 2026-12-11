@@ -1,8 +1,9 @@
 package com.dasi.ppt.agent.domain.agent.service.prompt.impl;
 
 import com.dasi.ppt.agent.domain.agent.model.entity.InstructionReference;
+import com.dasi.ppt.agent.domain.agent.model.entity.SessionMessage;
 import com.dasi.ppt.agent.domain.agent.service.prompt.PromptAssembler;
-import com.dasi.ppt.agent.domain.agent.service.run.RunState;
+import com.dasi.ppt.agent.domain.agent.service.run.entity.RunState;
 import com.dasi.ppt.agent.domain.project.model.entity.Deck;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -27,7 +28,7 @@ public class ModePromptAssembler implements PromptAssembler<ModePromptAssembler.
     @NoArgsConstructor
     public static class Input {
         private RunState runState;
-        private List<com.dasi.ppt.agent.domain.agent.model.entity.Message> history;
+        private List<SessionMessage> history;
         private List<InstructionReference> references;
         private Deck deck;
     }

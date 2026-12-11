@@ -2,10 +2,10 @@ package com.dasi.ppt.agent.domain.agent.repository;
 
 import com.dasi.ppt.agent.domain.agent.model.entity.ActionExecution;
 import com.dasi.ppt.agent.domain.agent.model.entity.Checkpoint;
-import com.dasi.ppt.agent.domain.agent.model.entity.Message;
+import com.dasi.ppt.agent.domain.agent.model.entity.SessionMessage;
 import com.dasi.ppt.agent.domain.agent.model.entity.Plan;
-import com.dasi.ppt.agent.domain.agent.model.entity.Run;
-import com.dasi.ppt.agent.domain.agent.model.entity.RunScope;
+import com.dasi.ppt.agent.domain.agent.service.run.entity.Run;
+import com.dasi.ppt.agent.domain.agent.service.run.entity.RunScope;
 import com.dasi.ppt.agent.domain.agent.model.entity.Session;
 import com.dasi.ppt.agent.domain.agent.model.enumeration.MessageType;
 
@@ -33,7 +33,7 @@ public interface IAgentRepository {
 
     int advanceSessionRevision(String sessionId, long expectedRevision);
 
-    List<Message> listMessages(String sessionId);
+    List<SessionMessage> listMessages(String sessionId);
 
     Long appendToolMessage(Run run, String toolCallId, MessageType messageType, String contentJson);
 

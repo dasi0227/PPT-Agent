@@ -1,7 +1,7 @@
 package com.dasi.ppt.agent.domain.agent.service.tool.impl;
 
-import com.dasi.ppt.agent.domain.agent.model.entity.Run;
-import com.dasi.ppt.agent.domain.agent.service.run.RunState;
+import com.dasi.ppt.agent.domain.agent.service.run.entity.Run;
+import com.dasi.ppt.agent.domain.agent.service.run.entity.RunState;
 import com.dasi.ppt.agent.domain.agent.service.tool.Tool;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolError;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
@@ -62,7 +62,7 @@ public class EditSpec implements Tool<EditSpec.Request> {
         Run run = runState.getRun();
         boolean authorized;
         synchronized (runState) {
-            authorized = run.getRunScope().getSlideIds().contains(slideId);
+            authorized = runState.getRunScope().getSlideIds().contains(slideId);
         }
         if (!authorized) {
             return Response.builder()

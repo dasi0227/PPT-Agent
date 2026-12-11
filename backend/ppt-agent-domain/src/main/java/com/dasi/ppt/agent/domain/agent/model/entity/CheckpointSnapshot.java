@@ -1,5 +1,10 @@
 package com.dasi.ppt.agent.domain.agent.model.entity;
 
+import com.dasi.ppt.agent.domain.agent.service.run.entity.RunScope;
+import com.dasi.ppt.agent.domain.agent.service.run.entity.RunStat;
+import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunMode;
+import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunStatus;
+import com.dasi.ppt.agent.domain.project.model.entity.DeckChange;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -16,9 +21,27 @@ import java.util.Map;
 public class CheckpointSnapshot {
     private String title;
     private Plan plan;
-    private List<Run> runs;
-    private List<Message> messages;
+    private List<RunSnapshot> runs;
+    private List<SessionMessage> sessionMessages;
     private List<ActionExecution> actions;
     private Map<String, byte[]> files;
     private JsonNode input;
+
+    @Builder
+    @Getter
+    @AllArgsConstructor
+    @NoArgsConstructor
+    public static class RunSnapshot {
+        private String id;
+        private String sessionId;
+        private String model;
+        private RunMode runMode;
+        private RunScope runScope;
+        private RunStatus runStatus;
+        private RunStat runStat;
+        private List<DeckChange> changes;
+        private Map<String, String> error;
+        private long createdAt;
+        private long updatedAt;
+    }
 }

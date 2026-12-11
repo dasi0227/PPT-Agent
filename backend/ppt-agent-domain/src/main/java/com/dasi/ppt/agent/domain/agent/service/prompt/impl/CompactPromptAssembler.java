@@ -1,5 +1,6 @@
 package com.dasi.ppt.agent.domain.agent.service.prompt.impl;
 
+import com.dasi.ppt.agent.domain.agent.model.entity.SessionMessage;
 import com.dasi.ppt.agent.domain.agent.service.prompt.PromptAssembler;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -24,8 +25,8 @@ public class CompactPromptAssembler implements PromptAssembler<CompactPromptAsse
     @NoArgsConstructor
     public static class Input {
         private String previousSummary;
-        private List<com.dasi.ppt.agent.domain.agent.model.entity.Message> compressedContext;
-        private List<com.dasi.ppt.agent.domain.agent.model.entity.Message> retainedContext;
+        private List<SessionMessage> compressedContext;
+        private List<SessionMessage> retainedContext;
     }
 
     @Override

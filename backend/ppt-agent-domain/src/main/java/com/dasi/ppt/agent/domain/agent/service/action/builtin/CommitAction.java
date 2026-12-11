@@ -3,7 +3,7 @@ package com.dasi.ppt.agent.domain.agent.service.action.builtin;
 import com.dasi.ppt.agent.domain.gateway.IGitGateway;
 import com.dasi.ppt.agent.domain.gateway.ILlmGateway;
 import com.dasi.ppt.agent.domain.agent.model.entity.ActionExecution;
-import com.dasi.ppt.agent.domain.agent.model.entity.RunConfig;
+import com.dasi.ppt.agent.domain.agent.service.run.entity.RunConfig;
 import com.dasi.ppt.agent.domain.agent.service.action.result.CommitResult;
 import com.dasi.ppt.agent.domain.agent.service.action.Action;
 import com.dasi.ppt.agent.domain.agent.service.prompt.impl.CommitPromptAssembler;

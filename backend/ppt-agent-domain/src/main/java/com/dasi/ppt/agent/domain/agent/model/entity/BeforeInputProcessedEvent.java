@@ -1,5 +1,6 @@
 package com.dasi.ppt.agent.domain.agent.model.entity;
 
+import com.dasi.ppt.agent.domain.agent.service.run.entity.RunConfig;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -15,8 +16,8 @@ public class BeforeInputProcessedEvent {
     private String projectId;
     private String sessionId;
     private String runId;
-    private Message instruction;
-    private List<Message> history;
+    private SessionMessage instruction;
+    private List<SessionMessage> history;
     private String sessionTitle;
     private RunConfig runConfig;
 }

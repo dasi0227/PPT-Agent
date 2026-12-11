@@ -14,7 +14,7 @@ import java.util.Set;
 @AllArgsConstructor
 @NoArgsConstructor
 public class BeforeModelCallEvent {
-    private List<Message> history;
-    private Message instruction;
+    private List<SessionMessage> history;
+    private SessionMessage instruction;
     private Set<ToolType> allowedTools;
 }

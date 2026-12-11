@@ -1,6 +1,7 @@
 package com.dasi.ppt.agent.domain.agent.service.prompt.impl;
 
 import com.dasi.ppt.agent.domain.agent.model.entity.Plan;
+import com.dasi.ppt.agent.domain.agent.model.entity.SessionMessage;
 import com.dasi.ppt.agent.domain.agent.service.prompt.PromptAssembler;
 import com.dasi.ppt.agent.domain.project.model.entity.Deck;
 import lombok.AllArgsConstructor;
@@ -27,7 +28,7 @@ public class SuggestPromptAssembler implements PromptAssembler<SuggestPromptAsse
     public static class Input {
         private Deck projectContext;
         private Plan currentPlan;
-        private List<com.dasi.ppt.agent.domain.agent.model.entity.Message> history;
+        private List<SessionMessage> history;
         private String userInstruction;
     }
 

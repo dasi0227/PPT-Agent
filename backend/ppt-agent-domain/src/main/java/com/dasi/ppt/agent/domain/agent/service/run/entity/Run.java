@@ -1,0 +1,19 @@
+package com.dasi.ppt.agent.domain.agent.service.run.entity;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Builder
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+public class Run {
+    private String id;
+    private String sessionId;
+    private String errorCode;
+    private String errorMessage;
+    private long createdAt;
+    private long updatedAt;
+}

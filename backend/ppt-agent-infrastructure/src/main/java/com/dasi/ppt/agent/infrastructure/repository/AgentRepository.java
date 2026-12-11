@@ -2,10 +2,10 @@ package com.dasi.ppt.agent.infrastructure.repository;
 
 import com.dasi.ppt.agent.domain.agent.model.entity.ActionExecution;
 import com.dasi.ppt.agent.domain.agent.model.entity.Checkpoint;
-import com.dasi.ppt.agent.domain.agent.model.entity.Message;
+import com.dasi.ppt.agent.domain.agent.model.entity.SessionMessage;
 import com.dasi.ppt.agent.domain.agent.model.entity.Plan;
-import com.dasi.ppt.agent.domain.agent.model.entity.Run;
-import com.dasi.ppt.agent.domain.agent.model.entity.RunScope;
+import com.dasi.ppt.agent.domain.agent.service.run.entity.Run;
+import com.dasi.ppt.agent.domain.agent.service.run.entity.RunScope;
 import com.dasi.ppt.agent.domain.agent.model.entity.Session;
 import com.dasi.ppt.agent.domain.agent.model.enumeration.MessageType;
 import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunMode;
@@ -95,7 +95,7 @@ public class AgentRepository implements IAgentRepository {
     }
 
     @Override
-    public List<Message> listMessages(String sessionId) {
+    public List<SessionMessage> listMessages(String sessionId) {
         throw new UnsupportedOperationException();
     }
 

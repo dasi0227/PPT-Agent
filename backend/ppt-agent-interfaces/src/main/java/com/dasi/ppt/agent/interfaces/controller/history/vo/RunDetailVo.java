@@ -25,7 +25,7 @@ public class RunDetailVo {
     private String revision;
     private RunUsageVo usage;
     private long activeDurationMs;
-    private Long activeSince;
+    private long activeSince;
     private long createdAt;
     private long updatedAt;
     private ExecutionFailureVo failure;
@@ -56,14 +56,10 @@ public class RunDetailVo {
     @AllArgsConstructor
     @NoArgsConstructor
     public static class RunUsageVo {
-        @Builder.Default
-        private Integer inputTokens = 0;
-        @Builder.Default
-        private Integer outputTokens = 0;
-        @Builder.Default
-        private Integer totalTokens = 0;
-        @Builder.Default
-        private Integer callCount = 0;
+        private long inputTokens;
+        private long outputTokens;
+        private long totalTokens;
+        private long callCount;
     }
 
     @Builder

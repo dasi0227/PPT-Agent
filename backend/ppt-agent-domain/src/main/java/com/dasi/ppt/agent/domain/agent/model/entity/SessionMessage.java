@@ -13,7 +13,7 @@ import tools.jackson.databind.JsonNode;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class Message {
+public class SessionMessage {
     private String id;
     private String sessionId;
     private String runId;

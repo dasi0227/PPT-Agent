@@ -1,6 +1,6 @@
 package com.dasi.ppt.agent.domain.agent.service.prompt.impl;
 
-import com.dasi.ppt.agent.domain.agent.model.entity.Message;
+import com.dasi.ppt.agent.domain.agent.model.entity.SessionMessage;
 import com.dasi.ppt.agent.domain.agent.service.prompt.PromptAssembler;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -23,7 +23,7 @@ public class PrunePromptAssembler implements PromptAssembler<PrunePromptAssemble
     @AllArgsConstructor
     @NoArgsConstructor
     public static class Input {
-        private List<Message> history;
+        private List<SessionMessage> history;
         private String userInput;
     }
 

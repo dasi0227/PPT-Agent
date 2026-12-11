@@ -1,13 +1,13 @@
 package com.dasi.ppt.agent.domain.agent.service.tool.impl;
 
 import com.dasi.ppt.agent.domain.agent.model.entity.Plan;
-import com.dasi.ppt.agent.domain.agent.model.entity.Run;
+import com.dasi.ppt.agent.domain.agent.service.run.entity.Run;
 import com.dasi.ppt.agent.domain.agent.model.enumeration.PlanStepStatus;
 import com.dasi.ppt.agent.domain.agent.repository.IAgentRepository;
 import com.dasi.ppt.agent.domain.agent.service.interaction.InteractionExecutor;
 import com.dasi.ppt.agent.domain.agent.service.interaction.enumeration.InteractionDecision;
 import com.dasi.ppt.agent.domain.agent.service.interaction.impl.PlanInteraction;
-import com.dasi.ppt.agent.domain.agent.service.run.RunState;
+import com.dasi.ppt.agent.domain.agent.service.run.entity.RunState;
 import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunMode;
 import com.dasi.ppt.agent.domain.agent.service.tool.Tool;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
@@ -83,7 +83,7 @@ public class CreatePlan implements Tool<CreatePlan.Request> {
         long revision;
         synchronized (runState) {
             revision = agentRepository.approvePlan(run, plan);
-            run.setRunMode(RunMode.CREATE);
+            runState.setRunMode(RunMode.CREATE);
         }
 
         // 4. 推送计划变更通知并返回生效计划

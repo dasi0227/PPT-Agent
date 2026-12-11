@@ -1,7 +1,7 @@
 package com.dasi.ppt.agent.domain.agent.service.prompt.impl;
 
 import com.dasi.ppt.agent.domain.agent.service.prompt.PromptAssembler;
-import com.dasi.ppt.agent.domain.agent.service.run.RunState;
+import com.dasi.ppt.agent.domain.agent.service.run.entity.RunState;
 import com.dasi.ppt.agent.domain.project.model.entity.Deck;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -25,9 +25,9 @@ public class ReviewPromptAssembler implements PromptAssembler<ReviewPromptAssemb
     @AllArgsConstructor
     @NoArgsConstructor
     public static class Input {
-        private RunState state;
-        private String requirements;
+        private RunState runState;
         private Deck deck;
+        private String demand;
     }
 
     @Override

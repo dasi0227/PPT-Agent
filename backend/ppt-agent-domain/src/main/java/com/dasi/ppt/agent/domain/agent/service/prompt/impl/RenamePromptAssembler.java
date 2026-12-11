@@ -1,5 +1,6 @@
 package com.dasi.ppt.agent.domain.agent.service.prompt.impl;
 
+import com.dasi.ppt.agent.domain.agent.model.entity.SessionMessage;
 import com.dasi.ppt.agent.domain.agent.service.prompt.PromptAssembler;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -24,7 +25,7 @@ public class RenamePromptAssembler implements PromptAssembler<RenamePromptAssemb
     @NoArgsConstructor
     public static class Input {
         private String currentTitle;
-        private List<com.dasi.ppt.agent.domain.agent.model.entity.Message> history;
+        private List<SessionMessage> history;
         private String userInstruction;
     }
 
