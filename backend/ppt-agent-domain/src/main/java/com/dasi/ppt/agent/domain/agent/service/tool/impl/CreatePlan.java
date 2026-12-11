@@ -1,7 +1,7 @@
 package com.dasi.ppt.agent.domain.agent.service.tool.impl;
 
 import com.dasi.ppt.agent.domain.agent.model.entity.Plan;
-import com.dasi.ppt.agent.domain.agent.service.run.entity.Run;
+import com.dasi.ppt.agent.domain.agent.service.run.entity.RunInfo;
 import com.dasi.ppt.agent.domain.agent.model.enumeration.PlanStepStatus;
 import com.dasi.ppt.agent.domain.agent.repository.IAgentRepository;
 import com.dasi.ppt.agent.domain.agent.service.interaction.InteractionExecutor;
@@ -49,7 +49,7 @@ public class CreatePlan implements Tool<CreatePlan.Request> {
         // 1. 解析上下文
         String toolCallId = request.getToolContext().getToolCall().id();
         RunState runState = request.getToolContext().getRunState();
-        Run run = runState.getRun();
+        RunInfo runInfo = runState.getRunInfo();
 
         // 2. 构造计划审批表单，阻塞等待用户答复
         PlanInteraction.Form form = PlanInteraction.Form.builder()
@@ -57,7 +57,7 @@ public class CreatePlan implements Tool<CreatePlan.Request> {
                 .steps(request.getSteps())
                 .build();
         PlanInteraction planInteraction = PlanInteraction.builder().form(form).build();
-        PlanInteraction.Answer answer = interactionExecutor.await(run, toolCallId, planInteraction);
+        PlanInteraction.Answer answer = interactionExecutor.await(runInfo, toolCallId, planInteraction);
         InteractionDecision interactionDecision = answer.getInteractionDecision();
         String feedback = answer.getFeedback();
 
@@ -82,12 +82,12 @@ public class CreatePlan implements Tool<CreatePlan.Request> {
 
         long revision;
         synchronized (runState) {
-            revision = agentRepository.approvePlan(run, plan);
+            revision = agentRepository.approvePlan(runInfo, plan);
             runState.setRunMode(RunMode.CREATE);
         }
 
         // 4. 推送计划变更通知并返回生效计划
-        notifyService.notifySessionChanged(run.getSessionId(), revision, SessionChangeArea.PLAN);
+        notifyService.notifySessionChanged(runInfo.getSessionId(), revision, SessionChangeArea.PLAN);
         return Response.builder()
                 .toolStatus(ToolStatus.COMPLETED)
                 .interactionDecision(interactionDecision)

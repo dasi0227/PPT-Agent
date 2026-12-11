@@ -1,6 +1,6 @@
 package com.dasi.ppt.agent.domain.agent.service.tool.impl;
 
-import com.dasi.ppt.agent.domain.agent.service.run.entity.Run;
+import com.dasi.ppt.agent.domain.agent.service.run.entity.RunInfo;
 import com.dasi.ppt.agent.domain.agent.service.interaction.InteractionExecutor;
 import com.dasi.ppt.agent.domain.agent.service.interaction.enumeration.InteractionDecision;
 import com.dasi.ppt.agent.domain.agent.service.interaction.impl.EditInteraction;
@@ -62,7 +62,7 @@ public class EditConstraint implements Tool<EditConstraint.Request> {
         String toolCallId = request.getToolContext().getToolCall().id();
         String projectId = request.getToolContext().getProjectId();
         RunState runState = request.getToolContext().getRunState();
-        Run run = runState.getRun();
+        RunInfo runInfo = runState.getRunInfo();
         Path filePath = pathService.constraint(projectId);
         String fileName = filePath.getFileName().toString();
         byte[] currentBytes = fileGateway.readFile(filePath);
@@ -134,7 +134,7 @@ public class EditConstraint implements Tool<EditConstraint.Request> {
                     .proposal(objectMapper.valueToTree(proposal))
                     .build();
             EditInteraction editInteraction = EditInteraction.builder().form(form).build();
-            EditInteraction.Answer answer = interactionExecutor.await(run, toolCallId, editInteraction);
+            EditInteraction.Answer answer = interactionExecutor.await(runInfo, toolCallId, editInteraction);
             interactionDecision = answer.getInteractionDecision();
             feedback = answer.getFeedback();
 
@@ -166,7 +166,7 @@ public class EditConstraint implements Tool<EditConstraint.Request> {
         // 6. 由 DeckService 在项目写锁内复核基准与提交
         String contentHash;
         try {
-            contentHash = deckService.saveConstraint(projectId, currentHash, constraint, run.getId());
+            contentHash = deckService.saveConstraint(projectId, currentHash, constraint, runInfo.getId());
         } catch (BusinessException ex) {
             if (ex.getErrorCode() == ErrorCode.CONTENT_CONFLICT) {
                 return Response.builder()

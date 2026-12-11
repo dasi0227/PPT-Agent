@@ -4,7 +4,7 @@ import com.dasi.ppt.agent.domain.agent.model.entity.ActionExecution;
 import com.dasi.ppt.agent.domain.agent.model.entity.Checkpoint;
 import com.dasi.ppt.agent.domain.agent.model.entity.SessionMessage;
 import com.dasi.ppt.agent.domain.agent.model.entity.Plan;
-import com.dasi.ppt.agent.domain.agent.service.run.entity.Run;
+import com.dasi.ppt.agent.domain.agent.service.run.entity.RunInfo;
 import com.dasi.ppt.agent.domain.agent.service.run.entity.RunScope;
 import com.dasi.ppt.agent.domain.agent.model.entity.Session;
 import com.dasi.ppt.agent.domain.agent.model.enumeration.MessageType;
@@ -70,11 +70,11 @@ public class AgentRepository implements IAgentRepository {
 
     @Override
     @Transactional
-    public long approvePlan(Run run, Plan plan) {
+    public long approvePlan(RunInfo runInfo, Plan plan) {
         long now = System.currentTimeMillis();
         String planJson = objectMapper.writeValueAsString(plan);
-        runMapper.updateRunMode(run.getId(), RunMode.CREATE.getValue(), now);
-        return sessionMapper.updateSessionPlan(run.getSessionId(), planJson, now);
+        runMapper.updateRunMode(runInfo.getId(), RunMode.CREATE.getValue(), now);
+        return sessionMapper.updateSessionPlan(runInfo.getSessionId(), planJson, now);
     }
 
     @Override
@@ -101,18 +101,18 @@ public class AgentRepository implements IAgentRepository {
 
     @Override
     @Transactional
-    public Long appendToolMessage(Run run, String toolCallId, MessageType messageType, String contentJson) {
+    public Long appendToolMessage(RunInfo runInfo, String toolCallId, MessageType messageType, String contentJson) {
         MessagePo messagePo = MessagePo.builder()
                 .id(UUID.randomUUID().toString())
-                .sessionId(run.getSessionId())
-                .runId(run.getId())
+                .sessionId(runInfo.getSessionId())
+                .runId(runInfo.getId())
                 .toolCallId(toolCallId)
                 .messageType(messageType.getValue())
                 .content(contentJson)
                 .createdAt(System.currentTimeMillis())
                 .build();
         messageMapper.insertToolMessage(messagePo);
-        return sessionMapper.advanceMessageRevision(run.getSessionId(), messagePo.getCreatedAt());
+        return sessionMapper.advanceMessageRevision(runInfo.getSessionId(), messagePo.getCreatedAt());
     }
 
     @Override
@@ -126,7 +126,7 @@ public class AgentRepository implements IAgentRepository {
     }
 
     @Override
-    public Run findRun(String runId) {
+    public RunInfo findRun(String runId) {
         throw new UnsupportedOperationException();
     }
 

@@ -1,6 +1,6 @@
 package com.dasi.ppt.agent.domain.agent.service.tool.impl;
 
-import com.dasi.ppt.agent.domain.agent.service.run.entity.Run;
+import com.dasi.ppt.agent.domain.agent.service.run.entity.RunInfo;
 import com.dasi.ppt.agent.domain.agent.service.run.entity.RunScope;
 import com.dasi.ppt.agent.domain.agent.repository.IAgentRepository;
 import com.dasi.ppt.agent.domain.agent.service.interaction.InteractionExecutor;
@@ -75,7 +75,7 @@ public class EditOutline implements Tool<EditOutline.Request> {
         String toolCallId = request.getToolContext().getToolCall().id();
         String projectId = request.getToolContext().getProjectId();
         RunState runState = request.getToolContext().getRunState();
-        Run run = runState.getRun();
+        RunInfo runInfo = runState.getRunInfo();
         Path filePath = pathService.outline(projectId);
         String fileName = filePath.getFileName().toString();
         byte[] currentBytes = fileGateway.readFile(filePath);
@@ -193,7 +193,7 @@ public class EditOutline implements Tool<EditOutline.Request> {
                     .proposal(objectMapper.valueToTree(proposal))
                     .build();
             EditInteraction editInteraction = EditInteraction.builder().form(form).build();
-            EditInteraction.Answer answer = interactionExecutor.await(run, toolCallId, editInteraction);
+            EditInteraction.Answer answer = interactionExecutor.await(runInfo, toolCallId, editInteraction);
             interactionDecision = answer.getInteractionDecision();
             feedback = answer.getFeedback();
 
@@ -225,7 +225,7 @@ public class EditOutline implements Tool<EditOutline.Request> {
         // 6. 由 DeckService 在项目写锁内复核基准、校验结构并原子提交（含孤儿页面清理）
         String contentHash;
         try {
-            contentHash = deckService.saveOutline(projectId, currentHash, outline, run.getId());
+            contentHash = deckService.saveOutline(projectId, currentHash, outline, runInfo.getId());
         } catch (BusinessException ex) {
             if (ex.getErrorCode() == ErrorCode.CONTENT_CONFLICT) {
                 return Response.builder()
@@ -267,7 +267,7 @@ public class EditOutline implements Tool<EditOutline.Request> {
                 scopeChanged |= updatedSlideIds.addAll(addedSlideIds);
                 if (scopeChanged) {
                     RunScope updatedRunScope = RunScope.builder().slideIds(List.copyOf(updatedSlideIds)).build();
-                    agentRepository.updateRunScope(run.getId(), updatedRunScope);
+                    agentRepository.updateRunScope(runInfo.getId(), updatedRunScope);
                     runState.setRunScope(updatedRunScope);
                 }
             }

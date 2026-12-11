@@ -4,7 +4,7 @@ import com.dasi.ppt.agent.domain.agent.model.entity.ActionExecution;
 import com.dasi.ppt.agent.domain.agent.model.entity.Checkpoint;
 import com.dasi.ppt.agent.domain.agent.model.entity.SessionMessage;
 import com.dasi.ppt.agent.domain.agent.model.entity.Plan;
-import com.dasi.ppt.agent.domain.agent.service.run.entity.Run;
+import com.dasi.ppt.agent.domain.agent.service.run.entity.RunInfo;
 import com.dasi.ppt.agent.domain.agent.service.run.entity.RunScope;
 import com.dasi.ppt.agent.domain.agent.model.entity.Session;
 import com.dasi.ppt.agent.domain.agent.model.enumeration.MessageType;
@@ -25,7 +25,7 @@ public interface IAgentRepository {
 
     void updateSessionTitle(String sessionId, String title, long updatedAt);
 
-    long approvePlan(Run run, Plan plan);
+    long approvePlan(RunInfo runInfo, Plan plan);
 
     long updateSessionPlan(String sessionId, Plan plan);
 
@@ -35,13 +35,13 @@ public interface IAgentRepository {
 
     List<SessionMessage> listMessages(String sessionId);
 
-    Long appendToolMessage(Run run, String toolCallId, MessageType messageType, String contentJson);
+    Long appendToolMessage(RunInfo runInfo, String toolCallId, MessageType messageType, String contentJson);
 
     String findToolMessage(String runId, String toolCallId, MessageType messageType);
 
     String findLatestScreenshotId(String projectId, String slideId);
 
-    Run findRun(String runId);
+    RunInfo findRun(String runId);
 
     ActionExecution findAction(String actionId);
 

@@ -1,6 +1,6 @@
 package com.dasi.ppt.agent.domain.agent.service.tool.impl;
 
-import com.dasi.ppt.agent.domain.agent.service.run.entity.Run;
+import com.dasi.ppt.agent.domain.agent.service.run.entity.RunInfo;
 import com.dasi.ppt.agent.domain.agent.service.run.entity.RunState;
 import com.dasi.ppt.agent.domain.agent.service.tool.Tool;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolError;
@@ -59,7 +59,7 @@ public class EditSpec implements Tool<EditSpec.Request> {
         String projectId = request.getToolContext().getProjectId();
         String slideId = request.getSlideId();
         RunState runState = request.getToolContext().getRunState();
-        Run run = runState.getRun();
+        RunInfo runInfo = runState.getRunInfo();
         boolean authorized;
         synchronized (runState) {
             authorized = runState.getRunScope().getSlideIds().contains(slideId);
@@ -140,7 +140,7 @@ public class EditSpec implements Tool<EditSpec.Request> {
         // 5. 由 DeckService 在项目写锁内复核基准、校验格式与大纲并提交
         String contentHash;
         try {
-            contentHash = deckService.saveSlideSpec(projectId, slideId, currentHash, spec, run.getId());
+            contentHash = deckService.saveSlideSpec(projectId, slideId, currentHash, spec, runInfo.getId());
         } catch (BusinessException ex) {
             if (ex.getErrorCode() == ErrorCode.CONTENT_CONFLICT) {
                 return Response.builder()

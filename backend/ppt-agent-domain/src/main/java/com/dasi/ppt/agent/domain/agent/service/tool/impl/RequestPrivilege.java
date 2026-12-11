@@ -1,6 +1,6 @@
 package com.dasi.ppt.agent.domain.agent.service.tool.impl;
 
-import com.dasi.ppt.agent.domain.agent.service.run.entity.Run;
+import com.dasi.ppt.agent.domain.agent.service.run.entity.RunInfo;
 import com.dasi.ppt.agent.domain.agent.service.run.entity.RunScope;
 import com.dasi.ppt.agent.domain.agent.repository.IAgentRepository;
 import com.dasi.ppt.agent.domain.agent.service.interaction.InteractionExecutor;
@@ -56,7 +56,7 @@ public class RequestPrivilege implements Tool<RequestPrivilege.Request> {
         String toolCallId = request.getToolContext().getToolCall().id();
         String projectId = request.getToolContext().getProjectId();
         RunState runState = request.getToolContext().getRunState();
-        Run run = runState.getRun();
+        RunInfo runInfo = runState.getRunInfo();
         List<String> slideIds = List.copyOf(new LinkedHashSet<>(request.getSlideIds()));
         String reason = request.getReason().trim();
 
@@ -89,7 +89,7 @@ public class RequestPrivilege implements Tool<RequestPrivilege.Request> {
                 .proposal(proposal)
                 .build();
         ScopeInteraction scopeInteraction = ScopeInteraction.builder().form(form).build();
-        ScopeInteraction.Answer answer = interactionExecutor.await(run, toolCallId, scopeInteraction);
+        ScopeInteraction.Answer answer = interactionExecutor.await(runInfo, toolCallId, scopeInteraction);
         InteractionDecision interactionDecision = answer.getInteractionDecision();
         String feedback = answer.getFeedback();
 
@@ -108,7 +108,7 @@ public class RequestPrivilege implements Tool<RequestPrivilege.Request> {
         RunScope appliedRunScope = RunScope.builder().slideIds(proposal).build();
         synchronized (runState) {
             if (changed) {
-                agentRepository.updateRunScope(run.getId(), appliedRunScope);
+                agentRepository.updateRunScope(runInfo.getId(), appliedRunScope);
                 runState.setRunScope(appliedRunScope);
             }
         }

@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class Run {
+public class RunInfo {
     private String id;
     private String sessionId;
     private String errorCode;

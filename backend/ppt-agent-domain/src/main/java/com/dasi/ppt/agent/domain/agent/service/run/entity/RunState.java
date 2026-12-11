@@ -23,7 +23,7 @@ public class RunState {
     private final Map<String, Asset> activeSkills = new LinkedHashMap<>();
     private final Map<String, Asset> activeComponents = new LinkedHashMap<>();
 
-    private Run run;
+    private RunInfo runInfo;
     private RunStat runStat;
     private RunMode runMode;
     private RunScope runScope;

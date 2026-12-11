@@ -1,6 +1,6 @@
 package com.dasi.ppt.agent.domain.agent.service.tool;
 
-import com.dasi.ppt.agent.domain.agent.service.run.entity.Run;
+import com.dasi.ppt.agent.domain.agent.service.run.entity.RunInfo;
 import com.dasi.ppt.agent.domain.agent.model.enumeration.MessageType;
 import com.dasi.ppt.agent.domain.agent.repository.IAgentRepository;
 import com.dasi.ppt.agent.domain.agent.service.run.entity.RunState;
@@ -122,7 +122,7 @@ public class ToolExecutor {
         ToolResponse toolResponse = null;
 
         ToolCall toolCall = toolContext.getToolCall();
-        Run run = toolContext.getRunState().getRun();
+        RunInfo runInfo = toolContext.getRunState().getRunInfo();
 
         // 1. 缺少 toolCallId 直接返回失败
         if (toolCall.id().isBlank()) {
@@ -132,7 +132,7 @@ public class ToolExecutor {
 
         // 2. 去重并落库推送 TOOL_CALL
         synchronized (toolContext.getRunState()) {
-            if (agentRepository.findToolMessage(run.getId(), toolCall.id(), MessageType.TOOL_CALL) != null) {
+            if (agentRepository.findToolMessage(runInfo.getId(), toolCall.id(), MessageType.TOOL_CALL) != null) {
                 toolResponse = buildFailedToolResponse(ToolError.TOOL_CALL_INVALID, "工具调用已经执行过：" + toolCall.name());
                 return buildTextToolResult(objectMapper.writeValueAsString(toolResponse), false);
             }
@@ -141,12 +141,12 @@ public class ToolExecutor {
                     .put("name", toolCall.name())
                     .put("arguments", toolCall.arguments())
                     .toString();
-            Long callRevision = agentRepository.appendToolMessage(run, toolCall.id(), MessageType.TOOL_CALL, callJson);
+            Long callRevision = agentRepository.appendToolMessage(runInfo, toolCall.id(), MessageType.TOOL_CALL, callJson);
             SseEvent.SessionChanged startEvent = SseEvent.SessionChanged.builder()
                     .revision(callRevision.toString())
                     .areas(List.of(SessionChangeArea.RUN, SessionChangeArea.HISTORY, SessionChangeArea.CONTEXT))
                     .build();
-            eventPublisher.publish(run.getSessionId(), startEvent);
+            eventPublisher.publish(runInfo.getSessionId(), startEvent);
         }
 
         // 3.1 工具存在且可用
@@ -201,12 +201,12 @@ public class ToolExecutor {
         // 5. 结束后的落库和推送
         synchronized (toolContext.getRunState()) {
             String resultJson = objectMapper.writeValueAsString(toolResponse);
-            Long resultRevision = agentRepository.appendToolMessage(run, toolCall.id(), MessageType.TOOL_RESULT, resultJson);
+            Long resultRevision = agentRepository.appendToolMessage(runInfo, toolCall.id(), MessageType.TOOL_RESULT, resultJson);
             SseEvent.SessionChanged finishEvent = SseEvent.SessionChanged.builder()
                     .revision(resultRevision.toString())
                     .areas(List.of(SessionChangeArea.RUN, SessionChangeArea.HISTORY, SessionChangeArea.CONTEXT))
                     .build();
-            eventPublisher.publish(run.getSessionId(), finishEvent);
+            eventPublisher.publish(runInfo.getSessionId(), finishEvent);
         }
 
         // 6. 根据工具类型返回对应的结果

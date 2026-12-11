@@ -1,6 +1,6 @@
 package com.dasi.ppt.agent.domain.agent.service.interaction;
 
-import com.dasi.ppt.agent.domain.agent.service.run.entity.Run;
+import com.dasi.ppt.agent.domain.agent.service.run.entity.RunInfo;
 import com.dasi.ppt.agent.domain.agent.service.interaction.enumeration.InteractionType;
 import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
 import com.dasi.ppt.agent.domain.shared.service.ThreadService;
@@ -33,10 +33,10 @@ public class InteractionExecutor {
     private final ThreadService threadService;
     private final ConcurrentMap<InteractionKey, Interaction<?, ?>> pendingInteraction = new ConcurrentHashMap<>();
 
-    public <A> A await(Run run, String toolCallId, Interaction<?, A> interaction) {
+    public <A> A await(RunInfo runInfo, String toolCallId, Interaction<?, A> interaction) {
         // 1. 登记待答交互
         Future<?> task = Objects.requireNonNull(threadService.current(), "等待交互前必须绑定 Run 任务");
-        InteractionKey interactionKey = new InteractionKey(run.getId(), toolCallId);
+        InteractionKey interactionKey = new InteractionKey(runInfo.getId(), toolCallId);
         if (pendingInteraction.putIfAbsent(interactionKey, interaction) != null) {
             throw conflict(ErrorCode.INTERACTION_CLOSED);
         }
@@ -47,15 +47,15 @@ public class InteractionExecutor {
             throw new CancellationException();
         }
 
-        SseEvent.InteractionChanged event = SseEvent.InteractionChanged.builder().runId(run.getId()).build();
+        SseEvent.InteractionChanged event = SseEvent.InteractionChanged.builder().runId(runInfo.getId()).build();
         try {
             // 3. 阻塞等待并通知
-            eventPublisher.publish(run.getSessionId(), event);
+            eventPublisher.publish(runInfo.getSessionId(), event);
             return interaction.await();
         } finally {
             // 4. 退出时清理并再次通知
             pendingInteraction.remove(interactionKey, interaction);
-            eventPublisher.publish(run.getSessionId(), event);
+            eventPublisher.publish(runInfo.getSessionId(), event);
         }
     }
 
