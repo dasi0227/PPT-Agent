@@ -1,8 +1,10 @@
 package com.dasi.ppt.agent.interfaces.controller.checkpoint.vo;
 
-import com.dasi.ppt.agent.domain.agent.model.enumeration.InstructionReferenceType;
+import com.dasi.ppt.agent.domain.agent.service.input.InstructionReference;
+import com.dasi.ppt.agent.domain.agent.service.run.entity.RunScope;
 import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunMode;
-import com.dasi.ppt.agent.interfaces.controller.execution.dto.AppendRunDto;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -24,38 +26,12 @@ public class RollbackVo {
     @NoArgsConstructor
     public static class RollbackInputVo {
         private String text;
-        private List<FullReferenceVo> references;
+        private List<InstructionReference> references;
+        @JsonProperty("mode")
         private RunMode runMode;
         private String model;
-        private InitialScopeVo initialScope;
-    }
-
-    @Builder
-    @Getter
-    @AllArgsConstructor
-    @NoArgsConstructor
-    public static class InitialScopeVo {
-        private String currentSlideId;
-        private List<String> slideIds;
-        private List<String> chapterIds;
-        private List<String> sectionIds;
-    }
-
-    @Builder
-    @Getter
-    @AllArgsConstructor
-    @NoArgsConstructor
-    public static class FullReferenceVo {
-        private InstructionReferenceType referenceType;
-        private String assetId;
-        private String slideId;
-        private String attachmentId;
-        private String originalName;
-        private String selectionId;
-        private Integer markerNo;
-        private String html;
-        private String htmlHash;
-        private String comment;
-        private AppendRunDto.DomRegionDto region;
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        @JsonProperty("scope")
+        private RunScope initialScope;
     }
 }

@@ -1,12 +1,10 @@
 package com.dasi.ppt.agent.interfaces.controller.execution.dto;
 
-import com.dasi.ppt.agent.domain.agent.model.enumeration.InstructionReferenceType;
+import com.dasi.ppt.agent.domain.agent.service.input.InstructionReference;
+import com.dasi.ppt.agent.domain.agent.service.run.entity.RunScope;
 import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunMode;
-import com.dasi.ppt.agent.domain.shared.enumeration.DecorationPosition;
-import com.dasi.ppt.agent.domain.shared.enumeration.DecorationType;
 import com.fasterxml.jackson.annotation.JsonCreator;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -22,105 +20,11 @@ public class AppendRunDto {
     private String runId;
     private String messageId;
     private String text;
+    @JsonProperty("mode")
     private RunMode runMode;
     private String model;
-    private RunScopeDto runScope;
-    private List<InstructionReferenceDto> references;
+    @JsonProperty("scope")
+    private RunScope runScope;
+    private List<InstructionReference> references;
     private String branchRevision;
-
-    @Getter
-    @Builder
-    @AllArgsConstructor
-    @NoArgsConstructor
-    public static class RunScopeDto {
-        private String currentSlideId;
-        private List<String> slideIds;
-        private List<String> chapterIds;
-        private List<String> sectionIds;
-    }
-
-    @Getter
-    @Builder
-    @AllArgsConstructor
-    @NoArgsConstructor
-    public static class InstructionReferenceDto {
-        private InstructionReferenceType referenceType;
-        private String assetId;
-        private String slideId;
-        private String attachmentId;
-        private String originalName;
-        private String selectionId;
-        private Integer markerNo;
-        private String html;
-        private String htmlHash;
-        private String comment;
-        private DomRegionDto region;
-    }
-
-    @Getter
-    @Builder
-    @AllArgsConstructor
-    @NoArgsConstructor
-    public static class DomRegionDto {
-        private String regionType;
-        private CanvasRectDto rect;
-        private List<DomTargetDto> targets;
-        private List<DomDecorationDto> decorations;
-    }
-
-    @Getter
-    @Builder
-    @AllArgsConstructor
-    @NoArgsConstructor
-    public static class DomTargetDto {
-        private String targetId;
-        private String tag;
-        private DomFingerprintDto fingerprint;
-        private CanvasRectDto rect;
-    }
-
-    @Getter
-    @Builder
-    @AllArgsConstructor
-    @NoArgsConstructor
-    public static class DomDecorationDto {
-        private DecorationType decorationType;
-        private DecorationPosition placement;
-        private String text;
-        private CanvasRectDto rect;
-    }
-
-    @Getter
-    @Builder
-    @AllArgsConstructor
-    @NoArgsConstructor
-    public static class DomFingerprintDto {
-        private String tag;
-        private int siblingIndex;
-        private String stableId;
-        private List<String> classes;
-        private List<DomAncestorDto> ancestors;
-    }
-
-    @Getter
-    @Builder
-    @AllArgsConstructor
-    @NoArgsConstructor
-    public static class DomAncestorDto {
-        private String tag;
-        private String stableId;
-        private String classSummary;
-        private int siblingIndex;
-    }
-
-    @Getter
-    @Builder
-    @AllArgsConstructor
-    @NoArgsConstructor
-    public static class CanvasRectDto {
-        private double x;
-        private double y;
-        private double width;
-        private double height;
-    }
 }
