@@ -8,7 +8,7 @@ import { settingsApi, type ModelConfig } from '../../api/settings';
 import { polishCommand } from '../../stores/textCommandStore';
 import { showGlobalError, showGlobalSuccess, showGlobalWarning } from '../../stores/toastStore';
 import { assetsApi, type AssetInfo } from '../../api/assets';
-import type { CreateRunRequest, CreateRunScopeInput } from '../../api/types';
+import type { CreateRunRequest, RunScopeInput, Slide } from '../../api/types';
 import { MAX_MESSAGE_ATTACHMENTS, MAX_SELECTED_SKILLS, type ComposerAttachment, useComposerStore } from '../../stores/composerStore';
 import { useDeckStore } from '../../stores/deckStore';
 import { useProjectStore } from '../../stores/projectStore';
@@ -44,30 +44,22 @@ import { getStarterTarget, pendingStarterSlots, starterTokens, type StarterTempl
 
 function composerScopeInput(
   composer: ReturnType<typeof useComposerStore.getState>,
-  currentSlideId: string | undefined,
-): CreateRunScopeInput | undefined {
-
-  if (composer.scopeSelection === 'current_page') {
-    return currentSlideId
-      ? { current_slide_id: currentSlideId }
-      : undefined;
-  }
-  if (composer.scopeSelection === 'custom_pages') {
-    return composer.customSlideIds.length > 0
-      ? { slide_ids: composer.customSlideIds }
-      : undefined;
-  }
-  if (composer.scopeSelection === 'custom_chapters') {
-    return composer.customChapterIds.length > 0
-      ? { chapter_ids: composer.customChapterIds }
-      : undefined;
-  }
-  if (composer.scopeSelection === 'custom_sections') {
-    return composer.customSectionIds.length > 0
-      ? { section_ids: composer.customSectionIds }
-      : undefined;
-  }
-  return null;
+  slides: Slide[],
+  currentSlideId: string | null,
+  restoredScope?: RunScopeInput,
+): RunScopeInput {
+  const selection = restoredScope ? 'custom_pages' : composer.scopeSelection;
+  const pageIds = restoredScope?.slide_ids ?? composer.customSlideIds;
+  const selected = slides.filter((slide) => {
+    switch (selection) {
+      case 'current_page': return slide.id === currentSlideId;
+      case 'all_pages': return true;
+      case 'custom_pages': return pageIds.includes(slide.id);
+      case 'custom_chapters': return slide.chapterId !== undefined && composer.customChapterIds.includes(slide.chapterId);
+      case 'custom_sections': return slide.sectionId !== undefined && composer.customSectionIds.includes(slide.sectionId);
+    }
+  });
+  return { slide_ids: [...new Set(selected.map((slide) => slide.id))] };
 }
 
 function formatFileSize(size: number): string {
@@ -258,10 +250,13 @@ export const CommandComposer = React.forwardRef<CommandComposerHandle, CommandCo
   ), [scopeChapters]);
   const currentSlide = slides.find((slide) => slide.id === currentSlideId);
   const isEmptyProject = Boolean(activeProjectId) && projectContentReady && slides.length === 0;
-  const scopeSelectionEmpty = (composer.scopeSelection === 'current_page' && !currentSlide)
-    || (composer.scopeSelection === 'custom_pages' && composer.customSlideIds.length === 0)
+  const scopeRunId = steering ? activeRunId : null;
+  const submitScope = !steering || composer.pendingScopeEdit?.runId === scopeRunId;
+  const restoredScope = activeThreadId ? composer.restoredInputs[activeThreadId]?.scope : undefined;
+  const selectionIncomplete = (composer.scopeSelection === 'current_page' && !currentSlide)
     || (composer.scopeSelection === 'custom_chapters' && composer.customChapterIds.length === 0)
     || (composer.scopeSelection === 'custom_sections' && composer.customSectionIds.length === 0);
+  const scopeUnavailable = submitScope && (!projectContentReady || (!restoredScope && selectionIncomplete));
   const slashCommands = useMemo(() => resolveSlashCommands({
     runActive,
     emptyProject: isEmptyProject,
@@ -373,9 +368,9 @@ export const CommandComposer = React.forwardRef<CommandComposerHandle, CommandCo
 		editorRef.current?.focusEnd();
 	}, [suggestionKey, suggestionsVisible]);
   useEffect(() => {
-    if (activeThreadId && useComposerStore.getState().restoredInputs[activeThreadId]) return;
+    if (!projectContentReady || (activeThreadId && useComposerStore.getState().restoredInputs[activeThreadId])) return;
     useComposerStore.getState().reconcileScopeIds(scopePages.map((page) => page.id), scopeChapters.map((chapter) => chapter.id), scopeSections.map((section) => section.id));
-  }, [activeThreadId, scopePages, scopeChapters, scopeSections]);
+  }, [activeThreadId, projectContentReady, scopePages, scopeChapters, scopeSections]);
   useEffect(() => {
     let current = true;
     let request = 0;
@@ -492,8 +487,7 @@ export const CommandComposer = React.forwardRef<CommandComposerHandle, CommandCo
     const commandText = raw.trim().toLowerCase();
     const componentNames = editor?.getComponentNames() ?? [];
     const mentionedSlideIds = editor?.getMentionedSlideIds() ?? [];
-    const currentSlides = activeProjectId ? orderedSlides(contentByProjectId[activeProjectId]) : [];
-    if (mentionedSlideIds.some((id) => !currentSlides.some((slide) => slide.id === id)) || activeDOMSelections.some((selection) => !currentSlides.some((slide) => slide.id === selection.slide_id))) {
+    if (mentionedSlideIds.some((id) => !slides.some((slide) => slide.id === id)) || activeDOMSelections.some((selection) => !slides.some((slide) => slide.id === selection.slide_id))) {
       showGlobalWarning('引用的页面已删除，请移除失效引用后重新发送'); return;
     }
 	const apiDOMSelections = activeDOMSelections.map(({ dedupe_key: _dedupeKey, ...selection }) => selection);
@@ -517,9 +511,23 @@ export const CommandComposer = React.forwardRef<CommandComposerHandle, CommandCo
       showGlobalError(error instanceof Error ? error.message : '创建会话失败，请重试');
       return;
     }
+    if (scopeUnavailable) {
+      showGlobalWarning('请选择有效的页面范围；空项目请选择全部页');
+      return;
+    }
     if (steering && activeRunId) {
-		const accepted = await steerRun(threadId, activeRunId, raw, newClientIdentity('msg'), activeAttachments.map((attachment) => attachment.attachmentId), apiDOMSelections, activeReferences.map((item) => ({ kind: item.kind, ref_id: item.kind === 'image' ? item.attachment.attachmentId : item.selection.selection_id })));
+      const accepted = await steerRun(threadId, activeRunId, {
+        content: raw,
+        client_message_id: newClientIdentity('msg'),
+        scope: submitScope ? composerScopeInput(composer, slides, currentSlideId) : undefined,
+        attachment_ids: activeAttachments.map((attachment) => attachment.attachmentId),
+        dom_selections: apiDOMSelections,
+        reference_order: activeReferences.map((item) => ({ kind: item.kind, ref_id: item.kind === 'image' ? item.attachment.attachmentId : item.selection.selection_id })),
+      });
       if (accepted) {
+        if (submitScope && useComposerStore.getState().pendingScopeEdit === composer.pendingScopeEdit) {
+          useComposerStore.setState({ pendingScopeEdit: null });
+        }
         setText('');
         editorRef.current?.setPlainText('');
 		composer.clearThreadDraft(threadId);
@@ -533,16 +541,11 @@ export const CommandComposer = React.forwardRef<CommandComposerHandle, CommandCo
       return;
     }
     const restored = composer.restoredInputs[threadId];
-    const scope = restored?.scope !== undefined ? restored.scope : composerScopeInput(composer, currentSlide?.id);
-    if (scope === undefined) {
-      showGlobalWarning('请选择有效的页面范围；空项目请选择全部页');
-      return;
-    }
     const request: CreateRunRequest = {
       ...(restored ? { restored_checkpoint: true } : {}),
       client_request_id: newClientIdentity('req'),
       model: composer.modelSelectionExplicit ? composer.modelProfileName ?? undefined : undefined,
-      scope,
+      scope: composerScopeInput(composer, slides, currentSlideId, restoredScope),
       mode: composer.mode,
       instruction: raw,
 		...(hasAttachments ? { attachment_ids: activeAttachments.map((attachment) => attachment.attachmentId) } : {}),
@@ -646,7 +649,7 @@ export const CommandComposer = React.forwardRef<CommandComposerHandle, CommandCo
   };
 
   const selectTargetOption = (id: string) => {
-    if (id === 'current_page' || id === 'all_pages') composer.setScopeSelection(id);
+    if (id === 'current_page' || id === 'all_pages') composer.setScopeSelection(id, scopeRunId);
   };
 
   useEffect(() => {
@@ -720,10 +723,10 @@ export const CommandComposer = React.forwardRef<CommandComposerHandle, CommandCo
             pages={scopePages}
             chapters={scopeChapters}
             sections={scopeSections}
-            onSelectionChange={composer.setScopeSelection}
-            onToggleSlide={composer.toggleCustomSlide}
-            onToggleChapter={composer.toggleCustomChapter}
-            onToggleSection={composer.toggleCustomSection}
+            onSelectionChange={(value) => composer.setScopeSelection(value, scopeRunId)}
+            onToggleSlide={(id) => composer.toggleCustomSlide(id, scopeRunId)}
+            onToggleChapter={(id) => composer.toggleCustomChapter(id, scopeRunId)}
+            onToggleSection={(id) => composer.toggleCustomSection(id, scopeRunId)}
             disabled={disabled}
             emptyProject={isEmptyProject}
           />
@@ -876,10 +879,10 @@ export const CommandComposer = React.forwardRef<CommandComposerHandle, CommandCo
               <button
                 type="button"
                 onClick={() => void submit()}
-				disabled={!canSend || !hasSendableContent || hasPendingTemplateFields || hasPendingUploads || disabled || commitActive || polishing || briefingActive || (!steering && (scopeSelectionEmpty || profilesLoading || Boolean(profilesError)))}
+				disabled={!canSend || !hasSendableContent || hasPendingTemplateFields || hasPendingUploads || disabled || commitActive || polishing || briefingActive || scopeUnavailable || (!steering && (profilesLoading || Boolean(profilesError)))}
                 className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border-0 bg-transparent text-selected-foreground transition-colors ui-interactive disabled:text-text-400 disabled:opacity-40"
-				aria-label={scopeSelectionEmpty && !steering ? '请选择有效的页面范围' : '发送'}
-				title={scopeSelectionEmpty && !steering ? '请选择有效的页面范围' : '发送'}
+				aria-label={scopeUnavailable ? '请选择有效的页面范围' : '发送'}
+				title={scopeUnavailable ? '请选择有效的页面范围' : '发送'}
               >
                 <Send className="h-[18px] w-[18px]" />
               </button>

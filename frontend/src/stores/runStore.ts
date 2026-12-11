@@ -1,7 +1,7 @@
 import { APIError, RequestCanceledError } from '../api/client';
 import { runsApi, type RunAction } from '../api/runs';
 import { threadsApi } from '../api/threads';
-import type { CreateRunRequest, RunCancelReason, ScopeExpansionRequest } from '../api/types';
+import type { CreateRunRequest, RunCancelReason, ScopeExpansionRequest, SteerRunRequest } from '../api/types';
 import { newClientIdentity } from '../lib/clientIdentity';
 import { presentSession, UNLOADED_SESSION, type RunSession } from '../features/agent/sessionPresentation';
 import { sessionCanWrite, useSessionStore, type SessionState } from './sessionStore';
@@ -138,19 +138,17 @@ const actions = {
     });
     return accepted && (reason !== 'superseded' || ended);
   },
-  async steerRun(threadId: string, runId: string, content: string, clientMessageId: string,
-    attachmentIds: string[] = [], domSelections: import('../api/types').DOMSelection[] = [], referenceOrder: import('../api/types').ReferenceOrderItem[] = []): Promise<boolean> {
+  async steerRun(threadId: string, runId: string, request: Omit<SteerRunRequest, 'expected_run_id'>): Promise<boolean> {
     let state: SessionState & { sceneRevision: string };
     try {
       state = current(threadId);
       if (state.thread?.active_run_id !== runId) return false;
     } catch (error) { report(error); return false; }
     const store = useSessionStore.getState();
-    const input = { clientMessageId, text: content, createdAt: Date.now(), runId, sceneRevision: state.sceneRevision };
+    const input = { clientMessageId: request.client_message_id, text: request.content, createdAt: Date.now(), runId, sceneRevision: state.sceneRevision };
     store.putOptimisticInput(threadId, state.projectId, { ...input, status: 'sending' });
     const accepted = await submit(threadId, () => runsApi.steer(runId, {
-      scene_revision: state.sceneRevision, expected_run_id: runId, client_message_id: clientMessageId,
-      content, attachment_ids: attachmentIds, dom_selections: domSelections, reference_order: referenceOrder,
+      ...request, scene_revision: state.sceneRevision, expected_run_id: runId,
     }));
     store.putOptimisticInput(threadId, state.projectId, { ...input, status: accepted ? 'accepted' : 'error' });
     return accepted;

@@ -1,4 +1,4 @@
-import { scopeSelectionKind, type CreateRunScopeInput, type RunActivity, type RunScope, type ScopeSelectionKind } from '../../api/types';
+import type { RunActivity, RunScope, RunScopeInput, ScopeSelectionKind } from '../../api/types';
 
 export const scopeSelectionLabels: Record<ScopeSelectionKind, string> = {
   current_page: '当前页',
@@ -31,7 +31,6 @@ export const runActivityLabels: Record<RunActivity, string | null> = {
   'presentation.reviewing': 'Dasi 正在审查演示文稿',
 };
 
-export function targetLabel(scope: RunScope | CreateRunScopeInput): string {
-  const selection = scope && 'source' in scope ? scope.source.kind : scopeSelectionKind(scope);
-  return scopeSelectionLabels[selection];
+export function targetLabel(scope: RunScope | RunScopeInput): string {
+  return 'source' in scope ? scopeSelectionLabels[scope.source.kind] : `${scope.slide_ids.length} 页`;
 }

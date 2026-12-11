@@ -16,7 +16,7 @@ import {
   ReviewResult,
   RunScope,
   ScopeExpansionDecision,
-  CreateRunScopeInput,
+  RunScopeInput,
   ApprovalResource,
 } from '../../api/types';
 
@@ -56,7 +56,7 @@ export interface BaseTimelineItem {
 export interface UserTurnItem extends BaseTimelineItem {
   type: 'user_turn';
   text: string;
-  scope?: RunScope | CreateRunScopeInput;
+  scope?: RunScope | RunScopeInput;
   mode?: string;
   skills?: PublicSkill[];
   components?: PublicLoadedResource[];

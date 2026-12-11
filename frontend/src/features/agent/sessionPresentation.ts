@@ -1,5 +1,5 @@
 import { compareRevision, isPublicObject, type CommandView, type InteractionView, type PublicObject, type TimelineGroup, type TimelineRecord } from '../../api/session';
-import type { CommandActivityRecord, CreateRunScopeInput, PlanState, RunMode, RunProgress, RunScope, ScopeExpansionDecision } from '../../api/types';
+import type { CommandActivityRecord, PlanState, RunMode, RunProgress, RunScope, RunScopeInput, ScopeExpansionDecision } from '../../api/types';
 import { selectActiveRun, type OptimisticInput, type SessionLoadStatus, type SessionState } from '../../stores/sessionStore';
 import { contextCompactionTimelineItem, type TimelineItem, type ToolActivityItem } from './timelineTypes';
 import type { NextInputSuggestionsState } from './nextInputSuggestions';
@@ -17,7 +17,7 @@ export interface RunSession {
   activeRunId: string | null;
   activeRunModel: string | null;
   status: RunStatus;
-  scope: RunScope | CreateRunScopeInput;
+  scope: RunScope | null;
   mode: RunMode;
   originalRequest?: { mode: RunMode };
   timelineItems: TimelineItem[];
@@ -134,7 +134,7 @@ function displayRecord(session: SessionState, record: TimelineRecord): TimelineI
   }
   switch (record.kind) {
     case 'user_turn': return { ...base, type: 'user_turn', text: string(data.text ?? data.excerpt),
-      scope: data.scope as RunScope | CreateRunScopeInput | undefined, mode: string(data.mode),
+      scope: data.scope as RunScope | RunScopeInput | undefined, mode: string(data.mode),
       skills: array(data.skills), components: array(data.components), domSelections: array(data.domSelections), referenceOrder: array(data.referenceOrder),
       clientMessageId: string(data.clientMessageId) || undefined,
       steering: data.steering === true,

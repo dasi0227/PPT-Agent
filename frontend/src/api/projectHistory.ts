@@ -4,7 +4,7 @@ import { isRevision, type Revision } from './session';
 
 export interface CheckpointInput {
   command: Pick<CreateRunRequest, 'instruction' | 'mode'> & { attachments?: { id: string; original_name: string; size_bytes: number; media_type: 'image/png' | 'image/jpeg' }[] };
-  scope_input: CreateRunRequest['scope'];
+  scope_input?: CreateRunRequest['scope'];
   model: string;
   skill_ids: string[];
   component_names: string[];

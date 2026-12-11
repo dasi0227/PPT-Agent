@@ -112,24 +112,12 @@ export interface Run {
 export type ScopeSelectionKind = 'current_page' | 'all_pages' | 'custom_pages' | 'custom_chapters' | 'custom_sections';
 export type RunMode = 'chat' | 'ask' | 'plan' | 'create';
 
-export type CreateRunScopeInput =
-  | null
-  | { current_slide_id: string }
-  | { slide_ids: string[] }
-  | { chapter_ids: string[] }
-  | { section_ids: string[] };
-
-export function scopeSelectionKind(scope: CreateRunScopeInput): ScopeSelectionKind {
-  if (scope === null) return 'all_pages';
-  if ('current_slide_id' in scope) return 'current_page';
-  if ('slide_ids' in scope) return 'custom_pages';
-  if ('chapter_ids' in scope) return 'custom_chapters';
-  return 'custom_sections';
+export interface RunScopeInput {
+  slide_ids: string[];
 }
 
-export interface ScopeSource { kind: ScopeSelectionKind; chapter_ids?: string[]; section_ids?: string[] }
-export interface RunScope {
-  slide_ids: string[];
+export interface ScopeSource { kind: ScopeSelectionKind }
+export interface RunScope extends RunScopeInput {
   source: ScopeSource;
   include_run_created_slides: boolean;
   revision: string;
@@ -164,7 +152,7 @@ export interface CreateRunRequest {
   restored_checkpoint?: boolean;
   client_request_id?: string;
   model?: string;
-  scope: CreateRunScopeInput;
+  scope: RunScopeInput;
   mode: RunMode;
   instruction: string;
   skill_ids?: string[];
@@ -346,6 +334,7 @@ export interface SteerRunRequest {
   expected_run_id: string;
   client_message_id: string;
   content: string;
+  scope?: RunScopeInput;
 	attachment_ids?: string[];
   dom_selections?: DOMSelection[];
   reference_order?: ReferenceOrderItem[];

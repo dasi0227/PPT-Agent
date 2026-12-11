@@ -23,6 +23,7 @@ export interface ComposerState {
   restoredInputs: Record<string, Partial<Pick<CreateRunRequest, 'scope' | 'component_names' | 'mentioned_slide_ids'>>>;
   threadResourceMentions: Record<string, Pick<CreateRunRequest, 'component_names' | 'mentioned_slide_ids'>>;
   scopeSelection: ScopeSelectionKind;
+  pendingScopeEdit: { runId: string } | null;
   customSlideIds: string[];
   customChapterIds: string[];
   customSectionIds: string[];
@@ -39,10 +40,10 @@ export interface ComposerState {
   threadReferences: Record<string, ComposerReference[]>;
   nextMarkerByThread: Record<string, number>;
   editingSelectionIdByThread: Record<string, string | undefined>;
-  setScopeSelection: (selection: ScopeSelectionKind) => void;
-  toggleCustomSlide: (slideId: string) => void;
-  toggleCustomChapter: (chapterId: string) => void;
-  toggleCustomSection: (sectionId: string) => void;
+  setScopeSelection: (selection: ScopeSelectionKind, runId?: string | null) => void;
+  toggleCustomSlide: (slideId: string, runId?: string | null) => void;
+  toggleCustomChapter: (chapterId: string, runId?: string | null) => void;
+  toggleCustomSection: (sectionId: string, runId?: string | null) => void;
   setIntent: (mode: RunMode) => void;
   setModelProfileName: (name: string) => void;
   setPolishing: (value: boolean) => void;
@@ -61,8 +62,11 @@ export interface ComposerState {
   resetForProject: () => void;
 }
 
-function clearRestoredScopes(state: ComposerState) {
-  return Object.fromEntries(Object.entries(state.restoredInputs).map(([id, input]) => [id, { ...input, scope: undefined }]));
+function scopeEdit(state: ComposerState, runId?: string | null) {
+  return {
+    pendingScopeEdit: runId ? { runId } : null,
+    restoredInputs: Object.fromEntries(Object.entries(state.restoredInputs).map(([id, input]) => [id, { ...input, scope: undefined }])),
+  };
 }
 const toggleId = (ids: string[], id: string) => (
   ids.includes(id) ? ids.filter((candidate) => candidate !== id) : [...ids, id]
@@ -72,6 +76,7 @@ export const useComposerStore = create<ComposerState>((set) => ({
   restoredInputs: {},
   threadResourceMentions: {},
   scopeSelection: 'all_pages',
+  pendingScopeEdit: null,
   customSlideIds: [],
   customChapterIds: [],
   customSectionIds: [],
@@ -93,10 +98,10 @@ export const useComposerStore = create<ComposerState>((set) => ({
   threadReferences: {},
   nextMarkerByThread: {},
   editingSelectionIdByThread: {},
-  setScopeSelection: (scopeSelection) => set((state) => ({ restoredInputs: clearRestoredScopes(state), scopeSelection })),
-  toggleCustomSlide: (slideId) => set((state) => ({ restoredInputs: clearRestoredScopes(state), customSlideIds: toggleId(state.customSlideIds, slideId) })),
-  toggleCustomChapter: (chapterId) => set((state) => ({ restoredInputs: clearRestoredScopes(state), customChapterIds: toggleId(state.customChapterIds, chapterId) })),
-  toggleCustomSection: (sectionId) => set((state) => ({ restoredInputs: clearRestoredScopes(state), customSectionIds: toggleId(state.customSectionIds, sectionId) })),
+  setScopeSelection: (scopeSelection, runId) => set((state) => ({ ...scopeEdit(state, runId), scopeSelection })),
+  toggleCustomSlide: (slideId, runId) => set((state) => ({ ...scopeEdit(state, runId), customSlideIds: toggleId(state.customSlideIds, slideId) })),
+  toggleCustomChapter: (chapterId, runId) => set((state) => ({ ...scopeEdit(state, runId), customChapterIds: toggleId(state.customChapterIds, chapterId) })),
+  toggleCustomSection: (sectionId, runId) => set((state) => ({ ...scopeEdit(state, runId), customSectionIds: toggleId(state.customSectionIds, sectionId) })),
   setIntent: (mode) => set({ mode }),
   setModelProfileName: (name) => {
     if (typeof localStorage !== 'undefined') localStorage.setItem(RECENT_MODEL_KEY, name);
@@ -193,6 +198,7 @@ export const useComposerStore = create<ComposerState>((set) => ({
   resetForProject: () => set({
     restoredInputs: {},
     threadResourceMentions: {},
+    pendingScopeEdit: null,
     scopeSelection: 'all_pages', customSlideIds: [], customChapterIds: [], customSectionIds: [],
     mode: 'create', appliedApprovalByThread: {}, polishing: false, selectedSkillIds: [], threadDrafts: {}, threadTemplateTokens: {}, threadReferences: {}, nextMarkerByThread: {}, editingSelectionIdByThread: {},
   }),
@@ -206,6 +212,7 @@ export function composerScene(): Partial<ComposerState> {
   const s = useComposerStore.getState();
   return {
     scopeSelection: s.scopeSelection,
+    pendingScopeEdit: s.pendingScopeEdit,
     customSlideIds:s.customSlideIds, customChapterIds:s.customChapterIds, customSectionIds:s.customSectionIds, mode:s.mode,
     appliedApprovalByThread:s.appliedApprovalByThread,
     modelProfileName:s.modelProfileName, modelSelectionExplicit:s.modelSelectionExplicit, selectedSkillIds:s.selectedSkillIds,
