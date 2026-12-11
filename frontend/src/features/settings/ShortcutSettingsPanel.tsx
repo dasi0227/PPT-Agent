@@ -4,7 +4,6 @@ import { Button } from '../../components/ui/primitives';
 import { ConfirmModal } from '../../components/ui/modal-confirm';
 import { clearShortcutResetUndo, useShortcutStore } from '../../stores/shortcutStore';
 import { bindingSignature, recordShortcut, shortcutCatalog, shortcutLabel, validateBindings, type ShortcutBinding, type ShortcutSettings } from '../../lib/shortcuts';
-import { isMac } from '../../lib/platform';
 import { showGlobalError } from '../../stores/toastStore';
 
 export function ShortcutSettingsPanel({ refreshKey, onDirtyChange, onSavingChange }: {
@@ -124,7 +123,7 @@ export function ShortcutSettingsPanel({ refreshKey, onDirtyChange, onSavingChang
                       event.preventDefault();
                       if (event.key === 'Escape') { event.currentTarget.blur(); return; }
                       if (event.nativeEvent.isComposing || ['Meta', 'Control', 'Alt', 'Shift'].includes(event.key)) return;
-                      if (isMac() ? event.ctrlKey : event.metaKey) { setError('请使用 Command/Ctrl 或 Option/Alt 作为修饰键'); return; }
+                      if (event.ctrlKey) { setError('请使用 Command 或 Option 作为修饰键'); return; }
                       change(def.id, recordShortcut(event.nativeEvent));
                       event.currentTarget.blur();
                     }}

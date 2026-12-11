@@ -7,7 +7,7 @@ export interface FileSettings {
   custom_apps: string[];
 }
 export function applicationName(path: string) {
-  return path.split(/[/\\]/).pop()?.replace(/\.(app|exe)$/i, '') || path;
+  return path.split('/').pop()?.replace(/\.app$/i, '') || path;
 }
 export function fileActionLabel(value: FileSettings | null, url: string) {
   if (!value) return '打开文件';

@@ -4,7 +4,6 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { root } from './build.mjs';
 
-if (process.platform !== 'darwin') throw new Error('This setup targets macOS.');
 const userData = join(homedir(), 'Library', 'Application Support', 'PPT-Agent');
 const destination = join(userData, 'config.yaml');
 await mkdir(userData, { recursive: true, mode: 0o700 });

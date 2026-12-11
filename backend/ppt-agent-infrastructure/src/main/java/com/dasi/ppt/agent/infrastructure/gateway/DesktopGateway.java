@@ -8,8 +8,6 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 
-import static com.dasi.ppt.agent.domain.shared.constant.SystemConstant.IS_MAC;
-import static com.dasi.ppt.agent.domain.shared.constant.SystemConstant.IS_WINDOWS;
 import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.failed;
 
 @Component
@@ -23,34 +21,11 @@ public class DesktopGateway implements IDesktopGateway {
                 return ""
             end try
             """;
-    private static final String WINDOWS_PICK_APPLICATION = """
-            Add-Type -AssemblyName System.Windows.Forms
-            $dialog = New-Object System.Windows.Forms.OpenFileDialog
-            $dialog.Filter = 'Applications (*.exe)|*.exe'
-            if ($dialog.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {
-                [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
-                [Console]::Write($dialog.FileName)
-            }
-            """;
-    private static final String WINDOWS_OPEN_DOCUMENT = """
-            $info = New-Object System.Diagnostics.ProcessStartInfo
-            $info.FileName = $env:PPT_AGENT_DOCUMENT
-            $info.UseShellExecute = $true
-            $info.Verb = 'open'
-            [void][System.Diagnostics.Process]::Start($info)
-            """;
 
     @Override
     public Path pickApp() {
         try {
-            String selected;
-            if (IS_MAC) {
-                selected = run(new ProcessBuilder("osascript", "-e", MAC_PICK_APPLICATION)).stripTrailing();
-            } else if (IS_WINDOWS) {
-                selected = run(powerShell(WINDOWS_PICK_APPLICATION));
-            } else {
-                throw failed(ErrorCode.APPLICATION_PICK_FAILED, "当前平台没有应用选择器");
-            }
+            String selected = run(new ProcessBuilder("osascript", "-e", MAC_PICK_APPLICATION)).stripTrailing();
             return selected.isEmpty() ? null : Path.of(selected);
         } catch (IOException e) {
             throw failed(ErrorCode.APPLICATION_PICK_FAILED, e.getMessage());
@@ -60,34 +35,13 @@ public class DesktopGateway implements IDesktopGateway {
     @Override
     public void openFile(Path filePath, Path application) {
         try {
-            if (IS_MAC) {
-                ProcessBuilder opener = application == null
-                        ? new ProcessBuilder("open", filePath.toString())
-                        : new ProcessBuilder("open", "-a", application.toString(), filePath.toString());
-                run(opener);
-            } else if (IS_WINDOWS) {
-                if (application == null) {
-                    ProcessBuilder opener = powerShell(WINDOWS_OPEN_DOCUMENT);
-                    opener.environment().put("PPT_AGENT_DOCUMENT", filePath.toString());
-                    run(opener);
-                } else {
-                    new ProcessBuilder(application.toString(), filePath.toString())
-                            .redirectOutput(ProcessBuilder.Redirect.DISCARD)
-                            .redirectError(ProcessBuilder.Redirect.DISCARD)
-                            .start();
-                }
-            } else {
-                throw failed(ErrorCode.FILE_OPEN_FAILED, "当前平台不支持打开项目文件");
-            }
+            ProcessBuilder opener = application == null
+                    ? new ProcessBuilder("open", filePath.toString())
+                    : new ProcessBuilder("open", "-a", application.toString(), filePath.toString());
+            run(opener);
         } catch (IOException e) {
             throw failed(ErrorCode.FILE_OPEN_FAILED, e.getMessage());
         }
-    }
-
-    private static ProcessBuilder powerShell(String script) {
-        Path executable = Path.of(System.getenv("SystemRoot"), "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
-        return new ProcessBuilder(executable.toString(), "-NoProfile", "-NonInteractive", "-STA",
-                "-Command", "$ErrorActionPreference = 'Stop'\n" + script);
     }
 
     private static String run(ProcessBuilder command) throws IOException {

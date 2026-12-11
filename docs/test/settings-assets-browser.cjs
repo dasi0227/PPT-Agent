@@ -108,7 +108,7 @@ async function settings(page) {
   assert.equal((await get(page, '/settings/shortcuts')).previous_slide, 'Option+Key' + shortcutKey);
   console.log('PASS 快捷键冲突、双修饰键拒绝、单修饰键整组保存、刷新');
 
-  const app = process.platform === 'win32' ? 'C:\\Fixture\\Example.exe' : '/Fixture/Example.app';
+  const app = '/Fixture/Example.app';
   // Set up an application without driving the operating system's native picker.
   const seed = await page.evaluate(async app => {
     const res = await fetch('/api/settings/fileopen/save', { method: 'POST', headers: { 'Content-Type': 'application/json' },

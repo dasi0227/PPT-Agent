@@ -1,5 +1,4 @@
 import { useShortcutStore } from '../../stores/shortcutStore';
-import { isMac } from '../../lib/platform';
 import { cn } from '../../lib/utils';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { RuntimeSlide, runtimeEventFromFrame } from './previewProtocol';
@@ -114,7 +113,7 @@ export const IsolatedSlidePreview: React.FC<IsolatedSlidePreviewProps> = ({
 
   useEffect(() => {
     if (!runtimeReady) return;
-    iframeRef.current?.contentWindow?.postMessage({ type: 'setKeyboardShortcuts', mac: isMac(),
+    iframeRef.current?.contentWindow?.postMessage({ type: 'setKeyboardShortcuts',
       bindings: active && keyboardShortcuts && shortcutsReady ? Object.fromEntries(Object.entries(shortcutBindings).filter(([id]) => id.startsWith('deck.'))) : {},
     }, '*');
   }, [active, runtimeReady, runtimeVersion, keyboardShortcuts, shortcutsReady, shortcutBindings]);

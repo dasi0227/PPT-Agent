@@ -168,7 +168,7 @@ async function start() {
   Menu.setApplicationMenu(Menu.buildFromTemplate([
     { role: 'appMenu' },
     { role: 'fileMenu', submenu: [
-      { label: '关闭窗口', accelerator: 'CmdOrCtrl+W', click: () => mainWindow?.close() },
+      { label: '关闭窗口', accelerator: 'Command+W', click: () => mainWindow?.close() },
     ] },
     { role: 'editMenu' },
     { role: 'viewMenu' }, { role: 'windowMenu' },

@@ -1,7 +1,6 @@
 package com.dasi.ppt.agent.infrastructure.gateway;
 
 import com.dasi.ppt.agent.domain.agent.model.entity.CancellationSignal;
-import com.dasi.ppt.agent.domain.shared.constant.SystemConstant;
 import com.dasi.ppt.agent.domain.shared.exception.ErrorCode;
 import com.dasi.ppt.agent.domain.shared.exception.GatewayException;
 import com.dasi.ppt.agent.domain.shared.gateway.IShellGateway;
@@ -12,8 +11,6 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Path;
-import java.util.Base64;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.FutureTask;
@@ -31,19 +28,9 @@ public class ShellGateway implements IShellGateway {
     public ShellResult execute(ShellRequest request, CancellationSignal cancellation) {
         cancellation.throwIfCancelled();
 
-        // 1. 按平台构造 Shell 启动命令
-        String command = request.getCommand();
-        Path path = request.getPath();
-        ProcessBuilder processBuilder;
-        if (SystemConstant.IS_WINDOWS) {
-            Path powershell = Path.of(System.getenv("SystemRoot"), "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
-            String script = "[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)\n" + command;
-            String encoded = Base64.getEncoder().encodeToString(script.getBytes(StandardCharsets.UTF_16LE));
-            processBuilder = new ProcessBuilder(powershell.toString(), "-NoLogo", "-NoProfile", "-NonInteractive", "-OutputFormat", "Text", "-EncodedCommand", encoded);
-        } else {
-            processBuilder = new ProcessBuilder("/bin/bash", "-c", command);
-        }
-        processBuilder.directory(path.toFile());
+        // 1. 构造 Bash 启动命令
+        ProcessBuilder processBuilder = new ProcessBuilder("/bin/bash", "-c", request.getCommand());
+        processBuilder.directory(request.getPath().toFile());
 
         // 2. 启动进程，并发读取标准输出与标准错误
         cancellation.throwIfCancelled();

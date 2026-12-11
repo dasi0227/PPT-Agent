@@ -14,7 +14,6 @@ export function run(command, args, cwd = root) {
 }
 
 export async function build() {
-  if (process.platform !== 'darwin') throw new Error('This package targets the current Mac.');
   await rm(buildRoot, { recursive: true, force: true });
   const runtime = join(buildRoot, 'runtime');
   const app = join(buildRoot, 'app');

@@ -17,7 +17,6 @@ import java.util.regex.Pattern;
 
 import static com.dasi.ppt.agent.domain.setting.model.entity.FileOpenSettings.INHERIT_OPEN;
 import static com.dasi.ppt.agent.domain.setting.model.entity.FileOpenSettings.SYSTEM_OPEN;
-import static com.dasi.ppt.agent.domain.shared.constant.SystemConstant.IS_WINDOWS;
 import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.*;
 
 @Service
@@ -26,7 +25,7 @@ public class SettingService {
 
     private final ISettingRepository settingRepository;
 
-    private static final String APPLICATION_SUFFIX = IS_WINDOWS ? ".exe" : ".app";
+    private static final String APPLICATION_SUFFIX = ".app";
     private static final Pattern SHORTCUT = Pattern.compile("(Primary|Option|Alt)\\+([^+\\s]+)", Pattern.UNICODE_CHARACTER_CLASS);
     private static final Set<String> MODIFIER_KEYS = Set.of("Primary", "Option", "Alt", "AltLeft", "AltRight", "AltGraph", "Shift", "ShiftLeft", "ShiftRight", "Ctrl", "Control", "ControlLeft", "ControlRight", "Command", "Meta", "MetaLeft", "MetaRight", "OSLeft", "OSRight", "Fn");
     private static final Set<String> RESERVED_SHORTCUTS = Set.of("Primary+KeyA", "Primary+KeyC", "Primary+KeyV", "Primary+KeyX", "Primary+KeyZ", "Primary+KeyY", "Primary+KeyF", "Primary+KeyL", "Primary+KeyQ", "Primary+KeyW", "Primary+KeyR", "Primary+KeyN");

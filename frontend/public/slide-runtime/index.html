@@ -484,12 +484,12 @@
       window.parent.postMessage({ type: 'selectionCreated', session_id: state.selection.sessionID, slide_id: state.selection.slideID, selection }, '*');
     }
 
-    let keyboardShortcuts = { bindings: {}, mac: false };
+    let keyboardShortcuts = { bindings: {} };
     document.addEventListener('keydown', (event) => {
       if (event.isComposing || !state.visible || event.target?.closest?.('input, textarea, select, [contenteditable="true"]')) return;
-      if (keyboardShortcuts.mac ? event.ctrlKey : event.metaKey) return;
+      if (event.ctrlKey) return;
       for (const [id, binding] of Object.entries(keyboardShortcuts.bindings)) {
-        if (!id.startsWith('deck.') || binding.code !== event.code || !!binding.primary !== (keyboardShortcuts.mac ? event.metaKey : event.ctrlKey)
+        if (!id.startsWith('deck.') || binding.code !== event.code || !!binding.primary !== event.metaKey
           || !!binding.alt !== event.altKey || !!binding.shift !== (event.code !== 'Equal' && event.shiftKey)) continue;
         event.preventDefault(); event.stopImmediatePropagation();
         const slide = state.slides[state.activeIndex];
@@ -586,7 +586,7 @@
 
       try {
         if (event.data?.type === 'setKeyboardShortcuts' && event.data.bindings && typeof event.data.bindings === 'object') {
-          keyboardShortcuts = { bindings: event.data.bindings, mac: event.data.mac === true };
+          keyboardShortcuts = { bindings: event.data.bindings };
           for (const execution of state.executions.values()) sendKeyboardShortcuts(execution);
         } else if (isUpdateDeck(event.data)) {
           updateDeck(event.data.slides, event.data.index);

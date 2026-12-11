@@ -580,7 +580,7 @@
               <td>无</td>
               <td>
                 <ul class="fields">
-                  <li><code>default_open</code>：<code>system</code> 或应用绝对路径（Windows 为 <code>.exe</code>，其他平台为 <code>.app</code>）</li>
+                  <li><code>default_open</code>：<code>system</code> 或以 <code>.app</code> 结尾的应用绝对路径</li>
                   <li><code>json_open</code>：JSON 打开方式，同默认方式，另可为 inherit</li>
                   <li><code>html_open</code>：HTML / HTM 打开方式，同 json_open</li>
                   <li><code>custom_apps</code>：自定义应用绝对路径的有序字符串数组，无自定义应用时为 []</li>
@@ -592,7 +592,7 @@
               <td><code>POST /api/settings/fileopen/save</code></td>
               <td>
                 <ul class="fields">
-                  <li><code>default_open</code>：<code>system</code> 或应用绝对路径（Windows 为 <code>.exe</code>，其他平台为 <code>.app</code>）</li>
+                  <li><code>default_open</code>：<code>system</code> 或以 <code>.app</code> 结尾的应用绝对路径</li>
                   <li><code>json_open</code>：JSON 打开方式，同默认方式，另可为 inherit</li>
                   <li><code>html_open</code>：HTML / HTM 打开方式，同 json_open</li>
                   <li><code>custom_apps</code>：自定义应用绝对路径的有序字符串数组，[] 清空</li>

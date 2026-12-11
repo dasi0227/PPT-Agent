@@ -9,6 +9,10 @@ import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 public class PptAgentApplication {
 
     public static void main(String[] args) {
+        if (!System.getProperty("os.name").startsWith("Mac")) {
+            System.err.println("PPT-Agent 仅支持 macOS");
+            System.exit(1);
+        }
         SpringApplication.run(PptAgentApplication.class, args);
     }
 

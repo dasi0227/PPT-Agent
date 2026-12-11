@@ -29,18 +29,11 @@ function failedResponse(requestID, error) {
     error_code: error instanceof WorkerFailure ? error.code : 'INTERNAL',
   };
 }
-const CHROME_CANDIDATES = process.platform === 'darwin'
-  ? [
-      '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-      '/Applications/Chromium.app/Contents/MacOS/Chromium',
-      '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
-    ]
-  : [
-      '/usr/bin/google-chrome',
-      '/usr/bin/chromium',
-      '/usr/bin/chromium-browser',
-      '/usr/bin/microsoft-edge',
-    ];
+const CHROME_CANDIDATES = [
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  '/Applications/Chromium.app/Contents/MacOS/Chromium',
+  '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
+];
 
 async function executablePath() {
   const configured = process.env.PPT_CHROMIUM_PATH;
@@ -385,9 +378,8 @@ async function assemblePDF(input, browser, handles = new Map()) {
 }
 
 function exportName(title) {
-  const cleaned = title.trim().replace(/[\\/:*?"<>|\x00-\x1f\x7f]/g, '_');
-  const name = Array.from(cleaned).slice(0, 60).join('').replace(/[. ]+$/, '') || '幻灯片';
-  return /^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)/i.test(name) ? '_' + name : name;
+  const cleaned = title.trim().replace(/[\\/:\x00-\x1f\x7f]/g, '_');
+  return Array.from(cleaned).slice(0, 60).join('') || '幻灯片';
 }
 
 async function sendExport(filename, size, content) {

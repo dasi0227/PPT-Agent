@@ -1,5 +1,3 @@
-import { isMac } from './platform';
-
 export interface ShortcutBinding { trigger?: string; code?: string; primary?: boolean; alt?: boolean; shift?: boolean }
 export interface ShortcutDefinition { id: string; field: string; group: string; label: string; kind: string; default: ShortcutBinding }
 export type ShortcutBindings = Record<string, ShortcutBinding>;
@@ -40,7 +38,7 @@ export function validateBindings(bindings: ShortcutBindings): string | null {
     if (def.kind === 'trigger') {
       if (!b.trigger || b.trigger.length !== 1 || !triggerCharacters.includes(b.trigger) || b.code || b.primary || b.alt || b.shift) return `${def.label}：请输入单个支持的标点符号`;
     } else {
-      if (b.trigger || !b.code || /[+\s]/.test(b.code) || modifierCode.test(b.code) || !!b.primary === !!b.alt || b.shift) return `${def.label}：请使用一个 Command/Ctrl 或 Option/Alt 加一个普通键`;
+      if (b.trigger || !b.code || /[+\s]/.test(b.code) || modifierCode.test(b.code) || !!b.primary === !!b.alt || b.shift) return `${def.label}：请使用一个 Command 或 Option 加一个普通键`;
       if (b.primary && reservedPrimary.has(b.code!)) return `${def.label}：该组合保留给系统编辑或浏览器操作`;
     }
     const signature = bindingSignature(b);
@@ -59,19 +57,19 @@ export function eventCode(event: ShortcutEvent): string {
   if (/^[0-9]$/.test(key)) return `Digit${key}`;
   return ({ '+': 'Equal', '=': 'Equal', '-': 'Minus', ' ': 'Space' } as Record<string,string>)[key] ?? key;
 }
-export function recordShortcut(event: ShortcutEvent, mac = isMac()): ShortcutBinding {
-  return { code: eventCode(event), primary: mac ? event.metaKey : event.ctrlKey, alt: event.altKey, shift: event.shiftKey };
+export function recordShortcut(event: ShortcutEvent): ShortcutBinding {
+  return { code: eventCode(event), primary: event.metaKey, alt: event.altKey, shift: event.shiftKey };
 }
-export function matchesShortcut(event: ShortcutEvent, binding: ShortcutBinding | undefined, mac = isMac()): boolean {
-  if (!binding?.code || event.isComposing || (mac ? event.ctrlKey : event.metaKey)) return false;
-  return bindingSignature(recordShortcut(event, mac)) === bindingSignature(binding);
+export function matchesShortcut(event: ShortcutEvent, binding: ShortcutBinding | undefined): boolean {
+  if (!binding?.code || event.isComposing || event.ctrlKey) return false;
+  return bindingSignature(recordShortcut(event)) === bindingSignature(binding);
 }
-export function shortcutLabel(b: ShortcutBinding | undefined, mac = isMac()): string {
+export function shortcutLabel(b: ShortcutBinding | undefined): string {
   if (!b) return '';
   if (b.trigger) return b.trigger;
   const names: Record<string,string> = { ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓',Equal:'+',Minus:'−',Space:'Space',BracketLeft:'[',BracketRight:']',Backslash:'\\',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/',Backquote:'`' };
   const key = names[b.code ?? ''] ?? b.code?.replace(/^(Key|Digit)/, '') ?? '';
-  return [b.primary && (mac ? '⌘' : 'Ctrl'), b.alt && (mac ? '⌥' : 'Alt'), b.shift && 'Shift', key].filter(Boolean).join(' + ');
+  return [b.primary && '⌘', b.alt && '⌥', b.shift && 'Shift', key].filter(Boolean).join(' + ');
 }
 export function shortcutOverlayOpen(): boolean {
   return !!document.querySelector('[role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"], [role="menu"][data-state="open"], [role="listbox"], [data-composer-menu]');

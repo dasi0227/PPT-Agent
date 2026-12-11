@@ -158,7 +158,7 @@ export function InlineTextEditor<T>({ editor, hideLabel = false }: { editor: Man
     onKeyDown={event => {
       if (event.nativeEvent.isComposing) return;
       if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); editor.cancel(); }
-      if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) { event.preventDefault(); void editor.saveText(); }
+      if (event.key === 'Enter' && event.metaKey) { event.preventDefault(); void editor.saveText(); }
     }}>
     <fieldset disabled={editor.saving}>
       <TextField label={draft.label} hideLabel={hideLabel} value={draft.value} onChange={editor.changeText} minLength={draft.allowEmpty ? 0 : draft.minLength}
