@@ -11,16 +11,16 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class SaveBehaviorSettingsDto {
-    private Boolean autoRenameEnabled;
-    private Boolean autoSuggestEnabled;
+    private Boolean enableAutoRename;
+    private Boolean enableAutoSuggest;
     private Boolean showToolFailures;
     private Boolean requireResourceApproval;
     private Boolean requireHighRiskApproval;
 
     public BehaviorSettings toEntity() {
         return BehaviorSettings.builder()
-                .autoRenameEnabled(autoRenameEnabled)
-                .autoSuggestEnabled(autoSuggestEnabled)
+                .enableAutoRename(enableAutoRename)
+                .enableAutoSuggest(enableAutoSuggest)
                 .showToolFailures(showToolFailures)
                 .requireResourceApproval(requireResourceApproval)
                 .requireHighRiskApproval(requireHighRiskApproval)

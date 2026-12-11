@@ -214,14 +214,14 @@ CREATE TABLE settings_route (
 
 CREATE TABLE settings_behavior (
     id INTEGER NOT NULL PRIMARY KEY DEFAULT 1,
-    auto_rename_enabled INTEGER NOT NULL DEFAULT 1,
-    auto_suggest_enabled INTEGER NOT NULL DEFAULT 1,
+    enable_auto_rename INTEGER NOT NULL DEFAULT 1,
+    enable_auto_suggest INTEGER NOT NULL DEFAULT 1,
     show_tool_failures INTEGER NOT NULL DEFAULT 0,
     require_resource_approval INTEGER NOT NULL DEFAULT 0,
     require_high_risk_approval INTEGER NOT NULL DEFAULT 1,
     CHECK (id = 1),
-    CHECK (auto_rename_enabled IN (0, 1)),
-    CHECK (auto_suggest_enabled IN (0, 1)),
+    CHECK (enable_auto_rename IN (0, 1)),
+    CHECK (enable_auto_suggest IN (0, 1)),
     CHECK (show_tool_failures IN (0, 1)),
     CHECK (require_resource_approval IN (0, 1)),
     CHECK (require_high_risk_approval IN (0, 1))

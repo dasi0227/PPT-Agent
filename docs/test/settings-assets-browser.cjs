@@ -81,12 +81,12 @@ async function settings(page) {
   await settingsLink(page, '智能体').click();
   const toggle = page.getByRole('switch', { name: '自动命名' });
   const before = await get(page, '/settings/behavior');
-  if (!before.auto_rename_enabled) await action(page, '/settings/behavior/save', () => toggle.click());
+  if (!before.enable_auto_rename) await action(page, '/settings/behavior/save', () => toggle.click());
   const off = await action(page, '/settings/behavior/save', () => toggle.click());
-  assert.deepEqual(off.sent, { auto_rename_enabled: false });
+  assert.deepEqual(off.sent, { enable_auto_rename: false });
   await page.reload({ waitUntil: 'domcontentloaded' });
-  await page.locator('[role=switch][aria-checked=false][aria-labelledby="agent-auto_rename_enabled"]').waitFor();
-  assert.deepEqual(await get(page, '/settings/behavior'), { ...before, auto_rename_enabled: false });
+  await page.locator('[role=switch][aria-checked=false][aria-labelledby="agent-enable_auto_rename"]').waitFor();
+  assert.deepEqual(await get(page, '/settings/behavior'), { ...before, enable_auto_rename: false });
   console.log('PASS 行为关闭、局部请求、刷新');
 
   await settingsLink(page, '快捷键').click();

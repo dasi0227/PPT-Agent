@@ -210,8 +210,8 @@ public class SettingRepository implements ISettingRepository {
     private static BehaviorSettings toEntity(BehaviorSettingsPo behaviorSettingsPo) {
         if (behaviorSettingsPo == null) return null;
         return BehaviorSettings.builder()
-                .autoRenameEnabled(behaviorSettingsPo.getAutoRenameEnabled())
-                .autoSuggestEnabled(behaviorSettingsPo.getAutoSuggestEnabled())
+                .enableAutoRename(behaviorSettingsPo.getEnableAutoRename())
+                .enableAutoSuggest(behaviorSettingsPo.getEnableAutoSuggest())
                 .showToolFailures(behaviorSettingsPo.getShowToolFailures())
                 .requireResourceApproval(behaviorSettingsPo.getRequireResourceApproval())
                 .requireHighRiskApproval(behaviorSettingsPo.getRequireHighRiskApproval())
@@ -221,8 +221,8 @@ public class SettingRepository implements ISettingRepository {
     private static BehaviorSettingsPo toPo(BehaviorSettings behaviorSettings) {
         return BehaviorSettingsPo.builder()
                 .id(1)
-                .autoRenameEnabled(behaviorSettings.getAutoRenameEnabled())
-                .autoSuggestEnabled(behaviorSettings.getAutoSuggestEnabled())
+                .enableAutoRename(behaviorSettings.getEnableAutoRename())
+                .enableAutoSuggest(behaviorSettings.getEnableAutoSuggest())
                 .showToolFailures(behaviorSettings.getShowToolFailures())
                 .requireResourceApproval(behaviorSettings.getRequireResourceApproval())
                 .requireHighRiskApproval(behaviorSettings.getRequireHighRiskApproval())

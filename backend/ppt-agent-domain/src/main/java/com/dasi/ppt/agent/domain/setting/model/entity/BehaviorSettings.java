@@ -10,8 +10,8 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class BehaviorSettings {
-    private Boolean autoRenameEnabled;
-    private Boolean autoSuggestEnabled;
+    private Boolean enableAutoRename;
+    private Boolean enableAutoSuggest;
     private Boolean showToolFailures;
     private Boolean requireResourceApproval;
     private Boolean requireHighRiskApproval;

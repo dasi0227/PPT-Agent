@@ -82,8 +82,8 @@ export interface Thread {
   title: string;
   created_at: number;
   updated_at: number;
-	auto_rename_enabled: boolean;
-	auto_suggest_enabled: boolean;
+	enable_auto_rename: boolean;
+	enable_auto_suggest: boolean;
 	naming_revision: string;
 }
 

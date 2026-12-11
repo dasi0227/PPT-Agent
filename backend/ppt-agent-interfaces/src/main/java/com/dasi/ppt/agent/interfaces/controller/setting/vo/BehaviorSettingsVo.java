@@ -11,16 +11,16 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class BehaviorSettingsVo {
-    private boolean autoRenameEnabled;
-    private boolean autoSuggestEnabled;
+    private boolean enableAutoRename;
+    private boolean enableAutoSuggest;
     private boolean showToolFailures;
     private boolean requireResourceApproval;
     private boolean requireHighRiskApproval;
 
     public static BehaviorSettingsVo toVo(BehaviorSettings behaviorSettings) {
         return BehaviorSettingsVo.builder()
-                .autoRenameEnabled(behaviorSettings.getAutoRenameEnabled())
-                .autoSuggestEnabled(behaviorSettings.getAutoSuggestEnabled())
+                .enableAutoRename(behaviorSettings.getEnableAutoRename())
+                .enableAutoSuggest(behaviorSettings.getEnableAutoSuggest())
                 .showToolFailures(behaviorSettings.getShowToolFailures())
                 .requireResourceApproval(behaviorSettings.getRequireResourceApproval())
                 .requireHighRiskApproval(behaviorSettings.getRequireHighRiskApproval())

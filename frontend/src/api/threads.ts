@@ -37,8 +37,8 @@ export const threadsApi = {
   generateName: (id: string, signal?: AbortSignal, onProgress?: (phase: number) => void, commandId?: string) => renameThread(id, { mode: 'automatic' }, { signal, onProgress, commandId }),
   patch: (id: string, patch: {title?: string}, commandId?: string, signal?: AbortSignal) => renameThread(id, { mode: 'manual', title: patch.title }, { signal, commandId }),
   suggest: (id: string, commandId: string) => runCommand<{ requests: string[] }>(id, 'suggest', {}, { commandId }),
-  setAutoSuggest: (id: string, enabled: boolean) => fetchClient<Thread>(`/threads/${id}`, { method: 'PATCH', reportError: false, body: JSON.stringify({ auto_suggest_enabled: enabled }) }),
-  setAutoRename: (id: string, enabled: boolean) => fetchClient<Thread>(`/threads/${id}`, { method: 'PATCH', body: JSON.stringify({ auto_rename_enabled: enabled }) }),
+  setAutoSuggest: (id: string, enabled: boolean) => fetchClient<Thread>(`/threads/${id}`, { method: 'PATCH', reportError: false, body: JSON.stringify({ enable_auto_suggest: enabled }) }),
+  setAutoRename: (id: string, enabled: boolean) => fetchClient<Thread>(`/threads/${id}`, { method: 'PATCH', body: JSON.stringify({ enable_auto_rename: enabled }) }),
   delete: (id: string) => fetchClient<DeletionResponse>(`/threads/${id}`, {
     method: 'DELETE'
   })

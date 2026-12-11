@@ -30,8 +30,8 @@ export const settingsApi = {
 };
 
 export interface AgentSettings {
-  auto_rename_enabled: boolean;
-  auto_suggest_enabled: boolean;
+  enable_auto_rename: boolean;
+  enable_auto_suggest: boolean;
   show_tool_failures: boolean;
   require_resource_approval: boolean;
   require_high_risk_approval: boolean;

@@ -3,8 +3,8 @@
 <mapper namespace="com.dasi.ppt.agent.infrastructure.persistence.mapper.BehaviorSettingsMapper">
     <resultMap id="behaviorSettingsPo" type="com.dasi.ppt.agent.infrastructure.persistence.po.BehaviorSettingsPo">
         <id column="id" property="id"/>
-        <result column="auto_rename_enabled" property="autoRenameEnabled"/>
-        <result column="auto_suggest_enabled" property="autoSuggestEnabled"/>
+        <result column="enable_auto_rename" property="enableAutoRename"/>
+        <result column="enable_auto_suggest" property="enableAutoSuggest"/>
         <result column="show_tool_failures" property="showToolFailures"/>
         <result column="require_resource_approval" property="requireResourceApproval"/>
         <result column="require_high_risk_approval" property="requireHighRiskApproval"/>
@@ -18,8 +18,8 @@
         UPDATE settings_behavior
         <set>
             id = id,
-            <if test="autoRenameEnabled != null">auto_rename_enabled = #{autoRenameEnabled},</if>
-            <if test="autoSuggestEnabled != null">auto_suggest_enabled = #{autoSuggestEnabled},</if>
+            <if test="enableAutoRename != null">enable_auto_rename = #{enableAutoRename},</if>
+            <if test="enableAutoSuggest != null">enable_auto_suggest = #{enableAutoSuggest},</if>
             <if test="showToolFailures != null">show_tool_failures = #{showToolFailures},</if>
             <if test="requireResourceApproval != null">require_resource_approval = #{requireResourceApproval},</if>
             <if test="requireHighRiskApproval != null">require_high_risk_approval = #{requireHighRiskApproval},</if>

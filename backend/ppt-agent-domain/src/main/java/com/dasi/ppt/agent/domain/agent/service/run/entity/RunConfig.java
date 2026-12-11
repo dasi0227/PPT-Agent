@@ -18,6 +18,6 @@ public class RunConfig {
     private Map<ActionType, ModelConfigSettings> actionRoutes;
     private boolean requireEditApproval;
     private boolean requireRiskApproval;
-    private boolean autoRenameEnabled;
-    private boolean autoSuggestEnabled;
+    private boolean enableAutoRename;
+    private boolean enableAutoSuggest;
 }

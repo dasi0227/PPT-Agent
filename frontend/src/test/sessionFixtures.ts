@@ -2,7 +2,7 @@ import type { CommitReceipt, InteractionView, CommandView, RunView, SessionView,
 import type { SessionState } from '../stores/sessionStore';
 
 export const threadFixture = (overrides: Partial<ThreadView> = {}): ThreadView => ({
-  id: 't1', project_id: 'p1', title: '会话', auto_rename_enabled: true, auto_suggest_enabled: true,
+  id: 't1', project_id: 'p1', title: '会话', enable_auto_rename: true, enable_auto_suggest: true,
   naming_revision: '1', entity_revision: '1', context_revision: '0', updated_seq: '1',
   plan: null, plan_revision: '0', active_run_id: null, suggestions: null,
   created_at: 1000, updated_at: 1000, ...overrides,

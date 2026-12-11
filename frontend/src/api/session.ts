@@ -262,7 +262,7 @@ function entity(value: unknown, kind: EntityKind, threadId: string): void {
       }
       requireValue(row.active_run_id === null || typeof row.active_run_id === 'string' && row.active_run_id.length > 0, 'thread.active_run_id');
       nullableObject(row.suggestions, 'thread.suggestions');
-      requireValue(typeof row.auto_suggest_enabled === 'boolean' && typeof row.auto_rename_enabled === 'boolean', 'thread.preferences');
+      requireValue(typeof row.enable_auto_suggest === 'boolean' && typeof row.enable_auto_rename === 'boolean', 'thread.preferences');
       numeric(row.created_at, 'thread.created_at');
       numeric(row.updated_at, 'thread.updated_at');
       break;

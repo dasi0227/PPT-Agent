@@ -14,8 +14,8 @@ import lombok.Setter;
 public class BehaviorSettingsPo {
 
     private int id;
-    private Boolean autoRenameEnabled;
-    private Boolean autoSuggestEnabled;
+    private Boolean enableAutoRename;
+    private Boolean enableAutoSuggest;
     private Boolean showToolFailures;
     private Boolean requireResourceApproval;
     private Boolean requireHighRiskApproval;
