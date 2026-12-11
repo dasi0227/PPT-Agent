@@ -9,7 +9,7 @@ import com.dasi.ppt.agent.domain.agent.service.tool.Tool.ToolResponse;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolError;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolType;
-import com.dasi.ppt.agent.domain.agent.service.tool.impl.ViewImage;
+import com.dasi.ppt.agent.domain.agent.service.tool.impl.ViewSlide;
 import com.dasi.ppt.agent.domain.shared.exception.BusinessException;
 import com.dasi.ppt.agent.domain.shared.sse.EventPublisher;
 import com.dasi.ppt.agent.domain.shared.enumeration.SessionChangeArea;
@@ -211,8 +211,8 @@ public class ToolExecutor {
 
         // 6. 根据工具类型返回对应的结果
         boolean success = toolResponse.getToolStatus() == ToolStatus.COMPLETED;
-        if (toolResponse instanceof ViewImage.Response viewImageResponse && viewImageResponse.getImage() != null) {
-            return buildImageToolResult(viewImageResponse.getImage(), success);
+        if (toolResponse instanceof ViewSlide.Response viewSlideResponse && viewSlideResponse.getImage() != null) {
+            return buildImageToolResult(viewSlideResponse.getImage(), success);
         } else {
             return buildTextToolResult(objectMapper.writeValueAsString(toolResponse), success);
         }

@@ -25,14 +25,16 @@
         SELECT content FROM messages WHERE run_id = #{runId} AND tool_call_id = #{toolCallId} AND type = #{type}
     </select>
     <select id="findLatestScreenshotId" resultType="string">
-        SELECT json_extract(result.content, '$.image.id')
+        SELECT json_extract(result.content, '$.screenshot_id')
         FROM sessions s JOIN messages result ON result.session_id = s.id
         JOIN messages call ON call.run_id = result.run_id AND call.tool_call_id = result.tool_call_id
         WHERE s.project_id = #{projectId} AND result.type = 'tool_result' AND call.type = 'tool_call'
           AND json_extract(call.content, '$.name') = 'render_slide'
           AND json_extract(result.content, '$.tool_status') = 'completed'
-          AND json_extract(result.content, '$.image.slide_id') = #{slideId}
-          AND json_extract(result.content, '$.image.id') IS NOT NULL
+          AND CASE WHEN json_valid(json_extract(call.content, '$.arguments'))
+                   THEN json_extract(json_extract(call.content, '$.arguments'), '$.slide_id')
+              END = #{slideId}
+          AND json_extract(result.content, '$.screenshot_id') IS NOT NULL
         ORDER BY result.rowid DESC LIMIT 1
     </select>
 </mapper>

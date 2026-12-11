@@ -10,7 +10,7 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum ToolType {
     READ_DECK("read_deck"),
-    VIEW_IMAGE("view_image"),
+    VIEW_SLIDE("view_slide"),
     LOAD_SKILL("load_skill"),
     LOAD_COMPONENT("load_component"),
     EDIT_META("edit_meta"),

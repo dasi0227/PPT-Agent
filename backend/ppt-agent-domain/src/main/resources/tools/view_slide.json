@@ -1,0 +1,37 @@
+{
+  "name": "view_slide",
+  "description": "View a saved slide screenshot from the current project. Provide exactly one of slide_id for the latest screenshot or screenshot_id for a specific screenshot. Returns the image directly.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "slide_id": {
+        "type": "string",
+        "description": "Slide ID from the current outline whose latest saved screenshot you want to view.",
+        "pattern": "^sli_[A-Za-z0-9_-]+$",
+        "errorMessage": {
+          "type": "请传入字符串。",
+          "pattern": "页面 ID 须以 sli_ 开头，后接至少一个英文字母、数字、下划线或连字符。"
+        }
+      },
+      "screenshot_id": {
+        "type": "string",
+        "description": "ID returned by render_slide for the exact screenshot to view.",
+        "pattern": "^[0-9a-f]{32}$",
+        "errorMessage": {
+          "type": "请传入字符串。",
+          "pattern": "截图 ID 须为 32 位小写十六进制字符串。"
+        }
+      }
+    },
+    "oneOf": [
+      { "required": ["slide_id"] },
+      { "required": ["screenshot_id"] }
+    ],
+    "additionalProperties": false,
+    "errorMessage": {
+      "type": "请传入对象。",
+      "oneOf": "请在 slide_id 和 screenshot_id 中选择一项提交。",
+      "additionalProperties": "请移除未定义的字段 {0}。"
+    }
+  }
+}
