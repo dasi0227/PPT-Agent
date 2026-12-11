@@ -1231,9 +1231,8 @@
                   <li><code>references[].html</code>：DOM 必填，提交时的选区 HTML 原文</li>
                   <li><code>references[].comment</code>：DOM 必填，关联注释，可为空串</li>
                   <li><code>references[].html_hash</code>：DOM 必填，选区所属幻灯片的源码哈希</li>
-                  <li><code>references[].region</code>：DOM 选区定位对象，含 type（element / region）及画布坐标 rect（x、y、width、height）；targets 为元素定位数组，decorations 为装饰定位数组；两者至少一项非空</li>
-                  <li><code>references[].region.targets</code>：元素含 target_id、tag、fingerprint、rect；fingerprint 含 tag、sibling_index，可附 stable_id、classes、ancestors。坐标以 1920 × 1080 为基准</li>
-                  <li><code>references[].region.decorations</code>：每项含 type（slide_pagination / deck_title / chapter_title / logo）、placement、text、rect；未选择装饰时为 []</li>
+                  <li><code>references[].region</code>：DOM 选区定位对象，含画布坐标 rect（x、y、width、height）；targets 为非空数组，按前端实际选中的元素记录</li>
+                  <li><code>references[].region.targets</code>：页内元素和预览层元素（如页码、Logo）共用 target_id、tag、fingerprint、rect；fingerprint 含 tag、sibling_index，可附 stable_id、classes、ancestors。坐标以 1920 × 1080 为基准</li>
                   <li><code>branch_revision</code>：十进制字符串，可返回最新时新开 Run 必填。用户确认放弃「返回最新」时的会话版本</li>
                 </ul>
               </td>
@@ -1468,11 +1467,11 @@
             </tr>
             <tr>
               <th scope="row">加载选区与标注脚本</th>
-              <td><code>GET /slide-runtime/selection-bridge.js</code></td>
+              <td><code>GET /slide-runtime/selection-target.js</code><br><code>GET /slide-runtime/selection-bridge.js</code></td>
               <td>无</td>
               <td>
                 <ul class="fields">
-                  <li><code>响应体</code>：application/javascript，处理元素选择、框选及标注</li>
+                  <li><code>响应体</code>：application/javascript，分别采集元素快照和处理点选、框选及标注</li>
                 </ul>
               </td>
             </tr>
