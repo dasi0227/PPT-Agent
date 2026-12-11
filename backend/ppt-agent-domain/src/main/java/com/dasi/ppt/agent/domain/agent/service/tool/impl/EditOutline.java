@@ -193,7 +193,7 @@ public class EditOutline implements Tool<EditOutline.Request> {
                     .proposal(objectMapper.valueToTree(proposal))
                     .build();
             EditInteraction editInteraction = EditInteraction.builder().form(form).build();
-            EditInteraction.Answer answer = interactionExecutor.await(runInfo, toolCallId, editInteraction);
+            EditInteraction.Answer answer = interactionExecutor.await(runState, toolCallId, editInteraction);
             interactionDecision = answer.getInteractionDecision();
             feedback = answer.getFeedback();
 

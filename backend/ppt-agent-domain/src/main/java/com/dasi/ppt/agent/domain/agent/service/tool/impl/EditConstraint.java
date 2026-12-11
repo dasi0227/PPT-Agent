@@ -134,7 +134,7 @@ public class EditConstraint implements Tool<EditConstraint.Request> {
                     .proposal(objectMapper.valueToTree(proposal))
                     .build();
             EditInteraction editInteraction = EditInteraction.builder().form(form).build();
-            EditInteraction.Answer answer = interactionExecutor.await(runInfo, toolCallId, editInteraction);
+            EditInteraction.Answer answer = interactionExecutor.await(runState, toolCallId, editInteraction);
             interactionDecision = answer.getInteractionDecision();
             feedback = answer.getFeedback();
 

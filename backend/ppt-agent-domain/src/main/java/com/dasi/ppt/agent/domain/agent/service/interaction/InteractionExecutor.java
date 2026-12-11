@@ -1,6 +1,9 @@
 package com.dasi.ppt.agent.domain.agent.service.interaction;
 
 import com.dasi.ppt.agent.domain.agent.service.run.entity.RunInfo;
+import com.dasi.ppt.agent.domain.agent.service.run.entity.RunStat;
+import com.dasi.ppt.agent.domain.agent.service.run.entity.RunState;
+import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunStatus;
 import com.dasi.ppt.agent.domain.agent.service.interaction.enumeration.InteractionType;
 import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
 import com.dasi.ppt.agent.domain.shared.service.ThreadService;
@@ -33,30 +36,56 @@ public class InteractionExecutor {
     private final ThreadService threadService;
     private final ConcurrentMap<InteractionKey, Interaction<?, ?>> pendingInteraction = new ConcurrentHashMap<>();
 
-    public <A> A await(RunInfo runInfo, String toolCallId, Interaction<?, A> interaction) {
-        // 1. 登记待答交互
+    public <A> A await(RunState runState, String toolCallId, Interaction<?, A> interaction) {
+        // 1. 登记待答交互，首个等待结算当前计时段
         Future<?> task = Objects.requireNonNull(threadService.current(), "等待交互前必须绑定 Run 任务");
+        RunInfo runInfo = runState.getRunInfo();
+        RunStat runStat = runState.getRunStat();
         InteractionKey interactionKey = new InteractionKey(runInfo.getId(), toolCallId);
-        if (pendingInteraction.putIfAbsent(interactionKey, interaction) != null) {
-            throw conflict(ErrorCode.INTERACTION_CLOSED);
+        synchronized (runState) {
+            if (pendingInteraction.putIfAbsent(interactionKey, interaction) != null) {
+                throw conflict(ErrorCode.INTERACTION_CLOSED);
+            }
+            RunStatus status = runState.getRunStatus();
+            if (task.isCancelled() || (status != RunStatus.RUNNING && status != RunStatus.WAITING)) {
+                pendingInteraction.remove(interactionKey, interaction);
+                throw new CancellationException();
+            }
+            if (status == RunStatus.RUNNING) {
+                long activeSince = runStat.getActiveSince();
+                if (activeSince > 0) {
+                    long elapsed = Math.max(0L, System.currentTimeMillis() - activeSince);
+                    runStat.setActiveDuration(runStat.getActiveDuration() + elapsed);
+                    runStat.setActiveSince(0);
+                }
+                runState.setRunStatus(RunStatus.WAITING);
+            }
         }
 
-        // 2. 登记后复核任务，覆盖 cancelRun 先于登记的情况
-        if (task.isCancelled()) {
-            pendingInteraction.remove(interactionKey, interaction);
+        // 2. 在锁外通知并等待答复
+        SseEvent.InteractionChanged event = SseEvent.InteractionChanged.builder().runId(runInfo.getId()).build();
+        A answer;
+        boolean runCancelled;
+        try {
+            eventPublisher.publish(runInfo.getSessionId(), event);
+            answer = interaction.await();
+        } finally {
+            // 3. 最后一个待答交互退出时恢复计时，取消交由 Run 收尾
+            synchronized (runState) {
+                pendingInteraction.remove(interactionKey, interaction);
+                RunStatus status = runState.getRunStatus();
+                runCancelled = task.isCancelled() || (status != RunStatus.WAITING && status != RunStatus.RUNNING);
+                if (status == RunStatus.WAITING && !runCancelled && !interaction.getFuture().isCancelled() && listPending(runInfo.getId()).isEmpty()) {
+                    runStat.setActiveSince(System.currentTimeMillis());
+                    runState.setRunStatus(RunStatus.RUNNING);
+                }
+            }
+            eventPublisher.publish(runInfo.getSessionId(), event);
+        }
+        if (runCancelled) {
             throw new CancellationException();
         }
-
-        SseEvent.InteractionChanged event = SseEvent.InteractionChanged.builder().runId(runInfo.getId()).build();
-        try {
-            // 3. 阻塞等待并通知
-            eventPublisher.publish(runInfo.getSessionId(), event);
-            return interaction.await();
-        } finally {
-            // 4. 退出时清理并再次通知
-            pendingInteraction.remove(interactionKey, interaction);
-            eventPublisher.publish(runInfo.getSessionId(), event);
-        }
+        return answer;
     }
 
     public void answer(String runId, String toolCallId, InteractionType interactionType, JsonNode answerNode) {

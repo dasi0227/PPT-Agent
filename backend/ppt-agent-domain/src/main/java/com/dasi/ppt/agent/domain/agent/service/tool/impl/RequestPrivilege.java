@@ -89,7 +89,7 @@ public class RequestPrivilege implements Tool<RequestPrivilege.Request> {
                 .proposal(proposal)
                 .build();
         ScopeInteraction scopeInteraction = ScopeInteraction.builder().form(form).build();
-        ScopeInteraction.Answer answer = interactionExecutor.await(runInfo, toolCallId, scopeInteraction);
+        ScopeInteraction.Answer answer = interactionExecutor.await(runState, toolCallId, scopeInteraction);
         InteractionDecision interactionDecision = answer.getInteractionDecision();
         String feedback = answer.getFeedback();
 

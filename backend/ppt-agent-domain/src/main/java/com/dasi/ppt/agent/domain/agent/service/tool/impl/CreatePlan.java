@@ -57,7 +57,7 @@ public class CreatePlan implements Tool<CreatePlan.Request> {
                 .steps(request.getSteps())
                 .build();
         PlanInteraction planInteraction = PlanInteraction.builder().form(form).build();
-        PlanInteraction.Answer answer = interactionExecutor.await(runInfo, toolCallId, planInteraction);
+        PlanInteraction.Answer answer = interactionExecutor.await(runState, toolCallId, planInteraction);
         InteractionDecision interactionDecision = answer.getInteractionDecision();
         String feedback = answer.getFeedback();
 

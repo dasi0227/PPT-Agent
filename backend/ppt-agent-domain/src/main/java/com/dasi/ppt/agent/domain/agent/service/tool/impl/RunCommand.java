@@ -1,6 +1,6 @@
 package com.dasi.ppt.agent.domain.agent.service.tool.impl;
 
-import com.dasi.ppt.agent.domain.agent.service.run.entity.RunInfo;
+import com.dasi.ppt.agent.domain.agent.service.run.entity.RunState;
 import com.dasi.ppt.agent.domain.agent.service.interaction.InteractionExecutor;
 import com.dasi.ppt.agent.domain.agent.service.interaction.enumeration.InteractionDecision;
 import com.dasi.ppt.agent.domain.agent.service.interaction.impl.PermissionInteraction;
@@ -45,7 +45,7 @@ public class RunCommand implements Tool<RunCommand.Request> {
         // 1. 读取执行上下文与命令原文
         String toolCallId = request.getToolContext().getToolCall().id();
         String projectId = request.getToolContext().getProjectId();
-        RunInfo runInfo = request.getToolContext().getRunState().getRunInfo();
+        RunState runState = request.getToolContext().getRunState();
         String command = request.getCommand();
 
         // 2. 构造命令审批表单并阻塞等待用户答复
@@ -53,7 +53,7 @@ public class RunCommand implements Tool<RunCommand.Request> {
                 .command(command)
                 .build();
         PermissionInteraction permissionInteraction = PermissionInteraction.builder().form(form).build();
-        PermissionInteraction.Answer answer = interactionExecutor.await(runInfo, toolCallId, permissionInteraction);
+        PermissionInteraction.Answer answer = interactionExecutor.await(runState, toolCallId, permissionInteraction);
         InteractionDecision interactionDecision = answer.getInteractionDecision();
         String feedback = answer.getFeedback();
 
