@@ -1,6 +1,6 @@
 package com.dasi.ppt.agent.domain.agent.service.prompt.impl;
 
-import com.dasi.ppt.agent.domain.agent.service.input.InstructionReference;
+import com.dasi.ppt.agent.domain.agent.service.input.entity.InputReference;
 import com.dasi.ppt.agent.domain.agent.model.entity.SessionMessage;
 import com.dasi.ppt.agent.domain.agent.service.prompt.PromptAssembler;
 import com.dasi.ppt.agent.domain.agent.service.run.entity.RunState;
@@ -29,7 +29,7 @@ public class ModePromptAssembler implements PromptAssembler<ModePromptAssembler.
     public static class Input {
         private RunState runState;
         private List<SessionMessage> history;
-        private List<InstructionReference> references;
+        private List<InputReference> references;
         private Deck deck;
     }
 

@@ -1,6 +1,6 @@
 package com.dasi.ppt.agent.interfaces.controller.checkpoint.vo;
 
-import com.dasi.ppt.agent.domain.agent.service.input.InstructionReference;
+import com.dasi.ppt.agent.domain.agent.service.input.entity.InputReference;
 import com.dasi.ppt.agent.domain.agent.service.run.entity.RunScope;
 import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunMode;
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -26,7 +26,7 @@ public class RollbackVo {
     @NoArgsConstructor
     public static class RollbackInputVo {
         private String text;
-        private List<InstructionReference> references;
+        private List<InputReference> references;
         @JsonProperty("mode")
         private RunMode runMode;
         private String model;

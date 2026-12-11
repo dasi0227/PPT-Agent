@@ -1,4 +1,4 @@
-package com.dasi.ppt.agent.domain.agent.model.enumeration;
+package com.dasi.ppt.agent.domain.agent.service.input.enumeration;
 
 import com.dasi.ppt.agent.domain.shared.exception.BusinessException;
 import com.fasterxml.jackson.annotation.JsonCreator;
@@ -8,23 +8,20 @@ import lombok.Getter;
 
 @Getter
 @AllArgsConstructor
-public enum InstructionReferenceType {
-    SKILL("skill"),
-    COMPONENT("component"),
-    SLIDE("slide"),
-    IMAGE("image"),
-    DOM("dom");
+public enum InstructionStatus {
+    QUEUED("queued"),
+    SENT("sent");
 
     @JsonValue
     private final String value;
 
     @JsonCreator
-    public static InstructionReferenceType fromValue(String value) {
-        for (InstructionReferenceType candidate : values()) {
+    public static InstructionStatus fromValue(String value) {
+        for (InstructionStatus candidate : values()) {
             if (candidate.value.equals(value)) {
                 return candidate;
             }
         }
-        throw BusinessException.invalid(InstructionReferenceType.class, value);
+        throw BusinessException.invalid(InstructionStatus.class, value);
     }
 }

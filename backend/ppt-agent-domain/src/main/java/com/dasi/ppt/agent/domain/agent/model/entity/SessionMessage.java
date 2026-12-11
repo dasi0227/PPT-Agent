@@ -1,7 +1,7 @@
 package com.dasi.ppt.agent.domain.agent.model.entity;
 
-import com.dasi.ppt.agent.domain.agent.model.enumeration.InstructionDecision;
-import com.dasi.ppt.agent.domain.agent.model.enumeration.InstructionStatus;
+import com.dasi.ppt.agent.domain.agent.service.input.enumeration.InstructionDecision;
+import com.dasi.ppt.agent.domain.agent.service.input.enumeration.InstructionStatus;
 import com.dasi.ppt.agent.domain.agent.model.enumeration.MessageType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;

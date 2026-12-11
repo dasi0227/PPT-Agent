@@ -1,8 +1,5 @@
-package com.dasi.ppt.agent.domain.agent.service.input;
+package com.dasi.ppt.agent.domain.agent.service.input.entity;
 
-import com.dasi.ppt.agent.domain.shared.enumeration.DecorationPosition;
-import com.dasi.ppt.agent.domain.shared.enumeration.DecorationType;
-import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -15,11 +12,8 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class DomSelection {
-    @JsonProperty("type")
-    private String regionType;
     private Rect rect;
     private List<Target> targets;
-    private List<Decoration> decorations;
 
     @Builder
     @Getter
@@ -64,17 +58,5 @@ public class DomSelection {
         private String stableId;
         private String classSummary;
         private int siblingIndex;
-    }
-
-    @Builder
-    @Getter
-    @AllArgsConstructor
-    @NoArgsConstructor
-    public static class Decoration {
-        @JsonProperty("type")
-        private DecorationType decorationType;
-        private DecorationPosition placement;
-        private String text;
-        private Rect rect;
     }
 }

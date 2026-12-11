@@ -1,6 +1,6 @@
 package com.dasi.ppt.agent.domain.agent.model.entity;
 
-import com.dasi.ppt.agent.domain.agent.model.enumeration.InstructionDecision;
+import com.dasi.ppt.agent.domain.agent.service.input.enumeration.InstructionDecision;
 import com.dasi.ppt.agent.domain.agent.service.run.entity.RunScope;
 import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunMode;
 import com.dasi.ppt.agent.domain.project.model.entity.DeckChange;

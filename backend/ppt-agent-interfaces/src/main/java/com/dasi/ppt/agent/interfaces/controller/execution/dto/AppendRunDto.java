@@ -1,6 +1,6 @@
 package com.dasi.ppt.agent.interfaces.controller.execution.dto;
 
-import com.dasi.ppt.agent.domain.agent.service.input.InstructionReference;
+import com.dasi.ppt.agent.domain.agent.service.input.entity.InputReference;
 import com.dasi.ppt.agent.domain.agent.service.run.entity.RunScope;
 import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunMode;
 import com.fasterxml.jackson.annotation.JsonCreator;
@@ -25,6 +25,6 @@ public class AppendRunDto {
     private String model;
     @JsonProperty("scope")
     private RunScope runScope;
-    private List<InstructionReference> references;
+    private List<InputReference> references;
     private String branchRevision;
 }
