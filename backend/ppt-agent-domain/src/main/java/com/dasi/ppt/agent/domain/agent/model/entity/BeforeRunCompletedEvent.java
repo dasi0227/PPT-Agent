@@ -22,5 +22,5 @@ public class BeforeRunCompletedEvent {
     private Plan plan;
     private RunScope runScope;
     private List<DeckChange> changes;
-    private List<PreviewAssessment> previews;
+    private List<String> pendingScreenshotCheckSlideIds;
 }

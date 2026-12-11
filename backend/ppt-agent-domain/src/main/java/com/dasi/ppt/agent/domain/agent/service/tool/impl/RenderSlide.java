@@ -1,6 +1,5 @@
 package com.dasi.ppt.agent.domain.agent.service.tool.impl;
 
-import com.dasi.ppt.agent.domain.agent.model.entity.PreviewAssessment;
 import com.dasi.ppt.agent.domain.agent.service.tool.Tool;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -21,7 +20,7 @@ public class RenderSlide implements Tool<RenderSlide.Request> {
     @NoArgsConstructor
     public static class Request extends Tool.ToolRequest {
         private String slideId;
-        private Boolean assessQuality;
+        private Boolean needAssess;
     }
 
     @Getter
@@ -29,6 +28,7 @@ public class RenderSlide implements Tool<RenderSlide.Request> {
     @NoArgsConstructor
     public static class Response extends Tool.ToolResponse {
         private byte[] screenshot;
+        private String screenshotId;
         private List<String> diagnostics;
         private Preview preview;
 
@@ -37,8 +37,9 @@ public class RenderSlide implements Tool<RenderSlide.Request> {
         @AllArgsConstructor
         @NoArgsConstructor
         public static class Preview {
-            private String feedback;
-            private PreviewAssessment.Scores scores;
+            private double contentCoverage;
+            private double expressionClarity;
+            private double requirementAdherence;
         }
     }
 

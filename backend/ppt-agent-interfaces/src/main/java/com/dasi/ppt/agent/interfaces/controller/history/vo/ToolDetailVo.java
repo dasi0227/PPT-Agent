@@ -1,11 +1,9 @@
 package com.dasi.ppt.agent.interfaces.controller.history.vo;
 
 import com.dasi.ppt.agent.domain.agent.service.interaction.enumeration.InteractionType;
-import com.dasi.ppt.agent.domain.agent.model.enumeration.PreviewIssue;
-import com.dasi.ppt.agent.domain.agent.model.enumeration.PreviewMismatch;
-import com.dasi.ppt.agent.domain.agent.model.enumeration.PreviewStatus;
 import com.dasi.ppt.agent.domain.agent.service.interaction.enumeration.InteractionDecision;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
+import com.dasi.ppt.agent.domain.agent.service.tool.impl.RenderSlide.Response.Preview;
 import com.dasi.ppt.agent.domain.shared.enumeration.AssetType;
 import com.dasi.ppt.agent.domain.shared.enumeration.FileType;
 import com.dasi.ppt.agent.domain.shared.enumeration.ChangeStatus;
@@ -39,7 +37,7 @@ public class ToolDetailVo {
         private List<LoadedResourceVo> resources;
         private ToolCommandVo command;
         private ToolInteractionVo interaction;
-        private PreviewAssessmentVo preview;
+        private Preview preview;
     }
 
     @Builder
@@ -177,36 +175,5 @@ public class ToolDetailVo {
         private String selectedOptionId;
         private String customText;
         private Boolean skipped;
-    }
-
-    @Builder
-    @Getter
-    @AllArgsConstructor
-    @NoArgsConstructor
-    public static class PreviewAssessmentVo {
-        private String slideId;
-        private PreviewStatus previewStatus;
-        private PreviewScoresVo scores;
-        private PreviewJudgesVo judges;
-        private String reason;
-    }
-
-    @Builder
-    @Getter
-    @AllArgsConstructor
-    @NoArgsConstructor
-    public static class PreviewScoresVo {
-        private double contentCoverage;
-        private double expressionClarity;
-        private double requirementAdherence;
-    }
-
-    @Builder
-    @Getter
-    @AllArgsConstructor
-    @NoArgsConstructor
-    public static class PreviewJudgesVo {
-        private PreviewMismatch mismatch;
-        private PreviewIssue issue;
     }
 }
