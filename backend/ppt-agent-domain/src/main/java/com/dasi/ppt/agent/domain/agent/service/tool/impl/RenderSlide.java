@@ -2,9 +2,6 @@ package com.dasi.ppt.agent.domain.agent.service.tool.impl;
 
 import com.dasi.ppt.agent.domain.agent.model.entity.PreviewAssessment;
 import com.dasi.ppt.agent.domain.agent.service.tool.Tool;
-import com.dasi.ppt.agent.domain.project.model.entity.Constraint;
-import com.dasi.ppt.agent.domain.project.model.entity.Meta;
-import com.dasi.ppt.agent.domain.project.model.entity.Spec;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -48,17 +45,5 @@ public class RenderSlide implements Tool<RenderSlide.Request> {
     @Override
     public Response execute(Request request) {
         throw new UnsupportedOperationException();
-    }
-
-    @Builder
-    @Getter
-    @AllArgsConstructor
-    @NoArgsConstructor
-    public static class PreviewInput {
-        private Meta meta;
-        private Constraint constraint;
-        private Spec spec;
-        private String html;
-        private byte[] screenshot;
     }
 }

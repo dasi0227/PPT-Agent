@@ -1,10 +1,6 @@
 package com.dasi.ppt.agent.domain.agent.service.tool.impl;
 
-import com.dasi.ppt.agent.domain.agent.service.run.RunState;
 import com.dasi.ppt.agent.domain.agent.service.tool.Tool;
-import com.dasi.ppt.agent.domain.project.model.entity.Deck;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
@@ -32,15 +28,5 @@ public class ReviewPpt implements Tool<ReviewPpt.Request> {
     @Override
     public Response execute(Request request) {
         throw new UnsupportedOperationException();
-    }
-
-    @Builder
-    @Getter
-    @AllArgsConstructor
-    @NoArgsConstructor
-    public static class Input {
-        private RunState state;
-        private String requirements;
-        private Deck deck;
     }
 }
