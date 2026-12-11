@@ -1131,7 +1131,7 @@
                   <li><code>input</code>：首次润色含 text，修订含 base_id、feedback；无额外参数为 {}</li>
                   <li><code>last_success_id</code>：同组最近成功执行的 ID，无则 null</li>
                   <li><code>result</code>：此次已完成的产物对象，未成功为 null，按下列 type 返回</li>
-                  <li><code>result.title</code>：rename 为生成的会话名；polish / handoff / compact / 非空 commit 为标题</li>
+                  <li><code>result.title</code> 在 rename 成功时为本次保留或生成的会话名，在 polish / handoff / compact / 非空 commit 中为产物标题。</li>
                   <li><code>result.content</code>：字符串，polish / handoff 的完整文稿，compact 的完整摘要正文</li>
                   <li><code>result.changed</code>：仅 polish，原文是否被修改，布尔值</li>
                   <li><code>result.requests</code>：仅 suggest，按显示顺序排列的建议字符串数组</li>

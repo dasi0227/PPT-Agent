@@ -367,7 +367,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <a class="class-link" href="#class-ActionService" aria-label="查看 ActionService 职责">
 <text class="node-name" x="16" y="48">ActionService</text>
 </a>
-<text class="node-caption" x="16" y="74">异步检查条件并受理 rename</text>
+<text class="node-caption" x="16" y="74">自动命名开启时异步发起 rename</text>
 </g>
 <g id="loop-context" class="node plain" transform="translate(465 1200)">
 <rect width="310" height="120" rx="10"/>
@@ -629,7 +629,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <text class="node-name" x="16" y="50">AutoRenameHook</text>
 </a>
 <text class="node-caption" x="16" y="76">execute(event)</text>
-<text class="node-caption" x="16" y="96">按自身条件发起 rename</text>
+<text class="node-caption" x="16" y="96">按自动命名开关发起 rename</text>
 </g>
 <g id="hooks-rename-action" class="node plain" transform="translate(936 260)">
 <rect width="280" height="112" rx="10"/>
@@ -639,7 +639,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <a class="class-link" href="#class-RenameAction" aria-label="查看 RenameAction 职责">
 <text class="node-name" x="16" y="48">RenameAction</text>
 </a>
-<text class="node-caption" x="16" y="74">统一受理 → 执行命名</text>
+<text class="node-caption" x="16" y="74">与手动命名共用 RenameAction</text>
 </g>
 <g id="hooks-model-event" class="node plain" transform="translate(24 480)">
 <rect width="280" height="150" rx="10"/>
@@ -1453,7 +1453,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <div class="diagram-scroll" data-scroll-id="handler-assembler-flow" tabindex="0" role="region" aria-label="操作执行与提示词拼装多态图">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 1400" width="1240" height="1400" role="group" aria-labelledby="dispatch-title dispatch-description">
 <title id="dispatch-title">操作处理与提示词拼装的接口和实现</title>
-<desc id="dispatch-description">ActionService 按操作类型选择六个 Action 之一；各处理器使用对应 PromptAssembler，压缩经 ContextCompactor，提交协调 Git 与模型。PromptAssembler 的实现覆盖四种主模式、六种操作、Reviewer 和四种 JEV 判定；具体实现负责拼装，模型或 JEV 调用由调用方负责。</desc>
+<desc id="dispatch-description">ActionService 按操作类型选择六个 Action 之一；各处理器使用对应 PromptAssembler，压缩经 ContextCompactor，提交协调 Git 与模型。PromptAssembler 的实现覆盖四种主模式、六种操作、Reviewer 和三种 JEV 判定；具体实现负责拼装，模型或 JEV 调用由调用方负责。</desc>
 <defs>
 <marker id="dispatch-arrow-normal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
 <path class="arrow-normal" d="M1 1 L9 5 L1 9 Z"/>
@@ -1506,7 +1506,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <a class="class-link" href="#class-RenamePromptAssembler" aria-label="查看 RenamePromptAssembler 职责">
 <text class="node-name" x="16" y="73">RenamePromptAssembler</text>
 </a>
-<text class="node-caption" x="16" y="99">组装 → ILlmGateway → 校验标题</text>
+<text class="node-caption" x="16" y="99">LLM 一次决定保留原标题或改名</text>
 </g>
 <g id="dispatch-suggest" class="node plain" transform="translate(440 230)">
 <rect width="360" height="140" rx="10"/>
@@ -1651,30 +1651,24 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <a class="class-link" href="#class-ToolPruneHook" aria-label="查看 ToolPruneHook 职责">
 <text class="node-name" x="16" y="73">ToolPruneHook</text>
 </a>
-<a class="class-link" href="#class-AutoRenameHook" aria-label="查看 AutoRenameHook 职责">
-<text class="node-name" x="16" y="96">AutoRenameHook</text>
-</a>
 <a class="class-link" href="#class-RenderSlideTool" aria-label="查看 RenderSlideTool 职责">
-<text class="node-name" x="16" y="119">RenderSlideTool</text>
+<text class="node-name" x="16" y="96">RenderSlideTool</text>
 </a>
-<text class="node-caption" x="16" y="149">各自使用对应场景的组装器</text>
+<text class="node-caption" x="16" y="126">各自使用对应场景的组装器</text>
 </g>
 <g id="dispatch-jev-prompts" class="node plain" transform="translate(440 1160)">
 <rect width="360" height="180" rx="10"/>
-<text class="node-tag" x="16" y="25">JEV · 四种判定</text>
+<text class="node-tag" x="16" y="25">JEV · 三种判定</text>
 <a class="class-link" href="#class-IntentPromptAssembler" aria-label="查看 IntentPromptAssembler 职责">
 <text class="node-name" x="16" y="50">IntentPromptAssembler</text>
 </a>
 <a class="class-link" href="#class-PrunePromptAssembler" aria-label="查看 PrunePromptAssembler 职责">
 <text class="node-name" x="16" y="73">PrunePromptAssembler</text>
 </a>
-<a class="class-link" href="#class-RechristenPromptAssembler" aria-label="查看 RechristenPromptAssembler 职责">
-<text class="node-name" x="16" y="96">RechristenPromptAssembler</text>
-</a>
 <a class="class-link" href="#class-PreviewPromptAssembler" aria-label="查看 PreviewPromptAssembler 职责">
-<text class="node-name" x="16" y="119">PreviewPromptAssembler</text>
+<text class="node-name" x="16" y="96">PreviewPromptAssembler</text>
 </a>
-<text class="node-caption" x="16" y="149">返回判定材料与问题</text>
+<text class="node-caption" x="16" y="126">返回判定材料与问题</text>
 </g>
 <g id="dispatch-jev-gateway" class="node plain" transform="translate(856 1160)">
 <rect width="360" height="180" rx="10"/>
@@ -1910,8 +1904,8 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <code>AutoRenameHook</code>
 </th>
 <td>BeforeInputProcessedEvent 及命名所需设置、会话状态</td>
-<td>void；符合条件时发起 rename</td>
-<td>实现 AsyncHook，输入开始处理时使用 Run 固定的开关及路由检查自动命名，按需使用 RechristenPromptAssembler 组装材料并通过 IJevGateway 判定，再调用 ActionService 统一受理；可返回最新时不自动发起。意图拒绝不统一短路命名，不参与同步 Result。</td>
+<td><code>void</code>，满足触发条件时发起 rename</td>
+<td>输入开始处理时，AutoRenameHook 按 Run 固定的自动命名开关和路由异步发起 rename，与手动命名共用操作入口和 RenameAction。会话可返回最新状态时跳过自动命名。此 Hook 独立于同步意图判定。</td>
 </tr>
 </tbody>
 <tbody>
@@ -2091,14 +2085,6 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <td>Prune 判定材料与问题</td>
 <td>拼装 jev_prune、历史与当前输入，附带 meta / constraint / outline 裁剪问题；供 ToolPruneHook 调用 IJevGateway。</td>
 </tr>
-<tr id="class-RechristenPromptAssembler">
-<th scope="row">
-<code>RechristenPromptAssembler</code>
-</th>
-<td>当前标题、会话历史与当前输入</td>
-<td>是否需要改名的判定材料与问题</td>
-<td>拼装 jev_rename、当前标题、历史和输入，供 AutoRenameHook 调用 IJevGateway 判断是否需要改名；不生成新标题。</td>
-</tr>
 <tr id="class-PreviewPromptAssembler">
 <th scope="row">
 <code>PreviewPromptAssembler</code>
@@ -2183,8 +2169,8 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <code>RenameAction</code>
 </th>
 <td>命名请求、当前标题、会话历史及取消信号</td>
-<td>校验后的标题与待应用的会话变更</td>
-<td>调用 RenamePromptAssembler 与 ILlmGateway，解析并校验 rename_thread 结果；交由 ActionService 比较会话标题是否仍等于受理时原名，匹配才写回。</td>
+<td>本次保留或生成的会话标题</td>
+<td>使用 RenamePromptAssembler 和 ILlmGateway，由 LLM 在一次调用中通过 <code>rename_thread</code> 返回 <code>keep</code> 或 <code>rename</code> 和新标题。校验结果后，ActionService 在提交时核对会话标题仍与受理时原名一致。仅当决定为 <code>rename</code> 且新标题不同于原名时写回会话。</td>
 </tr>
 <tr id="class-SuggestAction">
 <th scope="row">
