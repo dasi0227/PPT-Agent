@@ -416,9 +416,10 @@
           <section class="request-section" aria-labelledby="reviewer-user-title">
             <h4 class="request-label" id="reviewer-user-title">User</h4>
             <ol class="assembly-sequence" role="list" aria-label="Reviewer User 拼装顺序">
-              <li><code>user_instruction</code></li>
+              <li><div><code>user_instruction</code> · 按时间顺序列出本 Run 的原始指令和已接受的追加指令。</div></li>
               <li><code>review_demand</code></li>
-              <li><code>current_sources</code></li>
+              <li><div><code>review_history</code> · 按时间顺序列出本 Run 已完成的审查，每项包含 demand 和 response。</div></li>
+              <li><div><code>current_sources</code> · 先提供 meta、constraint、outline，再按大纲顺序逐页提供页码、slide_id、spec、完整 HTML 和对应的原生 PNG 截图。</div></li>
               <li><div><code>diff_changes</code> · 对照 Run 受理时固定的内存文件基准，列出本 Run 已成功提交的净差异。</div></li>
             </ol>
           </section>

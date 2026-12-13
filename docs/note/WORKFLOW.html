@@ -2050,9 +2050,9 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <th scope="row">
 <code>ReviewPrompt</code>
 </th>
-<td>用户需求、审查要求、当前源码及本 Run 差异</td>
-<td>Reviewer 提示词与审查材料</td>
-<td>拼装 reviewer_agent，并按 ASSEMBLE 顺序加入需求、审查要求、当前源码和差异；不执行审查调用。</td>
+<td>用户指令、审查要求、本 Run 已完成的审查记录、当前文稿、逐页截图和已提交的净差异</td>
+<td>一条系统消息和一条包含图文的用户消息</td>
+<td>系统消息只加载 reviewer_agent，其中包含 HTML 编写与样式审查标准。用户消息按 ASSEMBLE 顺序拼装审查材料，按大纲顺序遍历页面，通过 slide_id 将原生截图紧跟在对应源码之后。由调用方准备材料并调用模型。</td>
 </tr>
 <tr id="class-IntentPrompt">
 <th scope="row">
