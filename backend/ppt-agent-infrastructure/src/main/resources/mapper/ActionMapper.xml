@@ -9,9 +9,24 @@
         <result column="seq" property="seq"/>
         <result column="type" property="actionType"/>
         <result column="status" property="actionStatus"/>
-        <result column="renderMaterial" property="renderMaterial"/>
+        <result column="renderMaterial" property="input"/>
         <result column="result" property="result"/>
         <result column="error" property="error"/>
         <result column="created_at" property="createdAt"/>
     </resultMap>
+    <select id="findStatus" resultType="string">
+        SELECT status FROM actions WHERE id = #{actionId}
+    </select>
+    <update id="updateAction">
+        UPDATE actions
+        SET status = #{action.actionStatus}, result = #{action.result,jdbcType=VARCHAR}, error = #{action.error,jdbcType=VARCHAR}
+        WHERE id = #{action.id} AND session_id = #{action.sessionId}
+          AND type = #{action.actionType} AND status = #{expectedStatus}
+    </update>
+    <select id="isLatestSuggestion" resultType="boolean">
+        SELECT (SELECT id FROM messages WHERE session_id = #{sessionId} AND type = 'instruction'
+                ORDER BY seq DESC LIMIT 1) IS #{lastInstructionId,jdbcType=VARCHAR}
+           AND (SELECT id FROM actions WHERE session_id = #{sessionId} AND type = 'suggest'
+                ORDER BY seq DESC LIMIT 1) = #{actionId}
+    </select>
 </mapper>

@@ -1,7 +1,7 @@
 package com.dasi.ppt.agent.domain.agent.service.run;
 
 import com.dasi.ppt.agent.domain.gateway.ILlmGateway;
-import com.dasi.ppt.agent.domain.agent.service.action.builtin.CompactAction;
+import com.dasi.ppt.agent.domain.agent.service.action.impl.CompactAction;
 import com.dasi.ppt.agent.domain.agent.service.context.ContextService;
 import com.dasi.ppt.agent.domain.agent.service.hook.HookDispatcher;
 import com.dasi.ppt.agent.domain.agent.service.input.InputService;

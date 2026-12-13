@@ -1,9 +1,10 @@
 package com.dasi.ppt.agent.infrastructure.repository;
 
-import com.dasi.ppt.agent.domain.agent.model.entity.ActionExecution;
 import com.dasi.ppt.agent.domain.agent.model.entity.Checkpoint;
 import com.dasi.ppt.agent.domain.agent.model.entity.SessionMessage;
 import com.dasi.ppt.agent.domain.agent.model.entity.Plan;
+import com.dasi.ppt.agent.domain.agent.service.action.entity.ActionRecord;
+import com.dasi.ppt.agent.domain.agent.service.action.enumeration.ActionStatus;
 import com.dasi.ppt.agent.domain.agent.service.run.entity.RunInfo;
 import com.dasi.ppt.agent.domain.agent.service.run.entity.RunScope;
 import com.dasi.ppt.agent.domain.agent.model.entity.Session;
@@ -11,10 +12,13 @@ import com.dasi.ppt.agent.domain.agent.model.enumeration.MessageType;
 import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunMode;
 import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunStatus;
 import com.dasi.ppt.agent.domain.agent.repository.IAgentRepository;
+import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
+import com.dasi.ppt.agent.infrastructure.persistence.mapper.ActionMapper;
 import com.dasi.ppt.agent.infrastructure.persistence.mapper.CheckpointMapper;
 import com.dasi.ppt.agent.infrastructure.persistence.mapper.MessageMapper;
 import com.dasi.ppt.agent.infrastructure.persistence.mapper.RunMapper;
 import com.dasi.ppt.agent.infrastructure.persistence.mapper.SessionMapper;
+import com.dasi.ppt.agent.infrastructure.persistence.po.ActionPo;
 import com.dasi.ppt.agent.infrastructure.persistence.po.MessagePo;
 import com.dasi.ppt.agent.infrastructure.persistence.po.SessionPo;
 import lombok.RequiredArgsConstructor;
@@ -25,6 +29,9 @@ import tools.jackson.databind.ObjectMapper;
 import java.util.List;
 import java.util.UUID;
 
+import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.conflict;
+import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.notFound;
+
 @Repository
 @RequiredArgsConstructor
 public class AgentRepository implements IAgentRepository {
@@ -32,6 +39,7 @@ public class AgentRepository implements IAgentRepository {
     private final SessionMapper sessionMapper;
     private final RunMapper runMapper;
     private final MessageMapper messageMapper;
+    private final ActionMapper actionMapper;
     private final CheckpointMapper checkpointMapper;
     private final ObjectMapper objectMapper;
 
@@ -131,8 +139,61 @@ public class AgentRepository implements IAgentRepository {
     }
 
     @Override
-    public ActionExecution findAction(String actionId) {
+    public ActionRecord findAction(String actionId) {
         throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public ActionStatus findActionStatus(String actionId) {
+        String status = actionMapper.findStatus(actionId);
+        if (status == null) {
+            throw notFound(ErrorCode.ACTION_NOT_FOUND);
+        }
+        return ActionStatus.fromValue(status);
+    }
+
+    @Override
+    @Transactional
+    public long updateAction(ActionRecord actionRecord, ActionStatus expectedStatus, String newTitle) {
+        // 1. 按预期状态更新本次执行，防止重复认领或覆盖已保存的终态
+        ActionPo actionPo = ActionPo.builder()
+                .id(actionRecord.getId())
+                .sessionId(actionRecord.getSessionId())
+                .actionType(actionRecord.getActionType().getValue())
+                .actionStatus(actionRecord.getActionStatus().getValue())
+                .result(actionRecord.getResult() == null ? null : actionRecord.getResult().toString())
+                .error(actionRecord.getError() == null ? null : actionRecord.getError().toString())
+                .build();
+        if (actionMapper.updateAction(actionPo, expectedStatus.getValue()) == 0) {
+            throw conflict(ErrorCode.CONTENT_CONFLICT, "操作状态已变化，无法重复执行或提交");
+        }
+
+        // 2. 改名和操作状态共用一次会话版本递增
+        return sessionMapper.advanceActionRevision(actionRecord.getSessionId(), newTitle, System.currentTimeMillis());
+    }
+
+    @Override
+    public boolean isLatestSuggestion(String sessionId, String actionId, String lastInstructionId) {
+        return actionMapper.isLatestSuggestion(sessionId, actionId, lastInstructionId);
+    }
+
+    @Override
+    @Transactional
+    public String compactContext(ActionRecord actionRecord, String content, List<String> retainedMessageIds) {
+        // 1. 只移出本次已压缩的消息，保留历史正文和受理后追加的上下文
+        String sessionId = actionRecord.getSessionId();
+        messageMapper.removeCompressedContext(sessionId, actionRecord.getSeq(), objectMapper.writeValueAsString(retainedMessageIds));
+
+        // 2. 摘要排在保留消息之前，历史顺序仍按新消息追加
+        MessagePo summary = MessagePo.builder()
+                .id(UUID.randomUUID().toString())
+                .sessionId(sessionId)
+                .runId(actionRecord.getRunId())
+                .content(objectMapper.writeValueAsString(content))
+                .createdAt(System.currentTimeMillis())
+                .build();
+        messageMapper.insertSummary(summary);
+        return summary.getId();
     }
 
     @Override

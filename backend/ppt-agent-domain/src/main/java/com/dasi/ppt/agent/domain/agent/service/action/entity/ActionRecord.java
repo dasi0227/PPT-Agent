@@ -1,18 +1,18 @@
-package com.dasi.ppt.agent.domain.agent.model.entity;
+package com.dasi.ppt.agent.domain.agent.service.action.entity;
 
 import com.dasi.ppt.agent.domain.agent.service.action.enumeration.ActionStatus;
 import com.dasi.ppt.agent.domain.agent.service.action.enumeration.ActionType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
-import lombok.Data;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 import tools.jackson.databind.JsonNode;
 
-@Builder
-@Data
+@Getter
+@Builder(toBuilder = true)
 @AllArgsConstructor
 @NoArgsConstructor
-public class ActionExecution {
+public class ActionRecord {
     private String id;
     private String operationId;
     private String sessionId;

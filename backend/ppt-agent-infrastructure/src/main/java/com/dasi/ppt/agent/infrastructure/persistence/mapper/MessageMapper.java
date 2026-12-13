@@ -7,6 +7,11 @@ public interface MessageMapper {
 
     int insertToolMessage(MessagePo messagePo);
 
+    int removeCompressedContext(@Param("sessionId") String sessionId, @Param("actionSeq") long actionSeq,
+                                @Param("retainedMessageIds") String retainedMessageIds);
+
+    int insertSummary(MessagePo summary);
+
     String findToolContent(@Param("runId") String runId, @Param("toolCallId") String toolCallId, @Param("type") String messageType);
 
     String findLatestScreenshotId(@Param("projectId") String projectId, @Param("slideId") String slideId);

@@ -26,5 +26,8 @@ public interface SessionMapper {
 
     long advanceMessageRevision(@Param("sessionId") String sessionId, @Param("updatedAt") long updatedAt);
 
+    long advanceActionRevision(@Param("sessionId") String sessionId, @Param("newTitle") String newTitle,
+                               @Param("updatedAt") long updatedAt);
+
     int advanceSessionRevision(@Param("sessionId") String sessionId, @Param("expectedRevision") long expectedRevision);
 }

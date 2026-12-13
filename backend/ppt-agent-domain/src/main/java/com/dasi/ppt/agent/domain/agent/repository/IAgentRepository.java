@@ -1,9 +1,10 @@
 package com.dasi.ppt.agent.domain.agent.repository;
 
-import com.dasi.ppt.agent.domain.agent.model.entity.ActionExecution;
 import com.dasi.ppt.agent.domain.agent.model.entity.Checkpoint;
 import com.dasi.ppt.agent.domain.agent.model.entity.SessionMessage;
 import com.dasi.ppt.agent.domain.agent.model.entity.Plan;
+import com.dasi.ppt.agent.domain.agent.service.action.entity.ActionRecord;
+import com.dasi.ppt.agent.domain.agent.service.action.enumeration.ActionStatus;
 import com.dasi.ppt.agent.domain.agent.service.run.entity.RunInfo;
 import com.dasi.ppt.agent.domain.agent.service.run.entity.RunScope;
 import com.dasi.ppt.agent.domain.agent.model.entity.Session;
@@ -43,7 +44,15 @@ public interface IAgentRepository {
 
     RunInfo findRun(String runId);
 
-    ActionExecution findAction(String actionId);
+    ActionRecord findAction(String actionId);
+
+    ActionStatus findActionStatus(String actionId);
+
+    long updateAction(ActionRecord actionRecord, ActionStatus expectedStatus, String newTitle);
+
+    boolean isLatestSuggestion(String sessionId, String actionId, String lastInstructionId);
+
+    String compactContext(ActionRecord actionRecord, String content, List<String> retainedMessageIds);
 
     List<Checkpoint> listCheckpoints(String sessionId);
 

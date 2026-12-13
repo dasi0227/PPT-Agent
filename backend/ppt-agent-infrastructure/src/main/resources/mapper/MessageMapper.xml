@@ -15,10 +15,24 @@
         <result column="context_position" property="contextPosition"/>
         <result column="created_at" property="createdAt"/>
     </resultMap>
+    <sql id="nextSessionSeq">
+        MAX(COALESCE(MAX(seq), 0), COALESCE((SELECT MAX(seq) FROM actions WHERE session_id = #{sessionId}), 0)) + 1
+    </sql>
     <insert id="insertToolMessage">
         INSERT INTO messages (id, session_id, run_id, tool_call_id, type, content, created_at, seq, context_position)
         SELECT #{id}, #{sessionId}, #{runId}, #{toolCallId}, #{messageType}, #{content}, #{createdAt},
-               COALESCE(MAX(seq), 0) + 1, COALESCE(MAX(context_position), 0) + 1
+               <include refid="nextSessionSeq"/>, COALESCE(MAX(context_position), 0) + 1
+        FROM messages WHERE session_id = #{sessionId}
+    </insert>
+    <update id="removeCompressedContext">
+        UPDATE messages SET context_position = NULL
+        WHERE session_id = #{sessionId} AND seq &lt; #{actionSeq} AND context_position IS NOT NULL
+          AND id NOT IN (SELECT value FROM json_each(#{retainedMessageIds}))
+    </update>
+    <insert id="insertSummary">
+        INSERT INTO messages (id, session_id, run_id, type, content, created_at, seq, context_position)
+        SELECT #{id}, #{sessionId}, #{runId,jdbcType=VARCHAR}, 'summary', #{content}, #{createdAt},
+               <include refid="nextSessionSeq"/>, COALESCE(MIN(context_position) - 1, 1)
         FROM messages WHERE session_id = #{sessionId}
     </insert>
     <select id="findToolContent" resultType="string">

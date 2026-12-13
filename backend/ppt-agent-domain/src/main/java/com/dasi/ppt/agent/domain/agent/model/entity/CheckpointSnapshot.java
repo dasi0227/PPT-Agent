@@ -1,5 +1,6 @@
 package com.dasi.ppt.agent.domain.agent.model.entity;
 
+import com.dasi.ppt.agent.domain.agent.service.action.entity.ActionRecord;
 import com.dasi.ppt.agent.domain.agent.service.run.entity.RunScope;
 import com.dasi.ppt.agent.domain.agent.service.run.entity.RunStat;
 import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunMode;
@@ -23,7 +24,7 @@ public class CheckpointSnapshot {
     private Plan plan;
     private List<RunSnapshot> runs;
     private List<SessionMessage> sessionMessages;
-    private List<ActionExecution> actions;
+    private List<ActionRecord> actions;
     private Map<String, byte[]> files;
     private JsonNode input;
 

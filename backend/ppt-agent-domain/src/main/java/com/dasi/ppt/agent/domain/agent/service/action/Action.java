@@ -1,11 +1,29 @@
 package com.dasi.ppt.agent.domain.agent.service.action;
 
-import com.dasi.ppt.agent.domain.agent.model.entity.ActionExecution;
-import com.dasi.ppt.agent.domain.agent.service.run.entity.RunConfig;
+import com.dasi.ppt.agent.domain.agent.service.action.Action.ActionRequest;
+import com.dasi.ppt.agent.domain.agent.service.action.ActionExecutor.ActionContext;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.experimental.SuperBuilder;
 
-import java.util.function.BooleanSupplier;
+public interface Action<R extends ActionRequest> {
 
-public interface Action {
+    ActionResponse execute(R request);
 
-    ActionResult execute(ActionExecution actionExecution, RunConfig runConfig, BooleanSupplier cancelled);
+    @Getter
+    @SuperBuilder
+    @AllArgsConstructor
+    @NoArgsConstructor
+    class ActionRequest {
+        @Setter
+        private ActionContext actionContext;
+    }
+
+    @Getter
+    @SuperBuilder
+    @NoArgsConstructor
+    class ActionResponse {
+    }
 }
