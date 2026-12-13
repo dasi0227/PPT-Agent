@@ -32,7 +32,7 @@ public class ActionDetailVo {
     @NoArgsConstructor
     public static class ActionInputVo {
         private String text;
-        private String baseId;
+        private String baseActionId;
         private String feedback;
     }
 

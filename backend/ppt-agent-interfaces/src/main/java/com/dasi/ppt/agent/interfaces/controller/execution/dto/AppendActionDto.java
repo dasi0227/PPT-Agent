@@ -15,7 +15,7 @@ public class AppendActionDto {
     private ActionType actionType;
     private String requestId;
     private String text;
-    private String baseId;
+    private String baseActionId;
     private String feedback;
     private String branchRevision;
 }
