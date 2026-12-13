@@ -13,7 +13,7 @@ import com.dasi.ppt.agent.domain.agent.service.tool.impl.RenderSlide;
 import com.dasi.ppt.agent.domain.agent.service.tool.impl.ViewSlide;
 import com.dasi.ppt.agent.domain.shared.exception.BusinessException;
 import com.dasi.ppt.agent.domain.shared.sse.EventPublisher;
-import com.dasi.ppt.agent.domain.shared.enumeration.SessionChangeArea;
+import com.dasi.ppt.agent.domain.shared.sse.SessionChangeArea;
 import com.dasi.ppt.agent.domain.shared.sse.SseEvent;
 import com.networknt.schema.Error;
 import com.networknt.schema.Schema;

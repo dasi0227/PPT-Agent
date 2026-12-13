@@ -12,7 +12,7 @@ import com.dasi.ppt.agent.domain.shared.service.NotifyService;
 import com.dasi.ppt.agent.domain.shared.service.PathService;
 import com.dasi.ppt.agent.domain.shared.service.LockService;
 import com.dasi.ppt.agent.domain.shared.service.SchemaService;
-import com.dasi.ppt.agent.domain.shared.enumeration.ProjectChangeArea;
+import com.dasi.ppt.agent.domain.shared.sse.ProjectChangeArea;
 import com.dasi.ppt.agent.domain.shared.util.HashUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
