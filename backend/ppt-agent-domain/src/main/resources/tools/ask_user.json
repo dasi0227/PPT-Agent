@@ -1,6 +1,6 @@
 {
   "name": "ask_user",
-  "description": "Ask for information or a decision that materially affects the task and cannot be resolved from available context. Submit this call alone and wait for the result. Group only independently answerable questions. Returns `answers` in question order, containing original selected option labels or verbatim user text. Skipped questions return `{\"state\":\"skipped\"}` and provide no answer or approval.",
+  "description": "Ask for information or a decision that materially affects the task and cannot be resolved from available context. Submit this call alone and wait for the result. Group only independently answerable questions. Returns `answers` in question order as `{question, answer, skipped}` objects, where `answer` holds the original selected option label or verbatim user text when `skipped` is `false`. Skipped questions return `skipped: true` with `answer: null` and provide no answer or approval.",
   "inputSchema": {
     "type": "object",
     "properties": {
