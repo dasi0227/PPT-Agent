@@ -15,10 +15,6 @@
         SELECT EXISTS (SELECT 1 FROM sessions WHERE id = #{sessionId})
     </select>
 
-    <select id="findProjectId" resultType="string">
-        SELECT project_id FROM sessions WHERE id = #{sessionId}
-    </select>
-
     <select id="listProjectSessionIds" resultType="string">
         SELECT id FROM sessions WHERE project_id = #{projectId}
     </select>

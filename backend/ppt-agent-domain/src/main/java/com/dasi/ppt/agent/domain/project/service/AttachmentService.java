@@ -22,10 +22,8 @@ public class AttachmentService {
     private final LockService lockService;
 
     public byte[] readAttachment(String projectId, String attachmentId) {
-        synchronized (lockService.projectLock(projectId)) {
-            if (!projectRepository.existsProject(projectId)) return null;
-            return fileGateway.readFile(pathService.attachment(projectId, attachmentId));
-        }
+        if (!projectRepository.existsProject(projectId)) return null;
+        return fileGateway.readFile(pathService.attachment(projectId, attachmentId));
     }
 
     public String uploadAttachment(String projectId, byte[] png) {

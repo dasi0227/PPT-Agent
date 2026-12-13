@@ -3,7 +3,6 @@ package com.dasi.ppt.agent.domain.agent.service.run;
 import com.dasi.ppt.agent.domain.agent.repository.IAgentRepository;
 import com.dasi.ppt.agent.domain.project.repository.IProjectRepository;
 import com.dasi.ppt.agent.domain.project.service.DeckService;
-import com.dasi.ppt.agent.domain.shared.service.LockService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -14,5 +13,4 @@ public class RunRecoveryService {
     private final IProjectRepository projectRepository;
     private final IAgentRepository agentRepository;
     private final DeckService deckService;
-    private final LockService lockService;
 }

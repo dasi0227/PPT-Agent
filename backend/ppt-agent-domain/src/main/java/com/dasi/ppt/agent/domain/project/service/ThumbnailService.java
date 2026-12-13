@@ -45,35 +45,32 @@ public class ThumbnailService {
     private final Map<String, String> renderHashes = new ConcurrentHashMap<>();
 
     public byte[] readThumbnail(String projectId, String slideId) {
-        // 1. 给 slide 上锁
-        synchronized (lockService.slideLock(projectId, slideId)) {
-            String cacheKey = projectId + ":" + slideId;
-            IRenderGateway.RenderRequest renderRequest;
-            String renderHash;
-            Path thumbnailPath = pathService.slideThumbnail(projectId, slideId);
-            // 2. 读取页面内容，按渲染哈希查找缓存
-            synchronized (lockService.projectLock(projectId)) {
-                renderRequest = getRenderRequest(projectId, slideId);
-                if (renderRequest == null) return null;
-                renderHash = HashUtil.contentHash(objectMapper.writeValueAsBytes(renderRequest));
-                if (renderHash.equals(renderHashes.get(cacheKey))) {
-                    byte[] cached = fileGateway.readFile(thumbnailPath);
-                    if (cached != null) return cached;
-                }
+        // 1. 读取页面内容，按渲染哈希查找缓存
+        String cacheKey = projectId + ":" + slideId;
+        Path thumbnailPath = pathService.slideThumbnail(projectId, slideId);
+        IRenderGateway.RenderRequest renderRequest;
+        String renderHash;
+        synchronized (lockService.projectLock(projectId)) {
+            renderRequest = getRenderRequest(projectId, slideId);
+            if (renderRequest == null) return null;
+            renderHash = HashUtil.contentHash(objectMapper.writeValueAsBytes(renderRequest));
+            if (renderHash.equals(renderHashes.get(cacheKey))) {
+                byte[] cached = fileGateway.readFile(thumbnailPath);
+                if (cached != null) return cached;
             }
-            // 3. 执行渲染并压缩
-            byte[] screenshot = renderGateway.render(renderRequest).getScreenshot();
-            byte[] thumbnail = ImageUtil.compressPng(screenshot);
-
-            synchronized (lockService.projectLock(projectId)) {
-                // 4. 保存前确保项目还在
-                if (!projectRepository.existsProject(projectId)) return null;
-                // 5. 覆盖保存缩略图并更新内存哈希
-                fileGateway.replaceFile(thumbnailPath, thumbnail);
-                renderHashes.put(cacheKey, renderHash);
-            }
-            return thumbnail;
         }
+
+        // 2. 在项目锁外渲染并压缩
+        byte[] screenshot = renderGateway.render(renderRequest).getScreenshot();
+        byte[] thumbnail = ImageUtil.compressPng(screenshot);
+
+        // 3. 确认项目仍存在，一并更新缩略图和缓存哈希
+        synchronized (lockService.projectLock(projectId)) {
+            if (!projectRepository.existsProject(projectId)) return null;
+            fileGateway.replaceFile(thumbnailPath, thumbnail);
+            renderHashes.put(cacheKey, renderHash);
+        }
+        return thumbnail;
     }
 
     public IRenderGateway.RenderRequest getRenderRequest(String projectId, String slideId) {

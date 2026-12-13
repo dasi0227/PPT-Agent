@@ -10,8 +10,6 @@ public interface SessionMapper {
 
     boolean exists(String sessionId);
 
-    String findProjectId(String sessionId);
-
     List<String> listProjectSessionIds(String projectId);
 
     SessionPo findSession(String sessionId);

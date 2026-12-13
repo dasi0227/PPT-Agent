@@ -16,8 +16,6 @@ public interface IAgentRepository {
 
     boolean exists(String sessionId);
 
-    String findProjectId(String sessionId);
-
     Session findSession(String sessionId);
 
     List<Session> listProjectSessions(String projectId);

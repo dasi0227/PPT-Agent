@@ -3,7 +3,6 @@ package com.dasi.ppt.agent.domain.agent.service.session;
 import com.dasi.ppt.agent.domain.agent.model.entity.Session;
 import com.dasi.ppt.agent.domain.agent.repository.IAgentRepository;
 import com.dasi.ppt.agent.domain.project.repository.IProjectRepository;
-import com.dasi.ppt.agent.domain.shared.service.LockService;
 import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
 import com.dasi.ppt.agent.domain.shared.service.NotifyService;
 import com.dasi.ppt.agent.domain.shared.sse.ProjectChangeArea;
@@ -25,7 +24,6 @@ public class SessionService {
     private final IAgentRepository agentRepository;
     private final TransactionTemplate transaction;
     private final IProjectRepository projectRepository;
-    private final LockService lockService;
     private final NotifyService notifyService;
 
     @Transactional(readOnly = true)
@@ -38,50 +36,42 @@ public class SessionService {
 
     public String createSession(Session session) {
         String projectId = session.getProjectId();
-        synchronized (lockService.projectLock(projectId)) {
-            transaction.executeWithoutResult(transactionStatus -> {
-                if (!projectRepository.existsProject(projectId)) {
-                    throw notFound(ErrorCode.PROJECT_NOT_FOUND);
-                }
-                if (projectRepository.hasPendingFileOperation(projectId)) {
-                    throw conflict(ErrorCode.PROJECT_BUSY);
-                }
-                session.setId(IdUtil.genSessionId());
-                if (session.getTitle() == null) {
-                    session.setTitle("新会话");
-                }
-                session.setUpdatedAt(System.currentTimeMillis());
-                agentRepository.insertSession(session);
-            });
-            notifyService.notifyProjectChanged(projectId, ProjectChangeArea.SESSIONS);
-            return session.getId();
-        }
+        transaction.executeWithoutResult(transactionStatus -> {
+            if (!projectRepository.existsProject(projectId)) {
+                throw notFound(ErrorCode.PROJECT_NOT_FOUND);
+            }
+            if (projectRepository.hasPendingFileOperation(projectId)) {
+                throw conflict(ErrorCode.PROJECT_BUSY);
+            }
+            session.setId(IdUtil.genSessionId());
+            if (session.getTitle() == null) {
+                session.setTitle("新会话");
+            }
+            session.setUpdatedAt(System.currentTimeMillis());
+            agentRepository.insertSession(session);
+        });
+        notifyService.notifyProjectChanged(projectId, ProjectChangeArea.SESSIONS);
+        return session.getId();
     }
 
     public void updateSession(String sessionId, String title, Long expectedRevision) {
-        String projectId = agentRepository.findProjectId(sessionId);
-        if (projectId == null) {
-            throw notFound(ErrorCode.SESSION_NOT_FOUND);
-        }
-        synchronized (lockService.projectLock(projectId)) {
-            transaction.executeWithoutResult(transactionStatus -> {
-                Session session = agentRepository.findSession(sessionId);
-                if (session == null) {
-                    throw notFound(ErrorCode.SESSION_NOT_FOUND);
-                }
-                if (projectRepository.hasPendingFileOperation(projectId)) {
-                    throw conflict(ErrorCode.PROJECT_BUSY);
-                }
-                long revision = session.getRevision();
-                if (expectedRevision != null && expectedRevision != revision) {
-                    throw conflict(ErrorCode.STALE_REVISION);
-                }
+        String projectId = transaction.execute(transactionStatus -> {
+            Session session = agentRepository.findSession(sessionId);
+            if (session == null) {
+                throw notFound(ErrorCode.SESSION_NOT_FOUND);
+            }
+            if (projectRepository.hasPendingFileOperation(session.getProjectId())) {
+                throw conflict(ErrorCode.PROJECT_BUSY);
+            }
+            if (expectedRevision != null && expectedRevision != session.getRevision()) {
+                throw conflict(ErrorCode.STALE_REVISION);
+            }
 
-                String normalizedTitle = title.strip();
-                boolean titleChanged = !normalizedTitle.equals(session.getTitle().strip());
-                agentRepository.updateSessionTitle(sessionId, titleChanged ? normalizedTitle : session.getTitle(), System.currentTimeMillis());
-            });
-            notifyService.notifyProjectChanged(projectId, ProjectChangeArea.SESSIONS);
-        }
+            String normalizedTitle = title.strip();
+            boolean titleChanged = !normalizedTitle.equals(session.getTitle().strip());
+            agentRepository.updateSessionTitle(sessionId, titleChanged ? normalizedTitle : session.getTitle(), System.currentTimeMillis());
+            return session.getProjectId();
+        });
+        notifyService.notifyProjectChanged(projectId, ProjectChangeArea.SESSIONS);
     }
 }

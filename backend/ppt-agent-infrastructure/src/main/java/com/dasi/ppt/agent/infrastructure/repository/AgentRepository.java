@@ -49,11 +49,6 @@ public class AgentRepository implements IAgentRepository {
     }
 
     @Override
-    public String findProjectId(String sessionId) {
-        return sessionMapper.findProjectId(sessionId);
-    }
-
-    @Override
     public Session findSession(String sessionId) {
         return toEntity(sessionMapper.findSession(sessionId));
     }

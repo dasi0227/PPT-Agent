@@ -47,18 +47,16 @@ public class ProjectService {
     }
 
     public void updateProject(String projectId, String title) {
-        synchronized (lockService.projectLock(projectId)) {
-            if (projectRepository.hasPendingFileOperation(projectId)) {
-                throw conflict(ErrorCode.PROJECT_BUSY);
-            }
-            if (projectRepository.updateProjectTitle(projectId, title, System.currentTimeMillis()) == 0) {
-                throw notFound(ErrorCode.PROJECT_NOT_FOUND);
-            }
+        if (projectRepository.hasPendingFileOperation(projectId)) {
+            throw conflict(ErrorCode.PROJECT_BUSY);
+        }
+        if (projectRepository.updateProjectTitle(projectId, title, System.currentTimeMillis()) == 0) {
+            throw notFound(ErrorCode.PROJECT_NOT_FOUND);
         }
     }
 
     public void deleteProject(String projectId) {
-        // 1. 上锁
+        // 1. 项目删除与文稿提交、附件上传及缩略图写回互斥
         synchronized (lockService.projectLock(projectId)) {
             List<String> deletedSessionIds = transaction.execute(transactionStatus -> {
                 // 2. 判断是否有正在执行的操作
@@ -129,19 +127,17 @@ public class ProjectService {
     }
 
     private void updateProjectAppearance(String projectId, IntSupplier update) {
-        synchronized (lockService.projectLock(projectId)) {
-            int updatedRows = transaction.execute(transactionStatus -> {
-                if (projectRepository.hasPendingFileOperation(projectId)) {
-                    throw conflict(ErrorCode.PROJECT_BUSY);
-                }
-                if (!projectRepository.existsProject(projectId)) {
-                    throw notFound(ErrorCode.PROJECT_NOT_FOUND);
-                }
-                return update.getAsInt();
-            });
-            if (updatedRows > 0) {
-                notifyService.notifyProjectChanged(projectId, ProjectChangeArea.APPEARANCE);
+        int updatedRows = transaction.execute(transactionStatus -> {
+            if (projectRepository.hasPendingFileOperation(projectId)) {
+                throw conflict(ErrorCode.PROJECT_BUSY);
             }
+            if (!projectRepository.existsProject(projectId)) {
+                throw notFound(ErrorCode.PROJECT_NOT_FOUND);
+            }
+            return update.getAsInt();
+        });
+        if (updatedRows > 0) {
+            notifyService.notifyProjectChanged(projectId, ProjectChangeArea.APPEARANCE);
         }
     }
 }
