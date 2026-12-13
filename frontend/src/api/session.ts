@@ -281,7 +281,7 @@ function entity(value: unknown, kind: EntityKind, threadId: string): void {
       text(row.attempt_id, 'command.attempt_id');
       text(row.project_id, 'command.project_id');
       requireValue(['rename', 'polish', 'handoff', 'compact', 'commit', 'suggest'].includes(String(row.kind)), 'command.kind');
-      requireValue(['accepted', 'running', 'cancel_requested', 'completed', 'failed', 'canceled', 'interrupted'].includes(String(row.status)), 'command.status');
+      requireValue(['accepted', 'running', 'cancel_requested', 'completed', 'failed', 'canceled'].includes(String(row.status)), 'command.status');
       requireValue(['user', 'automatic'].includes(String(row.source)), 'command.source');
       for (const key of ['attempt_no', 'created_at', 'updated_at']) numeric(row[key], `command.${key}`);
       requireValue(typeof row.phase === 'number' && Number.isSafeInteger(row.phase) && row.phase >= -1, 'command.phase');

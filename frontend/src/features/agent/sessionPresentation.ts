@@ -47,7 +47,7 @@ function commandItem(record: TimelineRecord, row: CommandView): TimelineItem | n
   if (row.kind === 'rename' || row.kind === 'suggest') return null;
   const result = object(row.result ?? row.latest_success?.result);
   const status: CommandStatus = row.status === 'completed' ? 'completed' : row.status === 'canceled' ? 'canceled'
-    : row.status === 'failed' || row.status === 'interrupted' ? 'failed' : 'loading';
+    : row.status === 'failed' ? 'failed' : 'loading';
   const base = { id: row.command_id, groupId: record.group_id, timestamp: row.created_at, status,
     commandSource: row.source, commandError: row.error?.message,
     phase: row.phase, cancellable: status === 'loading' && row.status !== 'cancel_requested',

@@ -8,7 +8,7 @@ export type CommandKind = 'rename' | 'polish' | 'handoff' | 'compact' | 'commit'
 export interface CommandExecution<T = unknown> {
   scene_revision: string; entity_revision: string; updated_seq: string;
   run_id?: string; command_id: string; attempt_id: string; attempt_no: number; thread_id: string; project_id: string;
-  kind: CommandKind; source: 'user' | 'automatic'; status: 'accepted' | 'running' | 'cancel_requested' | 'completed' | 'failed' | 'canceled' | 'interrupted';
+  kind: CommandKind; source: 'user' | 'automatic'; status: 'accepted' | 'running' | 'cancel_requested' | 'completed' | 'failed' | 'canceled';
   previous_title?: string; phase: number; input: Record<string, unknown>; result?: T;
   error?: { code: string; message: string; retryable?: boolean };
   latest_success?: CommandExecution<T>; created_at: number; updated_at: number;
