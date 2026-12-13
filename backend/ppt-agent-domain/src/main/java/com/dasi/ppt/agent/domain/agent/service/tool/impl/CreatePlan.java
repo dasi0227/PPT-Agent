@@ -2,7 +2,7 @@ package com.dasi.ppt.agent.domain.agent.service.tool.impl;
 
 import com.dasi.ppt.agent.domain.agent.model.entity.Plan;
 import com.dasi.ppt.agent.domain.agent.service.run.entity.RunInfo;
-import com.dasi.ppt.agent.domain.agent.model.enumeration.PlanStepStatus;
+import com.dasi.ppt.agent.domain.agent.model.enumeration.StepStatus;
 import com.dasi.ppt.agent.domain.agent.repository.IAgentRepository;
 import com.dasi.ppt.agent.domain.agent.service.interaction.InteractionExecutor;
 import com.dasi.ppt.agent.domain.agent.service.interaction.enumeration.InteractionDecision;
@@ -78,7 +78,7 @@ public class CreatePlan implements Tool<CreatePlan.Request> {
         List<Plan.PlanStep> planSteps = request.getSteps().stream()
                 .map(title -> Plan.PlanStep.builder()
                         .title(title)
-                        .planStepStatus(PlanStepStatus.PENDING)
+                        .stepStatus(StepStatus.PENDING)
                         .build())
                 .toList();
         Plan plan = Plan.builder().steps(planSteps).build();

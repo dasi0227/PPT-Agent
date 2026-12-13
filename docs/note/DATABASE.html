@@ -328,7 +328,7 @@
               <td class="nullable">是</td>
               <td><code>NULL</code></td>
               <td>会话当前生效的执行计划。</td>
-              <td class="decision"><code>{steps}</code>，每步为 <code>pending / processing / completed</code>，最多一步 processing。<code>update_plan(steps=null)</code> 清空整项。</td>
+              <td class="decision"><code>{steps}</code>，每步含 <code>title</code> 和 <code>step_status</code>（pending / processing / completed），最多一步 processing。<code>update_plan(steps=null)</code> 清空整项。</td>
             </tr>
             <tr id="sessions-updated-at">
               <th scope="row"><code>updated_at</code></th>
@@ -596,7 +596,7 @@
               <td class="nullable">是</td>
               <td><code>NULL</code></td>
               <td>单独保存模型返回的调用 ID，关联同一 Run 的工具调用与结果。</td>
-              <td class="decision"><code>tool_call / tool_result</code> 必填，其他类型为 <code>NULL</code>；同一 Run 的同一调用，两种记录各最多一条。</td>
+              <td class="decision"><code>tool_call / tool_result</code> 必填，其他类型为 <code>NULL</code>。同一 Run 的同一调用，两种记录各最多一条。调用 ID 缺失、为空白或重复时直接抛出异常，不追加消息。Schema 通过后请求反序列化失败时保留已写入的 <code>tool_call</code>，不写入 <code>tool_result</code>。</td>
             </tr>
             <tr id="messages-instruction-decision">
               <th scope="row"><code>instruction_decision</code></th>

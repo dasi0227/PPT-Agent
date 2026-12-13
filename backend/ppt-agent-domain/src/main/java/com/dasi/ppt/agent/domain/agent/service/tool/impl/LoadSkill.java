@@ -4,8 +4,9 @@ import com.dasi.ppt.agent.domain.agent.service.tool.Tool;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolError;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
 import com.dasi.ppt.agent.domain.asset.model.entity.Asset;
-import com.dasi.ppt.agent.domain.shared.enumeration.AssetType;
 import com.dasi.ppt.agent.domain.asset.service.AssetService;
+import com.dasi.ppt.agent.domain.shared.enumeration.AssetType;
+import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
 import com.dasi.ppt.agent.domain.shared.exception.BusinessException;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -55,6 +56,9 @@ public class LoadSkill implements Tool<LoadSkill.Request> {
         try {
             skill = assetService.getEnabledAsset(skillId, AssetType.SKILL);
         } catch (BusinessException ex) {
+            if (ex.getErrorCode() != ErrorCode.ASSET_NOT_FOUND) {
+                throw ex;
+            }
             return Response.builder()
                     .toolStatus(ToolStatus.FAILED)
                     .toolError(ToolError.NOT_FOUND)

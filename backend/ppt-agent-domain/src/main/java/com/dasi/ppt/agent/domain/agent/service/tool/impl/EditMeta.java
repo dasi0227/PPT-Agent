@@ -23,8 +23,8 @@ import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import org.springframework.stereotype.Component;
-import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.exc.MismatchedInputException;
 
 import java.nio.file.Path;
 import java.util.Objects;
@@ -108,6 +108,9 @@ public class EditMeta implements Tool<EditMeta.Request> {
         try {
             schemaService.validate(FileType.META, objectMapper.writeValueAsBytes(proposal));
         } catch (BusinessException ex) {
+            if (ex.getErrorCode() != ErrorCode.INVALID_ARGUMENT) {
+                throw ex;
+            }
             return Response.builder()
                     .toolStatus(ToolStatus.FAILED)
                     .toolError(ToolError.TOOL_ARGUMENT_INVALID)
@@ -118,8 +121,7 @@ public class EditMeta implements Tool<EditMeta.Request> {
 
         // 5. 按设置发起资料审批，并合并用户在审批中的修订
         Meta meta = proposal;
-        String feedback = null;
-        InteractionDecision interactionDecision = null;
+        Response.ResponseBuilder<?, ?> responseBuilder = Response.builder();
         if (runState.getRunConfig().isRequireEditApproval()) {
             // 5.1 构造审批表单并阻塞等待用户答复
             EditInteraction.Form form = EditInteraction.Form.builder()
@@ -129,16 +131,13 @@ public class EditMeta implements Tool<EditMeta.Request> {
                     .build();
             EditInteraction editInteraction = EditInteraction.builder().form(form).build();
             EditInteraction.Answer answer = interactionExecutor.await(runState, toolCallId, editInteraction);
-            interactionDecision = answer.getInteractionDecision();
-            feedback = answer.getFeedback();
+            responseBuilder.interactionDecision(answer.getInteractionDecision()).feedback(answer.getFeedback());
 
             // 5.2 用户拒绝时直接返回受阻结果，不写磁盘
-            if (interactionDecision == InteractionDecision.REFUSE) {
-                return Response.builder()
+            if (answer.getInteractionDecision() == InteractionDecision.REFUSE) {
+                return responseBuilder
                         .toolStatus(ToolStatus.BLOCKED)
-                        .interactionDecision(InteractionDecision.REFUSE)
                         .reason("用户拒绝了基本信息修改。")
-                        .feedback(feedback)
                         .build();
             }
 
@@ -146,8 +145,8 @@ public class EditMeta implements Tool<EditMeta.Request> {
             if (answer.getDraft() != null) {
                 try {
                     meta = objectMapper.treeToValue(answer.getDraft(), Meta.class);
-                } catch (JacksonException ex) {
-                    return Response.builder()
+                } catch (MismatchedInputException ex) {
+                    return responseBuilder
                             .toolStatus(ToolStatus.FAILED)
                             .toolError(ToolError.TOOL_ARGUMENT_INVALID)
                             .reason("审批修订稿格式无效：" + ex.getMessage())
@@ -163,7 +162,7 @@ public class EditMeta implements Tool<EditMeta.Request> {
             contentHash = deckService.saveMeta(projectId, currentHash, meta, runInfo.getId());
         } catch (BusinessException ex) {
             if (ex.getErrorCode() == ErrorCode.CONTENT_CONFLICT) {
-                return Response.builder()
+                return responseBuilder
                         .toolStatus(ToolStatus.FAILED)
                         .toolError(ToolError.TOOL_EXECUTE_FAIL)
                         .reason(ex.getMessage())
@@ -171,7 +170,7 @@ public class EditMeta implements Tool<EditMeta.Request> {
                         .build();
             }
             if (ex.getErrorCode() == ErrorCode.INVALID_ARGUMENT) {
-                return Response.builder()
+                return responseBuilder
                         .toolStatus(ToolStatus.FAILED)
                         .toolError(ToolError.TOOL_ARGUMENT_INVALID)
                         .reason(ex.getMessage())
@@ -183,10 +182,8 @@ public class EditMeta implements Tool<EditMeta.Request> {
 
         // 7. 更新已读基准并返回完整定稿
         runState.getReadBaselines().put(fileName, contentHash);
-        return Response.builder()
+        return responseBuilder
                 .toolStatus(ToolStatus.COMPLETED)
-                .interactionDecision(interactionDecision)
-                .feedback(feedback)
                 .content(meta)
                 .build();
     }

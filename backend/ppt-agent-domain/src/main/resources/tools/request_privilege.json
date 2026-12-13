@@ -1,6 +1,6 @@
 {
   "name": "request_privilege",
-  "description": "Request authorization to edit or render slides outside the current scope. Submit this call alone and wait for the result. Approval expands the authorized slide IDs in `run_state`; refusal leaves them unchanged.",
+  "description": "Request authorization to edit or render slides outside the current scope. Submit this call alone and wait for the result. If all requested slides are already authorized, the tool returns the current `run_scope` without asking the user. Otherwise, approval expands the scope and refusal leaves it unchanged.",
   "inputSchema": {
     "type": "object",
     "properties": {

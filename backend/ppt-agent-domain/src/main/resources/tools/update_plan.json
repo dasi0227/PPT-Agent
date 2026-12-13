@@ -23,7 +23,7 @@
                 "pattern": "请至少填写一个非空白字符。"
               }
             },
-            "plan_step_status": {
+            "step_status": {
               "type": "string",
               "enum": [
                 "pending",
@@ -40,7 +40,7 @@
           "additionalProperties": false,
           "required": [
             "title",
-            "plan_step_status"
+            "step_status"
           ],
           "errorMessage": {
             "type": "请传入对象。",
@@ -51,7 +51,7 @@
         "minItems": 1,
         "contains": {
           "properties": {
-            "plan_step_status": {
+            "step_status": {
               "const": "processing"
             }
           }

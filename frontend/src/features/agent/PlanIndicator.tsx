@@ -1,6 +1,6 @@
 import React from 'react';
-import { Check, LoaderCircle, ListChecks, Square, X } from 'lucide-react';
-import type { PlanState, PlanStep, PlanStepStatus } from '../../api/types';
+import { Check, LoaderCircle, ListChecks, Square } from 'lucide-react';
+import type { PlanState, PlanStep, StepStatus } from '../../api/types';
 import { cn } from '../../lib/utils';
 import { IconButton } from '../../components/ui/primitives';
 import { ToolbarProgressBadge } from './ToolbarProgressBadge';
@@ -11,14 +11,14 @@ import {
   DropdownMenuItem,
 } from '../../components/ui/dropdown-menu';
 
-function StepNode({ status, stopped }: { status: PlanStepStatus; stopped?: boolean }) {
+function StepNode({ stepStatus, stopped }: { stepStatus: StepStatus; stopped?: boolean }) {
   const nodeClasses = 'relative z-10 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-surface transition-colors duration-200';
-  if (status === 'processing' && stopped) return (
+  if (stepStatus === 'processing' && stopped) return (
     <span role="img" aria-label="已中断" data-plan-step-status="interrupted" className={cn(nodeClasses, 'text-danger')}>
       <Square className="h-3.5 w-3.5" strokeWidth={1.75} />
     </span>
   );
-  switch (status) {
+  switch (stepStatus) {
     case 'completed':
       return (
         <span
@@ -36,12 +36,6 @@ function StepNode({ status, stopped }: { status: PlanStepStatus; stopped?: boole
           <LoaderCircle className="h-[17px] w-[17px] animate-spin motion-reduce:animate-none" strokeWidth={1.75} />
         </span>
       );
-    case 'failed':
-      return (
-        <span role="img" aria-label="执行失败" data-plan-step-status="failed" className={cn(nodeClasses, 'border-2 border-danger bg-danger-soft text-danger')}>
-          <X className="h-3 w-3" strokeWidth={2.2} />
-        </span>
-      );
     default:
       return <span role="img" aria-label="等待执行" data-plan-step-status="pending" className={cn(nodeClasses, 'border-[1.25px] border-border-strong')} />;
   }
@@ -52,10 +46,10 @@ function PlanStepRow({ step, nextStep, stopped }: { step: PlanStep; nextStep?: P
     <li
       className={cn(
         'relative grid min-h-10 grid-cols-[20px_minmax(0,1fr)] items-center gap-2.5 rounded-lg px-2 py-2 text-sm',
-        step.status === 'processing' && !stopped && 'bg-hover',
+        step.step_status === 'processing' && !stopped && 'bg-hover',
       )}
     >
-      <StepNode status={step.status} stopped={stopped} />
+      <StepNode stepStatus={step.step_status} stopped={stopped} />
       {nextStep && (
         <span
           data-plan-step-connector="true"
@@ -196,7 +190,7 @@ export const PlanIndicator: React.FC<PlanIndicatorProps> = ({ plan, open, onOpen
   const dismissedByPointerRef = React.useRef(false);
   const hasPlan = Boolean(plan && plan.steps.length > 0);
   const total = plan?.steps.length ?? 0;
-  const completed = plan?.steps.filter((step) => step.status === 'completed').length ?? 0;
+  const completed = plan?.steps.filter((step) => step.step_status === 'completed').length ?? 0;
 
   return (
     <DropdownMenu open={open} onOpenChange={onOpenChange} modal={false}>

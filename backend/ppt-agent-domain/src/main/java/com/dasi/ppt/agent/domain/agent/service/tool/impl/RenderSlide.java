@@ -12,6 +12,7 @@ import com.dasi.ppt.agent.domain.project.model.entity.Constraint;
 import com.dasi.ppt.agent.domain.project.model.entity.Meta;
 import com.dasi.ppt.agent.domain.project.model.entity.Spec;
 import com.dasi.ppt.agent.domain.project.service.ThumbnailService;
+import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
 import com.dasi.ppt.agent.domain.shared.enumeration.FileType;
 import com.dasi.ppt.agent.domain.shared.exception.BusinessException;
 import com.dasi.ppt.agent.domain.shared.exception.GatewayException;
@@ -31,6 +32,7 @@ import lombok.experimental.SuperBuilder;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 
@@ -144,6 +146,10 @@ public class RenderSlide implements Tool<RenderSlide.Request> {
         try {
             renderResult = renderGateway.render(renderRequest);
         } catch (GatewayException | BusinessException ex) {
+            if (ex instanceof BusinessException business && business.getErrorCode() != ErrorCode.INVALID_ARGUMENT
+                    || ex instanceof GatewayException gateway && gateway.getErrorCode() != ErrorCode.RENDER_UNAVAILABLE) {
+                throw ex;
+            }
             return Response.builder()
                     .toolStatus(ToolStatus.FAILED)
                     .toolError(ToolError.RENDER_FAILED)
@@ -155,7 +161,8 @@ public class RenderSlide implements Tool<RenderSlide.Request> {
 
         // 4. 保存截图，screenshot_id 随工具结果落库，作为截图索引
         String screenshotId = IdUtil.genScreenshotId();
-        fileGateway.createFile(pathService.screenshot(projectId, screenshotId), screenshot);
+        Path screenshotPath = pathService.screenshot(projectId, screenshotId);
+        fileGateway.createFile(screenshotPath, screenshot);
 
         // 5. 按需请求 JEV 评分，三项评分齐全才返回，评分失败不影响截图结果
         Response.Preview preview = null;
@@ -193,6 +200,9 @@ public class RenderSlide implements Tool<RenderSlide.Request> {
                     }
                 }
             } catch (GatewayException ex) {
+                if (ex.getErrorCode() != ErrorCode.JEV_CALL_FAILED) {
+                    throw ex;
+                }
                 log.warn("页面评分失败，仅返回截图：slideId={}，原因：{}", slideId, ex.getMessage());
             }
         }

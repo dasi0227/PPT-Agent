@@ -27,8 +27,8 @@ import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import org.springframework.stereotype.Component;
-import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.exc.MismatchedInputException;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -105,58 +105,29 @@ public class EditOutline implements Tool<EditOutline.Request> {
             }
         }
 
-        // 3.1 解码旧大纲并收集已有节点 ID 集合
+        // 3. 保留原大纲的节点身份，为模型标记为 new 的节点签发正式 ID
         Outline current = schemaService.decode(FileType.OUTLINE, currentBytes, Outline.class);
-        Set<String> existingIds = current != null ? current.nodeIds() : Set.of();
-
+        Set<String> existingIds = current == null ? Set.of() : current.nodeIds();
+        Set<String> oldSlideIds = current == null ? Set.of() : current.slideIds();
         Outline proposal;
-        Set<String> seenIds = new HashSet<>();
         try {
-            // 3.2 处理根节点直属页面，校验旧 ID 并为新页签发 id
-            List<Outline.Page> rootPages = new ArrayList<>();
-            for (Outline.Page page : Objects.requireNonNullElse(request.getPages(), List.<Outline.Page>of())) {
-                String pageId = resolveNodeId(page.getId(), existingIds, seenIds, SLIDE);
-                rootPages.add(Outline.Page.builder().id(pageId).title(page.getTitle()).build());
-            }
-
-            // 3.3 处理章、章内直属页、节及节内页面，校验旧 ID 并签发 id
-            List<Outline.Chapter> chapters = new ArrayList<>();
-            for (Outline.Chapter chapter : Objects.requireNonNullElse(request.getChapters(), List.<Outline.Chapter>of())) {
-                String chapterId = resolveNodeId(chapter.getId(), existingIds, seenIds, CHAPTER);
-                List<Outline.Page> chapterPages = new ArrayList<>();
-                for (Outline.Page page : Objects.requireNonNullElse(chapter.getPages(), List.<Outline.Page>of())) {
-                    String pageId = resolveNodeId(page.getId(), existingIds, seenIds, SLIDE);
-                    chapterPages.add(Outline.Page.builder().id(pageId).title(page.getTitle()).build());
-                }
-                List<Outline.Section> sections = new ArrayList<>();
-                for (Outline.Section section : Objects.requireNonNullElse(chapter.getSections(), List.<Outline.Section>of())) {
-                    String sectionId = resolveNodeId(section.getId(), existingIds, seenIds, SECTION);
-                    List<Outline.Page> sectionPages = new ArrayList<>();
-                    for (Outline.Page page : Objects.requireNonNullElse(section.getPages(), List.<Outline.Page>of())) {
-                        String pageId = resolveNodeId(page.getId(), existingIds, seenIds, SLIDE);
-                        sectionPages.add(Outline.Page.builder().id(pageId).title(page.getTitle()).build());
-                    }
-                    sections.add(Outline.Section.builder().id(sectionId).title(section.getTitle()).pages(sectionPages).build());
-                }
-                chapters.add(Outline.Chapter.builder().id(chapterId).title(chapter.getTitle()).pages(chapterPages).sections(sections).build());
-            }
-
-            // 3.4 组装带正式节点 ID 的候选大纲
-            proposal = Outline.builder().pages(rootPages).chapters(chapters).build();
+            proposal = resolveOutline(request.getPages(), request.getChapters(), existingIds, false);
         } catch (BusinessException ex) {
             return Response.builder()
                     .toolStatus(ToolStatus.FAILED)
                     .toolError(ToolError.TOOL_ARGUMENT_INVALID)
                     .reason(ex.getMessage())
-                    .correction("请核对大纲中的节点 ID：已有节点必须原样保留原 ID 且不重复，新增节点统一填写 \"new\"。")
+                    .correction("请保留已有节点的 ID，避免重复，新增节点统一填写 \"new\"。")
                     .build();
         }
 
-        // 4. 预校验候选大纲结构与受限授权范围的删页保护
-        // 4.1 校验完整 Schema 约束
+        // 4. 提交审批前校验提案结构和删页授权
         try {
             schemaService.validate(FileType.OUTLINE, objectMapper.writeValueAsBytes(proposal));
         } catch (BusinessException ex) {
+            if (ex.getErrorCode() != ErrorCode.INVALID_ARGUMENT) {
+                throw ex;
+            }
             return Response.builder()
                     .toolStatus(ToolStatus.FAILED)
                     .toolError(ToolError.TOOL_ARGUMENT_INVALID)
@@ -164,27 +135,14 @@ public class EditOutline implements Tool<EditOutline.Request> {
                     .correction("请检查 outline 的层级互斥约束、标题长度与节点数量上限后重试。")
                     .build();
         }
-        // 4.2 校验不得删除授权范围外的已有页面
-        if (current != null) {
-            List<String> authorizedSlideIds = runState.getRunScope().getSlideIds();
-            Set<String> retainedSlideIds = proposal.slideIds();
-            List<String> unauthorizedDeletes = current.slideIds().stream()
-                    .filter(slideId -> !retainedSlideIds.contains(slideId) && !authorizedSlideIds.contains(slideId))
-                    .toList();
-            if (!unauthorizedDeletes.isEmpty()) {
-                return Response.builder()
-                        .toolStatus(ToolStatus.FAILED)
-                        .toolError(ToolError.OUT_OF_SCOPE)
-                        .reason("当前授权范围不允许删除以下页面：" + String.join("、", unauthorizedDeletes))
-                        .correction("请先调用 request_privilege 申请这些页面的权限，或在提交的大纲中保留未授权页面。")
-                        .build();
-            }
+        Response.ResponseBuilder<?, ?> responseBuilder = Response.builder();
+        Response scopeFailure = checkSlideDeletions(oldSlideIds, proposal, runState.getRunScope(), responseBuilder);
+        if (scopeFailure != null) {
+            return scopeFailure;
         }
 
         // 5. 按设置发起资料审批，并合并用户在审批中的修订
         Outline outline = proposal;
-        String feedback = null;
-        InteractionDecision interactionDecision = null;
         if (runState.getRunConfig().isRequireEditApproval()) {
             // 5.1 构造审批表单并阻塞等待用户答复
             EditInteraction.Form form = EditInteraction.Form.builder()
@@ -194,31 +152,41 @@ public class EditOutline implements Tool<EditOutline.Request> {
                     .build();
             EditInteraction editInteraction = EditInteraction.builder().form(form).build();
             EditInteraction.Answer answer = interactionExecutor.await(runState, toolCallId, editInteraction);
-            interactionDecision = answer.getInteractionDecision();
-            feedback = answer.getFeedback();
+            responseBuilder.interactionDecision(answer.getInteractionDecision()).feedback(answer.getFeedback());
 
             // 5.2 用户拒绝时直接返回受阻结果，不写磁盘
-            if (interactionDecision == InteractionDecision.REFUSE) {
-                return Response.builder()
+            if (answer.getInteractionDecision() == InteractionDecision.REFUSE) {
+                return responseBuilder
                         .toolStatus(ToolStatus.BLOCKED)
-                        .interactionDecision(InteractionDecision.REFUSE)
                         .reason("用户拒绝了大纲修改。")
-                        .feedback(feedback)
                         .build();
             }
 
-            // 5.3 用户批准且提交修订稿时，解析并覆盖为最终定稿
+            // 5.3 修订稿须先符合完整大纲的结构和 ID 类型，用户新增节点再由后端签发 ID
             if (answer.getDraft() != null) {
                 try {
-                    outline = objectMapper.treeToValue(answer.getDraft(), Outline.class);
-                } catch (JacksonException ex) {
-                    return Response.builder()
+                    schemaService.validate(FileType.OUTLINE, objectMapper.writeValueAsBytes(answer.getDraft()));
+                    Outline draft = objectMapper.treeToValue(answer.getDraft(), Outline.class);
+                    Set<String> issuedIds = new HashSet<>(existingIds);
+                    issuedIds.addAll(proposal.nodeIds());
+                    outline = resolveOutline(draft.getPages(), draft.getChapters(), issuedIds, true);
+                } catch (BusinessException | MismatchedInputException ex) {
+                    if (ex instanceof BusinessException business && business.getErrorCode() != ErrorCode.INVALID_ARGUMENT) {
+                        throw ex;
+                    }
+                    return responseBuilder
                             .toolStatus(ToolStatus.FAILED)
                             .toolError(ToolError.TOOL_ARGUMENT_INVALID)
-                            .reason("审批修订稿格式无效：" + ex.getMessage())
-                            .correction("请让用户重新核对 outline 字段格式后提交。")
+                            .reason("审批修订稿无效：" + ex.getMessage())
+                            .correction("请核对修订稿的层级结构、节点类型及 ID 唯一性后重新提交。")
                             .build();
                 }
+            }
+
+            // 5.4 审批期间授权或定稿可能变化，按原大纲与最终定稿复核实际删页
+            scopeFailure = checkSlideDeletions(oldSlideIds, outline, runState.getRunScope(), responseBuilder);
+            if (scopeFailure != null) {
+                return scopeFailure;
             }
         }
 
@@ -228,7 +196,7 @@ public class EditOutline implements Tool<EditOutline.Request> {
             contentHash = deckService.saveOutline(projectId, currentHash, outline, runInfo.getId());
         } catch (BusinessException ex) {
             if (ex.getErrorCode() == ErrorCode.CONTENT_CONFLICT) {
-                return Response.builder()
+                return responseBuilder
                         .toolStatus(ToolStatus.FAILED)
                         .toolError(ToolError.TOOL_EXECUTE_FAIL)
                         .reason(ex.getMessage())
@@ -236,7 +204,7 @@ public class EditOutline implements Tool<EditOutline.Request> {
                         .build();
             }
             if (ex.getErrorCode() == ErrorCode.INVALID_ARGUMENT) {
-                return Response.builder()
+                return responseBuilder
                         .toolStatus(ToolStatus.FAILED)
                         .toolError(ToolError.TOOL_ARGUMENT_INVALID)
                         .reason(ex.getMessage())
@@ -248,7 +216,6 @@ public class EditOutline implements Tool<EditOutline.Request> {
 
         // 7. 更新已读基准、同步页面授权并清理已删页面残留基准，返回完整定稿
         runState.getReadBaselines().put(fileName, contentHash);
-        Set<String> oldSlideIds = current != null ? current.slideIds() : Set.of();
         Set<String> finalSlideIds = outline.slideIds();
         List<String> addedSlideIds = finalSlideIds.stream()
                 .filter(slideId -> !oldSlideIds.contains(slideId))
@@ -270,36 +237,107 @@ public class EditOutline implements Tool<EditOutline.Request> {
                 runState.setRunScope(updatedRunScope);
             }
         }
-        return Response.builder()
+        return responseBuilder
                 .toolStatus(ToolStatus.COMPLETED)
-                .interactionDecision(interactionDecision)
-                .feedback(feedback)
                 .content(outline)
                 .build();
     }
 
+    private Outline resolveOutline(
+            List<Outline.Page> pages,
+            List<Outline.Chapter> chapters,
+            Set<String> issuedIds,
+            boolean draft
+    ) {
+        Set<String> seenIds = new HashSet<>();
+        List<Outline.Page> rootPages = resolvePages(pages, issuedIds, seenIds, draft);
+        List<Outline.Chapter> resolvedChapters = new ArrayList<>();
+        for (Outline.Chapter chapter : Objects.requireNonNullElse(chapters, List.<Outline.Chapter>of())) {
+            String chapterId = resolveNodeId(chapter.getId(), CHAPTER, issuedIds, seenIds, draft);
+            List<Outline.Page> chapterPages = resolvePages(chapter.getPages(), issuedIds, seenIds, draft);
+            List<Outline.Section> sections = new ArrayList<>();
+            for (Outline.Section section : Objects.requireNonNullElse(chapter.getSections(), List.<Outline.Section>of())) {
+                sections.add(Outline.Section.builder()
+                        .id(resolveNodeId(section.getId(), SECTION, issuedIds, seenIds, draft))
+                        .title(section.getTitle())
+                        .pages(resolvePages(section.getPages(), issuedIds, seenIds, draft))
+                        .build());
+            }
+            resolvedChapters.add(Outline.Chapter.builder()
+                    .id(chapterId)
+                    .title(chapter.getTitle())
+                    .pages(chapterPages)
+                    .sections(sections)
+                    .build());
+        }
+        return Outline.builder().pages(rootPages).chapters(resolvedChapters).build();
+    }
+
+    private List<Outline.Page> resolvePages(
+            List<Outline.Page> pages,
+            Set<String> issuedIds,
+            Set<String> seenIds,
+            boolean draft
+    ) {
+        List<Outline.Page> resolvedPages = new ArrayList<>();
+        for (Outline.Page page : Objects.requireNonNullElse(pages, List.<Outline.Page>of())) {
+            resolvedPages.add(Outline.Page.builder()
+                    .id(resolveNodeId(page.getId(), SLIDE, issuedIds, seenIds, draft))
+                    .title(page.getTitle())
+                    .build());
+        }
+        return resolvedPages;
+    }
+
     private String resolveNodeId(
             String rawId,
-            Set<String> existingIds,
+            OutlineNodeType nodeType,
+            Set<String> issuedIds,
             Set<String> seenIds,
-            OutlineNodeType nodeType
+            boolean draft
     ) {
-        if (NEW_NODE_ID.equals(rawId)) {
-            do {
-                rawId = switch (nodeType) {
-                    case CHAPTER -> IdUtil.genChapterId();
-                    case SECTION -> IdUtil.genSectionId();
-                    case SLIDE -> IdUtil.genSlideId();
-                };
-            } while (existingIds.contains(rawId) || !seenIds.add(rawId));
-            return rawId;
+        // 模型可多次使用 new，修订稿中每个临时 ID 只允许出现一次
+        if (!NEW_NODE_ID.equals(rawId)) {
+            if (!seenIds.add(rawId)) {
+                throw invalid("重复 " + nodeType.getValue() + " ID：" + rawId);
+            }
+            if (issuedIds.contains(rawId)) {
+                return rawId;
+            }
+            if (!draft) {
+                throw invalid("未知 " + nodeType.getValue() + " ID：" + rawId);
+            }
         }
-        if (!existingIds.contains(rawId)) {
-            throw invalid("未知 " + nodeType.getValue() + " ID：" + rawId);
+
+        String id;
+        do {
+            id = switch (nodeType) {
+                case CHAPTER -> IdUtil.genChapterId();
+                case SECTION -> IdUtil.genSectionId();
+                case SLIDE -> IdUtil.genSlideId();
+            };
+        } while (issuedIds.contains(id) || !seenIds.add(id));
+        return id;
+    }
+
+    private Response checkSlideDeletions(
+            Set<String> oldSlideIds,
+            Outline outline,
+            RunScope runScope,
+            Response.ResponseBuilder<?, ?> responseBuilder
+    ) {
+        Set<String> retainedSlideIds = outline.slideIds();
+        List<String> unauthorizedDeletes = oldSlideIds.stream()
+                .filter(id -> !retainedSlideIds.contains(id) && !runScope.getSlideIds().contains(id))
+                .toList();
+        if (unauthorizedDeletes.isEmpty()) {
+            return null;
         }
-        if (!seenIds.add(rawId)) {
-            throw invalid("重复 " + nodeType.getValue() + " ID：" + rawId);
-        }
-        return rawId;
+        return responseBuilder
+                .toolStatus(ToolStatus.FAILED)
+                .toolError(ToolError.OUT_OF_SCOPE)
+                .reason("当前授权范围不允许删除以下页面：" + String.join("、", unauthorizedDeletes))
+                .correction("请先调用 request_privilege 申请这些页面的权限，或在提交的大纲中保留未授权页面。")
+                .build();
     }
 }

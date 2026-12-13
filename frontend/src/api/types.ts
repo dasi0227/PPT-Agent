@@ -461,11 +461,11 @@ export interface CompactContextResponse {
   compaction: ContextCompaction;
 }
 
-export type PlanStepStatus = 'pending' | 'processing' | 'completed' | 'failed';
+export type StepStatus = 'pending' | 'processing' | 'completed';
 
 export interface PlanStep {
   title: string;
-  status: PlanStepStatus;
+  step_status: StepStatus;
 }
 
 export interface PlanState {

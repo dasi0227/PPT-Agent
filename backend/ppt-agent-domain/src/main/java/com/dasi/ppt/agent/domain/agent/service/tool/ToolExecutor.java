@@ -49,7 +49,6 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.CancellationException;
 
 @Component
 @RequiredArgsConstructor
@@ -121,28 +120,23 @@ public class ToolExecutor {
     }
 
     public ToolResult execute(ToolContext toolContext) {
-        ToolResponse toolResponse = null;
-
+        // 1. 调用 ID 必须非空且在当前 Run 内唯一
         ToolCall toolCall = toolContext.getToolCall();
+        String toolCallId = toolCall.id();
         RunInfo runInfo = toolContext.getRunState().getRunInfo();
-
-        // 1. 缺少 toolCallId 直接返回失败
-        if (toolCall.id().isBlank()) {
-            toolResponse = buildFailedToolResponse(ToolError.TOOL_CALL_INVALID, "缺少工具调用 ID");
-            return buildToolResult(objectMapper.writeValueAsString(toolResponse), null, false);
+        if (toolCallId.isBlank()) {
+            throw new IllegalStateException("模型返回的工具调用缺少 ID");
+        }
+        if (agentRepository.findToolMessage(runInfo.getId(), toolCallId, MessageType.TOOL_CALL) != null) {
+            throw new IllegalStateException("当前 Run 内工具调用 ID 重复：" + toolCallId);
         }
 
-        // 2. 去重并落库推送 TOOL_CALL
-        if (agentRepository.findToolMessage(runInfo.getId(), toolCall.id(), MessageType.TOOL_CALL) != null) {
-            toolResponse = buildFailedToolResponse(ToolError.TOOL_CALL_INVALID, "工具调用已经执行过：" + toolCall.name());
-            return buildToolResult(objectMapper.writeValueAsString(toolResponse), null, false);
-        }
-
+        // 2. 落库并推送 TOOL_CALL
         String callJson = objectMapper.createObjectNode()
                 .put("name", toolCall.name())
                 .put("arguments", toolCall.arguments())
                 .toString();
-        Long callRevision = agentRepository.appendToolMessage(runInfo, toolCall.id(), MessageType.TOOL_CALL, callJson);
+        Long callRevision = agentRepository.appendToolMessage(runInfo, toolCallId, MessageType.TOOL_CALL, callJson);
         SseEvent.SessionChanged startEvent = SseEvent.SessionChanged.builder()
                 .revision(callRevision.toString())
                 .areas(List.of(SessionChangeArea.RUN, SessionChangeArea.HISTORY, SessionChangeArea.CONTEXT))
@@ -150,14 +144,25 @@ public class ToolExecutor {
         eventPublisher.publish(runInfo.getSessionId(), startEvent);
 
         // 3.1 工具存在且可用
+        ToolResponse toolResponse = null;
         ToolType toolType = null;
         try {
             toolType = ToolType.fromValue(toolCall.name());
         } catch (BusinessException ex) {
-            toolResponse = buildFailedToolResponse(ToolError.TOOL_CALL_INVALID, "未知工具：" + toolCall.name());
+            toolResponse = ToolResponse.builder()
+                    .toolStatus(ToolStatus.FAILED)
+                    .toolError(ToolError.TOOL_CALL_INVALID)
+                    .reason("未找到名为 " + toolCall.name() + " 的工具。")
+                    .correction("请核对工具名的拼写和大小写，使用本轮工具列表中的完整名称。")
+                    .build();
         }
         if (toolResponse == null && !toolContext.getVisibleTools().contains(toolType)) {
-            toolResponse = buildFailedToolResponse(ToolError.TOOL_CALL_INVALID, "不可用工具：" + toolCall.name());
+            toolResponse = ToolResponse.builder()
+                    .toolStatus(ToolStatus.FAILED)
+                    .toolError(ToolError.TOOL_CALL_INVALID)
+                    .reason("本轮未开放工具 " + toolCall.name() + "。")
+                    .correction("请改用本轮可用的工具，或根据已有信息继续处理。")
+                    .build();
         }
 
         // 3.2 参数格式正确
@@ -168,7 +173,12 @@ public class ToolExecutor {
                         .with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
                         .readTree(toolCall.arguments());
             } catch (JacksonException ignored) {
-                toolResponse = buildFailedToolResponse(ToolError.TOOL_ARGUMENT_INVALID, "工具参数解析为 JSON 对象失败：" + toolCall.name());
+                toolResponse = ToolResponse.builder()
+                        .toolStatus(ToolStatus.FAILED)
+                        .toolError(ToolError.TOOL_ARGUMENT_INVALID)
+                        .reason("无法将 " + toolCall.name() + " 的参数解析为单个 JSON 对象。")
+                        .correction("请用双引号包裹字段名和字符串值，仅提交一个完整的 JSON 对象，移除代码围栏和额外文本。")
+                        .build();
             }
         }
 
@@ -176,52 +186,41 @@ public class ToolExecutor {
         if (toolResponse == null) {
             List<Error> errors = toolSchemas.get(toolType).validate(arguments);
             if (!errors.isEmpty()) {
-                toolResponse = buildFailedToolResponse(ToolError.TOOL_ARGUMENT_INVALID, errors.get(0).toString());
+                toolResponse = ToolResponse.builder()
+                        .toolStatus(ToolStatus.FAILED)
+                        .toolError(ToolError.TOOL_ARGUMENT_INVALID)
+                        .reason(errors.get(0).toString())
+                        .correction("请按 " + toolCall.name() + " 的参数定义修正校验提示中的问题，重新提交完整参数。")
+                        .build();
             }
         }
 
-        // 4. 校验通过后执行工具
+        // 4. Schema 校验通过后反序列化并执行工具，异常直接向上传递
         if (toolResponse == null) {
-            try {
-                // 4.1 解析为请求对象
-                Tool<ToolRequest> tool = (Tool<ToolRequest>) tools.get(toolCall.name());
-                Class<?> requestType = GenericTypeResolver.resolveTypeArgument(tool.getClass(), Tool.class);
-                ToolRequest toolRequest = (ToolRequest) objectMapper.treeToValue(arguments, requestType);
-                // 4.2 设置本次工具调用的上下文
-                toolRequest.setToolContext(toolContext);
-                // 4.3 执行工具
-                toolResponse = tool.execute(toolRequest);
-            } catch (CancellationException ex) {
-                throw ex;
-            } catch (Exception ex) {
-                toolResponse = buildFailedToolResponse(ToolError.TOOL_EXECUTE_FAIL, ex.getMessage());
-            }
+            Tool<ToolRequest> tool = (Tool<ToolRequest>) tools.get(toolCall.name());
+            Class<?> requestType = GenericTypeResolver.resolveTypeArgument(tool.getClass(), Tool.class);
+            ToolRequest toolRequest = (ToolRequest) objectMapper.treeToValue(arguments, requestType);
+            toolRequest.setToolContext(toolContext);
+            toolResponse = tool.execute(toolRequest);
         }
 
         // 5. 落库并推送 TOOL_RESULT
         String resultJson = objectMapper.writeValueAsString(toolResponse);
-        Long resultRevision = agentRepository.appendToolMessage(runInfo, toolCall.id(), MessageType.TOOL_RESULT, resultJson);
+        Long resultRevision = agentRepository.appendToolMessage(runInfo, toolCallId, MessageType.TOOL_RESULT, resultJson);
         SseEvent.SessionChanged finishEvent = SseEvent.SessionChanged.builder()
                 .revision(resultRevision.toString())
                 .areas(List.of(SessionChangeArea.RUN, SessionChangeArea.HISTORY, SessionChangeArea.CONTEXT))
                 .build();
         eventPublisher.publish(runInfo.getSessionId(), finishEvent);
 
-        // 6. 根据工具类型取出需要随文本一并返回的图片
-        boolean success = toolResponse.getToolStatus() == ToolStatus.COMPLETED;
+        // 6. 先返回响应文本，再按工具类型附上图片
+        List<MessagePart> messageParts = new ArrayList<>();
+        messageParts.add(TextPart.of(resultJson));
         byte[] image = null;
         if (toolResponse instanceof ViewSlide.Response viewSlideResponse) {
             image = viewSlideResponse.getImage();
         } else if (toolResponse instanceof RenderSlide.Response renderSlideResponse) {
             image = renderSlideResponse.getScreenshot();
-        }
-        return buildToolResult(resultJson, image, success);
-    }
-
-    private ToolResult buildToolResult(String text, byte[] image, boolean success) {
-        List<MessagePart> messageParts = new ArrayList<>();
-        if (text != null) {
-            messageParts.add(TextPart.of(text));
         }
         if (image != null) {
             Media media = Media.builder()
@@ -231,16 +230,8 @@ public class ToolExecutor {
             messageParts.add(MediaPart.of(media));
         }
         return ToolResult.builder()
-                .success(success)
+                .success(toolResponse.getToolStatus() == ToolStatus.COMPLETED)
                 .messages(List.copyOf(messageParts))
-                .build();
-    }
-
-    private ToolResponse buildFailedToolResponse(ToolError toolError, String reason) {
-        return ToolResponse.builder()
-                .toolStatus(ToolStatus.FAILED)
-                .toolError(toolError)
-                .reason(reason)
                 .build();
     }
 

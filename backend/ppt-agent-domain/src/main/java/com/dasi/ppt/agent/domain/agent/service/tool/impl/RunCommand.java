@@ -79,13 +79,18 @@ public class RunCommand implements Tool<RunCommand.Request> {
         try {
             shellResult = shellGateway.execute(shellRequest);
         } catch (GatewayException ex) {
+            String correction = switch (ex.getErrorCode()) {
+                case COMMAND_TIMEOUT -> "命令超时前可能已写入文件。请先检查执行结果，只处理尚未完成的部分，不要直接重复执行原命令。";
+                case COMMAND_NOT_AVAILABLE -> "请根据失败原因检查命令和当前文件状态，必要时改用专用文稿工具。";
+                default -> throw ex;
+            };
             return Response.builder()
                     .toolStatus(ToolStatus.FAILED)
                     .toolError(ToolError.TOOL_EXECUTE_FAIL)
                     .interactionDecision(interactionDecision)
                     .feedback(feedback)
                     .reason(ex.getMessage())
-                    .correction("命令执行失败，请根据 reason 调整命令或改用专用文稿工具后重试。")
+                    .correction(correction)
                     .build();
         }
 

@@ -21,6 +21,7 @@ import com.dasi.ppt.agent.domain.project.model.entity.Slide;
 import com.dasi.ppt.agent.domain.project.service.DeckService;
 import com.dasi.ppt.agent.domain.project.service.ThumbnailService;
 import com.dasi.ppt.agent.domain.setting.model.entity.ModelConfigSettings;
+import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
 import com.dasi.ppt.agent.domain.shared.exception.BusinessException;
 import com.dasi.ppt.agent.domain.shared.exception.GatewayException;
 import lombok.AllArgsConstructor;
@@ -161,6 +162,10 @@ public class ReviewPpt implements Tool<ReviewPpt.Request> {
             try {
                 screenshots.put(slideId, renderGateway.render(entry.getValue()).getScreenshot());
             } catch (GatewayException | BusinessException ex) {
+                if (ex instanceof BusinessException business && business.getErrorCode() != ErrorCode.INVALID_ARGUMENT
+                        || ex instanceof GatewayException gateway && gateway.getErrorCode() != ErrorCode.RENDER_UNAVAILABLE) {
+                    throw ex;
+                }
                 return Response.builder()
                         .toolStatus(ToolStatus.FAILED)
                         .toolError(ToolError.RENDER_FAILED)
@@ -194,6 +199,9 @@ public class ReviewPpt implements Tool<ReviewPpt.Request> {
         try {
             llmResponse = llmGateway.call(llmRequest);
         } catch (GatewayException ex) {
+            if (ex.getErrorCode() != ErrorCode.LLM_CALL_FAILED) {
+                throw ex;
+            }
             return Response.builder()
                     .toolStatus(ToolStatus.FAILED)
                     .toolError(ToolError.TOOL_EXECUTE_FAIL)

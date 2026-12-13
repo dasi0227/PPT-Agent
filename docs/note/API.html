@@ -941,7 +941,7 @@
               <td>
                 <ul class="fields">
                   <li><code>revision</code>：本次读取的会话版本，十进制字符串</li>
-                  <li><code>plan</code>：生效的计划或 null；含有序 steps，每步有 title、status（pending / processing / completed），最多一步 processing；update_plan 的 steps=null 清空计划</li>
+                  <li><code>plan</code> 为生效的计划或 null。<code>steps</code> 按顺序保存，每步含 <code>title</code> 和 <code>step_status</code>（pending / processing / completed），最多一步 processing。<code>update_plan(steps=null)</code> 清空计划。</li>
                   <li><code>context</code>：对象，含 <code>current、total、threshold_min、threshold_max、details</code>，均必返且非 null</li>
                   <li><code>context.current</code>：非负整数，各明细项 Token 数之和</li>
                   <li><code>context.total</code>：正整数，总窗口 200000 Token</li>
@@ -1105,7 +1105,7 @@
                   <li><code>messages[].text</code>：字符串，仅 thinking / commentary 返回完整正文，不截断</li>
                   <li><code>messages[].name</code>：字符串，仅工具消息返回工具名称</li>
                   <li><code>messages[].target</code>：对象，可选，仅 tool_call。工具的主要目标，结构同 run.changes[].target</li>
-                  <li><code>messages[].tool_call_id</code>：工具调用和结果必有，同一调用配对；其他类型省略</li>
+                  <li><code>messages[].tool_call_id</code> 在工具调用和结果中必有，其他类型省略。同一 Run 内按此 ID 配对。调用 ID 缺失或重复时不追加消息。Schema 通过后请求反序列化失败时，仅保留本次调用消息。</li>
                   <li><code>messages[].status</code>：仅 tool_result 返回 completed / blocked / failed；其他类型省略</li>
                   <li><code>messages[].has_detail</code>：布尔值，仅工具消息返回；同次调用有可展示的参数或结果时为 true</li>
                 </ul>
@@ -1163,8 +1163,8 @@
                   <li><code>result.image</code>：对象或 null。图片对象含 url 与 slide_id，定位调用当时的页面截图</li>
                   <li><code>result.resources</code>：已加载资产的 {type, id, name} 数组或 null</li>
                   <li><code>result.command</code>：对象或 null。命令对象含 text、exit_code、duration_ms、stdout_preview、stderr_preview，未知值为 null</li>
-                  <li><code>result.interaction</code>：对象或 null。交互对象含 type、request、answer。type 与人工模块一致，request 为当时展示的表单内容</li>
-                  <li><code>result.interaction.answer</code>：无人工答复时为 null。提问答复为 {answers}，审批答复为 {interaction_decision, feedback}，无反馈时 feedback 为 null</li>
+                  <li><code>result.interaction</code>：对象或 null。交互对象含 type、request、answer。type 与人工模块一致，request 为当时展示的表单内容。request_privilege 的目标页面已全部授权时直接完成，未发起交互，此字段为 null</li>
+                  <li><code>result.interaction.answer</code>：无人工答复时为 null。提问答复为 {answers}，审批答复为 {interaction_decision, feedback}，无反馈时 feedback 为 null。资料编辑获批后校验或提交失败、命令获批后超时，均保留审批答复</li>
                   <li><code>result.interaction.applied_scope</code>：仅 scope，处理完成时返回最终允许的幻灯片 ID 数组；[] 表示未授权任何幻灯片</li>
                   <li><code>result.preview</code> 为本次渲染的可选评分。仅在 <code>render_slide</code> 的 <code>need_assess</code> 为 true 且三项评分齐全时返回对象，省略开关、传 false 或评分不可用时为 null。</li>
                   <li><code>result.preview.content_coverage</code>（内容覆盖度）、<code>result.preview.expression_clarity</code>（表达清晰度）和 <code>result.preview.requirement_adherence</code>（要求符合度）均为 0 至 3 的有限数值，允许小数。</li>
@@ -1340,7 +1340,7 @@
                       <li>plan：interaction_decision（approve / refuse），可选 feedback</li>
                       <li>permission：interaction_decision（approve / refuse），可选 feedback</li>
                       <li>scope：interaction_decision（approve / refuse），可选 feedback</li>
-                      <li>edit：interaction_decision（approve / refuse），可选 draft（仅 approve 可传，完整文档结构同 meta / constraint / outline；省略时批准原提案），可选 feedback</li>
+                      <li><code>edit</code> 必填 <code>interaction_decision</code>（approve / refuse），可选 <code>feedback</code>。批准时可提交完整的 <code>draft</code>（meta / constraint / outline），省略时采用原提案。大纲修订稿须保留已有节点和提案节点的 ID。新增节点使用符合类型前缀且互不重复的临时 ID，后端签发正式 ID。定稿只能删除当前 Run 授权范围内的原有页面。</li>
                     </ul>
                   </li>
                 </ul>

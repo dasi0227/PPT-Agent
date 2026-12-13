@@ -79,10 +79,15 @@ public class RequestPrivilege implements Tool<RequestPrivilege.Request> {
                     .build();
         }
 
-        // 3. 计算当前授权与提议范围
+        // 3. 已有授权覆盖全部目标时直接返回当前范围
         List<String> current = List.copyOf(runState.getRunScope().getSlideIds());
         Set<String> merged = new LinkedHashSet<>(current);
-        boolean changed = merged.addAll(slideIds);
+        if (!merged.addAll(slideIds)) {
+            return Response.builder()
+                    .toolStatus(ToolStatus.COMPLETED)
+                    .runScope(runState.getRunScope())
+                    .build();
+        }
         List<String> proposal = List.copyOf(merged);
 
         // 4. 构造范围审批表单并阻塞等待用户答复
@@ -107,12 +112,10 @@ public class RequestPrivilege implements Tool<RequestPrivilege.Request> {
                     .build();
         }
 
-        // 6. 授权范围变化时先持久化，再更新运行状态
+        // 6. 批准后先持久化扩大后的范围，再更新运行状态
         RunScope appliedRunScope = RunScope.builder().slideIds(proposal).build();
-        if (changed) {
-            agentRepository.updateRunScope(runInfo.getId(), appliedRunScope);
-            runState.setRunScope(appliedRunScope);
-        }
+        agentRepository.updateRunScope(runInfo.getId(), appliedRunScope);
+        runState.setRunScope(appliedRunScope);
 
         // 7. 返回审批结果与最终生效范围
         return Response.builder()

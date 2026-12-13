@@ -257,7 +257,7 @@ function entity(value: unknown, kind: EntityKind, threadId: string): void {
         values(plan.steps, 'thread.plan.steps').forEach(step => {
           const entry = object(step, 'plan.step');
           text(entry.title, 'plan.step.title');
-          requireValue(['pending', 'processing', 'completed', 'failed'].includes(String(entry.status)), 'plan.step.status');
+          requireValue(['pending', 'processing', 'completed'].includes(String(entry.step_status)), 'plan.step.step_status');
         });
       }
       requireValue(row.active_run_id === null || typeof row.active_run_id === 'string' && row.active_run_id.length > 0, 'thread.active_run_id');

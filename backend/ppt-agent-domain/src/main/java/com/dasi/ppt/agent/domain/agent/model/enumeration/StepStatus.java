@@ -8,7 +8,7 @@ import lombok.Getter;
 
 @Getter
 @AllArgsConstructor
-public enum PlanStepStatus {
+public enum StepStatus {
     PENDING("pending"),
     PROCESSING("processing"),
     COMPLETED("completed");
@@ -17,12 +17,12 @@ public enum PlanStepStatus {
     private final String value;
 
     @JsonCreator
-    public static PlanStepStatus fromValue(String value) {
-        for (PlanStepStatus candidate : values()) {
+    public static StepStatus fromValue(String value) {
+        for (StepStatus candidate : values()) {
             if (candidate.value.equals(value)) {
                 return candidate;
             }
         }
-        throw BusinessException.invalid(PlanStepStatus.class, value);
+        throw BusinessException.invalid(StepStatus.class, value);
     }
 }

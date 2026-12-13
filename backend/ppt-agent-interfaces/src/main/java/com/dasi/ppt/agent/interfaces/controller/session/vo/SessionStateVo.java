@@ -1,6 +1,6 @@
 package com.dasi.ppt.agent.interfaces.controller.session.vo;
 
-import com.dasi.ppt.agent.domain.agent.model.enumeration.PlanStepStatus;
+import com.dasi.ppt.agent.domain.agent.model.enumeration.StepStatus;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -36,7 +36,7 @@ public class SessionStateVo {
     @NoArgsConstructor
     public static class PlanStepVo {
         private String title;
-        private PlanStepStatus planStepStatus;
+        private StepStatus stepStatus;
     }
 
     @Builder

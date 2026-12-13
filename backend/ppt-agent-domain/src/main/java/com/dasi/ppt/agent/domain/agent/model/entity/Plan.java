@@ -1,6 +1,6 @@
 package com.dasi.ppt.agent.domain.agent.model.entity;
 
-import com.dasi.ppt.agent.domain.agent.model.enumeration.PlanStepStatus;
+import com.dasi.ppt.agent.domain.agent.model.enumeration.StepStatus;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -21,6 +21,6 @@ public class Plan {
     @NoArgsConstructor
     public static class PlanStep {
         private String title;
-        private PlanStepStatus planStepStatus;
+        private StepStatus stepStatus;
     }
 }
