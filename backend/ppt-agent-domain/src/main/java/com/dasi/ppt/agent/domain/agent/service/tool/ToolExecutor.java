@@ -9,6 +9,7 @@ import com.dasi.ppt.agent.domain.agent.service.tool.Tool.ToolResponse;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolError;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolType;
+import com.dasi.ppt.agent.domain.agent.service.tool.impl.RenderSlide;
 import com.dasi.ppt.agent.domain.agent.service.tool.impl.ViewSlide;
 import com.dasi.ppt.agent.domain.shared.exception.BusinessException;
 import com.dasi.ppt.agent.domain.shared.sse.EventPublisher;
@@ -43,6 +44,7 @@ import tools.jackson.databind.json.JsonMapper;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -127,14 +129,14 @@ public class ToolExecutor {
         // 1. 缺少 toolCallId 直接返回失败
         if (toolCall.id().isBlank()) {
             toolResponse = buildFailedToolResponse(ToolError.TOOL_CALL_INVALID, "缺少工具调用 ID");
-            return buildTextToolResult(objectMapper.writeValueAsString(toolResponse), false);
+            return buildToolResult(objectMapper.writeValueAsString(toolResponse), null, false);
         }
 
         // 2. 去重并落库推送 TOOL_CALL
         synchronized (toolContext.getRunState()) {
             if (agentRepository.findToolMessage(runInfo.getId(), toolCall.id(), MessageType.TOOL_CALL) != null) {
                 toolResponse = buildFailedToolResponse(ToolError.TOOL_CALL_INVALID, "工具调用已经执行过：" + toolCall.name());
-                return buildTextToolResult(objectMapper.writeValueAsString(toolResponse), false);
+                return buildToolResult(objectMapper.writeValueAsString(toolResponse), null, false);
             }
 
             String callJson = objectMapper.createObjectNode()
@@ -199,8 +201,8 @@ public class ToolExecutor {
         }
 
         // 5. 结束后的落库和推送
+        String resultJson = objectMapper.writeValueAsString(toolResponse);
         synchronized (toolContext.getRunState()) {
-            String resultJson = objectMapper.writeValueAsString(toolResponse);
             Long resultRevision = agentRepository.appendToolMessage(runInfo, toolCall.id(), MessageType.TOOL_RESULT, resultJson);
             SseEvent.SessionChanged finishEvent = SseEvent.SessionChanged.builder()
                     .revision(resultRevision.toString())
@@ -209,32 +211,32 @@ public class ToolExecutor {
             eventPublisher.publish(runInfo.getSessionId(), finishEvent);
         }
 
-        // 6. 根据工具类型返回对应的结果
+        // 6. 根据工具类型取出需要随文本一并返回的图片
         boolean success = toolResponse.getToolStatus() == ToolStatus.COMPLETED;
-        if (toolResponse instanceof ViewSlide.Response viewSlideResponse && viewSlideResponse.getImage() != null) {
-            return buildImageToolResult(viewSlideResponse.getImage(), success);
-        } else {
-            return buildTextToolResult(objectMapper.writeValueAsString(toolResponse), success);
+        byte[] image = null;
+        if (toolResponse instanceof ViewSlide.Response viewSlideResponse) {
+            image = viewSlideResponse.getImage();
+        } else if (toolResponse instanceof RenderSlide.Response renderSlideResponse) {
+            image = renderSlideResponse.getScreenshot();
         }
+        return buildToolResult(resultJson, image, success);
     }
 
-    private ToolResult buildTextToolResult(String text, boolean success) {
-        MessagePart messagePart = TextPart.of(text);
+    private ToolResult buildToolResult(String text, byte[] image, boolean success) {
+        List<MessagePart> messageParts = new ArrayList<>();
+        if (text != null) {
+            messageParts.add(TextPart.of(text));
+        }
+        if (image != null) {
+            Media media = Media.builder()
+                    .mimeType(MimeTypeUtils.IMAGE_PNG)
+                    .data(image)
+                    .build();
+            messageParts.add(MediaPart.of(media));
+        }
         return ToolResult.builder()
                 .success(success)
-                .messages(List.of(messagePart))
-                .build();
-    }
-
-    private ToolResult buildImageToolResult(byte[] image, boolean success) {
-        Media media = Media.builder()
-                .mimeType(MimeTypeUtils.IMAGE_PNG)
-                .data(image)
-                .build();
-        MessagePart messagePart = MediaPart.of(media);
-        return ToolResult.builder()
-                .success(success)
-                .messages(List.of(messagePart))
+                .messages(List.copyOf(messageParts))
                 .build();
     }
 

@@ -76,7 +76,7 @@ public class ThumbnailService {
         }
     }
 
-    private IRenderGateway.RenderRequest getRenderRequest(String projectId, String slideId) {
+    public IRenderGateway.RenderRequest getRenderRequest(String projectId, String slideId) {
         return transactionTemplate.execute(transactionStatus -> {
             Project project = projectRepository.findProjectAppearance(projectId);
             if (project == null) return null;
