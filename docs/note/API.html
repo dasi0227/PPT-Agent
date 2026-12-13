@@ -1125,7 +1125,7 @@
                   <li><code>operation_id</code>：同一次操作的 ID，修订时沿用</li>
                   <li><code>run_id</code>：所依赖的 Run ID，无则 null</li>
                   <li><code>type</code>：rename / polish / handoff / compact / commit / suggest</li>
-                  <li><code>status</code>：pending / running / cancelling / done / failed / interrupted / cancelled</li>
+                  <li><code>status</code>：running / done / failed / cancelled</li>
                   <li><code>created_at</code>：本次执行的毫秒时间戳</li>
                   <li><code>phase</code>：运行中的阶段序号，从 0 起；无活动阶段为 null</li>
                   <li><code>input</code>：首次润色含 text，修订含 base_action_id、feedback；无额外参数为 {}</li>

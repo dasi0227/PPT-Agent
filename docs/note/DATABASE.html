@@ -716,9 +716,9 @@
               <th scope="row"><code>status</code></th>
               <td><code>TEXT</code></td>
               <td class="nullable">否</td>
-              <td><code>'pending'</code></td>
+              <td><code>'running'</code></td>
               <td>本次操作执行的状态。</td>
-              <td class="decision"><code>pending / running / cancelling / done / failed / interrupted / cancelled</code>。</td>
+              <td class="decision">受理时直接创建 <code>running</code> 记录，终态为 <code>done / failed / cancelled</code>。</td>
             </tr>
             <tr id="actions-input">
               <th scope="row"><code>input</code></th>
