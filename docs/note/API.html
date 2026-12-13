@@ -1128,7 +1128,7 @@
                   <li><code>status</code>：pending / running / cancelling / done / failed / interrupted / cancelled</li>
                   <li><code>created_at</code>：本次执行的毫秒时间戳</li>
                   <li><code>phase</code>：运行中的阶段序号，从 0 起；无活动阶段为 null</li>
-                  <li><code>input</code>：首次润色含 text，修订含 base_id、feedback；无额外参数为 {}</li>
+                  <li><code>input</code>：首次润色含 text，修订含 base_action_id、feedback；无额外参数为 {}</li>
                   <li><code>last_success_id</code>：同组最近成功执行的 ID，无则 null</li>
                   <li><code>result</code>：此次已完成的产物对象，未成功为 null，按下列 type 返回</li>
                   <li><code>result.title</code> 在 rename 成功时为本次保留或生成的会话名，在 polish / handoff / compact / 非空 commit 中为产物标题。</li>
@@ -1261,8 +1261,8 @@
                   <li><code>type</code>：字符串，仅首次发起时必填。rename / polish / handoff / compact / commit / suggest</li>
                   <li><code>request_id</code>：字符串，必填。客户端在每次发起或修订时生成</li>
                   <li><code>text</code>：字符串，仅首次 polish 时必填。原始指令</li>
-                  <li><code>base_id</code>：字符串，仅修订 polish 或 handoff 时必填。同一操作最近成功的执行 ID</li>
-                  <li><code>feedback</code>：字符串，仅修订时必填。与 base_id 一起提交</li>
+                  <li><code>base_action_id</code>：字符串，仅修订 polish 或 handoff 时必填。同一操作最近成功的执行 ID</li>
+                  <li><code>feedback</code>：字符串，仅修订时必填。与 base_action_id 一起提交</li>
                 </ul>
               </td>
               <td>
