@@ -6,23 +6,25 @@ import com.dasi.ppt.agent.domain.agent.service.interaction.enumeration.Interacti
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolError;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
 import lombok.AllArgsConstructor;
-import lombok.Data;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 import lombok.experimental.SuperBuilder;
 
 public interface Tool<R extends ToolRequest> {
 
     ToolResponse execute(R toolRequest);
 
-    @Data
+    @Getter
     @SuperBuilder
     @AllArgsConstructor
     @NoArgsConstructor
     class ToolRequest {
+        @Setter
         private ToolContext toolContext;
     }
 
-    @Data
+    @Getter
     @SuperBuilder
     @AllArgsConstructor
     @NoArgsConstructor

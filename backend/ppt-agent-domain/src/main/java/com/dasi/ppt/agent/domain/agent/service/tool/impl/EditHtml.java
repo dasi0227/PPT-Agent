@@ -37,6 +37,7 @@ public class EditHtml implements Tool<EditHtml.Request> {
 
     @Getter
     @SuperBuilder
+    @AllArgsConstructor
     @NoArgsConstructor
     public static class Request extends Tool.ToolRequest {
         private String slideId;

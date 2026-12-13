@@ -13,6 +13,7 @@ import com.dasi.ppt.agent.domain.agent.service.tool.Tool;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
 import com.dasi.ppt.agent.domain.shared.service.NotifyService;
 import com.dasi.ppt.agent.domain.shared.enumeration.SessionChangeArea;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
@@ -31,6 +32,7 @@ public class CreatePlan implements Tool<CreatePlan.Request> {
 
     @Getter
     @SuperBuilder
+    @AllArgsConstructor
     @NoArgsConstructor
     public static class Request extends Tool.ToolRequest {
         private String content;
@@ -39,6 +41,7 @@ public class CreatePlan implements Tool<CreatePlan.Request> {
 
     @Getter
     @SuperBuilder
+    @AllArgsConstructor
     @NoArgsConstructor
     public static class Response extends Tool.ToolResponse {
         private Plan plan;

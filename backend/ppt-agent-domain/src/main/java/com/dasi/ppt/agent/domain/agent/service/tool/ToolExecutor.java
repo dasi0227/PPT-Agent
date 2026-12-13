@@ -21,7 +21,7 @@ import com.networknt.schema.SchemaRegistryConfig;
 import com.networknt.schema.SpecificationVersion;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
-import lombok.Data;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.chat.messages.AssistantMessage.ToolCall;
@@ -62,7 +62,7 @@ public class ToolExecutor {
     private final ObjectMapper objectMapper;
     private final EventPublisher eventPublisher;
 
-    @Data
+    @Getter
     @Builder
     @AllArgsConstructor
     @NoArgsConstructor
@@ -73,7 +73,7 @@ public class ToolExecutor {
         private Set<ToolType> visibleTools;
     }
 
-    @Data
+    @Getter
     @Builder
     @AllArgsConstructor
     @NoArgsConstructor

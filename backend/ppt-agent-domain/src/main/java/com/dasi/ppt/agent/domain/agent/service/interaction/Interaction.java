@@ -11,6 +11,7 @@ import java.util.concurrent.CompletableFuture;
 public abstract class Interaction<F, A> {
 
     private final F form;
+
     private final CompletableFuture<A> future = new CompletableFuture<>();
 
     public abstract InteractionType getInteractionType();

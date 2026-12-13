@@ -15,6 +15,7 @@ import com.dasi.ppt.agent.domain.shared.enumeration.FileType;
 import com.dasi.ppt.agent.domain.gateway.IFileGateway;
 import com.dasi.ppt.agent.domain.shared.service.PathService;
 import com.dasi.ppt.agent.domain.shared.service.SchemaService;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
@@ -37,6 +38,7 @@ public class RequestPrivilege implements Tool<RequestPrivilege.Request> {
 
     @Getter
     @SuperBuilder
+    @AllArgsConstructor
     @NoArgsConstructor
     public static class Request extends Tool.ToolRequest {
         private String reason;
@@ -45,6 +47,7 @@ public class RequestPrivilege implements Tool<RequestPrivilege.Request> {
 
     @Getter
     @SuperBuilder
+    @AllArgsConstructor
     @NoArgsConstructor
     public static class Response extends Tool.ToolResponse {
         private RunScope runScope;

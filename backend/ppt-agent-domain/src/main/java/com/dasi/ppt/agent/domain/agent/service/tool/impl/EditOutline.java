@@ -21,6 +21,7 @@ import com.dasi.ppt.agent.domain.shared.service.PathService;
 import com.dasi.ppt.agent.domain.shared.service.SchemaService;
 import com.dasi.ppt.agent.domain.shared.util.HashUtil;
 import com.dasi.ppt.agent.domain.shared.util.IdUtil;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
@@ -56,6 +57,7 @@ public class EditOutline implements Tool<EditOutline.Request> {
 
     @Getter
     @SuperBuilder
+    @AllArgsConstructor
     @NoArgsConstructor
     public static class Request extends Tool.ToolRequest {
         private List<Outline.Page> pages;
@@ -64,6 +66,7 @@ public class EditOutline implements Tool<EditOutline.Request> {
 
     @Getter
     @SuperBuilder
+    @AllArgsConstructor
     @NoArgsConstructor
     public static class Response extends Tool.ToolResponse {
         private Outline content;

@@ -17,6 +17,7 @@ public class RenderSlide implements Tool<RenderSlide.Request> {
 
     @Getter
     @SuperBuilder
+    @AllArgsConstructor
     @NoArgsConstructor
     public static class Request extends Tool.ToolRequest {
         private String slideId;
@@ -25,6 +26,7 @@ public class RenderSlide implements Tool<RenderSlide.Request> {
 
     @Getter
     @SuperBuilder
+    @AllArgsConstructor
     @NoArgsConstructor
     public static class Response extends Tool.ToolResponse {
         private byte[] screenshot;
@@ -44,7 +46,7 @@ public class RenderSlide implements Tool<RenderSlide.Request> {
     }
 
     @Override
-    public Response execute(Request request) {
+    public Response execute(Request request {
         throw new UnsupportedOperationException();
     }
 }

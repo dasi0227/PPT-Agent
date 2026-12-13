@@ -17,6 +17,7 @@ public class AskUser implements Tool<AskUser.Request> {
 
     @Getter
     @SuperBuilder
+    @AllArgsConstructor
     @NoArgsConstructor
     public static class Request extends Tool.ToolRequest {
         private List<Question> questions;
@@ -43,6 +44,7 @@ public class AskUser implements Tool<AskUser.Request> {
 
     @Getter
     @SuperBuilder
+    @AllArgsConstructor
     @NoArgsConstructor
     public static class Response extends Tool.ToolResponse {
         private List<String> answers;
