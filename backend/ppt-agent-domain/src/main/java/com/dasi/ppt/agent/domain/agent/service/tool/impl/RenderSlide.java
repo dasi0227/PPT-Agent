@@ -112,11 +112,7 @@ public class RenderSlide implements Tool<RenderSlide.Request> {
         String slideId = request.getSlideId();
         boolean needAssess = Boolean.TRUE.equals(request.getNeedAssess());
         RunState runState = request.getToolContext().getRunState();
-        boolean authorized;
-        synchronized (runState) {
-            authorized = runState.getRunScope().getSlideIds().contains(slideId);
-        }
-        if (!authorized) {
+        if (!runState.getRunScope().getSlideIds().contains(slideId)) {
             return Response.builder()
                     .toolStatus(ToolStatus.FAILED)
                     .toolError(ToolError.OUT_OF_SCOPE)

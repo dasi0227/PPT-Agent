@@ -166,10 +166,7 @@ public class EditOutline implements Tool<EditOutline.Request> {
         }
         // 4.2 校验不得删除授权范围外的已有页面
         if (current != null) {
-            List<String> authorizedSlideIds;
-            synchronized (runState) {
-                authorizedSlideIds = List.copyOf(runState.getRunScope().getSlideIds());
-            }
+            List<String> authorizedSlideIds = runState.getRunScope().getSlideIds();
             Set<String> retainedSlideIds = proposal.slideIds();
             List<String> unauthorizedDeletes = current.slideIds().stream()
                     .filter(slideId -> !retainedSlideIds.contains(slideId) && !authorizedSlideIds.contains(slideId))
@@ -264,15 +261,13 @@ public class EditOutline implements Tool<EditOutline.Request> {
             runState.getReadBaselines().remove(pathService.slideHtml(projectId, removedSlideId).getFileName().toString());
         }
         if (!addedSlideIds.isEmpty() || !removedSlideIds.isEmpty()) {
-            synchronized (runState) {
-                Set<String> updatedSlideIds = new LinkedHashSet<>(runState.getRunScope().getSlideIds());
-                boolean scopeChanged = updatedSlideIds.removeAll(removedSlideIds);
-                scopeChanged |= updatedSlideIds.addAll(addedSlideIds);
-                if (scopeChanged) {
-                    RunScope updatedRunScope = RunScope.builder().slideIds(List.copyOf(updatedSlideIds)).build();
-                    agentRepository.updateRunScope(runInfo.getId(), updatedRunScope);
-                    runState.setRunScope(updatedRunScope);
-                }
+            Set<String> updatedSlideIds = new LinkedHashSet<>(runState.getRunScope().getSlideIds());
+            boolean scopeChanged = updatedSlideIds.removeAll(removedSlideIds);
+            scopeChanged |= updatedSlideIds.addAll(addedSlideIds);
+            if (scopeChanged) {
+                RunScope updatedRunScope = RunScope.builder().slideIds(List.copyOf(updatedSlideIds)).build();
+                agentRepository.updateRunScope(runInfo.getId(), updatedRunScope);
+                runState.setRunScope(updatedRunScope);
             }
         }
         return Response.builder()

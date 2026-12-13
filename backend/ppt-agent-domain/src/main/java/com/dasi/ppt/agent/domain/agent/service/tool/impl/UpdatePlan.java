@@ -3,7 +3,6 @@ package com.dasi.ppt.agent.domain.agent.service.tool.impl;
 import com.dasi.ppt.agent.domain.agent.model.entity.Plan;
 import com.dasi.ppt.agent.domain.agent.service.run.entity.RunInfo;
 import com.dasi.ppt.agent.domain.agent.repository.IAgentRepository;
-import com.dasi.ppt.agent.domain.agent.service.run.entity.RunState;
 import com.dasi.ppt.agent.domain.agent.service.tool.Tool;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
 import com.dasi.ppt.agent.domain.shared.service.NotifyService;
@@ -43,15 +42,11 @@ public class UpdatePlan implements Tool<UpdatePlan.Request> {
     @Override
     public Response execute(Request request) {
         // 1. 解析上下文并组装目标计划
-        RunState runState = request.getToolContext().getRunState();
-        RunInfo runInfo = runState.getRunInfo();
+        RunInfo runInfo = request.getToolContext().getRunState().getRunInfo();
         Plan plan = request.getSteps() == null ? null : Plan.builder().steps(request.getSteps()).build();
 
-        // 2. 在 RunState 锁内更新会话计划与版本
-        long revision;
-        synchronized (runState) {
-            revision = agentRepository.updateSessionPlan(runInfo.getSessionId(), plan);
-        }
+        // 2. 更新会话计划与版本
+        long revision = agentRepository.updateSessionPlan(runInfo.getSessionId(), plan);
 
         // 3. 推送计划变更通知并返回生效结果
         notifyService.notifySessionChanged(runInfo.getSessionId(), revision, SessionChangeArea.PLAN);

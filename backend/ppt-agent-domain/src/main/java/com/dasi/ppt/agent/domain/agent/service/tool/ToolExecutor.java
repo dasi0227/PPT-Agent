@@ -133,23 +133,21 @@ public class ToolExecutor {
         }
 
         // 2. 去重并落库推送 TOOL_CALL
-        synchronized (toolContext.getRunState()) {
-            if (agentRepository.findToolMessage(runInfo.getId(), toolCall.id(), MessageType.TOOL_CALL) != null) {
-                toolResponse = buildFailedToolResponse(ToolError.TOOL_CALL_INVALID, "工具调用已经执行过：" + toolCall.name());
-                return buildToolResult(objectMapper.writeValueAsString(toolResponse), null, false);
-            }
-
-            String callJson = objectMapper.createObjectNode()
-                    .put("name", toolCall.name())
-                    .put("arguments", toolCall.arguments())
-                    .toString();
-            Long callRevision = agentRepository.appendToolMessage(runInfo, toolCall.id(), MessageType.TOOL_CALL, callJson);
-            SseEvent.SessionChanged startEvent = SseEvent.SessionChanged.builder()
-                    .revision(callRevision.toString())
-                    .areas(List.of(SessionChangeArea.RUN, SessionChangeArea.HISTORY, SessionChangeArea.CONTEXT))
-                    .build();
-            eventPublisher.publish(runInfo.getSessionId(), startEvent);
+        if (agentRepository.findToolMessage(runInfo.getId(), toolCall.id(), MessageType.TOOL_CALL) != null) {
+            toolResponse = buildFailedToolResponse(ToolError.TOOL_CALL_INVALID, "工具调用已经执行过：" + toolCall.name());
+            return buildToolResult(objectMapper.writeValueAsString(toolResponse), null, false);
         }
+
+        String callJson = objectMapper.createObjectNode()
+                .put("name", toolCall.name())
+                .put("arguments", toolCall.arguments())
+                .toString();
+        Long callRevision = agentRepository.appendToolMessage(runInfo, toolCall.id(), MessageType.TOOL_CALL, callJson);
+        SseEvent.SessionChanged startEvent = SseEvent.SessionChanged.builder()
+                .revision(callRevision.toString())
+                .areas(List.of(SessionChangeArea.RUN, SessionChangeArea.HISTORY, SessionChangeArea.CONTEXT))
+                .build();
+        eventPublisher.publish(runInfo.getSessionId(), startEvent);
 
         // 3.1 工具存在且可用
         ToolType toolType = null;
@@ -182,7 +180,7 @@ public class ToolExecutor {
             }
         }
 
-        // 4. 校验全部通过，在锁外执行工具（避免阻塞等待审批期间占用 RunState 锁）
+        // 4. 校验通过后执行工具
         if (toolResponse == null) {
             try {
                 // 4.1 解析为请求对象
@@ -200,16 +198,14 @@ public class ToolExecutor {
             }
         }
 
-        // 5. 结束后的落库和推送
+        // 5. 落库并推送 TOOL_RESULT
         String resultJson = objectMapper.writeValueAsString(toolResponse);
-        synchronized (toolContext.getRunState()) {
-            Long resultRevision = agentRepository.appendToolMessage(runInfo, toolCall.id(), MessageType.TOOL_RESULT, resultJson);
-            SseEvent.SessionChanged finishEvent = SseEvent.SessionChanged.builder()
-                    .revision(resultRevision.toString())
-                    .areas(List.of(SessionChangeArea.RUN, SessionChangeArea.HISTORY, SessionChangeArea.CONTEXT))
-                    .build();
-            eventPublisher.publish(runInfo.getSessionId(), finishEvent);
-        }
+        Long resultRevision = agentRepository.appendToolMessage(runInfo, toolCall.id(), MessageType.TOOL_RESULT, resultJson);
+        SseEvent.SessionChanged finishEvent = SseEvent.SessionChanged.builder()
+                .revision(resultRevision.toString())
+                .areas(List.of(SessionChangeArea.RUN, SessionChangeArea.HISTORY, SessionChangeArea.CONTEXT))
+                .build();
+        eventPublisher.publish(runInfo.getSessionId(), finishEvent);
 
         // 6. 根据工具类型取出需要随文本一并返回的图片
         boolean success = toolResponse.getToolStatus() == ToolStatus.COMPLETED;

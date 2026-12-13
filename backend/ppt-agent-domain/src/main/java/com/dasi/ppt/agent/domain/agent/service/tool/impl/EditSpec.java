@@ -63,11 +63,7 @@ public class EditSpec implements Tool<EditSpec.Request> {
         String slideId = request.getSlideId();
         RunState runState = request.getToolContext().getRunState();
         RunInfo runInfo = runState.getRunInfo();
-        boolean authorized;
-        synchronized (runState) {
-            authorized = runState.getRunScope().getSlideIds().contains(slideId);
-        }
-        if (!authorized) {
+        if (!runState.getRunScope().getSlideIds().contains(slideId)) {
             return Response.builder()
                     .toolStatus(ToolStatus.FAILED)
                     .toolError(ToolError.OUT_OF_SCOPE)

@@ -37,32 +37,27 @@ public class InteractionExecutor {
     private final ConcurrentMap<InteractionKey, Interaction<?, ?>> pendingInteraction = new ConcurrentHashMap<>();
 
     public <A> A await(RunState runState, String toolCallId, Interaction<?, A> interaction) {
-        // 1. 登记待答交互，首个等待结算当前计时段
+        // 1. 登记待答交互并检查 Run 是否仍在执行
         Future<?> task = Objects.requireNonNull(threadService.current(), "等待交互前必须绑定 Run 任务");
         RunInfo runInfo = runState.getRunInfo();
         RunStat runStat = runState.getRunStat();
         InteractionKey interactionKey = new InteractionKey(runInfo.getId(), toolCallId);
-        synchronized (runState) {
-            if (pendingInteraction.putIfAbsent(interactionKey, interaction) != null) {
-                throw conflict(ErrorCode.INTERACTION_CLOSED);
-            }
-            RunStatus status = runState.getRunStatus();
-            if (task.isCancelled() || (status != RunStatus.RUNNING && status != RunStatus.WAITING)) {
-                pendingInteraction.remove(interactionKey, interaction);
-                throw new CancellationException();
-            }
-            if (status == RunStatus.RUNNING) {
-                long activeSince = runStat.getActiveSince();
-                if (activeSince > 0) {
-                    long elapsed = Math.max(0L, System.currentTimeMillis() - activeSince);
-                    runStat.setActiveDuration(runStat.getActiveDuration() + elapsed);
-                    runStat.setActiveSince(0);
-                }
-                runState.setRunStatus(RunStatus.WAITING);
-            }
+        if (pendingInteraction.putIfAbsent(interactionKey, interaction) != null) {
+            throw conflict(ErrorCode.INTERACTION_CLOSED);
+        }
+        if (task.isCancelled() || runState.getRunStatus() != RunStatus.RUNNING) {
+            pendingInteraction.remove(interactionKey, interaction);
+            throw new CancellationException();
         }
 
-        // 2. 在锁外通知并等待答复
+        // 2. 暂停计时，通知客户端并等待答复
+        long activeSince = runStat.getActiveSince();
+        if (activeSince > 0) {
+            long elapsed = Math.max(0L, System.currentTimeMillis() - activeSince);
+            runStat.setActiveDuration(runStat.getActiveDuration() + elapsed);
+            runStat.setActiveSince(0);
+        }
+        runState.setRunStatus(RunStatus.WAITING);
         SseEvent.InteractionChanged event = SseEvent.InteractionChanged.builder().runId(runInfo.getId()).build();
         A answer;
         boolean runCancelled;
@@ -70,15 +65,13 @@ public class InteractionExecutor {
             eventPublisher.publish(runInfo.getSessionId(), event);
             answer = interaction.await();
         } finally {
-            // 3. 最后一个待答交互退出时恢复计时，取消交由 Run 收尾
-            synchronized (runState) {
-                pendingInteraction.remove(interactionKey, interaction);
-                RunStatus status = runState.getRunStatus();
-                runCancelled = task.isCancelled() || (status != RunStatus.WAITING && status != RunStatus.RUNNING);
-                if (status == RunStatus.WAITING && !runCancelled && !interaction.getFuture().isCancelled() && listPending(runInfo.getId()).isEmpty()) {
-                    runStat.setActiveSince(System.currentTimeMillis());
-                    runState.setRunStatus(RunStatus.RUNNING);
-                }
+            // 3. 清理待答交互，未取消时恢复运行和计时
+            pendingInteraction.remove(interactionKey, interaction);
+            runCancelled = task.isCancelled() || interaction.getFuture().isCancelled()
+                    || runState.getRunStatus() != RunStatus.WAITING;
+            if (!runCancelled) {
+                runStat.setActiveSince(System.currentTimeMillis());
+                runState.setRunStatus(RunStatus.RUNNING);
             }
             eventPublisher.publish(runInfo.getSessionId(), event);
         }

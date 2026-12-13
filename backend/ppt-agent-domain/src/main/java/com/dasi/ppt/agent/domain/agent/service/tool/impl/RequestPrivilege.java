@@ -107,13 +107,11 @@ public class RequestPrivilege implements Tool<RequestPrivilege.Request> {
                     .build();
         }
 
-        // 6. 在 RunState 锁内落库并更新内存中的授权范围
+        // 6. 授权范围变化时先持久化，再更新运行状态
         RunScope appliedRunScope = RunScope.builder().slideIds(proposal).build();
-        synchronized (runState) {
-            if (changed) {
-                agentRepository.updateRunScope(runInfo.getId(), appliedRunScope);
-                runState.setRunScope(appliedRunScope);
-            }
+        if (changed) {
+            agentRepository.updateRunScope(runInfo.getId(), appliedRunScope);
+            runState.setRunScope(appliedRunScope);
         }
 
         // 7. 返回审批结果与最终生效范围

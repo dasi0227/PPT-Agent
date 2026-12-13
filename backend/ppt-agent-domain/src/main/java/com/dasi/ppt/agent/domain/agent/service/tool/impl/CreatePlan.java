@@ -64,7 +64,7 @@ public class CreatePlan implements Tool<CreatePlan.Request> {
         InteractionDecision interactionDecision = answer.getInteractionDecision();
         String feedback = answer.getFeedback();
 
-        // 2. 用户拒绝时保留原计划与规划模式，直接返回受阻结果
+        // 3. 用户拒绝时保留原计划与规划模式，直接返回受阻结果
         if (interactionDecision == InteractionDecision.REFUSE) {
             return Response.builder()
                     .toolStatus(ToolStatus.BLOCKED)
@@ -74,7 +74,7 @@ public class CreatePlan implements Tool<CreatePlan.Request> {
                     .build();
         }
 
-        // 3. 组装生效计划，并在 RunState 锁内原子提交计划与模式切换
+        // 4. 保存计划与模式，提交后更新运行状态
         List<Plan.PlanStep> planSteps = request.getSteps().stream()
                 .map(title -> Plan.PlanStep.builder()
                         .title(title)
@@ -83,13 +83,10 @@ public class CreatePlan implements Tool<CreatePlan.Request> {
                 .toList();
         Plan plan = Plan.builder().steps(planSteps).build();
 
-        long revision;
-        synchronized (runState) {
-            revision = agentRepository.approvePlan(runInfo, plan);
-            runState.setRunMode(RunMode.CREATE);
-        }
+        long revision = agentRepository.approvePlan(runInfo, plan);
+        runState.setRunMode(RunMode.CREATE);
 
-        // 4. 推送计划变更通知并返回生效计划
+        // 5. 推送计划变更通知并返回生效计划
         notifyService.notifySessionChanged(runInfo.getSessionId(), revision, SessionChangeArea.PLAN);
         return Response.builder()
                 .toolStatus(ToolStatus.COMPLETED)
