@@ -1,7 +1,7 @@
 package com.dasi.ppt.agent.domain.agent.service.action.impl;
 
 import com.dasi.ppt.agent.domain.agent.service.action.Action;
-import com.dasi.ppt.agent.domain.agent.service.prompt.impl.PolishPromptAssembler;
+import com.dasi.ppt.agent.domain.agent.service.prompt.impl.PolishPrompt;
 import com.dasi.ppt.agent.domain.gateway.ILlmGateway;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class PolishAction implements Action<PolishAction.Request> {
 
-    private final PolishPromptAssembler polishPromptAssembler;
+    private final PolishPrompt polishPrompt;
     private final ILlmGateway llmGateway;
 
     @Getter

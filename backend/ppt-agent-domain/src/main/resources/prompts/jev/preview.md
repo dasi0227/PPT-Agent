@@ -21,4 +21,4 @@ Score the current slide on three dimensions from 0 to 3. Higher scores indicate 
 
 ## Input
 
-meta contains the presentation's basic information, constraint its textual and visual requirements, and spec the current slide's intended design. html contains the complete current implementation. The following native image is this render's PNG screenshot. Empty resource blocks supply no additional requirements.
+meta contains the presentation's basic information, constraint its textual and visual requirements, and spec the current slide's intended design. A JSON value of `null` means the resource is missing and adds no requirements. html contains the complete current implementation. The following native image is this render's PNG screenshot.

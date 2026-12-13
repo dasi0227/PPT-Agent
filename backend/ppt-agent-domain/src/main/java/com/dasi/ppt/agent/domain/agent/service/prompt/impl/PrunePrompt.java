@@ -6,31 +6,24 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.RequiredArgsConstructor;
-import org.springframework.ai.chat.messages.Message;
-import org.springframework.core.io.ResourceLoader;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
 
 @Component
-@RequiredArgsConstructor
-public class CompactPromptAssembler implements PromptAssembler<CompactPromptAssembler.Input, List<Message>> {
-
-    private final ResourceLoader resourceLoader;
+public class PrunePrompt extends PromptAssembler<PrunePrompt.Input, String> {
 
     @Builder
     @Getter
     @AllArgsConstructor
     @NoArgsConstructor
     public static class Input {
-        private String previousSummary;
-        private List<SessionMessage> compressedContext;
-        private List<SessionMessage> retainedContext;
+        private List<SessionMessage> history;
+        private String userInput;
     }
 
     @Override
-    public List<Message> assemble(Input compactInput) {
+    public String assemble(Input pruneInput) {
         throw new UnsupportedOperationException();
     }
 }

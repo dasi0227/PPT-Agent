@@ -9,14 +9,16 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
-import org.springframework.core.io.ResourceLoader;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.ObjectMapper;
 
 @Component
 @RequiredArgsConstructor
-public class PreviewPromptAssembler implements PromptAssembler<PreviewPromptAssembler.Input, String> {
+public class PreviewPrompt extends PromptAssembler<PreviewPrompt.Input, String> {
 
-    private final ResourceLoader resourceLoader;
+    private static final String DECISION_PREVIEW = loadFileContent("jev/preview.md");
+
+    private final ObjectMapper objectMapper;
 
     @Builder
     @Getter
@@ -27,11 +29,15 @@ public class PreviewPromptAssembler implements PromptAssembler<PreviewPromptAsse
         private Constraint constraint;
         private Spec spec;
         private String html;
-        private byte[] screenshot;
     }
 
     @Override
-    public String assemble(Input previewInput) {
-        throw new UnsupportedOperationException();
+    public String assemble(Input input) {
+        return String.join("\n\n",
+                DECISION_PREVIEW,
+                wrapContentInTag("meta", objectMapper.writeValueAsString(input.getMeta())),
+                wrapContentInTag("constraint", objectMapper.writeValueAsString(input.getConstraint())),
+                wrapContentInTag("spec", objectMapper.writeValueAsString(input.getSpec())),
+                wrapContentInTag("html", input.getHtml()));
     }
 }

@@ -1,7 +1,7 @@
 package com.dasi.ppt.agent.domain.agent.service.action.impl;
 
 import com.dasi.ppt.agent.domain.agent.service.action.Action;
-import com.dasi.ppt.agent.domain.agent.service.prompt.impl.HandoffPromptAssembler;
+import com.dasi.ppt.agent.domain.agent.service.prompt.impl.HandoffPrompt;
 import com.dasi.ppt.agent.domain.gateway.ILlmGateway;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class HandoffAction implements Action<HandoffAction.Request> {
 
-    private final HandoffPromptAssembler handoffPromptAssembler;
+    private final HandoffPrompt handoffPrompt;
     private final ILlmGateway llmGateway;
 
     @Getter

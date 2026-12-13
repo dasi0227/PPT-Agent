@@ -1,7 +1,7 @@
 package com.dasi.ppt.agent.domain.agent.service.action.impl;
 
 import com.dasi.ppt.agent.domain.agent.service.action.Action;
-import com.dasi.ppt.agent.domain.agent.service.prompt.impl.SuggestPromptAssembler;
+import com.dasi.ppt.agent.domain.agent.service.prompt.impl.SuggestPrompt;
 import com.dasi.ppt.agent.domain.gateway.ILlmGateway;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -16,7 +16,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class SuggestAction implements Action<SuggestAction.Request> {
 
-    private final SuggestPromptAssembler suggestPromptAssembler;
+    private final SuggestPrompt suggestPrompt;
     private final ILlmGateway llmGateway;
 
     @Getter

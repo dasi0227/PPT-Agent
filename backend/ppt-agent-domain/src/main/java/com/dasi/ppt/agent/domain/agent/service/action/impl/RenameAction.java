@@ -1,7 +1,7 @@
 package com.dasi.ppt.agent.domain.agent.service.action.impl;
 
 import com.dasi.ppt.agent.domain.agent.service.action.Action;
-import com.dasi.ppt.agent.domain.agent.service.prompt.impl.RenamePromptAssembler;
+import com.dasi.ppt.agent.domain.agent.service.prompt.impl.RenamePrompt;
 import com.dasi.ppt.agent.domain.gateway.ILlmGateway;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class RenameAction implements Action<RenameAction.Request> {
 
-    private final RenamePromptAssembler renamePromptAssembler;
+    private final RenamePrompt renamePrompt;
     private final ILlmGateway llmGateway;
 
     @Getter

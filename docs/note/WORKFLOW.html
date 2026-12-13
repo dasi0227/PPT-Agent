@@ -1452,7 +1452,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </div>
 <div class="diagram-scroll" data-scroll-id="handler-assembler-flow" tabindex="0" role="region" aria-label="操作执行与提示词拼装多态图">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 1400" width="1240" height="1400" role="group" aria-labelledby="dispatch-title dispatch-description">
-<title id="dispatch-title">操作处理与提示词拼装的接口和实现</title>
+<title id="dispatch-title">操作处理与提示词拼装的类关系</title>
 <desc id="dispatch-description">ActionService 按操作类型选择六个 Action 之一；各处理器使用对应 PromptAssembler，压缩经 ContextCompactor，提交协调 Git 与模型。PromptAssembler 的实现覆盖四种主模式、六种操作、Reviewer 和三种 JEV 判定；具体实现负责拼装，模型或 JEV 调用由调用方负责。</desc>
 <defs>
 <marker id="dispatch-arrow-normal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
@@ -1503,8 +1503,8 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <a class="class-link" href="#class-RenameAction" aria-label="查看 RenameAction 职责">
 <text class="node-name" x="16" y="50">RenameAction</text>
 </a>
-<a class="class-link" href="#class-RenamePromptAssembler" aria-label="查看 RenamePromptAssembler 职责">
-<text class="node-name" x="16" y="73">RenamePromptAssembler</text>
+<a class="class-link" href="#class-RenamePrompt" aria-label="查看 RenamePrompt 职责">
+<text class="node-name" x="16" y="73">RenamePrompt</text>
 </a>
 <text class="node-caption" x="16" y="99">LLM 一次决定保留原标题或改名</text>
 </g>
@@ -1514,8 +1514,8 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <a class="class-link" href="#class-SuggestAction" aria-label="查看 SuggestAction 职责">
 <text class="node-name" x="16" y="50">SuggestAction</text>
 </a>
-<a class="class-link" href="#class-SuggestPromptAssembler" aria-label="查看 SuggestPromptAssembler 职责">
-<text class="node-name" x="16" y="73">SuggestPromptAssembler</text>
+<a class="class-link" href="#class-SuggestPrompt" aria-label="查看 SuggestPrompt 职责">
+<text class="node-name" x="16" y="73">SuggestPrompt</text>
 </a>
 <text class="node-caption" x="16" y="99">组装 → ILlmGateway → 校验建议</text>
 </g>
@@ -1525,8 +1525,8 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <a class="class-link" href="#class-PolishAction" aria-label="查看 PolishAction 职责">
 <text class="node-name" x="16" y="50">PolishAction</text>
 </a>
-<a class="class-link" href="#class-PolishPromptAssembler" aria-label="查看 PolishPromptAssembler 职责">
-<text class="node-name" x="16" y="73">PolishPromptAssembler</text>
+<a class="class-link" href="#class-PolishPrompt" aria-label="查看 PolishPrompt 职责">
+<text class="node-name" x="16" y="73">PolishPrompt</text>
 </a>
 <text class="node-caption" x="16" y="99">组装 → ILlmGateway → 校验润色产物</text>
 </g>
@@ -1536,8 +1536,8 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <a class="class-link" href="#class-HandoffAction" aria-label="查看 HandoffAction 职责">
 <text class="node-name" x="16" y="50">HandoffAction</text>
 </a>
-<a class="class-link" href="#class-HandoffPromptAssembler" aria-label="查看 HandoffPromptAssembler 职责">
-<text class="node-name" x="16" y="73">HandoffPromptAssembler</text>
+<a class="class-link" href="#class-HandoffPrompt" aria-label="查看 HandoffPrompt 职责">
+<text class="node-name" x="16" y="73">HandoffPrompt</text>
 </a>
 <text class="node-caption" x="16" y="99">组装 → ILlmGateway → 校验交接产物</text>
 </g>
@@ -1550,8 +1550,8 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <a class="class-link" href="#class-ContextCompactor" aria-label="查看 ContextCompactor 职责">
 <text class="node-name" x="16" y="73">ContextCompactor</text>
 </a>
-<a class="class-link" href="#class-CompactPromptAssembler" aria-label="查看 CompactPromptAssembler 职责">
-<text class="node-name" x="16" y="96">CompactPromptAssembler</text>
+<a class="class-link" href="#class-CompactPrompt" aria-label="查看 CompactPrompt 职责">
+<text class="node-name" x="16" y="96">CompactPrompt</text>
 </a>
 <text class="node-caption" x="16" y="122">委托压缩 → 组装 → 模型生成与校验</text>
 </g>
@@ -1561,8 +1561,8 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <a class="class-link" href="#class-CommitAction" aria-label="查看 CommitAction 职责">
 <text class="node-name" x="16" y="50">CommitAction</text>
 </a>
-<a class="class-link" href="#class-CommitPromptAssembler" aria-label="查看 CommitPromptAssembler 职责">
-<text class="node-name" x="16" y="73">CommitPromptAssembler</text>
+<a class="class-link" href="#class-CommitPrompt" aria-label="查看 CommitPrompt 职责">
+<text class="node-name" x="16" y="73">CommitPrompt</text>
 </a>
 <a class="class-link" href="#class-IGitGateway" aria-label="查看 IGitGateway 职责">
 <text class="node-name" x="16" y="96">IGitGateway</text>
@@ -1579,11 +1579,11 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </g>
 <g id="dispatch-assembler" class="node primary" transform="translate(440 690)">
 <rect width="360" height="104" rx="10"/>
-<text class="node-tag" x="16" y="25">接口 · 按场景提供实现</text>
+<text class="node-tag" x="16" y="25">抽象类 · 按场景继承</text>
 <a class="class-link" href="#class-PromptAssembler" aria-label="查看 PromptAssembler 职责">
 <text class="node-name" x="16" y="50">PromptAssembler</text>
 </a>
-<text class="node-caption" x="16" y="76">模块选择、材料组织与拼装顺序</text>
+<text class="node-caption" x="16" y="76">读取提示词正文、转义并包装材料</text>
 </g>
 <g id="dispatch-review" class="node plain" transform="translate(856 690)">
 <rect width="360" height="104" rx="10"/>
@@ -1591,53 +1591,49 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <a class="class-link" href="#class-ReviewPptTool" aria-label="查看 ReviewPptTool 职责">
 <text class="node-name" x="16" y="50">ReviewPptTool</text>
 </a>
-<text class="node-caption" x="16" y="76">使用 ReviewPromptAssembler</text>
+<text class="node-caption" x="16" y="76">使用 ReviewPrompt</text>
 </g>
 <g id="dispatch-main-prompts" class="node plain" transform="translate(24 860)">
 <rect width="360" height="220" rx="10"/>
-<text class="node-tag" x="16" y="25">主 Agent · 四种模式</text>
-<a class="class-link" href="#class-ChatPromptAssembler" aria-label="查看 ChatPromptAssembler 职责">
-<text class="node-name" x="16" y="50">ChatPromptAssembler</text>
+<text class="node-tag" x="16" y="25">主 Agent · 任务与闲聊</text>
+<a class="class-link" href="#class-ModePrompt" aria-label="查看 ModePrompt 职责">
+<text class="node-name" x="16" y="50">ModePrompt</text>
 </a>
-<a class="class-link" href="#class-AskPromptAssembler" aria-label="查看 AskPromptAssembler 职责">
-<text class="node-name" x="16" y="73">AskPromptAssembler</text>
+<text class="node-caption" x="16" y="73">Chat / Ask / Plan / Create</text>
+<a class="class-link" href="#class-GossipPrompt" aria-label="查看 GossipPrompt 职责">
+<text class="node-name" x="16" y="96">GossipPrompt</text>
 </a>
-<a class="class-link" href="#class-PlanPromptAssembler" aria-label="查看 PlanPromptAssembler 职责">
-<text class="node-name" x="16" y="96">PlanPromptAssembler</text>
-</a>
-<a class="class-link" href="#class-CreatePromptAssembler" aria-label="查看 CreatePromptAssembler 职责">
-<text class="node-name" x="16" y="119">CreatePromptAssembler</text>
-</a>
+<text class="node-caption" x="16" y="119">任一模式的闲聊输入</text>
 <text class="node-caption" x="16" y="145">组装结果交回 HarnessLoop 调用模型</text>
 </g>
 <g id="dispatch-action-prompts" class="node plain" transform="translate(440 860)">
 <rect width="360" height="220" rx="10"/>
 <text class="node-tag" x="16" y="25">旁路操作 · 六种场景</text>
-<a class="class-link" href="#class-RenamePromptAssembler" aria-label="查看 RenamePromptAssembler 职责">
-<text class="node-name" x="16" y="50">RenamePromptAssembler</text>
+<a class="class-link" href="#class-RenamePrompt" aria-label="查看 RenamePrompt 职责">
+<text class="node-name" x="16" y="50">RenamePrompt</text>
 </a>
-<a class="class-link" href="#class-SuggestPromptAssembler" aria-label="查看 SuggestPromptAssembler 职责">
-<text class="node-name" x="16" y="73">SuggestPromptAssembler</text>
+<a class="class-link" href="#class-SuggestPrompt" aria-label="查看 SuggestPrompt 职责">
+<text class="node-name" x="16" y="73">SuggestPrompt</text>
 </a>
-<a class="class-link" href="#class-PolishPromptAssembler" aria-label="查看 PolishPromptAssembler 职责">
-<text class="node-name" x="16" y="96">PolishPromptAssembler</text>
+<a class="class-link" href="#class-PolishPrompt" aria-label="查看 PolishPrompt 职责">
+<text class="node-name" x="16" y="96">PolishPrompt</text>
 </a>
-<a class="class-link" href="#class-HandoffPromptAssembler" aria-label="查看 HandoffPromptAssembler 职责">
-<text class="node-name" x="16" y="119">HandoffPromptAssembler</text>
+<a class="class-link" href="#class-HandoffPrompt" aria-label="查看 HandoffPrompt 职责">
+<text class="node-name" x="16" y="119">HandoffPrompt</text>
 </a>
-<a class="class-link" href="#class-CompactPromptAssembler" aria-label="查看 CompactPromptAssembler 职责">
-<text class="node-name" x="16" y="142">CompactPromptAssembler</text>
+<a class="class-link" href="#class-CompactPrompt" aria-label="查看 CompactPrompt 职责">
+<text class="node-name" x="16" y="142">CompactPrompt</text>
 </a>
-<a class="class-link" href="#class-CommitPromptAssembler" aria-label="查看 CommitPromptAssembler 职责">
-<text class="node-name" x="16" y="165">CommitPromptAssembler</text>
+<a class="class-link" href="#class-CommitPrompt" aria-label="查看 CommitPrompt 职责">
+<text class="node-name" x="16" y="165">CommitPrompt</text>
 </a>
 <text class="node-caption" x="16" y="191">由对应的 Action 实现 / ContextCompactor 使用</text>
 </g>
 <g id="dispatch-review-prompts" class="node plain" transform="translate(856 860)">
 <rect width="360" height="220" rx="10"/>
 <text class="node-tag" x="16" y="25">Reviewer · 审查场景</text>
-<a class="class-link" href="#class-ReviewPromptAssembler" aria-label="查看 ReviewPromptAssembler 职责">
-<text class="node-name" x="16" y="50">ReviewPromptAssembler</text>
+<a class="class-link" href="#class-ReviewPrompt" aria-label="查看 ReviewPrompt 职责">
+<text class="node-name" x="16" y="50">ReviewPrompt</text>
 </a>
 <text class="node-caption" x="16" y="76">返回审查提示词与材料</text>
 <text class="node-caption" x="16" y="96">由 ReviewPptTool 调用 ILlmGateway</text>
@@ -1659,14 +1655,14 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <g id="dispatch-jev-prompts" class="node plain" transform="translate(440 1160)">
 <rect width="360" height="180" rx="10"/>
 <text class="node-tag" x="16" y="25">JEV · 三种判定</text>
-<a class="class-link" href="#class-IntentPromptAssembler" aria-label="查看 IntentPromptAssembler 职责">
-<text class="node-name" x="16" y="50">IntentPromptAssembler</text>
+<a class="class-link" href="#class-IntentPrompt" aria-label="查看 IntentPrompt 职责">
+<text class="node-name" x="16" y="50">IntentPrompt</text>
 </a>
-<a class="class-link" href="#class-PrunePromptAssembler" aria-label="查看 PrunePromptAssembler 职责">
-<text class="node-name" x="16" y="73">PrunePromptAssembler</text>
+<a class="class-link" href="#class-PrunePrompt" aria-label="查看 PrunePrompt 职责">
+<text class="node-name" x="16" y="73">PrunePrompt</text>
 </a>
-<a class="class-link" href="#class-PreviewPromptAssembler" aria-label="查看 PreviewPromptAssembler 职责">
-<text class="node-name" x="16" y="96">PreviewPromptAssembler</text>
+<a class="class-link" href="#class-PreviewPrompt" aria-label="查看 PreviewPrompt 职责">
+<text class="node-name" x="16" y="96">PreviewPrompt</text>
 </a>
 <text class="node-caption" x="16" y="126">返回判定材料与问题</text>
 </g>
@@ -1897,7 +1893,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>BeforeInputProcessedEvent 与当前 BeforeInputProcessedResult</td>
 <td>更新后的 BeforeInputProcessedResult</td>
-<td>实现 SyncHook，使用 IntentPromptAssembler 组装材料后，通过 IJevGateway 执行 Intent 判定并更新输入处理阶段结果；不控制队列或直接更新授权。由 InputService 应用最终结果，Intent 调用失败或无有效判定时经 Dispatcher 传播，由 RunService 按 failed 收尾。</td>
+<td>实现 SyncHook，使用 IntentPrompt 组装材料后，通过 IJevGateway 执行 Intent 判定并更新输入处理阶段结果；不控制队列或直接更新授权。由 InputService 应用最终结果，Intent 调用失败或无有效判定时经 Dispatcher 传播，由 RunService 按 failed 收尾。</td>
 </tr>
 <tr id="class-AutoRenameHook">
 <th scope="row">
@@ -1918,7 +1914,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>BeforeModelCallEvent 与当前 BeforeModelCallResult</td>
 <td>更新后的 BeforeModelCallResult</td>
-<td>实现 SyncHook，使用 PrunePromptAssembler 组装材料后，通过 IJevGateway 取得裁剪判定，基于当前 Result 更新工具选择；只缩减允许的候选集合。候选已为空（如 gossip）时直接沿用空集。不可用时由 Dispatcher 保留进入该 Hook 前的 Result，不在 Hook 内分散定义阶段降级规则。</td>
+<td>实现 SyncHook，使用 PrunePrompt 组装材料后，通过 IJevGateway 取得裁剪判定，基于当前 Result 更新工具选择；只缩减允许的候选集合。候选已为空（如 gossip）时直接沿用空集。不可用时由 Dispatcher 保留进入该 Hook 前的 Result，不在 Hook 内分散定义阶段降级规则。</td>
 </tr>
 </tbody>
 <tbody>
@@ -1965,131 +1961,120 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>原摘要、待压缩内容、保留内容及压缩模型</td>
 <td>新摘要、保留的上下文成员及前后用量</td>
-<td>由 CompactAction 调用；使用 CompactPromptAssembler 和 ILlmGateway 生成并校验压缩结果，对明确格式或业务约束违规执行有限纠错，保留工具轮次完整性。校验通过后交给 ActionService 保存，历史正文不删除；不反向调用 ActionService。</td>
-</tr>
-<tr id="class-PromptAssembler">
-<th scope="row">
-<code>PromptAssembler</code>
-<span class="type">接口</span>
-</th>
-<td>当前场景需要的提示词模块、业务材料及工具或判定约定</td>
-<td>按场景顺序拼装的输入材料及工具定义或判定问题</td>
-<td>提示词拼装接口，不加 I。由 XxxPromptAssembler 实现各场景的模块选择、材料组织、可选块与拼装顺序；复用公共模板渲染。只拼装，不调用模型、不管理执行状态或持久化。</td>
+<td>由 CompactAction 调用；使用 CompactPrompt 和 ILlmGateway 生成并校验压缩结果，对明确格式或业务约束违规执行有限纠错，保留工具轮次完整性。校验通过后交给 ActionService 保存，历史正文不删除；不反向调用 ActionService。</td>
 </tr>
 </tbody>
 <tbody>
 <tr class="group-heading">
-<th colspan="4" scope="rowgroup">agent/service/context/assembler</th>
+<th colspan="4" scope="rowgroup">agent/service/prompt</th>
 </tr>
-<tr id="class-ChatPromptAssembler">
+<tr id="class-PromptAssembler">
 <th scope="row">
-<code>ChatPromptAssembler</code>
+<code>PromptAssembler</code>
+<span class="type">抽象类</span>
 </th>
-<td>会话历史、当前输入及必要运行上下文</td>
-<td>Chat 模式或当轮 gossip 的提示词与消息</td>
-<td>task 在 Chat 模式按 ASSEMBLE 的顺序拼装 mode_chat 与上下文。任一模式收到 gossip 时仅拼装 prompts/gossip.md 与该条输入，工具为空。</td>
+<td>子类定义的场景输入 I</td>
+<td>子类定义的拼装结果 O</td>
+<td>定义抽象方法 <code>assemble(I input)</code>。提供 <code>loadFileContent</code> 读取 Markdown 正文，<code>wrapContentInTag</code> 转义材料并包装标签。各子类决定模块选择、材料组织、可选块与拼装顺序。只拼装，不调用模型、不管理执行状态或持久化。</td>
 </tr>
-<tr id="class-AskPromptAssembler">
+</tbody>
+<tbody>
+<tr class="group-heading">
+<th colspan="4" scope="rowgroup">agent/service/prompt/impl</th>
+</tr>
+<tr id="class-ModePrompt">
 <th scope="row">
-<code>AskPromptAssembler</code>
+<code>ModePrompt</code>
 </th>
-<td>咨询需求、项目上下文、会话历史与引用</td>
-<td>Ask 模式提示词与消息</td>
-<td>按 ASSEMBLE 的 Ask 顺序拼装公共模块、mode_ask 和上下文；提问工具仍由 ToolExecutor 选择。</td>
+<td>Run 状态、会话历史、引用与项目文稿</td>
+<td>当前模式的任务提示词与消息</td>
+<td>按 ASSEMBLE 中各模式的顺序拼装。Chat 使用 mode_chat 与上下文。Ask 和 Plan 使用公共模块、对应的 mode_ask 或 mode_plan 及上下文。Create 使用核心、playbook、rule、mode_create、边界提醒与上下文。提问工具仍由 ToolExecutor 选择，计划执行与审批仍归原服务。</td>
 </tr>
-<tr id="class-PlanPromptAssembler">
+<tr id="class-GossipPrompt">
 <th scope="row">
-<code>PlanPromptAssembler</code>
+<code>GossipPrompt</code>
 </th>
-<td>规划需求、项目与计划状态、会话历史</td>
-<td>Plan 模式提示词与消息</td>
-<td>按 ASSEMBLE 的 Plan 顺序拼装公共模块、mode_plan 和上下文；计划执行与审批仍归原服务。</td>
+<td>当前用户输入</td>
+<td>闲聊提示词与消息</td>
+<td>任一模式收到 gossip 时仅拼装 prompts/gossip.md 与该条输入，工具为空。</td>
 </tr>
-<tr id="class-CreatePromptAssembler">
+<tr id="class-RenamePrompt">
 <th scope="row">
-<code>CreatePromptAssembler</code>
-</th>
-<td>创作需求、项目与计划状态、资产及会话上下文</td>
-<td>Create 模式提示词与消息</td>
-<td>按 ASSEMBLE 的 Create 顺序拼装核心、playbook、rule、mode_create、边界提醒与上下文。</td>
-</tr>
-<tr id="class-RenamePromptAssembler">
-<th scope="row">
-<code>RenamePromptAssembler</code>
+<code>RenamePrompt</code>
 </th>
 <td>当前标题、会话历史及命名要求</td>
 <td>命名提示词与所需工具定义</td>
 <td>拼装 action_rename、当前标题、历史和用户要求，附带 rename_thread 输出约束。</td>
 </tr>
-<tr id="class-SuggestPromptAssembler">
+<tr id="class-SuggestPrompt">
 <th scope="row">
-<code>SuggestPromptAssembler</code>
+<code>SuggestPrompt</code>
 </th>
 <td>项目与计划状态、会话历史及建议要求</td>
 <td>建议提示词与所需工具定义</td>
 <td>拼装 action_suggest、项目与计划上下文、历史和用户要求，附带 suggest_request 输出约束。</td>
 </tr>
-<tr id="class-PolishPromptAssembler">
+<tr id="class-PolishPrompt">
 <th scope="row">
-<code>PolishPromptAssembler</code>
+<code>PolishPrompt</code>
 </th>
 <td>用户草稿、上一修订、反馈及当前要求</td>
 <td>润色提示词与所需工具定义</td>
 <td>拼装 action_polish、草稿及修订材料，附带 polish_instruction 输出约束；保持修订材料顺序。</td>
 </tr>
-<tr id="class-HandoffPromptAssembler">
+<tr id="class-HandoffPrompt">
 <th scope="row">
-<code>HandoffPromptAssembler</code>
+<code>HandoffPrompt</code>
 </th>
 <td>项目上下文、会话历史、上一修订及反馈</td>
 <td>交接提示词与所需工具定义</td>
 <td>拼装 action_handoff、项目与历史、修订反馈和用户要求，附带 handoff_thread 输出约束。</td>
 </tr>
-<tr id="class-CompactPromptAssembler">
+<tr id="class-CompactPrompt">
 <th scope="row">
-<code>CompactPromptAssembler</code>
+<code>CompactPrompt</code>
 </th>
 <td>原摘要、待压缩上下文与需要保留的上下文</td>
 <td>压缩提示词与所需工具定义</td>
 <td>拼装 action_compact、previous_summary、compressed_context、retained_context，附带 compact_context 输出约束。</td>
 </tr>
-<tr id="class-CommitPromptAssembler">
+<tr id="class-CommitPrompt">
 <th scope="row">
-<code>CommitPromptAssembler</code>
+<code>CommitPrompt</code>
 </th>
 <td>Git 状态、变更统计、暂存差异及提交要求</td>
 <td>提交分析提示词与所需工具定义</td>
 <td>拼装 action_commit、文件状态、行数统计、暂存差异和用户要求，附带 git_commit 输出约束；不执行 Git。</td>
 </tr>
-<tr id="class-ReviewPromptAssembler">
+<tr id="class-ReviewPrompt">
 <th scope="row">
-<code>ReviewPromptAssembler</code>
+<code>ReviewPrompt</code>
 </th>
 <td>用户需求、审查要求、当前源码及本 Run 差异</td>
 <td>Reviewer 提示词与审查材料</td>
 <td>拼装 reviewer_agent，并按 ASSEMBLE 顺序加入需求、审查要求、当前源码和差异；不执行审查调用。</td>
 </tr>
-<tr id="class-IntentPromptAssembler">
+<tr id="class-IntentPrompt">
 <th scope="row">
-<code>IntentPromptAssembler</code>
+<code>IntentPrompt</code>
 </th>
 <td>会话历史、当前输入及是否包含显式引用</td>
 <td>Intent 判定材料与问题</td>
 <td>拼装 jev_intent、会话历史、引用标记和当前输入及对应问题；供 IntentHook 调用 IJevGateway。</td>
 </tr>
-<tr id="class-PrunePromptAssembler">
+<tr id="class-PrunePrompt">
 <th scope="row">
-<code>PrunePromptAssembler</code>
+<code>PrunePrompt</code>
 </th>
 <td>会话历史与当前输入</td>
 <td>Prune 判定材料与问题</td>
 <td>拼装 jev_prune、历史与当前输入，附带 meta / constraint / outline 裁剪问题；供 ToolPruneHook 调用 IJevGateway。</td>
 </tr>
-<tr id="class-PreviewPromptAssembler">
+<tr id="class-PreviewPrompt">
 <th scope="row">
-<code>PreviewPromptAssembler</code>
+<code>PreviewPrompt</code>
 </th>
-<td>项目资料、页面规范、HTML 与截图</td>
+<td>项目资料、页面规范与本次渲染的完整 HTML</td>
 <td>单页质量评分的提示词文本</td>
 <td>拼装 decision_preview、meta、constraint、spec 和 HTML。RenderSlide 将文本、当前截图和三道打分题交给 IJevGateway。</td>
 </tr>
@@ -2170,7 +2155,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>命名请求、当前标题、会话历史及取消信号</td>
 <td>本次保留或生成的会话标题</td>
-<td>使用 RenamePromptAssembler 和 ILlmGateway，由 LLM 在一次调用中通过 <code>rename_thread</code> 返回 <code>keep</code> 或 <code>rename</code> 和新标题。校验结果后，ActionService 在提交时核对会话标题仍与受理时原名一致。仅当决定为 <code>rename</code> 且新标题不同于原名时写回会话。</td>
+<td>使用 RenamePrompt 和 ILlmGateway，由 LLM 在一次调用中通过 <code>rename_thread</code> 返回 <code>keep</code> 或 <code>rename</code> 和新标题。校验结果后，ActionService 在提交时核对会话标题仍与受理时原名一致。仅当决定为 <code>rename</code> 且新标题不同于原名时写回会话。</td>
 </tr>
 <tr id="class-SuggestAction">
 <th scope="row">
@@ -2178,7 +2163,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>建议请求、项目与计划上下文、会话历史及取消信号</td>
 <td>校验后的下一步建议</td>
-<td>调用 SuggestPromptAssembler 与 ILlmGateway，解析并校验 suggest_request 结果。ActionService 比较最新用户 instruction ID，并核对本次仍为会话内 seq 最大的 suggest，均匹配才写回。</td>
+<td>调用 SuggestPrompt 与 ILlmGateway，解析并校验 suggest_request 结果。ActionService 比较最新用户 instruction ID，并核对本次仍为会话内 seq 最大的 suggest，均匹配才写回。</td>
 </tr>
 <tr id="class-PolishAction">
 <th scope="row">
@@ -2186,7 +2171,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>润色请求、原草稿、上一修订、反馈及取消信号</td>
 <td>当前执行生成的润色产物</td>
-<td>调用 PolishPromptAssembler 与 ILlmGateway，解析并校验 polish_instruction 结果；修订记录与最近成功产物由 ActionService 管理。</td>
+<td>调用 PolishPrompt 与 ILlmGateway，解析并校验 polish_instruction 结果；修订记录与最近成功产物由 ActionService 管理。</td>
 </tr>
 <tr id="class-HandoffAction">
 <th scope="row">
@@ -2194,7 +2179,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>交接请求、项目与会话上下文、修订反馈及取消信号</td>
 <td>交接产物及待应用的关联变更</td>
-<td>调用 HandoffPromptAssembler 与 ILlmGateway，解析并校验 handoff_thread 结果；交接产物及关联会话变更由 ActionService 统一保存。</td>
+<td>调用 HandoffPrompt 与 ILlmGateway，解析并校验 handoff_thread 结果；交接产物及关联会话变更由 ActionService 统一保存。</td>
 </tr>
 <tr id="class-CompactAction">
 <th scope="row">
@@ -2210,7 +2195,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>提交请求、项目 Git 状态、用户要求及取消信号</td>
 <td>已确认的 Git 提交事实或明确失败</td>
-<td>通过 IGitGateway 获取状态、暂存及差异，调用 CommitPromptAssembler 与 ILlmGateway 分析并生成提交意图，再由 IGitGateway 核对暂存快照、执行提交并返回回执。已确认提交不因随后取消而改记失败。</td>
+<td>通过 IGitGateway 获取状态、暂存及差异，调用 CommitPrompt 与 ILlmGateway 分析并生成提交意图，再由 IGitGateway 核对暂存快照、执行提交并返回回执。已确认提交不因随后取消而改记失败。</td>
 </tr>
 </tbody>
 <tbody>
@@ -2345,7 +2330,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>当前需求、项目源码及本 Run 的实际修改</td>
 <td>内容审查结论与可执行改进意见</td>
-<td>实现 review_ppt。用 ReviewPromptAssembler 独立组装请求，使用 <code>runConfig.selectedModel</code> 和 <code>runConfig.mainFallback</code> 调用 ILlmGateway。结合受理时固定的内存文件基准、已提交净差异与当前源文件审查，检查点失效后仍可审查。结果交回主循环。</td>
+<td>实现 review_ppt。用 ReviewPrompt 独立组装请求，使用 <code>runConfig.selectedModel</code> 和 <code>runConfig.mainFallback</code> 调用 ILlmGateway。结合受理时固定的内存文件基准、已提交净差异与当前源文件审查，检查点失效后仍可审查。结果交回主循环。</td>
 </tr>
 <tr id="class-AskUserTool">
 <th scope="row">

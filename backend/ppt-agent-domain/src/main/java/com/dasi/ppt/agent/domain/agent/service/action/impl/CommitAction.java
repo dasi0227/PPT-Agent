@@ -1,7 +1,7 @@
 package com.dasi.ppt.agent.domain.agent.service.action.impl;
 
 import com.dasi.ppt.agent.domain.agent.service.action.Action;
-import com.dasi.ppt.agent.domain.agent.service.prompt.impl.CommitPromptAssembler;
+import com.dasi.ppt.agent.domain.agent.service.prompt.impl.CommitPrompt;
 import com.dasi.ppt.agent.domain.gateway.IGitGateway;
 import com.dasi.ppt.agent.domain.gateway.ILlmGateway;
 import lombok.AllArgsConstructor;
@@ -17,7 +17,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class CommitAction implements Action<CommitAction.Request> {
 
-    private final CommitPromptAssembler commitPromptAssembler;
+    private final CommitPrompt commitPrompt;
     private final ILlmGateway llmGateway;
     private final IGitGateway gitGateway;
 
