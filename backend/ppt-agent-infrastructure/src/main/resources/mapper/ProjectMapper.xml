@@ -77,7 +77,7 @@
               </if>
         ) OR EXISTS (
             SELECT 1 FROM actions a JOIN sessions s ON s.id = a.session_id
-            WHERE s.project_id = #{projectId} AND a.type = 'commit' AND a.status IN ('pending', 'running', 'cancelling')
+            WHERE s.project_id = #{projectId} AND a.type = 'commit' AND a.status = 'running'
         )
     </select>
 

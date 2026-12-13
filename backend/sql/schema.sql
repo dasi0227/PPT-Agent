@@ -106,7 +106,7 @@ CREATE TABLE actions (
     run_id TEXT DEFAULT NULL,
     seq INTEGER NOT NULL,
     type TEXT NOT NULL,
-    status TEXT NOT NULL DEFAULT 'pending',
+    status TEXT NOT NULL DEFAULT 'running',
     renderMaterial TEXT NOT NULL,
     result TEXT DEFAULT NULL,
     error TEXT DEFAULT NULL,
@@ -244,9 +244,9 @@ CREATE UNIQUE INDEX idx_actions_session_seq ON actions(session_id, seq);
 CREATE INDEX idx_actions_run ON actions(run_id);
 CREATE INDEX idx_actions_operation ON actions(operation_id, seq);
 CREATE UNIQUE INDEX idx_actions_active_operation ON actions(operation_id)
-    WHERE status IN ('pending', 'running', 'cancelling');
+    WHERE status = 'running';
 CREATE UNIQUE INDEX idx_actions_manual_compact ON actions(session_id)
-    WHERE type = 'compact' AND run_id IS NULL AND status IN ('pending', 'running', 'cancelling');
+    WHERE type = 'compact' AND run_id IS NULL AND status = 'running';
 CREATE UNIQUE INDEX idx_checkpoints_run ON checkpoints(session_id, run_id)
     WHERE run_id IS NOT NULL;
 CREATE UNIQUE INDEX idx_checkpoints_return ON checkpoints(session_id)

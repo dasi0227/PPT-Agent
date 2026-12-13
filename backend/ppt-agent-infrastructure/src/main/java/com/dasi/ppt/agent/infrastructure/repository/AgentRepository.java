@@ -155,7 +155,7 @@ public class AgentRepository implements IAgentRepository {
     @Override
     @Transactional
     public long updateAction(ActionRecord actionRecord, ActionStatus expectedStatus, String newTitle) {
-        // 1. 按预期状态更新本次执行，防止重复认领或覆盖已保存的终态
+        // 1. 仅更新运行中的操作，避免覆盖已保存的终态
         ActionPo actionPo = ActionPo.builder()
                 .id(actionRecord.getId())
                 .sessionId(actionRecord.getSessionId())
@@ -165,7 +165,7 @@ public class AgentRepository implements IAgentRepository {
                 .error(actionRecord.getError() == null ? null : actionRecord.getError().toString())
                 .build();
         if (actionMapper.updateAction(actionPo, expectedStatus.getValue()) == 0) {
-            throw conflict(ErrorCode.CONTENT_CONFLICT, "操作状态已变化，无法重复执行或提交");
+            throw conflict(ErrorCode.CONTENT_CONFLICT, "操作状态已变化，无法重复提交");
         }
 
         // 2. 改名和操作状态共用一次会话版本递增
