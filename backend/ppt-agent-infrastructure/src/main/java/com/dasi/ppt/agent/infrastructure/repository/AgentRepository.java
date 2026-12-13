@@ -9,6 +9,8 @@ import com.dasi.ppt.agent.domain.agent.service.run.entity.RunInfo;
 import com.dasi.ppt.agent.domain.agent.service.run.entity.RunScope;
 import com.dasi.ppt.agent.domain.agent.model.entity.Session;
 import com.dasi.ppt.agent.domain.agent.model.enumeration.MessageType;
+import com.dasi.ppt.agent.domain.agent.service.input.enumeration.InstructionDecision;
+import com.dasi.ppt.agent.domain.agent.service.input.enumeration.InstructionStatus;
 import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunMode;
 import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunStatus;
 import com.dasi.ppt.agent.domain.agent.repository.IAgentRepository;
@@ -100,6 +102,14 @@ public class AgentRepository implements IAgentRepository {
     @Override
     public List<SessionMessage> listMessages(String sessionId) {
         throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public List<SessionMessage> listRunMessages(String runId) {
+        return messageMapper.listRunMessages(runId)
+                .stream()
+                .map(this::toEntity)
+                .toList();
     }
 
     @Override
@@ -226,6 +236,23 @@ public class AgentRepository implements IAgentRepository {
                 .updatedAt(sessionPo.getUpdatedAt())
                 .runStatus(sessionPo.getRunStatus() == null ? null : RunStatus.fromValue(sessionPo.getRunStatus()))
                 .hasActiveActions(sessionPo.isHasActiveActions())
+                .build();
+    }
+
+    private SessionMessage toEntity(MessagePo messagePo) {
+        return SessionMessage.builder()
+                .id(messagePo.getId())
+                .sessionId(messagePo.getSessionId())
+                .runId(messagePo.getRunId())
+                .seq(messagePo.getSeq())
+                .messageType(MessageType.fromValue(messagePo.getMessageType()))
+                .content(objectMapper.readTree(messagePo.getContent()))
+                .raw(messagePo.getRaw() == null ? null : objectMapper.readTree(messagePo.getRaw()))
+                .toolCallId(messagePo.getToolCallId())
+                .instructionDecision(messagePo.getInstructionDecision() == null ? null : InstructionDecision.fromValue(messagePo.getInstructionDecision()))
+                .instructionStatus(messagePo.getInstructionStatus() == null ? null : InstructionStatus.fromValue(messagePo.getInstructionStatus()))
+                .contextPosition(messagePo.getContextPosition())
+                .createdAt(messagePo.getCreatedAt())
                 .build();
     }
 }

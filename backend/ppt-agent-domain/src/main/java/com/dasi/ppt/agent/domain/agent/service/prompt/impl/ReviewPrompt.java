@@ -75,15 +75,20 @@ public class ReviewPrompt extends PromptAssembler<ReviewPrompt.Input, List<Messa
                     wrapContentInTag("slide_number", Integer.toString(slideNumber++)),
                     wrapContentInTag("slide_id", slideId),
                     wrapContentInTag("spec", objectMapper.writeValueAsString(slide.getSpec())),
-                    wrapContentInTag("html", slide.getHtml()),
+                    wrapContentInTag("html", slide.getHtml() == null ? "null" : slide.getHtml()),
                     "<screenshot>\n");
-            Media screenshot = Media.builder()
-                    .mimeType(MimeTypeUtils.IMAGE_PNG)
-                    .data(input.getScreenshots().get(slideId))
-                    .build();
-            userMessage.part(TextPart.of(source))
-                    .part(MediaPart.of(screenshot))
-                    .part(TextPart.of("\n</screenshot>\n</slide>"));
+            byte[] screenshotBytes = input.getScreenshots().get(slideId);
+            if (screenshotBytes != null) {
+                Media screenshot = Media.builder()
+                        .mimeType(MimeTypeUtils.IMAGE_PNG)
+                        .data(screenshotBytes)
+                        .build();
+                userMessage.part(TextPart.of(source))
+                        .part(MediaPart.of(screenshot))
+                        .part(TextPart.of("\n</screenshot>\n</slide>"));
+            } else {
+                userMessage.part(TextPart.of(source + "null\n</screenshot>\n</slide>"));
+            }
         }
 
         // 3. 附上本次 Run 已提交的净差异

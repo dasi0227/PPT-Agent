@@ -34,6 +34,8 @@ public interface IAgentRepository {
 
     List<SessionMessage> listMessages(String sessionId);
 
+    List<SessionMessage> listRunMessages(String runId);
+
     Long appendToolMessage(RunInfo runInfo, String toolCallId, MessageType messageType, String contentJson);
 
     String findToolMessage(String runId, String toolCallId, MessageType messageType);

@@ -51,4 +51,11 @@
           AND json_extract(result.content, '$.screenshot_id') IS NOT NULL
         ORDER BY result.rowid DESC LIMIT 1
     </select>
+    <select id="listRunMessages" resultMap="messagePo">
+        SELECT id, session_id, run_id, seq, type, content, raw, tool_call_id,
+               instruction_decision, instruction_status, context_position, created_at
+        FROM messages
+        WHERE run_id = #{runId}
+        ORDER BY seq ASC
+    </select>
 </mapper>
