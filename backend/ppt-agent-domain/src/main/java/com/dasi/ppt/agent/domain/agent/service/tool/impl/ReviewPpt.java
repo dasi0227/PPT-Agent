@@ -23,7 +23,6 @@ import com.dasi.ppt.agent.domain.project.service.ThumbnailService;
 import com.dasi.ppt.agent.domain.setting.model.entity.ModelConfigSettings;
 import com.dasi.ppt.agent.domain.shared.exception.BusinessException;
 import com.dasi.ppt.agent.domain.shared.exception.GatewayException;
-import com.dasi.ppt.agent.domain.shared.service.LockService;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -47,7 +46,6 @@ public class ReviewPpt implements Tool<ReviewPpt.Request> {
     private final IAgentRepository agentRepository;
     private final DeckService deckService;
     private final ThumbnailService thumbnailService;
-    private final LockService lockService;
     private final IRenderGateway renderGateway;
     private final ReviewPrompt reviewPrompt;
     private final ILlmGateway llmGateway;
@@ -143,23 +141,20 @@ public class ReviewPpt implements Tool<ReviewPpt.Request> {
             }
         }
 
-        // 3. 在项目锁内读取当前文稿快照，并为已有 HTML 的页面准备一致的渲染请求
-        Deck deck;
+        // 3. 读取当前文稿，为已有 HTML 的页面准备渲染请求
+        Deck deck = deckService.readDeck(projectId);
         Map<String, IRenderGateway.RenderRequest> renderRequests = new LinkedHashMap<>();
-        synchronized (lockService.projectLock(projectId)) {
-            deck = deckService.readDeck(projectId);
-            for (Slide slide : deck.getSlides()) {
-                if (slide.getHtml() == null) {
-                    continue;
-                }
-                IRenderGateway.RenderRequest renderRequest = thumbnailService.getRenderRequest(projectId, slide.getSlideId());
-                if (renderRequest != null) {
-                    renderRequests.put(slide.getSlideId(), renderRequest);
-                }
+        for (Slide slide : deck.getSlides()) {
+            if (slide.getHtml() == null) {
+                continue;
+            }
+            IRenderGateway.RenderRequest renderRequest = thumbnailService.getRenderRequest(projectId, slide.getSlideId());
+            if (renderRequest != null) {
+                renderRequests.put(slide.getSlideId(), renderRequest);
             }
         }
 
-        // 4. 在锁外按大纲顺序渲染各页最新原生 PNG 截图
+        // 4. 按大纲顺序渲染各页原生 PNG 截图
         Map<String, byte[]> screenshots = new LinkedHashMap<>(renderRequests.size());
         for (Map.Entry<String, IRenderGateway.RenderRequest> entry : renderRequests.entrySet()) {
             String slideId = entry.getKey();

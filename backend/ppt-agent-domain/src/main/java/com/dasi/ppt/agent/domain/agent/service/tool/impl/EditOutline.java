@@ -222,7 +222,7 @@ public class EditOutline implements Tool<EditOutline.Request> {
             }
         }
 
-        // 6. 由 DeckService 在项目写锁内复核基准、校验结构并原子提交（含孤儿页面清理）
+        // 6. 由 DeckService 复核基准、校验结构并提交大纲及孤儿页面清理
         String contentHash;
         try {
             contentHash = deckService.saveOutline(projectId, currentHash, outline, runInfo.getId());

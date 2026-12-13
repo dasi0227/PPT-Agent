@@ -10,7 +10,6 @@ import com.dasi.ppt.agent.domain.gateway.IFileGateway;
 import com.dasi.ppt.agent.domain.gateway.IDesktopGateway;
 import com.dasi.ppt.agent.domain.shared.service.NotifyService;
 import com.dasi.ppt.agent.domain.shared.service.PathService;
-import com.dasi.ppt.agent.domain.shared.service.LockService;
 import com.dasi.ppt.agent.domain.shared.service.SchemaService;
 import com.dasi.ppt.agent.domain.shared.sse.ProjectChangeArea;
 import com.dasi.ppt.agent.domain.shared.util.HashUtil;
@@ -38,7 +37,6 @@ public class DeckService {
     private final SchemaService schemaService;
     private final IProjectRepository projectRepository;
     private final PathService pathService;
-    private final LockService lockService;
     private final NotifyService notifyService;
     private final SettingService settingService;
     private final IDesktopGateway desktopGateway;
@@ -163,75 +161,71 @@ public class DeckService {
     }
 
     private String saveDocument(String projectId, String baseHash, byte[] content, FileType fileType, String slideId, Outline outline, String runId) {
-        String contentHash;
-        // 1. 对项目上锁
-        synchronized (lockService.projectLock(projectId)) {
-            // 2.1 校验项目是否存在
-            if (!projectRepository.existsProject(projectId)) {
-                throw notFound(ErrorCode.PROJECT_NOT_FOUND);
+        // 1.1 校验项目是否存在
+        if (!projectRepository.existsProject(projectId)) {
+            throw notFound(ErrorCode.PROJECT_NOT_FOUND);
+        }
+        // 1.2 检查项目占用和待恢复的文件操作
+        if (projectRepository.hasPendingFileOperation(projectId) || projectRepository.isProjectBusy(projectId, runId)) {
+            throw conflict(ErrorCode.PROJECT_BUSY);
+        }
+        // 1.3 核对文件基准哈希
+        Path documentFile = pathService.document(projectId, fileType, slideId);
+        byte[] before = fileGateway.readFile(documentFile);
+        if (!Objects.equals(baseHash, HashUtil.contentHash(before))) {
+            throw conflict(ErrorCode.CONTENT_CONFLICT);
+        }
+        // 1.4 校验文稿文件格式
+        schemaService.validate(fileType, content);
+        // 1.5 校验页面是否在当前大纲中
+        if (fileType == FileType.SPEC || fileType == FileType.HTML) {
+            byte[] outlineBytes = fileGateway.readFile(pathService.outline(projectId));
+            Outline currentOutline = schemaService.decode(FileType.OUTLINE, outlineBytes, Outline.class);
+            if (currentOutline == null || !currentOutline.slideIds().contains(slideId)) {
+                throw invalid("幻灯片不在当前大纲中");
             }
-            // 2.2 校验项目是否正在运行中
-            if (projectRepository.hasPendingFileOperation(projectId) || projectRepository.isProjectBusy(projectId, runId)) {
-                throw conflict(ErrorCode.PROJECT_BUSY);
-            }
-            // 2.3 校验当前文件内容与哈希一致
-            Path documentFile = pathService.document(projectId, fileType, slideId);
-            byte[] before = fileGateway.readFile(documentFile);
-            if (!Objects.equals(baseHash, HashUtil.contentHash(before))) {
-                throw conflict(ErrorCode.CONTENT_CONFLICT);
-            }
-            // 2.4 校验文稿文件格式
-            schemaService.validate(fileType, content);
-            // 2.5 校验 slideId 真实存在
-            if (fileType == FileType.SPEC || fileType == FileType.HTML) {
-                byte[] outlineBytes = fileGateway.readFile(pathService.outline(projectId));
-                Outline currentOutline = schemaService.decode(FileType.OUTLINE, outlineBytes, Outline.class);
-                if (currentOutline == null || !currentOutline.slideIds().contains(slideId)) {
-                    throw invalid("幻灯片不在当前大纲中");
-                }
-            }
-
-            // 3. 记录文件变更
-            contentHash = HashUtil.contentHash(content);
-            List<FileChange> fileChanges = new ArrayList<>();
-            if (!Arrays.equals(before, content)) {
-                FileChange fileChange = FileChange.builder()
-                        .fileName(documentFile.getFileName().toString())
-                        .before(before)
-                        .after(content)
-                        .build();
-                fileChanges.add(fileChange);
-            }
-
-            // 4. 记录被删除的页面
-            if (outline != null) {
-                Set<String> slideIds = outline.slideIds();
-                Path projectDirectory = pathService.projectDirectory(projectId);
-                List<String> fileNames = fileGateway.listFileNames(projectDirectory)
-                        .stream()
-                        .sorted()
-                        .toList();
-                for (String fileName : fileNames) {
-                    String removedSlideId = pathService.slideIdFromFileName(fileName);
-                    if (removedSlideId != null && !slideIds.contains(removedSlideId)) {
-                        FileChange fileChange = FileChange.builder()
-                                .fileName(fileName)
-                                .before(fileGateway.readFile(projectDirectory.resolve(fileName)))
-                                .after(null)
-                                .build();
-                        fileChanges.add(fileChange);
-                    }
-                }
-            }
-
-            // 5. 执行变更
-            if (fileChanges.isEmpty()) {
-                return contentHash;
-            }
-            projectRepository.commitFiles(projectId, fileChanges);
         }
 
-        // 6. 通知项目
+        // 2. 记录文件变更
+        String contentHash = HashUtil.contentHash(content);
+        List<FileChange> fileChanges = new ArrayList<>();
+        if (!Arrays.equals(before, content)) {
+            FileChange fileChange = FileChange.builder()
+                    .fileName(documentFile.getFileName().toString())
+                    .before(before)
+                    .after(content)
+                    .build();
+            fileChanges.add(fileChange);
+        }
+
+        // 3. 记录被删除的页面
+        if (outline != null) {
+            Set<String> slideIds = outline.slideIds();
+            Path projectDirectory = pathService.projectDirectory(projectId);
+            List<String> fileNames = fileGateway.listFileNames(projectDirectory)
+                    .stream()
+                    .sorted()
+                    .toList();
+            for (String fileName : fileNames) {
+                String removedSlideId = pathService.slideIdFromFileName(fileName);
+                if (removedSlideId != null && !slideIds.contains(removedSlideId)) {
+                    FileChange fileChange = FileChange.builder()
+                            .fileName(fileName)
+                            .before(fileGateway.readFile(projectDirectory.resolve(fileName)))
+                            .after(null)
+                            .build();
+                    fileChanges.add(fileChange);
+                }
+            }
+        }
+
+        // 4. 执行变更
+        if (fileChanges.isEmpty()) {
+            return contentHash;
+        }
+        projectRepository.commitFiles(projectId, fileChanges);
+
+        // 5. 通知项目
         notifyService.notifyProjectChanged(projectId, ProjectChangeArea.CONTENT);
         return contentHash;
     }

@@ -154,7 +154,7 @@ public class EditHtml implements Tool<EditHtml.Request> {
             }
         }
 
-        // 5. 由 DeckService 在项目写锁内复核基准、校验结构与大纲并提交
+        // 5. 由 DeckService 复核基准、校验结构与大纲并提交
         String contentHash;
         try {
             contentHash = deckService.saveSlideHtml(projectId, slideId, currentHash, html, runInfo.getId());

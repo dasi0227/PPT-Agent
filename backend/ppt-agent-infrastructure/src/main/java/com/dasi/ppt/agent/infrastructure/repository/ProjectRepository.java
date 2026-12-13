@@ -5,7 +5,6 @@ import com.dasi.ppt.agent.domain.project.model.entity.Project;
 import com.dasi.ppt.agent.domain.shared.enumeration.DecorationPosition;
 import com.dasi.ppt.agent.domain.project.repository.IProjectRepository;
 import com.dasi.ppt.agent.domain.gateway.IFileGateway;
-import com.dasi.ppt.agent.domain.shared.service.LockService;
 import com.dasi.ppt.agent.domain.shared.service.PathService;
 import com.dasi.ppt.agent.infrastructure.persistence.mapper.FileUndoMapper;
 import com.dasi.ppt.agent.infrastructure.persistence.mapper.ProjectMapper;
@@ -45,7 +44,6 @@ public class ProjectRepository implements IProjectRepository {
     private final IFileGateway fileGateway;
     private final PathService pathService;
     private final TransactionTemplate transaction;
-    private final LockService lockService;
 
     public void recoverProjectDeletions() {
         Path projectsRoot = pathService.projectsRoot();
@@ -71,13 +69,11 @@ public class ProjectRepository implements IProjectRepository {
 
     public void recoverPendingFiles() {
         for (String projectId : fileUndoMapper.listPendingProjectIds()) {
-            synchronized (lockService.projectLock(projectId)) {
-                try {
-                    restoreFiles(projectId, fileUndoMapper.listFileUndo(projectId));
-                    fileUndoMapper.deleteFileUndo(projectId);
-                } catch (RuntimeException ex) {
-                    log.error("文稿恢复失败，项目保留撤销记录：{}", projectId, ex);
-                }
+            try {
+                restoreFiles(projectId, fileUndoMapper.listFileUndo(projectId));
+                fileUndoMapper.deleteFileUndo(projectId);
+            } catch (RuntimeException ex) {
+                log.error("文稿恢复失败，项目保留撤销记录：{}", projectId, ex);
             }
         }
     }

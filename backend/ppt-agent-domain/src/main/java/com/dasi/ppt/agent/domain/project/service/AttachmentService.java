@@ -4,7 +4,6 @@ import com.dasi.ppt.agent.domain.project.repository.IProjectRepository;
 import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
 import com.dasi.ppt.agent.domain.gateway.IFileGateway;
 import com.dasi.ppt.agent.domain.shared.service.PathService;
-import com.dasi.ppt.agent.domain.shared.service.LockService;
 import com.dasi.ppt.agent.domain.shared.util.IdUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -19,7 +18,6 @@ public class AttachmentService {
     private final IFileGateway fileGateway;
     private final PathService pathService;
     private final IProjectRepository projectRepository;
-    private final LockService lockService;
 
     public byte[] readAttachment(String projectId, String attachmentId) {
         if (!projectRepository.existsProject(projectId)) return null;
@@ -27,16 +25,14 @@ public class AttachmentService {
     }
 
     public String uploadAttachment(String projectId, byte[] png) {
-        synchronized (lockService.projectLock(projectId)) {
-            if (!projectRepository.existsProject(projectId)) {
-                throw notFound(ErrorCode.PROJECT_NOT_FOUND);
-            }
-            if (projectRepository.hasPendingFileOperation(projectId)) {
-                throw conflict(ErrorCode.PROJECT_BUSY);
-            }
-            String attachmentId = IdUtil.genAttachmentId();
-            fileGateway.createFile(pathService.attachment(projectId, attachmentId), png);
-            return attachmentId;
+        if (!projectRepository.existsProject(projectId)) {
+            throw notFound(ErrorCode.PROJECT_NOT_FOUND);
         }
+        if (projectRepository.hasPendingFileOperation(projectId)) {
+            throw conflict(ErrorCode.PROJECT_BUSY);
+        }
+        String attachmentId = IdUtil.genAttachmentId();
+        fileGateway.createFile(pathService.attachment(projectId, attachmentId), png);
+        return attachmentId;
     }
 }

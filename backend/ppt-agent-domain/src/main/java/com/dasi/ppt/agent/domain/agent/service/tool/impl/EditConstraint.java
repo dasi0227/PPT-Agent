@@ -166,7 +166,7 @@ public class EditConstraint implements Tool<EditConstraint.Request> {
             }
         }
 
-        // 6. 由 DeckService 在项目写锁内复核基准与提交
+        // 6. 由 DeckService 复核基准并提交
         String contentHash;
         try {
             contentHash = deckService.saveConstraint(projectId, currentHash, constraint, runInfo.getId());

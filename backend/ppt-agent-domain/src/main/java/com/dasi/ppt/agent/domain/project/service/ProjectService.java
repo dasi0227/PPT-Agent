@@ -8,7 +8,6 @@ import com.dasi.ppt.agent.domain.shared.enumeration.DecorationPosition;
 import com.dasi.ppt.agent.domain.project.repository.IProjectRepository;
 import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
 import com.dasi.ppt.agent.domain.shared.service.NotifyService;
-import com.dasi.ppt.agent.domain.shared.service.LockService;
 import com.dasi.ppt.agent.domain.shared.sse.EventPublisher;
 import com.dasi.ppt.agent.domain.shared.sse.ProjectChangeArea;
 import com.dasi.ppt.agent.domain.shared.util.IdUtil;
@@ -30,7 +29,6 @@ public class ProjectService {
     private final IProjectRepository projectRepository;
     private final IAssetRepository assetRepository;
     private final TransactionTemplate transaction;
-    private final LockService lockService;
     private final EventPublisher eventPublisher;
     private final NotifyService notifyService;
 
@@ -56,24 +54,21 @@ public class ProjectService {
     }
 
     public void deleteProject(String projectId) {
-        // 1. 项目删除与文稿提交、附件上传及缩略图写回互斥
-        synchronized (lockService.projectLock(projectId)) {
-            List<String> deletedSessionIds = transaction.execute(transactionStatus -> {
-                // 2. 判断是否有正在执行的操作
-                if (projectRepository.hasPendingFileOperation(projectId)) {
-                    throw conflict(ErrorCode.PROJECT_BUSY);
-                }
-                // 3. 拿到所有会话 id
-                List<String> sessionIds = projectRepository.listProjectSessionIds(projectId);
-                // 4. 删除项目
-                if (projectRepository.deleteProject(projectId) == 0) {
-                    throw notFound(ErrorCode.PROJECT_NOT_FOUND);
-                }
-                return sessionIds;
-            });
-            // 5. 关闭所有会话的连接
-            deletedSessionIds.forEach(eventPublisher::close);
-        }
+        List<String> deletedSessionIds = transaction.execute(transactionStatus -> {
+            // 1. 检查未完成的文件操作
+            if (projectRepository.hasPendingFileOperation(projectId)) {
+                throw conflict(ErrorCode.PROJECT_BUSY);
+            }
+            // 2. 获取项目下的会话 ID
+            List<String> sessionIds = projectRepository.listProjectSessionIds(projectId);
+            // 3. 删除项目
+            if (projectRepository.deleteProject(projectId) == 0) {
+                throw notFound(ErrorCode.PROJECT_NOT_FOUND);
+            }
+            return sessionIds;
+        });
+        // 4. 提交后关闭会话连接
+        deletedSessionIds.forEach(eventPublisher::close);
     }
 
     public Project getProjectAppearance(String projectId) {

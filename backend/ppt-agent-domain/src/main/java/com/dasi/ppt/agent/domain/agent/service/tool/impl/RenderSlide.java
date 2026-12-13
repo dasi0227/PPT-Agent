@@ -15,7 +15,6 @@ import com.dasi.ppt.agent.domain.project.service.ThumbnailService;
 import com.dasi.ppt.agent.domain.shared.enumeration.FileType;
 import com.dasi.ppt.agent.domain.shared.exception.BusinessException;
 import com.dasi.ppt.agent.domain.shared.exception.GatewayException;
-import com.dasi.ppt.agent.domain.shared.service.LockService;
 import com.dasi.ppt.agent.domain.shared.service.PathService;
 import com.dasi.ppt.agent.domain.shared.service.SchemaService;
 import com.dasi.ppt.agent.domain.shared.util.IdUtil;
@@ -65,7 +64,6 @@ public class RenderSlide implements Tool<RenderSlide.Request> {
                     "Meets nearly all requirements with minor deviations",
                     "Follows all applicable explicit requirements"));
 
-    private final LockService lockService;
     private final ThumbnailService thumbnailService;
     private final IRenderGateway renderGateway;
     private final IJevGateway jevGateway;
@@ -121,19 +119,8 @@ public class RenderSlide implements Tool<RenderSlide.Request> {
                     .build();
         }
 
-        // 2. 在项目锁内读取渲染输入，需要评分时一并读取评估所需的资料
-        IRenderGateway.RenderRequest renderRequest;
-        Meta meta = null;
-        Constraint constraint = null;
-        Spec spec = null;
-        synchronized (lockService.projectLock(projectId)) {
-            renderRequest = thumbnailService.getRenderRequest(projectId, slideId);
-            if (renderRequest != null && needAssess) {
-                meta = schemaService.decode(FileType.META, fileGateway.readFile(pathService.meta(projectId)), Meta.class);
-                constraint = schemaService.decode(FileType.CONSTRAINT, fileGateway.readFile(pathService.constraint(projectId)), Constraint.class);
-                spec = schemaService.decode(FileType.SPEC, fileGateway.readFile(pathService.slideSpec(projectId, slideId)), Spec.class);
-            }
-        }
+        // 2. 读取渲染输入和评分所需的资料
+        IRenderGateway.RenderRequest renderRequest = thumbnailService.getRenderRequest(projectId, slideId);
         if (renderRequest == null) {
             return Response.builder()
                     .toolStatus(ToolStatus.FAILED)
@@ -141,6 +128,15 @@ public class RenderSlide implements Tool<RenderSlide.Request> {
                     .reason("页面不在当前大纲中或尚未创建 HTML：" + slideId)
                     .correction("请核对当前 outline 中的 slide_id，或先调用 edit_html 创建该页面的 HTML 后再渲染。")
                     .build();
+        }
+
+        Meta meta = null;
+        Constraint constraint = null;
+        Spec spec = null;
+        if (needAssess) {
+            meta = schemaService.decode(FileType.META, fileGateway.readFile(pathService.meta(projectId)), Meta.class);
+            constraint = schemaService.decode(FileType.CONSTRAINT, fileGateway.readFile(pathService.constraint(projectId)), Constraint.class);
+            spec = schemaService.decode(FileType.SPEC, fileGateway.readFile(pathService.slideSpec(projectId, slideId)), Spec.class);
         }
 
         // 3. 调用渲染网关生成截图与版面检查结果
