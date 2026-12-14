@@ -55,16 +55,16 @@ public class RenderService {
                 // 1. 按大纲确定目标页的页码，只读取这一页的 HTML
                 Project project = projectRepository.findProjectAppearance(projectId);
                 if (project == null) return null;
-                Outline outline = deckService.readOutline(projectId).getContent();
+                Outline outline = deckService.readOutline(projectId).getValue();
                 if (outline == null) return null;
                 Map<String, String> chapterTitles = outline.chapterTitlesBySlideId();
                 int pageNumber = List.copyOf(chapterTitles.keySet()).indexOf(slideId) + 1;
                 if (pageNumber == 0) return null;
-                String html = deckService.readHtml(projectId, slideId).getContent();
+                String html = deckService.readHtml(projectId, slideId).getValue();
                 if (html == null) return null;
 
                 // 2. 结合项目外观和文稿标题组装单页请求
-                Meta meta = deckService.readMeta(projectId).getContent();
+                Meta meta = deckService.readMeta(projectId).getValue();
                 return RenderRequest.builder()
                         .slideId(slideId)
                         .html(html)
@@ -80,22 +80,22 @@ public class RenderService {
     public List<RenderRequest> getRenderRequests(String projectId, Deck deck) {
         // 1. 复用整稿内容，只为有 HTML 的文稿读取一次项目外观
         List<Deck.Slide> slides = deck.getSlides();
-        if (slides.stream().noneMatch(slide -> slide.getHtml().getContent() != null)) return List.of();
+        if (slides.stream().noneMatch(slide -> slide.getHtml().getValue() != null)) return List.of();
         Appearance appearance;
         synchronized (lockService.projectLock(projectId)) {
             appearance = transactionTemplate.execute(transactionStatus -> {
                 Project project = projectRepository.findProjectAppearance(projectId);
-                return project == null ? null : getAppearance(project, deck.getMeta().getContent());
+                return project == null ? null : getAppearance(project, deck.getMeta().getValue());
             });
         }
         if (appearance == null) return List.of();
 
         // 2. 按页面 ID 取得章标题，跳过缺少 HTML 的页，保留原页码和总页数
-        Map<String, String> chapterTitles = deck.getOutline().getContent().chapterTitlesBySlideId();
+        Map<String, String> chapterTitles = deck.getOutline().getValue().chapterTitlesBySlideId();
         List<RenderRequest> requests = new ArrayList<>(slides.size());
         for (int index = 0; index < slides.size(); index++) {
             Deck.Slide slide = slides.get(index);
-            String html = slide.getHtml().getContent();
+            String html = slide.getHtml().getValue();
             if (html == null) continue;
             requests.add(RenderRequest.builder()
                     .slideId(slide.getSlideId())
@@ -147,8 +147,8 @@ public class RenderService {
                 }
 
                 // 2. 按大纲顺序读取页面标题、章标题和 HTML
-                Meta meta = deckService.readMeta(projectId).getContent();
-                Outline outline = deckService.readOutline(projectId).getContent();
+                Meta meta = deckService.readMeta(projectId).getValue();
+                Outline outline = deckService.readOutline(projectId).getValue();
                 List<ExportSlide> slides = new ArrayList<>();
                 if (outline != null) {
                     Map<String, String> pageTitles = outline.pageTitlesBySlideId();
@@ -158,7 +158,7 @@ public class RenderService {
                                 .slideId(slideId)
                                 .title(pageTitles.get(slideId))
                                 .chapterTitle(chapterTitles.get(slideId))
-                                .html(deckService.readHtml(projectId, slideId).getContent())
+                                .html(deckService.readHtml(projectId, slideId).getValue())
                                 .build());
                     }
                 }

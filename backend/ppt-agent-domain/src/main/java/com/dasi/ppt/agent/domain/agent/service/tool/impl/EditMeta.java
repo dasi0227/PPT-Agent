@@ -90,7 +90,7 @@ public class EditMeta implements Tool<EditMeta.Request> {
         }
 
         // 3. 按字段合并生成候选定稿
-        Meta current = document.getContent();
+        Meta current = document.getValue();
         Meta base = current != null ? current : Meta.empty();
         Meta proposal = Meta.builder()
                 .title(Objects.requireNonNullElse(request.getTitle(), base.getTitle()))

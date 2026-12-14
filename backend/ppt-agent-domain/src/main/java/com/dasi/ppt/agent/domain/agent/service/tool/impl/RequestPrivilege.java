@@ -59,7 +59,7 @@ public class RequestPrivilege implements Tool<RequestPrivilege.Request> {
         String reason = request.getReason().trim();
 
         // 2. 校验申请的目标页面均存在于当前大纲中
-        Outline currentOutline = deckService.readOutline(projectId).getContent();
+        Outline currentOutline = deckService.readOutline(projectId).getValue();
         Set<String> outlineSlideIds = currentOutline == null ? Set.of() : currentOutline.slideIds();
         List<String> missingSlideIds = slideIds.stream()
                 .filter(slideId -> !outlineSlideIds.contains(slideId))

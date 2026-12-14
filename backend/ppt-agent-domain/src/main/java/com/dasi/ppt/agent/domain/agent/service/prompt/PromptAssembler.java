@@ -65,14 +65,14 @@ public abstract class PromptAssembler<I, O> {
     // 组装项目文档
     protected String formatDeck(Deck deck) {
         StringJoiner payload = new StringJoiner("\n");
-        payload.add(wrap("meta", objectMapper.writeValueAsString(deck.getMeta().getContent())))
-                .add(wrap("constraint", objectMapper.writeValueAsString(deck.getConstraint().getContent())))
-                .add(wrap("outline", objectMapper.writeValueAsString(deck.getOutline().getContent())));
+        payload.add(wrap("meta", objectMapper.writeValueAsString(deck.getMeta().getValue())))
+                .add(wrap("constraint", objectMapper.writeValueAsString(deck.getConstraint().getValue())))
+                .add(wrap("outline", objectMapper.writeValueAsString(deck.getOutline().getValue())));
         for (Slide slide : deck.getSlides()) {
             String page = String.join("\n",
                     wrap("slide_id", slide.getSlideId()),
-                    wrap("spec", objectMapper.writeValueAsString(slide.getSpec().getContent())),
-                    wrap("html", String.valueOf(slide.getHtml().getContent())));
+                    wrap("spec", objectMapper.writeValueAsString(slide.getSpec().getValue())),
+                    wrap("html", String.valueOf(slide.getHtml().getValue())));
             payload.add(wrap("slide", page));
         }
         return payload.toString();

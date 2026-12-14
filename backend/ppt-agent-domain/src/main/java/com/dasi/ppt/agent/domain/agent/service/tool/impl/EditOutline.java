@@ -102,7 +102,7 @@ public class EditOutline implements Tool<EditOutline.Request> {
         }
 
         // 3. 保留原大纲的节点身份，为模型标记为 new 的节点签发正式 ID
-        Outline current = document.getContent();
+        Outline current = document.getValue();
         Set<String> existingIds = current == null ? Set.of() : current.nodeIds();
         Set<String> oldSlideIds = current == null ? Set.of() : current.slideIds();
         Outline proposal;

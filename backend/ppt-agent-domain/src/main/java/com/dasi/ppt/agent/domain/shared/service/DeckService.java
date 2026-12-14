@@ -77,8 +77,8 @@ public class DeckService {
 
             // 2. 只组装大纲引用的页面，保留页序和缺失文件的空文档
             List<Deck.Slide> slides = new ArrayList<>();
-            if (outline.getContent() != null) {
-                for (String slideId : outline.getContent().slideIds()) {
+            if (outline.getValue() != null) {
+                for (String slideId : outline.getValue().slideIds()) {
                     slides.add(Deck.Slide.builder()
                             .slideId(slideId)
                             .spec(readSpec(projectId, slideId))
@@ -119,14 +119,14 @@ public class DeckService {
                 .source(source)
                 .hash(HashUtil.contentHash(bytes));
         if (fileType == FileType.HTML) {
-            return document.content(type.cast(source)).build();
+            return document.value(type.cast(source)).build();
         }
 
         // 2. 格式错误时保留原文供 read_deck 读取，访问 getContent() 时报告错误
         try {
             JsonNode json = objectMapper.readTree(bytes);
             if (schemas.get(fileType).validate(json).isEmpty()) {
-                document.content(objectMapper.treeToValue(json, type));
+                document.value(objectMapper.treeToValue(json, type));
             }
         } catch (JacksonException ex) {
             return document.build();
@@ -198,7 +198,7 @@ public class DeckService {
 
         // 3. 保存单页内容时复核页面仍在当前大纲中
         if (fileType == FileType.SPEC || fileType == FileType.HTML) {
-            Outline outline = readOutline(projectId).getContent();
+            Outline outline = readOutline(projectId).getValue();
             if (outline == null || !outline.slideIds().contains(slideId)) {
                 throw fail(ErrorCode.SLIDE_NOT_FOUND);
             }

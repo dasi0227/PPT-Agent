@@ -106,7 +106,7 @@ public class EditHtml implements Tool<EditHtml.Request> {
         if (request.getContent() != null) {
             html = request.getContent();
         } else {
-            html = document.getContent();
+            html = document.getValue();
             List<Request.Edit> edits = request.getEdits();
             for (int index = 0; index < edits.size(); index++) {
                 Request.Edit edit = edits.get(index);

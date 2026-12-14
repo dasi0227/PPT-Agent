@@ -108,9 +108,9 @@ public class RenderSlide implements Tool<RenderSlide.Request> {
         Constraint constraint = null;
         Spec spec = null;
         if (needAssess) {
-            meta = deckService.readMeta(projectId).getContent();
-            constraint = deckService.readConstraint(projectId).getContent();
-            spec = deckService.readSpec(projectId, slideId).getContent();
+            meta = deckService.readMeta(projectId).getValue();
+            constraint = deckService.readConstraint(projectId).getValue();
+            spec = deckService.readSpec(projectId, slideId).getValue();
         }
 
         // 3. 调用渲染网关生成截图与版面检查结果

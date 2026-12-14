@@ -61,9 +61,9 @@ public class ReviewPrompt extends PromptAssembler<ReviewPrompt.Input, List<Messa
                 wrap("review_demand", input.getDemand()),
                 wrap("review_history", objectMapper.writeValueAsString(input.getReviewHistory())),
                 "<current_sources>",
-                wrap("meta", objectMapper.writeValueAsString(deck.getMeta().getContent())),
-                wrap("constraint", objectMapper.writeValueAsString(deck.getConstraint().getContent())),
-                wrap("outline", objectMapper.writeValueAsString(deck.getOutline().getContent())));
+                wrap("meta", objectMapper.writeValueAsString(deck.getMeta().getValue())),
+                wrap("constraint", objectMapper.writeValueAsString(deck.getConstraint().getValue())),
+                wrap("outline", objectMapper.writeValueAsString(deck.getOutline().getValue())));
         UserMessage.Builder userMessage = UserMessage.builder().part(TextPart.of(context));
 
         // 2. 按大纲顺序将每页源码与对应的原生截图放在一起
@@ -74,8 +74,8 @@ public class ReviewPrompt extends PromptAssembler<ReviewPrompt.Input, List<Messa
                     "\n<slide>",
                     wrap("slide_number", Integer.toString(slideNumber++)),
                     wrap("slide_id", slideId),
-                    wrap("spec", objectMapper.writeValueAsString(slide.getSpec().getContent())),
-                    wrap("html", String.valueOf(slide.getHtml().getContent())),
+                    wrap("spec", objectMapper.writeValueAsString(slide.getSpec().getValue())),
+                    wrap("html", String.valueOf(slide.getHtml().getValue())),
                     "<screenshot>\n");
             byte[] screenshotBytes = input.getScreenshots().get(slideId);
             if (screenshotBytes != null) {

@@ -92,7 +92,7 @@ public class EditSpec implements Tool<EditSpec.Request> {
         }
 
         // 3. 按字段合并生成目标规格
-        Spec current = document.getContent();
+        Spec current = document.getValue();
         Spec spec;
         if (current == null) {
             if (request.getCore() == null || request.getPurpose() == null || request.getLayout() == null) {

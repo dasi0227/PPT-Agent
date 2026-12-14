@@ -89,7 +89,7 @@ public class EditConstraint implements Tool<EditConstraint.Request> {
         }
 
         // 3. 解码旧值并按目标类别合并生成候选定稿
-        Constraint current = document.getContent();
+        Constraint current = document.getValue();
         Constraint base = current != null ? current : Constraint.empty();
         Constraint.Rules textualRules = base.getTextual();
         Constraint.Rules visualRules = base.getVisual();

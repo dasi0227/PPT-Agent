@@ -30,8 +30,8 @@ public class DeckInfoVo {
         deck.getSlides().forEach(slide -> {
             String slideId = slide.getSlideId();
             slides.put(slideId, SlideContentVo.builder()
-                    .spec(slide.getSpec().getContent())
-                    .html(slide.getHtml().getContent())
+                    .spec(slide.getSpec().getValue())
+                    .html(slide.getHtml().getValue())
                     .build());
             hashes.put(slideId, SlideHashesVo.builder()
                     .spec(slide.getSpec().getHash())
@@ -39,9 +39,9 @@ public class DeckInfoVo {
                     .build());
         });
         return DeckInfoVo.builder()
-                .meta(deck.getMeta().getContent())
-                .constraint(deck.getConstraint().getContent())
-                .outline(deck.getOutline().getContent())
+                .meta(deck.getMeta().getValue())
+                .constraint(deck.getConstraint().getValue())
+                .outline(deck.getOutline().getValue())
                 .slides(slides)
                 .hashes(DeckHashesVo.builder()
                         .meta(deck.getMeta().getHash())
