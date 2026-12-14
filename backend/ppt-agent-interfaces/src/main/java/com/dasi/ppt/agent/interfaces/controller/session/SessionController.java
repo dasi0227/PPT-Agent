@@ -1,6 +1,6 @@
 package com.dasi.ppt.agent.interfaces.controller.session;
 
-import com.dasi.ppt.agent.domain.agent.service.session.SessionService;
+import com.dasi.ppt.agent.domain.project.service.SessionService;
 import com.dasi.ppt.agent.interfaces.controller.IdVo;
 import com.dasi.ppt.agent.interfaces.controller.session.dto.CreateSessionDto;
 import com.dasi.ppt.agent.interfaces.controller.session.dto.UpdateSessionDto;

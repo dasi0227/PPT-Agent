@@ -7,12 +7,10 @@ import com.dasi.ppt.agent.domain.agent.service.action.entity.ActionRecord;
 import com.dasi.ppt.agent.domain.agent.service.action.enumeration.ActionStatus;
 import com.dasi.ppt.agent.domain.agent.service.run.entity.RunInfo;
 import com.dasi.ppt.agent.domain.agent.service.run.entity.RunScope;
-import com.dasi.ppt.agent.domain.agent.model.entity.Session;
 import com.dasi.ppt.agent.domain.agent.model.enumeration.MessageType;
 import com.dasi.ppt.agent.domain.agent.service.input.enumeration.InstructionDecision;
 import com.dasi.ppt.agent.domain.agent.service.input.enumeration.InstructionStatus;
 import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunMode;
-import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunStatus;
 import com.dasi.ppt.agent.domain.agent.repository.IAgentRepository;
 import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
 import com.dasi.ppt.agent.infrastructure.persistence.mapper.ActionMapper;
@@ -22,7 +20,6 @@ import com.dasi.ppt.agent.infrastructure.persistence.mapper.RunMapper;
 import com.dasi.ppt.agent.infrastructure.persistence.mapper.SessionMapper;
 import com.dasi.ppt.agent.infrastructure.persistence.po.ActionPo;
 import com.dasi.ppt.agent.infrastructure.persistence.po.MessagePo;
-import com.dasi.ppt.agent.infrastructure.persistence.po.SessionPo;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
@@ -48,29 +45,6 @@ public class AgentRepository implements IAgentRepository {
     @Override
     public boolean exists(String sessionId) {
         return sessionMapper.exists(sessionId);
-    }
-
-    @Override
-    public Session findSession(String sessionId) {
-        return toEntity(sessionMapper.findSession(sessionId));
-    }
-
-    @Override
-    public List<Session> listProjectSessions(String projectId) {
-        return sessionMapper.listProjectSessions(projectId)
-                .stream()
-                .map(this::toEntity)
-                .toList();
-    }
-
-    @Override
-    public void insertSession(Session session) {
-        sessionMapper.insertSession(toPo(session));
-    }
-
-    @Override
-    public void updateSessionTitle(String sessionId, String title, long updatedAt) {
-        sessionMapper.updateSessionTitle(sessionId, title, updatedAt);
     }
 
     @Override
@@ -214,29 +188,6 @@ public class AgentRepository implements IAgentRepository {
     @Override
     public void deleteReturnAndDetachedCheckpoints(String sessionId) {
         checkpointMapper.deleteReturnAndDetachedCheckpoints(sessionId);
-    }
-
-    private static SessionPo toPo(Session session) {
-        return SessionPo.builder()
-                .id(session.getId())
-                .projectId(session.getProjectId())
-                .title(session.getTitle())
-                .updatedAt(session.getUpdatedAt())
-                .build();
-    }
-
-    private Session toEntity(SessionPo sessionPo) {
-        if (sessionPo == null) return null;
-        return Session.builder()
-                .id(sessionPo.getId())
-                .projectId(sessionPo.getProjectId())
-                .revision(sessionPo.getRevision())
-                .plan(sessionPo.getPlan() == null ? null : objectMapper.readValue(sessionPo.getPlan(), Plan.class))
-                .title(sessionPo.getTitle())
-                .updatedAt(sessionPo.getUpdatedAt())
-                .runStatus(sessionPo.getRunStatus() == null ? null : RunStatus.fromValue(sessionPo.getRunStatus()))
-                .hasActiveActions(sessionPo.isHasActiveActions())
-                .build();
     }
 
     private SessionMessage toEntity(MessagePo messagePo) {

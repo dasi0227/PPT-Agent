@@ -1,5 +1,6 @@
 package com.dasi.ppt.agent.domain.project.repository;
 
+import com.dasi.ppt.agent.domain.agent.model.entity.Session;
 import com.dasi.ppt.agent.domain.project.model.entity.FileChange;
 import com.dasi.ppt.agent.domain.project.model.entity.Project;
 
@@ -14,6 +15,14 @@ public interface IProjectRepository {
     int updateProjectTitle(String projectId, String title, long updatedAt);
 
     List<String> listProjectSessionIds(String projectId);
+
+    Session findSession(String sessionId);
+
+    List<Session> listProjectSessions(String projectId);
+
+    void insertSession(Session session);
+
+    void updateSessionTitle(String sessionId, String title, long updatedAt);
 
     int deleteProject(String projectId);
 

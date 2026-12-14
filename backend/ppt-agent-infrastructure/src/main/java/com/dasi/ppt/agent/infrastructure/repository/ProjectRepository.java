@@ -1,5 +1,8 @@
 package com.dasi.ppt.agent.infrastructure.repository;
 
+import com.dasi.ppt.agent.domain.agent.model.entity.Plan;
+import com.dasi.ppt.agent.domain.agent.model.entity.Session;
+import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunStatus;
 import com.dasi.ppt.agent.domain.project.model.entity.FileChange;
 import com.dasi.ppt.agent.domain.project.model.entity.Project;
 import com.dasi.ppt.agent.domain.shared.enumeration.DecorationPosition;
@@ -11,6 +14,7 @@ import com.dasi.ppt.agent.infrastructure.persistence.mapper.ProjectMapper;
 import com.dasi.ppt.agent.infrastructure.persistence.mapper.SessionMapper;
 import com.dasi.ppt.agent.infrastructure.persistence.po.FileUndoPo;
 import com.dasi.ppt.agent.infrastructure.persistence.po.ProjectPo;
+import com.dasi.ppt.agent.infrastructure.persistence.po.SessionPo;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
@@ -20,6 +24,7 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.util.FileSystemUtils;
+import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -41,6 +46,7 @@ public class ProjectRepository implements IProjectRepository {
     private final ProjectMapper projectMapper;
     private final SessionMapper sessionMapper;
     private final FileUndoMapper fileUndoMapper;
+    private final ObjectMapper objectMapper;
     private final IFileGateway fileGateway;
     private final PathService pathService;
     private final TransactionTemplate transaction;
@@ -99,6 +105,29 @@ public class ProjectRepository implements IProjectRepository {
     @Override
     public List<String> listProjectSessionIds(String projectId) {
         return sessionMapper.listProjectSessionIds(projectId);
+    }
+
+    @Override
+    public Session findSession(String sessionId) {
+        return toEntity(sessionMapper.findSession(sessionId));
+    }
+
+    @Override
+    public List<Session> listProjectSessions(String projectId) {
+        return sessionMapper.listProjectSessions(projectId)
+                .stream()
+                .map(this::toEntity)
+                .toList();
+    }
+
+    @Override
+    public void insertSession(Session session) {
+        sessionMapper.insertSession(toPo(session));
+    }
+
+    @Override
+    public void updateSessionTitle(String sessionId, String title, long updatedAt) {
+        sessionMapper.updateSessionTitle(sessionId, title, updatedAt);
     }
 
     @Override
@@ -240,6 +269,29 @@ public class ProjectRepository implements IProjectRepository {
         } else {
             fileGateway.replaceFile(filePath, content);
         }
+    }
+
+    private static SessionPo toPo(Session session) {
+        return SessionPo.builder()
+                .id(session.getId())
+                .projectId(session.getProjectId())
+                .title(session.getTitle())
+                .updatedAt(session.getUpdatedAt())
+                .build();
+    }
+
+    private Session toEntity(SessionPo sessionPo) {
+        if (sessionPo == null) return null;
+        return Session.builder()
+                .id(sessionPo.getId())
+                .projectId(sessionPo.getProjectId())
+                .revision(sessionPo.getRevision())
+                .plan(sessionPo.getPlan() == null ? null : objectMapper.readValue(sessionPo.getPlan(), Plan.class))
+                .title(sessionPo.getTitle())
+                .updatedAt(sessionPo.getUpdatedAt())
+                .runStatus(sessionPo.getRunStatus() == null ? null : RunStatus.fromValue(sessionPo.getRunStatus()))
+                .hasActiveActions(sessionPo.isHasActiveActions())
+                .build();
     }
 
     private static FileUndoPo toPo(String projectId, FileChange fileChange) {
