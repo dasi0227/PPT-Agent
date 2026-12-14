@@ -9,11 +9,18 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.ObjectMapper;
 
 import java.util.List;
 
 @Component
 public class HandoffPrompt extends PromptAssembler<HandoffPrompt.Input, List<Message>> {
+
+    private final String ACTION_HANDOFF = loadFileContent("action/handoff.md");
+
+    public HandoffPrompt(ObjectMapper objectMapper) {
+        super(objectMapper);
+    }
 
     @Builder
     @Getter
@@ -24,11 +31,14 @@ public class HandoffPrompt extends PromptAssembler<HandoffPrompt.Input, List<Mes
         private List<SessionMessage> history;
         private String lastRevision;
         private String revisionFeedback;
-        private String userInstruction;
     }
 
     @Override
-    public List<Message> assemble(Input handoffInput) {
-        throw new UnsupportedOperationException();
+    public List<Message> assemble(Input input) {
+        return buildMessages(ACTION_HANDOFF,
+                wrap("project_context", formatDeck(input.getProjectContext())),
+                wrap("conversation_history", formatDialogue(input.getHistory())),
+                wrap("last_revision", input.getLastRevision()),
+                wrap("revision_feedback", input.getRevisionFeedback()));
     }
 }

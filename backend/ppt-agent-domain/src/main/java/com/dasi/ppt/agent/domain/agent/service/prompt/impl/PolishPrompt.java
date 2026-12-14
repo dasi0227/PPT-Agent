@@ -7,11 +7,18 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.ObjectMapper;
 
 import java.util.List;
 
 @Component
 public class PolishPrompt extends PromptAssembler<PolishPrompt.Input, List<Message>> {
+
+    private final String ACTION_POLISH = loadFileContent("action/polish.md");
+
+    public PolishPrompt(ObjectMapper objectMapper) {
+        super(objectMapper);
+    }
 
     @Builder
     @Getter
@@ -24,7 +31,11 @@ public class PolishPrompt extends PromptAssembler<PolishPrompt.Input, List<Messa
     }
 
     @Override
-    public List<Message> assemble(Input polishInput) {
-        throw new UnsupportedOperationException();
+    public List<Message> assemble(Input input) {
+        return buildMessages(
+                ACTION_POLISH,
+                wrap("user_draft", input.getUserDraft()),
+                wrap("last_revision", input.getLastRevision()),
+                wrap("revision_feedback", input.getRevisionFeedback()));
     }
 }

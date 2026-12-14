@@ -20,9 +20,7 @@ import com.dasi.ppt.agent.domain.shared.service.PathService;
 import com.dasi.ppt.agent.domain.shared.service.SchemaService;
 import com.dasi.ppt.agent.domain.shared.util.IdUtil;
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import io.github.premocloud.typesafe.Score;
 import io.github.premocloud.typesafe.ScoreAnswer;
-import io.github.premocloud.typesafe.TypeSafeQuestion;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -40,31 +38,6 @@ import java.util.Map;
 @Component("render_slide")
 @RequiredArgsConstructor
 public class RenderSlide implements Tool<RenderSlide.Request> {
-
-    private static final String CONTENT_COVERAGE = "content_coverage";
-    private static final String EXPRESSION_CLARITY = "expression_clarity";
-    private static final String REQUIREMENT_ADHERENCE = "requirement_adherence";
-
-    // 三道 0 至 3 分的打分题，四个等级自低到高排列
-    private static final Map<String, TypeSafeQuestion> PREVIEW_QUESTIONS = Map.of(
-            CONTENT_COVERAGE, Score.of(
-                    "How fully does the slide present its intended message and required supporting material?",
-                    "Misses the intended message or most of the required material",
-                    "Covers part of the message with major gaps",
-                    "Covers the message with minor gaps",
-                    "Fully presents the message and all required supporting material"),
-            EXPRESSION_CLARITY, Score.of(
-                    "How easily can the audience understand the message from the wording, reading order, and visual hierarchy?",
-                    "Confusing wording, reading order, or hierarchy; the message is hard to find",
-                    "Understandable only with noticeable effort",
-                    "Clear overall with minor friction",
-                    "Immediately clear wording, reading order, and visual hierarchy"),
-            REQUIREMENT_ADHERENCE, Score.of(
-                    "How closely does the rendered slide follow the explicit requirements in meta, constraint, and spec that apply to this page?",
-                    "Violates most of the applicable explicit requirements",
-                    "Meets some requirements but misses key ones",
-                    "Meets nearly all requirements with minor deviations",
-                    "Follows all applicable explicit requirements"));
 
     private final ThumbnailService thumbnailService;
     private final IRenderGateway renderGateway;
@@ -167,24 +140,20 @@ public class RenderSlide implements Tool<RenderSlide.Request> {
         // 5. 按需请求 JEV 评分，三项评分齐全才返回，评分失败不影响截图结果
         Response.Preview preview = null;
         if (needAssess) {
-            // 5.1 拼装评估文本并连同截图与三道打分题交给 JEV
+            // 5.1 准备页面资料和本次渲染的截图
             PreviewPrompt.Input previewInput = PreviewPrompt.Input.builder()
                     .meta(meta)
                     .constraint(constraint)
                     .spec(spec)
                     .html(renderRequest.getHtml())
-                    .build();
-            IJevGateway.JevRequest jevRequest = IJevGateway.JevRequest.builder()
-                    .text(previewPrompt.assemble(previewInput))
-                    .image(screenshot)
-                    .questions(PREVIEW_QUESTIONS)
+                    .screenshot(screenshot)
                     .build();
             try {
                 // 5.2 三项评分均有有效答案时才组装评分结果
-                Map<String, ScoreAnswer> scores = jevGateway.evaluate(jevRequest).getScores();
-                ScoreAnswer contentCoverage = scores.get(CONTENT_COVERAGE);
-                ScoreAnswer expressionClarity = scores.get(EXPRESSION_CLARITY);
-                ScoreAnswer requirementAdherence = scores.get(REQUIREMENT_ADHERENCE);
+                Map<String, ScoreAnswer> scores = jevGateway.evaluate(previewPrompt.assemble(previewInput)).getScores();
+                ScoreAnswer contentCoverage = scores.get(previewPrompt.CONTENT_COVERAGE);
+                ScoreAnswer expressionClarity = scores.get(previewPrompt.EXPRESSION_CLARITY);
+                ScoreAnswer requirementAdherence = scores.get(previewPrompt.REQUIREMENT_ADHERENCE);
                 if (contentCoverage != null && expressionClarity != null && requirementAdherence != null) {
                     double coverage = contentCoverage.score();
                     double clarity = expressionClarity.score();

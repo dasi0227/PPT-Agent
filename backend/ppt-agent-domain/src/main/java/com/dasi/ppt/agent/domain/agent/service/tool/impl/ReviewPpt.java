@@ -136,7 +136,7 @@ public class ReviewPpt implements Tool<ReviewPpt.Request> {
                     && reviewDemands.containsKey(message.getToolCallId())
                     && ToolStatus.COMPLETED.getValue().equals(content.path("tool_status").asString(""))) {
                 reviewHistory.add(ReviewPrompt.ReviewRecord.builder()
-                        .demand(reviewDemands.get(message.getToolCallId()))
+                        .request(reviewDemands.get(message.getToolCallId()))
                         .response(content.path("result").asString(""))
                         .build());
             }

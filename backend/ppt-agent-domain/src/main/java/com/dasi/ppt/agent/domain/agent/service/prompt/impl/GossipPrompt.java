@@ -7,11 +7,18 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.ObjectMapper;
 
 import java.util.List;
 
 @Component
 public class GossipPrompt extends PromptAssembler<GossipPrompt.Input, List<Message>> {
+
+    private final String REPLIER_SYSTEM = loadFileContent("subagent/replier.md");
+
+    public GossipPrompt(ObjectMapper objectMapper) {
+        super(objectMapper);
+    }
 
     @Builder
     @Getter
@@ -22,7 +29,8 @@ public class GossipPrompt extends PromptAssembler<GossipPrompt.Input, List<Messa
     }
 
     @Override
-    public List<Message> assemble(Input gossipInput) {
-        throw new UnsupportedOperationException();
+    public List<Message> assemble(Input input) {
+        return buildMessages(REPLIER_SYSTEM,
+                wrap("current_user_input", input.getUserInput()));
     }
 }

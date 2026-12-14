@@ -18,6 +18,10 @@ public enum InstructionDecision {
     @JsonValue
     private final String value;
 
+    public boolean isAllowed() {
+        return this == TASK || this == GOSSIP;
+    }
+
     @JsonCreator
     public static InstructionDecision fromValue(String value) {
         for (InstructionDecision candidate : values()) {

@@ -8,11 +8,18 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.ObjectMapper;
 
 import java.util.List;
 
 @Component
 public class CompactPrompt extends PromptAssembler<CompactPrompt.Input, List<Message>> {
+
+    private final String ACTION_COMPACT = loadFileContent("action/compact.md");
+
+    public CompactPrompt(ObjectMapper objectMapper) {
+        super(objectMapper);
+    }
 
     @Builder
     @Getter
@@ -25,7 +32,10 @@ public class CompactPrompt extends PromptAssembler<CompactPrompt.Input, List<Mes
     }
 
     @Override
-    public List<Message> assemble(Input compactInput) {
-        throw new UnsupportedOperationException();
+    public List<Message> assemble(Input input) {
+        return buildMessages(ACTION_COMPACT,
+                wrap("previous_summary", input.getPreviousSummary()),
+                wrap("compressed_context", formatSession(input.getCompressedContext())),
+                wrap("retained_context", formatSession(input.getRetainedContext())));
     }
 }

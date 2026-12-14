@@ -10,11 +10,18 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.ObjectMapper;
 
 import java.util.List;
 
 @Component
 public class SuggestPrompt extends PromptAssembler<SuggestPrompt.Input, List<Message>> {
+
+    private final String ACTION_SUGGEST = loadFileContent("action/suggest.md");
+
+    public SuggestPrompt(ObjectMapper objectMapper) {
+        super(objectMapper);
+    }
 
     @Builder
     @Getter
@@ -24,11 +31,13 @@ public class SuggestPrompt extends PromptAssembler<SuggestPrompt.Input, List<Mes
         private Deck projectContext;
         private Plan currentPlan;
         private List<SessionMessage> history;
-        private String userInstruction;
     }
 
     @Override
-    public List<Message> assemble(Input suggestInput) {
-        throw new UnsupportedOperationException();
+    public List<Message> assemble(Input input) {
+        return buildMessages(ACTION_SUGGEST,
+                wrap("project_context", formatDeck(input.getProjectContext())),
+                wrap("current_plan", objectMapper.writeValueAsString(input.getCurrentPlan())),
+                wrap("conversation_history", formatDialogue(input.getHistory())));
     }
 }

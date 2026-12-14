@@ -15,6 +15,10 @@ public enum InstructionStatus {
     @JsonValue
     private final String value;
 
+    public boolean isSent() {
+        return this == SENT;
+    }
+
     @JsonCreator
     public static InstructionStatus fromValue(String value) {
         for (InstructionStatus candidate : values()) {
