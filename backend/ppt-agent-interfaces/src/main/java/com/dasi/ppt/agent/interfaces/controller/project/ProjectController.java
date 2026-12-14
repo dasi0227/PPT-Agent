@@ -52,7 +52,7 @@ public class ProjectController {
                 .build();
     }
 
-    @GetMapping("/projects/{projectId}")
+    @GetMapping("/projects/{projectId:[a-zA-Z0-9_-]+}")
     public DeckInfoVo readDeck(@PathVariable String projectId) {
         return DeckInfoVo.toVo(deckService.readDeck(projectId));
     }

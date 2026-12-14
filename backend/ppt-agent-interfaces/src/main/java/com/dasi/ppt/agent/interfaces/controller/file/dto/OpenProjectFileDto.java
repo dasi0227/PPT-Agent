@@ -9,6 +9,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import static com.dasi.ppt.agent.domain.shared.constant.SystemConstant.PROJECT_FILE;
+import static com.dasi.ppt.agent.domain.shared.constant.SystemConstant.PROJECT_ID;
 
 @Getter
 @Builder
@@ -16,6 +17,7 @@ import static com.dasi.ppt.agent.domain.shared.constant.SystemConstant.PROJECT_F
 @NoArgsConstructor
 public class OpenProjectFileDto {
     @NotBlank(message = "需指定项目 ID")
+    @Pattern(regexp = PROJECT_ID, message = "项目 ID 只能包含字母、数字、下划线和短横线")
     private String projectId;
     @NotNull(message = "需指定文稿文件名")
     @Pattern(regexp = PROJECT_FILE, message = "只能打开项目根目录下的文稿文件")

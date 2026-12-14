@@ -48,7 +48,7 @@ public class FileController {
         }
     }
 
-    @GetMapping("/projects/{projectId}/attachments/{attachmentId:[a-zA-Z0-9_-]+}")
+    @GetMapping("/projects/{projectId:[a-zA-Z0-9_-]+}/attachments/{attachmentId:[a-zA-Z0-9_-]+}")
     public ResponseEntity<byte[]> readAttachment(@PathVariable String projectId, @PathVariable String attachmentId) {
         byte[] image = attachmentService.readAttachment(projectId, attachmentId);
         if (image == null) return ResponseEntity.notFound().build();
