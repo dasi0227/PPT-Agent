@@ -43,11 +43,6 @@ public class AgentRepository implements IAgentRepository {
     private final ObjectMapper objectMapper;
 
     @Override
-    public boolean exists(String sessionId) {
-        return sessionMapper.exists(sessionId);
-    }
-
-    @Override
     @Transactional
     public long approvePlan(RunInfo runInfo, Plan plan) {
         long now = System.currentTimeMillis();

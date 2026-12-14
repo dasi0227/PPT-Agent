@@ -4,7 +4,7 @@ import com.dasi.ppt.agent.domain.agent.repository.IAgentRepository;
 import com.dasi.ppt.agent.domain.agent.service.hook.HookDispatcher;
 import com.dasi.ppt.agent.domain.agent.service.interaction.InteractionExecutor;
 import com.dasi.ppt.agent.domain.shared.service.DeckService;
-import com.dasi.ppt.agent.domain.shared.sse.EventPublisher;
+import com.dasi.ppt.agent.domain.shared.event.EventPublisher;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

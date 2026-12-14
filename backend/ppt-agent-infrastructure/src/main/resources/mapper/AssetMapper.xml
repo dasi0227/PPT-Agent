@@ -87,9 +87,8 @@
         SELECT EXISTS (SELECT 1 FROM projects WHERE theme = #{assetId})
     </select>
 
-    <select id="listSessionIdsByTheme" resultType="string">
-        SELECT s.id FROM sessions s JOIN projects p ON p.id = s.project_id
-        WHERE p.theme = #{themeId}
+    <select id="listProjectIdsByTheme" resultType="string">
+        SELECT id FROM projects WHERE theme = #{themeId}
     </select>
 
     <delete id="deleteAsset">

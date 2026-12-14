@@ -3,8 +3,9 @@ package com.dasi.ppt.agent.domain.project.service;
 import com.dasi.ppt.agent.domain.agent.model.entity.Session;
 import com.dasi.ppt.agent.domain.project.repository.IProjectRepository;
 import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
-import com.dasi.ppt.agent.domain.shared.service.NotifyService;
-import com.dasi.ppt.agent.domain.shared.sse.ProjectChangeArea;
+import com.dasi.ppt.agent.domain.shared.event.Event;
+import com.dasi.ppt.agent.domain.shared.event.EventPublisher;
+import com.dasi.ppt.agent.domain.shared.event.ProjectChangeArea;
 import com.dasi.ppt.agent.domain.shared.util.IdUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -21,7 +22,7 @@ public class SessionService {
 
     private final IProjectRepository projectRepository;
     private final TransactionTemplate transaction;
-    private final NotifyService notifyService;
+    private final EventPublisher eventPublisher;
 
     public List<Session> listProjectSessions(String projectId) {
         return projectRepository.listProjectSessions(projectId);
@@ -47,7 +48,9 @@ public class SessionService {
         });
 
         // 3. 提交后通知项目内的会话刷新列表
-        notifyService.notifyProjectChanged(projectId, ProjectChangeArea.SESSIONS);
+        eventPublisher.publishProject(projectId, Event.ProjectChanged.builder()
+                .areas(List.of(ProjectChangeArea.SESSIONS))
+                .build());
         return session.getId();
     }
 
@@ -71,6 +74,8 @@ public class SessionService {
         });
 
         // 3. 提交后通知项目内的会话刷新列表
-        notifyService.notifyProjectChanged(projectId, ProjectChangeArea.SESSIONS);
+        eventPublisher.publishProject(projectId, Event.ProjectChanged.builder()
+                .areas(List.of(ProjectChangeArea.SESSIONS))
+                .build());
     }
 }

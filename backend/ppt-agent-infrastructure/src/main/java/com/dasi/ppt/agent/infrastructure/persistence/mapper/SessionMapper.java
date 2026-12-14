@@ -8,10 +8,6 @@ import java.util.List;
 
 public interface SessionMapper {
 
-    boolean exists(String sessionId);
-
-    List<String> listProjectSessionIds(String projectId);
-
     SessionPo findSession(String sessionId);
 
     List<SessionPo> listProjectSessions(String projectId);

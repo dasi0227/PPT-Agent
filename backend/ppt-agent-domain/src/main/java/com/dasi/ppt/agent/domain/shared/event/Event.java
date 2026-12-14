@@ -1,4 +1,4 @@
-package com.dasi.ppt.agent.domain.shared.sse;
+package com.dasi.ppt.agent.domain.shared.event;
 
 import com.dasi.ppt.agent.domain.shared.enumeration.RunActivity;
 import lombok.AllArgsConstructor;
@@ -9,7 +9,7 @@ import tools.jackson.databind.annotation.JsonSerialize;
 
 import java.util.List;
 
-public interface SseEvent {
+public interface Event {
 
     String eventName();
 
@@ -17,7 +17,7 @@ public interface SseEvent {
     @Getter
     @AllArgsConstructor
     @NoArgsConstructor
-    class SessionChanged implements SseEvent {
+    class SessionChanged implements Event {
         private String revision;
         private List<SessionChangeArea> areas;
 
@@ -31,7 +31,7 @@ public interface SseEvent {
     @Getter
     @AllArgsConstructor
     @NoArgsConstructor
-    class ProjectChanged implements SseEvent {
+    class ProjectChanged implements Event {
         private List<ProjectChangeArea> areas;
 
         @Override
@@ -44,7 +44,7 @@ public interface SseEvent {
     @Getter
     @AllArgsConstructor
     @NoArgsConstructor
-    class RunProgress implements SseEvent {
+    class RunProgress implements Event {
         private String runId;
         private RunActivity activity;
         private String commentary;
@@ -59,7 +59,7 @@ public interface SseEvent {
     @Getter
     @AllArgsConstructor
     @NoArgsConstructor
-    class InteractionChanged implements SseEvent {
+    class InteractionChanged implements Event {
         private String runId;
 
         @Override
@@ -72,7 +72,7 @@ public interface SseEvent {
     @Getter
     @AllArgsConstructor
     @NoArgsConstructor
-    class ActionProgress implements SseEvent {
+    class ActionProgress implements Event {
         private String id;
         private int phase;
 
@@ -85,7 +85,7 @@ public interface SseEvent {
     @Builder
     @NoArgsConstructor
     @JsonSerialize
-    class Reset implements SseEvent {
+    class Reset implements Event {
         @Override
         public String eventName() {
             return "reset";

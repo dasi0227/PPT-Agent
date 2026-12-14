@@ -13,10 +13,10 @@ import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
 import com.dasi.ppt.agent.domain.shared.gateway.IDesktopGateway;
 import com.dasi.ppt.agent.domain.shared.service.DeckService;
 import com.dasi.ppt.agent.domain.shared.service.LockService;
-import com.dasi.ppt.agent.domain.shared.service.NotifyService;
 import com.dasi.ppt.agent.domain.shared.service.PathService;
-import com.dasi.ppt.agent.domain.shared.sse.EventPublisher;
-import com.dasi.ppt.agent.domain.shared.sse.ProjectChangeArea;
+import com.dasi.ppt.agent.domain.shared.event.Event;
+import com.dasi.ppt.agent.domain.shared.event.EventPublisher;
+import com.dasi.ppt.agent.domain.shared.event.ProjectChangeArea;
 import com.dasi.ppt.agent.domain.shared.util.IdUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -44,7 +44,6 @@ public class ProjectService {
     private final IProjectRepository projectRepository;
     private final TransactionTemplate transaction;
     private final EventPublisher eventPublisher;
-    private final NotifyService notifyService;
     private final LockService lockService;
     private final DeckService deckService;
     private final PathService pathService;
@@ -73,24 +72,19 @@ public class ProjectService {
     }
 
     public void deleteProject(String projectId) {
-        List<String> deletedSessionIds;
+        // 1. 持项目锁完成删除事务
         synchronized (lockService.projectLock(projectId)) {
-            deletedSessionIds = transaction.execute(transactionStatus -> {
-                // 1. 检查项目删除暂存目录
+            transaction.executeWithoutResult(transactionStatus -> {
                 if (projectRepository.hasPendingProjectDeletion(projectId)) {
                     throw conflict(ErrorCode.PROJECT_BUSY);
                 }
-                // 2. 获取项目下的会话 ID
-                List<String> sessionIds = projectRepository.listProjectSessionIds(projectId);
-                // 3. 删除项目
                 if (projectRepository.deleteProject(projectId) == 0) {
                     throw notFound(ErrorCode.PROJECT_NOT_FOUND);
                 }
-                return sessionIds;
             });
         }
-        // 4. 提交后关闭会话连接
-        deletedSessionIds.forEach(eventPublisher::close);
+        // 2. 提交后关闭项目下的在线连接
+        eventPublisher.closeProject(projectId);
     }
 
     public void openFile(String projectId, String fileName) {
@@ -154,7 +148,9 @@ public class ProjectService {
         }
 
         // 3. 释放项目锁后通知各会话
-        notifyService.notifyProjectChanged(projectId, ProjectChangeArea.CONTENT);
+        eventPublisher.publishProject(projectId, Event.ProjectChanged.builder()
+                .areas(List.of(ProjectChangeArea.CONTENT))
+                .build());
         return hash;
     }
 
@@ -214,6 +210,8 @@ public class ProjectService {
                 throw notFound(ErrorCode.PROJECT_NOT_FOUND);
             }
         });
-        notifyService.notifyProjectChanged(projectId, ProjectChangeArea.APPEARANCE);
+        eventPublisher.publishProject(projectId, Event.ProjectChanged.builder()
+                .areas(List.of(ProjectChangeArea.APPEARANCE))
+                .build());
     }
 }

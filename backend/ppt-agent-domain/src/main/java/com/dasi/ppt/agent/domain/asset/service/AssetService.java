@@ -5,8 +5,9 @@ import com.dasi.ppt.agent.domain.asset.model.entity.Tag;
 import com.dasi.ppt.agent.domain.shared.enumeration.AssetType;
 import com.dasi.ppt.agent.domain.asset.repository.IAssetRepository;
 import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
-import com.dasi.ppt.agent.domain.shared.service.NotifyService;
-import com.dasi.ppt.agent.domain.shared.sse.ProjectChangeArea;
+import com.dasi.ppt.agent.domain.shared.event.Event;
+import com.dasi.ppt.agent.domain.shared.event.EventPublisher;
+import com.dasi.ppt.agent.domain.shared.event.ProjectChangeArea;
 import com.dasi.ppt.agent.domain.shared.util.IdUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -23,7 +24,7 @@ import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.*;
 public class AssetService {
 
     private final IAssetRepository assetRepository;
-    private final NotifyService notifyService;
+    private final EventPublisher eventPublisher;
 
     public List<Asset> listAssets(AssetType assetType, String query) {
         return assetRepository.listAssets(assetType, query == null ? "" : query);
@@ -82,11 +83,14 @@ public class AssetService {
 
         // 提交主题正文后，通知所有使用该主题的项目会话
         if (assetType == AssetType.THEME && asset.getContent() != null) {
-            List<String> affectedSessionIds = assetRepository.listSessionIdsByTheme(asset.getId());
+            List<String> projectIds = assetRepository.listProjectIdsByTheme(asset.getId());
             TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
                 @Override
                 public void afterCommit() {
-                    notifyService.notifyProjectChanged(affectedSessionIds, ProjectChangeArea.APPEARANCE);
+                    Event.ProjectChanged event = Event.ProjectChanged.builder()
+                            .areas(List.of(ProjectChangeArea.APPEARANCE))
+                            .build();
+                    projectIds.forEach(projectId -> eventPublisher.publishProject(projectId, event));
                 }
             });
         }

@@ -7,8 +7,8 @@ import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunStatus;
 import com.dasi.ppt.agent.domain.agent.service.interaction.enumeration.InteractionType;
 import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
 import com.dasi.ppt.agent.domain.shared.service.ThreadService;
-import com.dasi.ppt.agent.domain.shared.sse.EventPublisher;
-import com.dasi.ppt.agent.domain.shared.sse.SseEvent;
+import com.dasi.ppt.agent.domain.shared.event.Event;
+import com.dasi.ppt.agent.domain.shared.event.EventPublisher;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import tools.jackson.core.JacksonException;
@@ -58,11 +58,11 @@ public class InteractionExecutor {
             runStat.setActiveSince(0);
         }
         runState.setRunStatus(RunStatus.WAITING);
-        SseEvent.InteractionChanged event = SseEvent.InteractionChanged.builder().runId(runInfo.getId()).build();
+        Event.InteractionChanged event = Event.InteractionChanged.builder().runId(runInfo.getId()).build();
         A answer;
         boolean runCancelled;
         try {
-            eventPublisher.publish(runInfo.getSessionId(), event);
+            eventPublisher.publishSession(runInfo.getSessionId(), event);
             answer = interaction.await();
         } finally {
             // 3. 清理待答交互，未取消时恢复运行和计时
@@ -73,7 +73,7 @@ public class InteractionExecutor {
                 runStat.setActiveSince(System.currentTimeMillis());
                 runState.setRunStatus(RunStatus.RUNNING);
             }
-            eventPublisher.publish(runInfo.getSessionId(), event);
+            eventPublisher.publishSession(runInfo.getSessionId(), event);
         }
         if (runCancelled) {
             throw new CancellationException();

@@ -86,11 +86,6 @@ public class ProjectRepository implements IProjectRepository {
     }
 
     @Override
-    public List<String> listProjectSessionIds(String projectId) {
-        return sessionMapper.listProjectSessionIds(projectId);
-    }
-
-    @Override
     public Session findSession(String sessionId) {
         return toEntity(sessionMapper.findSession(sessionId));
     }

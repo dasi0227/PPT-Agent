@@ -13,8 +13,6 @@ import java.util.List;
 
 public interface IAgentRepository {
 
-    boolean exists(String sessionId);
-
     long approvePlan(RunInfo runInfo, Plan plan);
 
     long updateSessionPlan(String sessionId, Plan plan);

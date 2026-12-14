@@ -121,8 +121,8 @@ public class AssetRepository implements IAssetRepository {
     }
 
     @Override
-    public List<String> listSessionIdsByTheme(String themeId) {
-        return assetMapper.listSessionIdsByTheme(themeId);
+    public List<String> listProjectIdsByTheme(String themeId) {
+        return assetMapper.listProjectIdsByTheme(themeId);
     }
 
     @Override

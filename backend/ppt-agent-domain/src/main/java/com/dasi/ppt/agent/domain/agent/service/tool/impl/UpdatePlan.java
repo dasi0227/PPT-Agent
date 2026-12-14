@@ -5,8 +5,9 @@ import com.dasi.ppt.agent.domain.agent.service.run.entity.RunInfo;
 import com.dasi.ppt.agent.domain.agent.repository.IAgentRepository;
 import com.dasi.ppt.agent.domain.agent.service.tool.Tool;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
-import com.dasi.ppt.agent.domain.shared.service.NotifyService;
-import com.dasi.ppt.agent.domain.shared.sse.SessionChangeArea;
+import com.dasi.ppt.agent.domain.shared.event.Event;
+import com.dasi.ppt.agent.domain.shared.event.EventPublisher;
+import com.dasi.ppt.agent.domain.shared.event.SessionChangeArea;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -21,7 +22,7 @@ import java.util.List;
 public class UpdatePlan implements Tool<UpdatePlan.Request> {
 
     private final IAgentRepository agentRepository;
-    private final NotifyService notifyService;
+    private final EventPublisher eventPublisher;
 
     @Getter
     @SuperBuilder
@@ -49,7 +50,10 @@ public class UpdatePlan implements Tool<UpdatePlan.Request> {
         long revision = agentRepository.updateSessionPlan(runInfo.getSessionId(), plan);
 
         // 3. 推送计划变更通知并返回生效结果
-        notifyService.notifySessionChanged(runInfo.getSessionId(), revision, SessionChangeArea.PLAN);
+        eventPublisher.publishSession(runInfo.getSessionId(), Event.SessionChanged.builder()
+                .revision(Long.toString(revision))
+                .areas(List.of(SessionChangeArea.PLAN))
+                .build());
         return Response.builder()
                 .toolStatus(ToolStatus.COMPLETED)
                 .plan(plan)

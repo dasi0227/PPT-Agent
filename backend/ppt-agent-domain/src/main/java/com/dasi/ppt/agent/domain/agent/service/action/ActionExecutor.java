@@ -15,11 +15,10 @@ import com.dasi.ppt.agent.domain.setting.model.entity.ModelConfigSettings;
 import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
 import com.dasi.ppt.agent.domain.shared.exception.BusinessException;
 import com.dasi.ppt.agent.domain.shared.exception.GatewayException;
-import com.dasi.ppt.agent.domain.shared.service.NotifyService;
-import com.dasi.ppt.agent.domain.shared.sse.EventPublisher;
-import com.dasi.ppt.agent.domain.shared.sse.ProjectChangeArea;
-import com.dasi.ppt.agent.domain.shared.sse.SessionChangeArea;
-import com.dasi.ppt.agent.domain.shared.sse.SseEvent;
+import com.dasi.ppt.agent.domain.shared.event.Event;
+import com.dasi.ppt.agent.domain.shared.event.EventPublisher;
+import com.dasi.ppt.agent.domain.shared.event.ProjectChangeArea;
+import com.dasi.ppt.agent.domain.shared.event.SessionChangeArea;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -48,7 +47,6 @@ public class ActionExecutor {
     private final IAgentRepository agentRepository;
     private final IProjectRepository projectRepository;
     private final TransactionTemplate transaction;
-    private final NotifyService notifyService;
     private final EventPublisher eventPublisher;
 
     @Getter
@@ -174,12 +172,14 @@ public class ActionExecutor {
                     : List.of(SessionChangeArea.ACTIONS);
             default -> List.of(SessionChangeArea.ACTIONS, SessionChangeArea.HISTORY);
         };
-        eventPublisher.publish(sessionId, SseEvent.SessionChanged.builder()
-                .revision(revision.toString())
+        eventPublisher.publishSession(sessionId, Event.SessionChanged.builder()
+                .revision(Long.toString(revision))
                 .areas(areas)
                 .build());
         if (done && newTitle != null) {
-            notifyService.notifyProjectChanged(actionContext.getProjectId(), ProjectChangeArea.SESSIONS);
+            eventPublisher.publishProject(actionContext.getProjectId(), Event.ProjectChanged.builder()
+                    .areas(List.of(ProjectChangeArea.SESSIONS))
+                    .build());
         }
         return ActionResult.builder()
                 .actionStatus(actionRecord.getActionStatus())

@@ -13,8 +13,6 @@ public interface IProjectRepository {
 
     int updateProjectTitle(String projectId, String title, long updatedAt);
 
-    List<String> listProjectSessionIds(String projectId);
-
     Session findSession(String sessionId);
 
     List<Session> listProjectSessions(String projectId);

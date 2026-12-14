@@ -1,6 +1,5 @@
 package com.dasi.ppt.agent.interfaces.controller.history;
 
-import com.dasi.ppt.agent.domain.agent.service.history.HistoryService;
 import com.dasi.ppt.agent.interfaces.sse.SseEventPublisher;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
@@ -13,11 +12,10 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 @RequiredArgsConstructor
 public class HistoryController {
 
-    private final HistoryService historyService;
     private final SseEventPublisher sseEventPublisher;
 
-    @GetMapping(value = "/sessions/{sessionId}/events", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-    public SseEmitter subscribe(@PathVariable String sessionId) {
-        return sseEventPublisher.subscribe(sessionId);
+    @GetMapping(value = "/projects/{projectId}/sessions/{sessionId}/events", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public SseEmitter subscribe(@PathVariable String projectId, @PathVariable String sessionId) {
+        return sseEventPublisher.subscribe(projectId, sessionId);
     }
 }
