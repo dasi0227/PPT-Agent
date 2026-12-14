@@ -10,6 +10,13 @@
 - `agent/service/history` 按当前分支和历史序号 `seq` 查询可见消息，负责历史分页、执行详情和检查点恢复。
 - `agent/service/context` 按 `context_position` 组装参与模型请求的消息，负责上下文估算和压缩。压缩保留历史正文及原有顺序。
 
+## 实时通知
+
+- 业务服务和执行器决定发布时机与范围，构建 `domain/shared/sse/Event` 中的具体事件。事件通过 `eventName()` 提供名称，其字段组成 SSE 的 JSON 数据。
+- `domain/shared/sse/EventPublisher` 只声明四个方法。`publishSession(sessionId, event)` 和 `publishProject(projectId, event)` 接收已构建的 `Event`，分别投递到目标会话和目标项目。`closeSession(sessionId)` 和 `closeProject(projectId)` 关闭对应范围的连接。
+- `HistoryController` 将请求路径中的项目 ID 和会话 ID 直接传给 `SseEventPublisher.subscribe`。`interfaces/sse/SseEventPublisher` 实现 `EventPublisher`，负责管理连接、序列化和投递事件。订阅、投递和关闭连接均无需查库。
+- 内存中按会话 ID 保存项目 ID 和该会话的全部窗口连接。会话事件直接定位会话，项目广播和项目关闭按项目 ID 匹配在线会话。最后一个窗口断开时移除该会话的订阅。
+
 ## 文稿模型
 
 - `shared/entity/Document<T>` 表示一个文件。`content` 是解析结果，`source` 是 UTF-8 原文，`hash` 是同一份原始字节的 SHA-256 小写十六进制摘要。缺失时三个字段均为 `null`。JSON 损坏时仍可读取原文和哈希，访问结构化内容会抛出 `ILLEGAL_STATE`。

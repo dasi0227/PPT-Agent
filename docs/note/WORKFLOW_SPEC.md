@@ -14,8 +14,11 @@ Agent 受理用户需求后，结合项目内容、会话上下文和授权范�
 
 ## 保存与通知
 
-- 文稿和项目外观保存成功后，分别广播 `content` 和 `appearance`。每次提交主题资产正文后，都向使用该主题的项目会话广播 `appearance`。
+- SSE 订阅直接使用路径中的项目 ID 和会话 ID 登记窗口连接。订阅、投递和关闭连接均无需查库。项目广播只匹配该项目的在线会话，会话通知投递到该会话的全部窗口。
+- 文稿和项目外观保存成功后，`ProjectService` 构建 `Event.ProjectChanged`，通过 `publishProject` 广播 `project_changed`，刷新区域分别为 `content` 和 `appearance`。保存主题资产正文时，`AssetService` 查询引用该主题的项目 ID，事务提交后构建一次 `appearance` 事件并逐项目发布。
+- 工具调用和结果、计划及操作写入成功后，调用方用写入返回的版本号和刷新区域构建 `Event.SessionChanged`，通过 `publishSession` 发送 `session_changed`。版本号转为十进制字符串。交互开始与结束时，`InteractionExecutor` 通过同一方法投递携带 Run ID 的 `Event.InteractionChanged`。
 - 手动保存标题或 `RenameAction` 执行 `rename` 时，即使标题相同也写回并通知项目会话刷新列表。模型选择 `keep` 时，保留原标题，只发送操作状态通知。
+- 项目删除事务提交并释放项目锁后，遍历在线会话，逐个移除该项目的订阅，再关闭成功移除的订阅所包含的连接。订阅登记与项目关闭可并发执行，遍历期间新登记的连接可能保留。删除后用旧 ID 发起的订阅仍可建立连接。
 
 ## 启动与历史
 
