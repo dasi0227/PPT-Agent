@@ -13,8 +13,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 import java.util.List;
 
-import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.conflict;
-import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.notFound;
+import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.fail;
 
 @Service
 @RequiredArgsConstructor
@@ -33,7 +32,7 @@ public class SessionService {
         transaction.executeWithoutResult(transactionStatus -> {
             // 1. 检查项目删除暂存状态
             if (projectRepository.hasPendingProjectDeletion(projectId)) {
-                throw conflict(ErrorCode.PROJECT_BUSY);
+                throw fail(ErrorCode.PROJECT_BUSY);
             }
 
             // 2. 初始化并保存会话
@@ -43,7 +42,7 @@ public class SessionService {
             }
             session.setUpdatedAt(System.currentTimeMillis());
             if (projectRepository.insertSession(session) == 0) {
-                throw notFound(ErrorCode.PROJECT_NOT_FOUND);
+                throw fail(ErrorCode.PROJECT_NOT_FOUND);
             }
         });
 
@@ -59,13 +58,13 @@ public class SessionService {
             // 1. 校验会话、项目写入状态和预期版本
             Session session = projectRepository.findSession(sessionId);
             if (session == null) {
-                throw notFound(ErrorCode.SESSION_NOT_FOUND);
+                throw fail(ErrorCode.SESSION_NOT_FOUND);
             }
             if (projectRepository.hasPendingProjectDeletion(session.getProjectId())) {
-                throw conflict(ErrorCode.PROJECT_BUSY);
+                throw fail(ErrorCode.PROJECT_BUSY);
             }
             if (expectedRevision != null && expectedRevision != session.getRevision()) {
-                throw conflict(ErrorCode.STALE_REVISION);
+                throw fail(ErrorCode.STALE_REVISION);
             }
 
             // 2. 保存去除首尾空白的标题并推进会话版本

@@ -8,7 +8,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 
-import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.failed;
+import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.fail;
 
 @Component
 public class DesktopGateway implements IDesktopGateway {
@@ -28,7 +28,7 @@ public class DesktopGateway implements IDesktopGateway {
             String selected = run(new ProcessBuilder("osascript", "-e", MAC_PICK_APPLICATION)).stripTrailing();
             return selected.isEmpty() ? null : Path.of(selected);
         } catch (IOException e) {
-            throw failed(ErrorCode.APPLICATION_PICK_FAILED, e.getMessage());
+            throw fail(ErrorCode.APPLICATION_PICK_FAILED);
         }
     }
 
@@ -40,7 +40,7 @@ public class DesktopGateway implements IDesktopGateway {
                     : new ProcessBuilder("open", "-a", application.toString(), filePath.toString());
             run(opener);
         } catch (IOException e) {
-            throw failed(ErrorCode.FILE_OPEN_FAILED, e.getMessage());
+            throw fail(ErrorCode.FILE_OPEN_FAILED);
         }
     }
 

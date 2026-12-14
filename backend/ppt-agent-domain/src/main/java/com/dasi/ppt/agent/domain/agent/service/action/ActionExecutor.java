@@ -35,7 +35,7 @@ import java.util.Map;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.Future;
 
-import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.conflict;
+import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.fail;
 import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.invalid;
 
 @Service
@@ -85,7 +85,7 @@ public class ActionExecutor {
                     || !actionRecord.getSessionId().equals(lastSuccess.getSessionId())
                     || actionRecord.getActionType() != lastSuccess.getActionType()
                     || lastSuccess.getActionStatus() != ActionStatus.DONE) {
-                throw conflict(ErrorCode.STALE_BASE);
+                throw fail(ErrorCode.STALE_BASE);
             }
             return lastSuccess.getResult().required("content").asString();
         }

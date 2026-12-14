@@ -38,7 +38,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.conflict;
+import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.fail;
 import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.invalid;
 
 @Slf4j
@@ -181,7 +181,7 @@ public class DeckService {
         Path path = pathService.document(projectId, fileType, slideId);
         byte[] before = fileGateway.readFile(path);
         if (!Objects.equals(baseHash, HashUtil.contentHash(before))) {
-            throw conflict(ErrorCode.CONTENT_CONFLICT);
+            throw fail(ErrorCode.CONTENT_CONFLICT);
         }
 
         // 2. 校验最终内容，按校验过的结构生成文件字节

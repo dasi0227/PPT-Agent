@@ -10,7 +10,7 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum ErrorCode {
     INVALID_ARGUMENT("INVALID_ARGUMENT", "请求字段缺失、类型或取值不正确"),
-    ILLEGAL_STATE("ILLEGAL_STATE", "已保存的数据状态无效"),
+    ILLEGAL_STATE("ILLEGAL_STATE", "文稿文件格式无效"),
     PROJECT_NOT_FOUND("PROJECT_NOT_FOUND", "项目不存在"),
     SESSION_NOT_FOUND("SESSION_NOT_FOUND", "会话不存在"),
     ASSET_NOT_FOUND("ASSET_NOT_FOUND", "资产不存在"),
@@ -19,7 +19,7 @@ public enum ErrorCode {
     FILE_OPEN_FAILED("FILE_OPEN_FAILED", "无法打开文件，请确认应用已安装或在设置中更换打开方式"),
     APPLICATION_PICK_FAILED("APPLICATION_PICK_FAILED", "无法打开应用选择器，请确认桌面环境可用"),
     TAG_NOT_FOUND("TAG_NOT_FOUND", "标签不存在"),
-    ASSET_IN_USE("ASSET_IN_USE", "项目正在使用该主题，无法删除"),
+    ASSET_IN_USE("ASSET_IN_USE", "项目正在使用该主题，无法停用或删除"),
     INTERNAL_ERROR("INTERNAL_ERROR", "读取或保存数据失败"),
     IDEMPOTENCY_CONFLICT("IDEMPOTENCY_CONFLICT", "该请求标识已用于其他请求"),
     CONTENT_CONFLICT("CONTENT_CONFLICT", "内容已更新，请重新读取后保存"),

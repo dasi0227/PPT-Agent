@@ -119,7 +119,7 @@ public class SettingService {
     public ModelConfigSettings getModelDetail(String modelId) {
         ModelConfigSettings modelConfig = settingRepository.findModelById(modelId);
         if (modelConfig == null) {
-            throw notFound(ErrorCode.MODEL_NOT_FOUND);
+            throw fail(ErrorCode.MODEL_NOT_FOUND);
         }
         return modelConfig;
     }
@@ -140,7 +140,7 @@ public class SettingService {
             throw invalid("模型配置名不能重复");
         }
         if (settingRepository.updateModel(modelConfig) == 0) {
-            throw notFound(ErrorCode.MODEL_NOT_FOUND);
+            throw fail(ErrorCode.MODEL_NOT_FOUND);
         }
     }
 
@@ -150,10 +150,10 @@ public class SettingService {
             throw invalid("至少保留一个模型配置");
         }
         if (settingRepository.getModelRoutes().usesModel(modelId)) {
-            throw conflict(ErrorCode.MODEL_IN_USE);
+            throw fail(ErrorCode.MODEL_IN_USE);
         }
         if (settingRepository.deleteModel(modelId) == 0) {
-            throw notFound(ErrorCode.MODEL_NOT_FOUND);
+            throw fail(ErrorCode.MODEL_NOT_FOUND);
         }
     }
 
@@ -163,7 +163,7 @@ public class SettingService {
             throw invalid("默认路由需指定模型配置 ID");
         }
         if (modelId != null && !settingRepository.existsById(modelId)) {
-            throw notFound(ErrorCode.MODEL_NOT_FOUND);
+            throw fail(ErrorCode.MODEL_NOT_FOUND);
         }
         settingRepository.saveModelRoute(modelRoute, modelId);
     }

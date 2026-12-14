@@ -28,7 +28,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import java.util.regex.Pattern;
 
-import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.failed;
+import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.fail;
 import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.invalid;
 
 @Component
@@ -93,7 +93,7 @@ public class ActionModel {
                     throw ex;
                 }
                 if (attempt == MAX_CORRECTIONS) {
-                    throw failed(ErrorCode.LLM_CALL_FAILED, tool.name() + " 返回的产物无效：" + ex.getMessage());
+                    throw fail(ErrorCode.LLM_CALL_FAILED, tool.name() + " 返回的产物无效：" + ex.getMessage());
                 }
 
                 // 4. 只在本操作内将上次参数作为草稿反馈，不回放无效的工具调用

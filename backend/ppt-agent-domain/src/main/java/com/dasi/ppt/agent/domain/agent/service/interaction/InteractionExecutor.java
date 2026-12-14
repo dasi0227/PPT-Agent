@@ -22,7 +22,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.Future;
 
-import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.conflict;
+import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.fail;
 import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.invalid;
 
 @Service
@@ -43,7 +43,7 @@ public class InteractionExecutor {
         RunStat runStat = runState.getRunStat();
         InteractionKey interactionKey = new InteractionKey(runInfo.getId(), toolCallId);
         if (pendingInteraction.putIfAbsent(interactionKey, interaction) != null) {
-            throw conflict(ErrorCode.INTERACTION_CLOSED);
+            throw fail(ErrorCode.INTERACTION_CLOSED);
         }
         if (task.isCancelled() || runState.getRunStatus() != RunStatus.RUNNING) {
             pendingInteraction.remove(interactionKey, interaction);
@@ -86,7 +86,7 @@ public class InteractionExecutor {
         InteractionKey interactionKey = new InteractionKey(runId, toolCallId);
         Interaction<?, Object> interaction = (Interaction<?, Object>) pendingInteraction.get(interactionKey);
         if (interaction == null) {
-            throw conflict(ErrorCode.INTERACTION_CLOSED);
+            throw fail(ErrorCode.INTERACTION_CLOSED);
         }
 
         // 2. 检查交互类型是否一致
@@ -110,17 +110,17 @@ public class InteractionExecutor {
 
         // 5. 原子认领并唤醒
         if (!pendingInteraction.remove(interactionKey, interaction)) {
-            throw conflict(ErrorCode.INTERACTION_CLOSED);
+            throw fail(ErrorCode.INTERACTION_CLOSED);
         }
         if (!interaction.complete(answer)) {
-            throw conflict(ErrorCode.INTERACTION_CLOSED);
+            throw fail(ErrorCode.INTERACTION_CLOSED);
         }
     }
 
     public Interaction<?, ?> getPendingInteraction(String runId, String toolCallId) {
         Interaction<?, ?> interaction = pendingInteraction.get(new InteractionKey(runId, toolCallId));
         if (interaction == null) {
-            throw conflict(ErrorCode.INTERACTION_CLOSED);
+            throw fail(ErrorCode.INTERACTION_CLOSED);
         }
         return interaction;
     }

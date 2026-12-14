@@ -13,10 +13,6 @@ public class BusinessException extends RuntimeException {
         this.errorCode = errorCode;
     }
 
-    public static BusinessException invalid() {
-        return invalid(ErrorCode.INVALID_ARGUMENT.getDefaultMessage());
-    }
-
     public static BusinessException invalid(String message) {
         return new BusinessException(ErrorCode.INVALID_ARGUMENT, message);
     }
@@ -25,31 +21,7 @@ public class BusinessException extends RuntimeException {
         return invalid(enumType.getSimpleName() + " 的取值无效：" + value);
     }
 
-    public static BusinessException illegal() {
-        return illegal(ErrorCode.ILLEGAL_STATE.getDefaultMessage());
-    }
-
-    public static BusinessException illegal(String message) {
-        return new BusinessException(ErrorCode.ILLEGAL_STATE, message);
-    }
-
-    public static BusinessException notFound(ErrorCode errorCode) {
-        return notFound(errorCode, errorCode.getDefaultMessage());
-    }
-
-    public static BusinessException notFound(ErrorCode errorCode, String message) {
-        return new BusinessException(errorCode, message);
-    }
-
-    public static BusinessException conflict(ErrorCode errorCode) {
-        return conflict(errorCode, errorCode.getDefaultMessage());
-    }
-
-    public static BusinessException conflict(ErrorCode errorCode, String message) {
-        return new BusinessException(errorCode, message);
-    }
-
-    public static BusinessException failed(ErrorCode errorCode, String message) {
-        return new BusinessException(errorCode, message);
+    public static BusinessException fail(ErrorCode errorCode) {
+        return new BusinessException(errorCode, errorCode.getDefaultMessage());
     }
 }

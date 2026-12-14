@@ -9,7 +9,7 @@ import com.dasi.ppt.agent.domain.shared.util.IdUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.conflict;
+import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.fail;
 
 @Service
 @RequiredArgsConstructor
@@ -27,7 +27,7 @@ public class AttachmentService {
     public String uploadAttachment(String projectId, byte[] png) {
         synchronized (lockService.projectLock(projectId)) {
             if (projectRepository.hasPendingProjectDeletion(projectId)) {
-                throw conflict(ErrorCode.PROJECT_BUSY);
+                throw fail(ErrorCode.PROJECT_BUSY);
             }
             String attachmentId = IdUtil.genAttachmentId();
             fileGateway.createFile(pathService.attachment(projectId, attachmentId), png);

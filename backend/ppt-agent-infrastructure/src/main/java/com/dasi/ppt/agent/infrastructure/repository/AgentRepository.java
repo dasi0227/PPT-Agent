@@ -28,8 +28,7 @@ import tools.jackson.databind.ObjectMapper;
 import java.util.List;
 import java.util.UUID;
 
-import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.conflict;
-import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.notFound;
+import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.fail;
 
 @Repository
 @RequiredArgsConstructor
@@ -121,7 +120,7 @@ public class AgentRepository implements IAgentRepository {
     public ActionStatus findActionStatus(String actionId) {
         String status = actionMapper.findStatus(actionId);
         if (status == null) {
-            throw notFound(ErrorCode.ACTION_NOT_FOUND);
+            throw fail(ErrorCode.ACTION_NOT_FOUND);
         }
         return ActionStatus.fromValue(status);
     }
@@ -139,7 +138,7 @@ public class AgentRepository implements IAgentRepository {
                 .error(actionRecord.getError() == null ? null : actionRecord.getError().toString())
                 .build();
         if (actionMapper.updateAction(actionPo, expectedStatus.getValue()) == 0) {
-            throw conflict(ErrorCode.CONTENT_CONFLICT, "操作状态已变化，无法重复提交");
+            throw fail(ErrorCode.CONTENT_CONFLICT, "操作状态已变化，无法重复提交");
         }
 
         // 2. 改名和操作状态共用一次会话版本递增

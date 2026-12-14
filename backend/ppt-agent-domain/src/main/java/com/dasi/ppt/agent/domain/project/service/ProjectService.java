@@ -50,10 +50,10 @@ public class ProjectService {
 
     public void updateProject(String projectId, String title) {
         if (projectRepository.hasPendingProjectDeletion(projectId)) {
-            throw conflict(ErrorCode.PROJECT_BUSY);
+            throw fail(ErrorCode.PROJECT_BUSY);
         }
         if (projectRepository.updateProjectTitle(projectId, title, System.currentTimeMillis()) == 0) {
-            throw notFound(ErrorCode.PROJECT_NOT_FOUND);
+            throw fail(ErrorCode.PROJECT_NOT_FOUND);
         }
     }
 
@@ -62,10 +62,10 @@ public class ProjectService {
         synchronized (lockService.projectLock(projectId)) {
             transaction.executeWithoutResult(transactionStatus -> {
                 if (projectRepository.hasPendingProjectDeletion(projectId)) {
-                    throw conflict(ErrorCode.PROJECT_BUSY);
+                    throw fail(ErrorCode.PROJECT_BUSY);
                 }
                 if (projectRepository.deleteProject(projectId) == 0) {
-                    throw notFound(ErrorCode.PROJECT_NOT_FOUND);
+                    throw fail(ErrorCode.PROJECT_NOT_FOUND);
                 }
             });
         }
@@ -98,13 +98,13 @@ public class ProjectService {
         synchronized (lockService.projectLock(projectId)) {
             // 1. 人工和工具写入共用项目锁，工具排除所属 Run
             if (projectRepository.hasPendingProjectDeletion(projectId) || projectRepository.isProjectBusy(projectId, runId)) {
-                throw conflict(ErrorCode.PROJECT_BUSY);
+                throw fail(ErrorCode.PROJECT_BUSY);
             }
 
             // 2. 在锁内复核文件基准、落盘并更新项目时间
             hash = write.get();
             if (projectRepository.updateProjectTime(projectId, System.currentTimeMillis()) == 0) {
-                throw notFound(ErrorCode.PROJECT_NOT_FOUND);
+                throw fail(ErrorCode.PROJECT_NOT_FOUND);
             }
         }
 
@@ -118,7 +118,7 @@ public class ProjectService {
     public Project getProjectAppearance(String projectId) {
         Project project = projectRepository.findProjectAppearance(projectId);
         if (project == null) {
-            throw notFound(ErrorCode.PROJECT_NOT_FOUND);
+            throw fail(ErrorCode.PROJECT_NOT_FOUND);
         }
         return project;
     }
@@ -131,7 +131,7 @@ public class ProjectService {
         updateProjectAppearance(project, () -> {
             Boolean themeAvailable = projectRepository.isThemeAvailable(project.getTheme());
             if (themeAvailable == null) {
-                throw notFound(ErrorCode.ASSET_NOT_FOUND);
+                throw fail(ErrorCode.ASSET_NOT_FOUND);
             }
             if (!themeAvailable) {
                 throw invalid("需选择已启用且正文有效的主题");
@@ -164,11 +164,11 @@ public class ProjectService {
         String projectId = project.getId();
         transaction.executeWithoutResult(transactionStatus -> {
             if (projectRepository.hasPendingProjectDeletion(projectId)) {
-                throw conflict(ErrorCode.PROJECT_BUSY);
+                throw fail(ErrorCode.PROJECT_BUSY);
             }
             project.setUpdatedAt(System.currentTimeMillis());
             if (update.getAsInt() == 0) {
-                throw notFound(ErrorCode.PROJECT_NOT_FOUND);
+                throw fail(ErrorCode.PROJECT_NOT_FOUND);
             }
         });
         eventPublisher.publishProject(projectId, Event.ProjectChanged.builder()

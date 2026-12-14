@@ -33,7 +33,7 @@ public class AssetService {
     public Asset getAssetDetail(String assetId) {
         Asset asset = assetRepository.findAssetById(assetId);
         if (asset == null) {
-            throw notFound(ErrorCode.ASSET_NOT_FOUND);
+            throw fail(ErrorCode.ASSET_NOT_FOUND);
         }
         return asset;
     }
@@ -41,7 +41,7 @@ public class AssetService {
     public Asset getEnabledAsset(String assetId, AssetType assetType) {
         Asset asset = getAssetDetail(assetId);
         if (asset.getAssetType() != assetType || !Boolean.TRUE.equals(asset.getEnabled())) {
-            throw notFound(ErrorCode.ASSET_NOT_FOUND);
+            throw fail(ErrorCode.ASSET_NOT_FOUND);
         }
         return asset;
     }
@@ -66,13 +66,13 @@ public class AssetService {
     public void updateAsset(Asset asset) {
         AssetType assetType = assetRepository.findAssetTypeById(asset.getId());
         if (assetType == null) {
-            throw notFound(ErrorCode.ASSET_NOT_FOUND);
+            throw fail(ErrorCode.ASSET_NOT_FOUND);
         }
         if (asset.getName() != null && assetRepository.existsAssetByTypeAndName(assetType, asset.getName(), asset.getId())) {
             throw invalid("同类型资产名称已存在");
         }
         if (assetType == AssetType.THEME && Boolean.FALSE.equals(asset.getEnabled()) && assetRepository.isUsedAsProjectTheme(asset.getId())) {
-            throw conflict(ErrorCode.ASSET_IN_USE, "项目正在使用该主题，无法停用");
+            throw fail(ErrorCode.ASSET_IN_USE);
         }
         List<String> tagIds = asset.getTagIds();
         if (tagIds != null && !tagIds.isEmpty() && assetRepository.countTagsByTypeAndIds(assetType, tagIds) != tagIds.size()) {
@@ -99,10 +99,10 @@ public class AssetService {
     @Transactional
     public void deleteAsset(String assetId) {
         if (assetRepository.isUsedAsProjectTheme(assetId)) {
-            throw conflict(ErrorCode.ASSET_IN_USE);
+            throw fail(ErrorCode.ASSET_IN_USE);
         }
         if (assetRepository.deleteAsset(assetId) == 0) {
-            throw notFound(ErrorCode.ASSET_NOT_FOUND);
+            throw fail(ErrorCode.ASSET_NOT_FOUND);
         }
     }
 
@@ -130,14 +130,14 @@ public class AssetService {
             throw invalid("同类型标签名称已存在");
         }
         if (assetRepository.updateTagName(tagId, tagName) == 0) {
-            throw notFound(ErrorCode.TAG_NOT_FOUND);
+            throw fail(ErrorCode.TAG_NOT_FOUND);
         }
     }
 
     @Transactional
     public void deleteTag(String tagId) {
         if (assetRepository.deleteTag(tagId, System.currentTimeMillis()) == 0) {
-            throw notFound(ErrorCode.TAG_NOT_FOUND);
+            throw fail(ErrorCode.TAG_NOT_FOUND);
         }
     }
 }
