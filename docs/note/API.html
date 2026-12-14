@@ -216,7 +216,7 @@
               </td>
               <td>
                 <ul class="fields">
-                  <li><code>响应体</code>：当前页面与外观对应的 image/webp；支持 ETag 与 304。页面或 HTML 缺失时为 404，渲染服务不可用时为 503。</li>
+                  <li><code>响应体</code>：当前页面与外观对应的 512 × 288 缩略图，格式为 <code>image/webp</code>，支持 ETag 与 304。页面或 HTML 缺失时为 404，渲染或缩略图转换失败时为 503。</li>
                 </ul>
               </td>
             </tr>
@@ -356,6 +356,7 @@
               <td>
                 <ul class="fields">
                   <li><code>hash</code>：已保存正文的内容哈希，字符串</li>
+                  <li>大纲缺失或目标页不在当前大纲中时，返回 <code>SLIDE_NOT_FOUND</code>，不写入文件</li>
                 </ul>
               </td>
             </tr>
@@ -373,6 +374,7 @@
               <td>
                 <ul class="fields">
                   <li><code>hash</code>：已保存正文的内容哈希，字符串</li>
+                  <li>大纲缺失或目标页不在当前大纲中时，返回 <code>SLIDE_NOT_FOUND</code>，不写入文件</li>
                 </ul>
               </td>
             </tr>
@@ -538,7 +540,7 @@
                   <li><code>enabled</code>：布尔值，true 启用，false 停用</li>
                 </ul>
                 <p>仅 asset_id 必填。可修改字段省略或为 null 时保留原值。每次成功更新均刷新 updated_at，包括仅提交 ID、可修改字段均为 null 或重复提交相同值。每次提交主题正文后，都通知使用该主题的项目会话刷新外观。</p>
-                <p>停用项目正在使用的主题时返回 <code>ASSET_IN_USE</code>，提示“项目正在使用该主题，无法停用”。</p>
+                <p>停用项目正在使用的主题时返回 <code>ASSET_IN_USE</code>，提示“项目正在使用该主题，无法停用或删除”。</p>
               </td>
               <td>无</td>
             </tr>
@@ -549,7 +551,7 @@
                 <ul class="fields">
                   <li><code>asset_id</code>：资产 ID</li>
                 </ul>
-                <p>删除项目正在使用的主题时返回 <code>ASSET_IN_USE</code>，提示“项目正在使用该主题，无法删除”。</p>
+                <p>删除项目正在使用的主题时返回 <code>ASSET_IN_USE</code>，提示“项目正在使用该主题，无法停用或删除”。</p>
               </td>
               <td>无</td>
             </tr>
@@ -1524,7 +1526,7 @@
               <td>
                 <ul class="fields">
                   <li><code>project_id</code>：项目 ID，仅允许字母、数字、下划线和短横线</li>
-                  <li><code>file_name</code>：项目根目录下的文稿文件名，允许 <code>.meta.json</code>、<code>.constraint.json</code>、<code>.outline.json</code>、<code>{slide_id}.json</code>、<code>{slide_id}.html</code></li>
+                  <li><code>file_name</code>：必填，只接受项目根目录下的文稿文件名，不接受绝对路径或带目录的相对路径。允许 <code>.meta.json</code>、<code>.constraint.json</code>、<code>.outline.json</code>、<code>{slide_id}.json</code>、<code>{slide_id}.html</code>。按设置调用系统打开目标，不预查文件是否存在或是否为普通文件。打开命令失败时返回 <code>FILE_OPEN_FAILED</code></li>
                 </ul>
               </td>
               <td>无</td>

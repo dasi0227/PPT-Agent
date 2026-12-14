@@ -7,9 +7,9 @@ Agent 受理用户需求后，结合项目内容、会话上下文和授权范�
 ## 文稿读取与保存
 
 1. `read_deck` 按类型调用 `DeckService`，返回 `Document.source`，并按文件名记录 `Document.hash`。编辑已有文件时，工具先检查已读基准，再使用结构化内容。
-2. 编辑工具检查当前授权并准备候选。基本信息、约束和大纲在审批前校验，按设置等待答复。等待期间不持有项目锁。工具完成授权与审批检查后，将定稿和所属 Run ID 交给 `ProjectService`。人工保存不传 Run ID。
-3. `ProjectService` 取得项目锁，检查删除暂存目录和活动占用。工具写入排除当前 Run。`DeckService.readDeck`、项目删除、附件上传、导出和缩略图素材采集共用该锁。整稿读取直接访问文件。渲染和导出在释放锁后执行。
-4. `DeckService` 在锁内重新读取磁盘字节，比较基准哈希。冲突返回 `CONTENT_CONFLICT`。校验定稿，保存规格和 HTML 时复核页面归属。每次通过校验后都执行单文件原子替换。保存大纲后清理孤儿页面，失败时留待下次保存大纲重试。
+2. 编辑工具检查授权并准备候选。仅在开启编辑审批时，基本信息、约束和大纲工具才预校验候选结构，并在锁外等待审批。大纲工具在发起审批前检查删页权限，提交前始终按最终大纲检查删页权限。工具将定稿和所属 Run ID 交给 `ProjectService`。人工保存不传 Run ID。
+3. `ProjectService` 取得项目锁，检查删除暂存目录和活动占用。工具写入排除当前 Run。`DeckService.readDeck`、项目删除、附件上传和 `RenderService` 采集渲染与导出素材时共用该锁。整稿读取直接访问文件。`ReviewPpt` 将已读的 `Deck` 传给 `getRenderRequests`，只需再次持锁读取一次项目外观。逐页渲染、缩略图压缩和整稿导出均在锁外执行，替换缩略图文件时重新持锁。
+4. `DeckService` 在锁内重新读取磁盘字节，比较基准哈希。冲突返回 `CONTENT_CONFLICT`。所有写入均校验定稿。`edit_spec` 和 `edit_html` 不预读大纲，统一由 `DeckService` 在保存时读取一次当前大纲并检查页面归属。大纲缺失或目标页不在大纲中时，`DeckService` 抛出错误码为 `SLIDE_NOT_FOUND` 的 `BusinessException`。人工保存返回该错误码，两个编辑工具将其转换为 `NOT_FOUND`。每次通过校验后都执行单文件原子替换。保存大纲后清理孤儿页面，失败时留待下次保存大纲重试。
 5. 文件落盘后，`ProjectService` 更新项目时间。更新 0 行时返回 `PROJECT_NOT_FOUND`，保留已落盘的文件。更新成功后释放锁并广播 `project_changed` 的 `content` 区域。工具用返回的哈希更新已读基准。大纲工具每次保存后都写回当前 Run 的授权范围，加入新增页，移除已删页及其读取基准。
 
 ## 保存与通知
