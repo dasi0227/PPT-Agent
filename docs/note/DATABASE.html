@@ -253,8 +253,8 @@
               <td><code>INTEGER</code></td>
               <td class="nullable">否</td>
               <td>无</td>
-              <td>项目最后修改时间，毫秒时间戳；供列表排序及显示。</td>
-              <td class="decision">每次成功改名都严格递增，包括提交原名。外观实际变化时也递增。</td>
+              <td>项目最后修改时间，毫秒时间戳，供列表排序及显示。文稿每次落盘成功后更新。</td>
+              <td class="decision">每次成功改名、保存文稿或保存外观都严格递增，包括同值提交。</td>
             </tr>
           </tbody>
         </table>
@@ -312,7 +312,7 @@
               <td class="nullable">否</td>
               <td><code>0</code></td>
               <td>当前会话的统一提交版本。</td>
-              <td class="decision">与业务变更同事务递增；历史回退不重置。</td>
+              <td class="decision">与业务变更同事务递增，包括重复提交相同标题。历史回退不重置。</td>
             </tr>
             <tr id="sessions-title">
               <th scope="row"><code>title</code></th>
@@ -336,7 +336,7 @@
               <td class="nullable">否</td>
               <td>无</td>
               <td>会话的更新时间，毫秒时间戳；供列表排序。</td>
-              <td class="decision">更新会话接口每次成功提交标题都严格递增，包括提交原名。自动和手动发起的 <code>RenameAction</code> 仅在标题实际变化时执行改名写入。</td>
+              <td class="decision">更新会话接口每次成功提交标题都严格递增，包括提交原名。<code>RenameAction</code> 选择 <code>rename</code> 时写回标题，选择 <code>keep</code> 时保留原标题。两种情况均随操作终态推进版本和更新时间。</td>
             </tr>
           </tbody>
         </table>
@@ -809,64 +809,6 @@
               <td>无</td>
               <td>该检查点的完整恢复数据。</td>
               <td class="decision">JSON 对象，含五类文稿文件、有效计划、有序上下文消息 ID 和会话分支的历史位置。历史位置界定可见消息、Run 与操作及其当时的状态。原始输入由关联指令读取，标题沿用当前值。文本文件用 JSON 字符串，二进制内容用 Base64。</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </article>
-
-    <article class="database-card" id="file_undo" aria-labelledby="file_undo-heading">
-      <header class="card-header">
-        <div>
-          <div class="table-heading">
-            <h2 id="file_undo-heading"><code>file_undo</code></h2>
-            <span class="table-label">文稿文件撤销记录</span>
-          </div>
-          <p class="table-purpose">每行保存本批修改中一个文稿文件的旧内容。</p>
-        </div>
-        <span class="status">已确定</span>
-      </header>
-
-      <div class="table-scroll" role="region" aria-label="file_undo 字段与约束" tabindex="0">
-        <table aria-label="file_undo 字段设计与约束">
-          <colgroup>
-            <col class="field-col"><col class="type-col"><col class="nullable-col">
-            <col class="default-col"><col class="meaning-col"><col class="decision-col">
-          </colgroup>
-          <thead>
-            <tr>
-              <th scope="col">字段</th>
-              <th scope="col">类型</th>
-              <th scope="col" class="nullable">可空</th>
-              <th scope="col">默认值</th>
-              <th scope="col">业务含义</th>
-              <th scope="col">约束</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr id="file_undo-project_id">
-              <th scope="row"><code>project_id</code></th>
-              <td><code>TEXT</code></td>
-              <td class="nullable">否</td>
-              <td>无</td>
-              <td>待恢复文件所属项目。</td>
-              <td class="decision">引用 projects.id，与 file_name 组成主键。存在记录时限制删除项目。</td>
-            </tr>
-            <tr id="file_undo-file_name">
-              <th scope="row"><code>file_name</code></th>
-              <td><code>TEXT</code></td>
-              <td class="nullable">否</td>
-              <td>无</td>
-              <td>项目根目录内的文稿文件名。</td>
-              <td class="decision">限五类文稿，同一项目内唯一。</td>
-            </tr>
-            <tr id="file_undo-before_content">
-              <th scope="row"><code>before_content</code></th>
-              <td><code>BLOB</code></td>
-              <td class="nullable">是</td>
-              <td>无</td>
-              <td>改动前的完整字节。</td>
-              <td class="decision">NULL 表示原先缺失，零字节 BLOB 表示空文件。</td>
             </tr>
           </tbody>
         </table>

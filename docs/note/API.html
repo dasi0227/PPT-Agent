@@ -173,7 +173,7 @@
               <td><code>GET /api/projects/{project_id}</code></td>
               <td>
                 <ul class="fields">
-                  <li><code>project_id</code>：项目 ID</li>
+                  <li><code>project_id</code>：项目 ID，仅允许字母、数字、下划线和短横线。直接读取文稿文件，项目目录缺失时返回空文稿</li>
                 </ul>
               </td>
               <td>
@@ -299,7 +299,7 @@
               <td><code>POST /api/projects/meta/save</code></td>
               <td>
                 <ul class="fields">
-                  <li><code>project_id</code>：项目 ID</li>
+                  <li><code>project_id</code>：项目 ID，仅允许字母、数字、下划线和短横线</li>
                   <li><code>base_hash</code>：打开编辑器时的内容哈希，可为 null，仅在预期文件尚不存在时创建</li>
                   <li><code>meta</code>：基本信息对象，含 title、language、count、audience、goal 五个字符串；首次建立可传空串</li>
                 </ul>
@@ -315,7 +315,7 @@
               <td><code>POST /api/projects/constraint/save</code></td>
               <td>
                 <ul class="fields">
-                  <li><code>project_id</code>：项目 ID</li>
+                  <li><code>project_id</code>：项目 ID，仅允许字母、数字、下划线和短横线</li>
                   <li><code>base_hash</code>：打开编辑器时的内容哈希，可为 null，仅在预期文件尚不存在时创建</li>
                   <li><code>constraint</code>：约束对象，textual 与 visual 各含 requirements、prohibitions 两个有序字符串数组；空清单传 []</li>
                 </ul>
@@ -331,9 +331,9 @@
               <td><code>POST /api/projects/outline/save</code></td>
               <td>
                 <ul class="fields">
-                  <li><code>project_id</code>：项目 ID</li>
+                  <li><code>project_id</code>：项目 ID，仅允许字母、数字、下划线和短横线</li>
                   <li><code>base_hash</code>：打开编辑器时的内容哈希，可为 null，仅在预期文件尚不存在时创建</li>
-                  <li><code>outline</code>：完整大纲，必填 <code>pages</code> 和 <code>chapters</code>，最多一个数组非空。空大纲为 <code>{"pages":[],"chapters":[]}</code>。保存时保留根、章、节中引用的页面文件，清理项目根目录中其余页面规格和 HTML，大纲内容相同也会清理</li>
+                  <li><code>outline</code>：完整大纲，必填 <code>pages</code> 和 <code>chapters</code>，最多一个数组非空。空大纲为 <code>{"pages":[],"chapters":[]}</code>。先保存大纲，再清理项目根目录中未被根、章、节引用的页面规格和 HTML。清理失败不撤销大纲，下次保存会重试，即使大纲内容相同</li>
                 </ul>
               </td>
               <td>
@@ -347,7 +347,7 @@
               <td><code>POST /api/slides/spec/save</code></td>
               <td>
                 <ul class="fields">
-                  <li><code>project_id</code>：项目 ID</li>
+                  <li><code>project_id</code>：项目 ID，仅允许字母、数字、下划线和短横线</li>
                   <li><code>slide_id</code>：项目内的幻灯片 ID</li>
                   <li><code>base_hash</code>：打开编辑器时的内容哈希，可为 null，仅在预期文件尚不存在时创建</li>
                   <li><code>spec</code>：完整规格对象，沿用现有 <code>{slide_id}.json</code> 文件格式</li>
@@ -364,7 +364,7 @@
               <td><code>POST /api/slides/html/save</code></td>
               <td>
                 <ul class="fields">
-                  <li><code>project_id</code>：项目 ID</li>
+                  <li><code>project_id</code>：项目 ID，仅允许字母、数字、下划线和短横线</li>
                   <li><code>slide_id</code>：项目内的幻灯片 ID</li>
                   <li><code>base_hash</code>：打开编辑器时的内容哈希，可为 null，仅在预期文件尚不存在时创建</li>
                   <li><code>html</code>：完整 UTF-8 HTML 源码，字符串</li>
@@ -537,7 +537,7 @@
                   <li><code>tag_ids</code>：同类标签 ID 数组，传 [] 清空</li>
                   <li><code>enabled</code>：布尔值，true 启用，false 停用</li>
                 </ul>
-                <p>仅 asset_id 必填。可修改字段省略或为 null 时保留原值。每次成功更新均刷新 updated_at，包括仅提交 ID、可修改字段均为 null 或重复提交相同值。</p>
+                <p>仅 asset_id 必填。可修改字段省略或为 null 时保留原值。每次成功更新均刷新 updated_at，包括仅提交 ID、可修改字段均为 null 或重复提交相同值。每次提交主题正文后，都通知使用该主题的项目会话刷新外观。</p>
                 <p>停用项目正在使用的主题时返回 <code>ASSET_IN_USE</code>，提示“项目正在使用该主题，无法停用”。</p>
               </td>
               <td>无</td>
@@ -850,7 +850,7 @@
               <td><code>POST /api/attachments/upload</code></td>
               <td>
                 <ul class="fields">
-                  <li><code>project_id</code>：项目 ID</li>
+                  <li><code>project_id</code>：项目 ID，仅允许字母、数字、下划线和短横线</li>
                   <li><code>file</code>：multipart 图片文件，PNG，最多 10 MiB、4000 万像素</li>
                 </ul>
               </td>
@@ -865,7 +865,7 @@
               <td><code>GET /api/projects/{project_id}/attachments/{attachment_id}</code></td>
               <td>
                 <ul class="fields">
-                  <li><code>project_id</code>：项目 ID</li>
+                  <li><code>project_id</code>：项目 ID，仅允许字母、数字、下划线和短横线</li>
                   <li><code>attachment_id</code>：附件 ID</li>
                 </ul>
               </td>
@@ -921,7 +921,7 @@
               </td>
               <td>
                 <ul class="fields">
-                  <li><code>items</code>：会话数组，最近更新在前，同时间按 ID 升序</li>
+                  <li><code>items</code>：会话数组，最近更新在前，同时间按 ID 升序。没有匹配的会话时返回 <code>[]</code></li>
                   <li><code>items[].id</code>：会话 ID</li>
                   <li><code>items[].title</code>：会话标题</li>
                   <li><code>items[].updated_at</code>：最近更新时间，毫秒时间戳</li>
@@ -974,7 +974,7 @@
               <td>
                 <ul class="fields">
                   <li><code>session_id</code>：已有会话的 ID</li>
-                  <li><code>title</code>：新的会话标题，去除首尾空白后非空</li>
+                  <li><code>title</code>：新的会话标题，去除首尾空白后非空。每次成功提交均递增会话版本并刷新会话列表</li>
                   <li><code>expected_revision</code>：可选的会话版本，十进制字符串。提供时校验，改名保留返回入口</li>
                 </ul>
               </td>
@@ -1181,7 +1181,7 @@
               </td>
               <td>
                 <ul class="fields">
-                  <li><code>project_changed</code>：data 仅含 areas。content 表示项目文稿，appearance 表示项目外观，sessions 表示项目会话列表</li>
+                  <li><code>project_changed</code>：data 仅含 areas。content 表示项目文稿，appearance 表示项目外观，sessions 表示项目会话列表。文稿、外观和会话标题同值保存也发送对应通知</li>
                   <li><code>session_changed</code>：data 含 revision、areas。areas 为 history / run / commands / plan / suggestions / context / checkpoints 数组，重读对应数据</li>
                   <li><code>progress</code>：SSE 事件，data 含 run_id、activity、commentary，后两项可为 null</li>
                   <li><code>interaction</code>：SSE 事件，data 含 run_id；重读 Run 当前待答项</li>
@@ -1522,7 +1522,7 @@
               <td><code>POST /api/files/open</code></td>
               <td>
                 <ul class="fields">
-                  <li><code>project_id</code>：项目 ID</li>
+                  <li><code>project_id</code>：项目 ID，仅允许字母、数字、下划线和短横线</li>
                   <li><code>file_name</code>：项目根目录下的文稿文件名，允许 <code>.meta.json</code>、<code>.constraint.json</code>、<code>.outline.json</code>、<code>{slide_id}.json</code>、<code>{slide_id}.html</code></li>
                 </ul>
               </td>

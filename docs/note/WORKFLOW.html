@@ -820,7 +820,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <div class="diagram-scroll" data-scroll-id="tool-flow" tabindex="0" role="region" aria-label="工具执行、审批与提交图">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 2240" width="1240" height="2240" role="group" aria-labelledby="tool-title tool-description">
 <title id="tool-title">工具分发与修改提交</title>
-<desc id="tool-description">ToolExecutor 在登记调用前检查 ID，缺失或在同一 Run 内重复时直接抛出异常。登记后校验工具名称、可见性、参数 JSON 和 Schema，校验失败时反馈给模型。Schema 通过后反序列化失败则直接向上抛出原异常。反序列化成功后按名分派。读取直接返回，命令经用户批准后执行并返回结果及审批信息。文稿编辑工具准备候选，必要时审批，写入前在项目锁内复核当前授权、获批候选和文件基准，再协调文件和数据库提交。各工具只转换可反馈的已知业务失败。未知异常传至 RunService，取消独立处理。</desc>
+<desc id="tool-description">ToolExecutor 在登记调用前检查 ID，缺失或在同一 Run 内重复时直接抛出异常。登记后校验工具名称、可见性、参数 JSON 和 Schema，校验失败时反馈给模型。Schema 通过后反序列化失败则直接向上抛出原异常。反序列化成功后按名分派。读取直接返回，命令经用户批准后执行并返回结果及审批信息。文稿编辑工具核对授权、准备候选并按设置审批。ProjectService 持项目锁检查占用，DeckService 复核基准并原子替换单个文件。每次落盘后更新项目时间并通知会话。各工具只转换可反馈的已知业务失败。未知异常传至 RunService，取消独立处理。</desc>
 <defs>
 <marker id="tool-arrow-normal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
 <path class="arrow-normal" d="M1 1 L9 5 L1 9 Z"/>
@@ -922,8 +922,8 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <g id="tool-read" class="node plain" transform="translate(24 530)">
 <rect width="274" height="182" rx="10"/>
 <text class="node-tag" x="16" y="25">读取 / 加载</text>
-<a class="class-link" href="#class-ReadDeckTool" aria-label="查看 ReadDeckTool 职责">
-<text class="node-name" x="16" y="50">ReadDeckTool</text>
+<a class="class-link" href="#class-ReadDeck" aria-label="查看 ReadDeck 职责">
+<text class="node-name" x="16" y="50">ReadDeck</text>
 </a>
 <text class="node-caption" x="258" y="50" text-anchor="end">read_deck</text>
 <a class="class-link" href="#class-ViewSlide" aria-label="查看 ViewSlide 职责">
@@ -942,24 +942,24 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <g id="tool-edit" class="node plain" transform="translate(330 530)">
 <rect width="274" height="182" rx="10"/>
 <text class="node-tag" x="16" y="25">资源编辑</text>
-<a class="class-link" href="#class-EditMetaTool" aria-label="查看 EditMetaTool 职责">
-<text class="node-name" x="16" y="50">EditMetaTool</text>
+<a class="class-link" href="#class-EditMeta" aria-label="查看 EditMeta 职责">
+<text class="node-name" x="16" y="50">EditMeta</text>
 </a>
 <text class="node-caption" x="258" y="50" text-anchor="end">edit_meta</text>
-<a class="class-link" href="#class-EditConstraintTool" aria-label="查看 EditConstraintTool 职责">
-<text class="node-name" x="16" y="73">EditConstraintTool</text>
+<a class="class-link" href="#class-EditConstraint" aria-label="查看 EditConstraint 职责">
+<text class="node-name" x="16" y="73">EditConstraint</text>
 </a>
 <text class="node-caption" x="258" y="73" text-anchor="end">edit_constraint</text>
-<a class="class-link" href="#class-EditOutlineTool" aria-label="查看 EditOutlineTool 职责">
-<text class="node-name" x="16" y="96">EditOutlineTool</text>
+<a class="class-link" href="#class-EditOutline" aria-label="查看 EditOutline 职责">
+<text class="node-name" x="16" y="96">EditOutline</text>
 </a>
 <text class="node-caption" x="258" y="96" text-anchor="end">edit_outline</text>
-<a class="class-link" href="#class-EditSpecTool" aria-label="查看 EditSpecTool 职责">
-<text class="node-name" x="16" y="119">EditSpecTool</text>
+<a class="class-link" href="#class-EditSpec" aria-label="查看 EditSpec 职责">
+<text class="node-name" x="16" y="119">EditSpec</text>
 </a>
 <text class="node-caption" x="258" y="119" text-anchor="end">edit_spec</text>
-<a class="class-link" href="#class-EditHtmlTool" aria-label="查看 EditHtmlTool 职责">
-<text class="node-name" x="16" y="142">EditHtmlTool</text>
+<a class="class-link" href="#class-EditHtml" aria-label="查看 EditHtml 职责">
+<text class="node-name" x="16" y="142">EditHtml</text>
 </a>
 <text class="node-caption" x="258" y="142" text-anchor="end">edit_html</text>
 </g>
@@ -972,8 +972,8 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <a class="class-link" href="#class-RenderSlide" aria-label="查看 RenderSlide 职责">
 <text class="node-name" x="16" y="73">RenderSlide</text>
 </a>
-<a class="class-link" href="#class-ReviewPptTool" aria-label="查看 ReviewPptTool 职责">
-<text class="node-name" x="16" y="96">ReviewPptTool</text>
+<a class="class-link" href="#class-ReviewPpt" aria-label="查看 ReviewPpt 职责">
+<text class="node-name" x="16" y="96">ReviewPpt</text>
 </a>
 <text class="node-caption" x="16" y="122">run_command · render_slide</text>
 <text class="node-caption" x="16" y="142">review_ppt</text>
@@ -990,8 +990,8 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <a class="class-link" href="#class-UpdatePlanTool" aria-label="查看 UpdatePlanTool 职责">
 <text class="node-name" x="16" y="96">UpdatePlanTool</text>
 </a>
-<a class="class-link" href="#class-RequestPrivilegeTool" aria-label="查看 RequestPrivilegeTool 职责">
-<text class="node-name" x="16" y="119">RequestPrivilegeTool</text>
+<a class="class-link" href="#class-RequestPrivilege" aria-label="查看 RequestPrivilege 职责">
+<text class="node-name" x="16" y="119">RequestPrivilege</text>
 </a>
 <text class="node-caption" x="16" y="145">提问、计划、范围授权</text>
 </g>
@@ -1012,7 +1012,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <a class="class-link" href="#class-DeckService" aria-label="查看 DeckService 职责">
 <text class="node-name" x="16" y="50">DeckService</text>
 </a>
-<text class="node-caption" x="16" y="76">准备完整候选并校验业务规则</text>
+<text class="node-caption" x="16" y="76">校验工具准备的候选内容</text>
 <text class="node-caption" x="16" y="96">未获批准前不覆盖项目文件</text>
 </g>
 <g id="tool-workers" class="node plain" transform="translate(636 772)">
@@ -1067,20 +1067,20 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <g id="tool-recheck" class="node plain" transform="translate(330 1140)">
 <rect width="274" height="120" rx="10"/>
 <text class="node-tag" x="16" y="25">写入前 · 项目写锁内</text>
-<a class="class-link" href="#class-ToolExecutor" aria-label="查看 ToolExecutor 职责">
-<text class="node-name" x="16" y="50">ToolExecutor</text>
+<a class="class-link" href="#class-ProjectService" aria-label="查看 ProjectService 职责">
+<text class="node-name" x="16" y="50">ProjectService</text>
 </a>
-<text class="node-caption" x="16" y="76">复核取消状态、当前授权和获批候选</text>
-<text class="node-caption" x="16" y="96">由 DeckService 核对文件基准</text>
+<text class="node-caption" x="16" y="76">检查项目、删除暂存和占用</text>
+<text class="node-caption" x="16" y="96">工具写入时排除当前 Run</text>
 </g>
 <g id="tool-commit" class="node plain" transform="translate(330 1304)">
 <rect width="274" height="120" rx="10"/>
-<text class="node-tag" x="16" y="25">project/repository</text>
-<a class="class-link" href="#class-IProjectRepository" aria-label="查看 IProjectRepository 职责">
-<text class="node-name" x="16" y="50">IProjectRepository</text>
+<text class="node-tag" x="16" y="25">shared/service</text>
+<a class="class-link" href="#class-DeckService" aria-label="查看 DeckService 职责">
+<text class="node-name" x="16" y="50">DeckService</text>
 </a>
-<text class="node-caption" x="16" y="76">提交文件与所属工具结果</text>
-<text class="node-caption" x="16" y="96">实际提交使相关检查点失效</text>
+<text class="node-caption" x="16" y="76">复核基准和定稿，原子替换单文件</text>
+<text class="node-caption" x="16" y="96">大纲落盘后清理孤儿页面</text>
 </g>
 <g id="tool-result" class="node plain" transform="translate(465 1474)">
 <rect width="310" height="120" rx="10"/>
@@ -1439,8 +1439,8 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <a class="class-link" href="#class-ProjectRepository" aria-label="查看 ProjectRepository 职责">
 <text class="node-name" x="16" y="50">ProjectRepository</text>
 </a>
-<text class="node-caption" x="16" y="76">先按项目记录恢复或清除删除暂存目录</text>
-<text class="node-caption" x="16" y="96">再按 file_undo 恢复文稿</text>
+<text class="node-caption" x="16" y="76">项目记录存在时恢复删除暂存目录</text>
+<text class="node-caption" x="16" y="96">项目记录已删除时清理暂存目录</text>
 </g>
 <g id="support-interrupt" class="node plain" transform="translate(900 1342)">
 <rect width="316" height="118" rx="10"/>
@@ -1602,8 +1602,8 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <g id="dispatch-review" class="node plain" transform="translate(856 690)">
 <rect width="360" height="104" rx="10"/>
 <text class="node-tag" x="16" y="25">Reviewer</text>
-<a class="class-link" href="#class-ReviewPptTool" aria-label="查看 ReviewPptTool 职责">
-<text class="node-name" x="16" y="50">ReviewPptTool</text>
+<a class="class-link" href="#class-ReviewPpt" aria-label="查看 ReviewPpt 职责">
+<text class="node-name" x="16" y="50">ReviewPpt</text>
 </a>
 <text class="node-caption" x="16" y="76">使用 ReviewPrompt</text>
 </g>
@@ -1650,7 +1650,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <text class="node-name" x="16" y="50">ReviewPrompt</text>
 </a>
 <text class="node-caption" x="16" y="76">返回审查提示词与材料</text>
-<text class="node-caption" x="16" y="96">由 ReviewPptTool 调用 ILlmGateway</text>
+<text class="node-caption" x="16" y="96">由 ReviewPpt 调用 ILlmGateway</text>
 </g>
 <g id="dispatch-jev-callers" class="node plain" transform="translate(24 1160)">
 <rect width="360" height="180" rx="10"/>
@@ -1850,7 +1850,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>启动时遗留的活动 Run 和操作</td>
 <td>Run 和操作的终态</td>
-<td>文件恢复后，通过 <code>IAgentRepository</code> 将无法继续的 Run 标记为 <code>interrupted</code>，无法继续的旁路操作记为 <code>failed</code>。保留已确认的工具与 Git 结果。旧 Loop 和结果未知的工具均不重放。</td>
+<td>处理项目删除暂存目录后，通过 <code>IAgentRepository</code> 将无法继续的 Run 标记为 <code>interrupted</code>，无法继续的旁路操作记为 <code>failed</code>。保留已确认的工具与 Git 结果。旧 Loop 和结果未知的工具均不重放。</td>
 </tr>
 </tbody>
 <tbody>
@@ -2112,7 +2112,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>Spring 注入的工具实现、HarnessLoop 提供的最终名单和每次调用的 <code>ToolContext</code>（Spring AI 的 <code>AssistantMessage.ToolCall</code>、项目 ID、RunState 和本轮可见工具）</td>
 <td>最终工具定义和按原调用顺序返回的 ToolResult</td>
-<td><code>getToolDefinitions(toolTypes)</code> 按 ToolType 枚举顺序返回名单内的定义。<br><code>execute(toolContext)</code> 先检查 <code>toolCallId</code>。ID 缺失、为空白或在同一 Run 内已有调用记录时，直接抛出 <code>IllegalStateException</code>，不追加消息。<br>保存新调用后，工具未知或本轮不可见返回 <code>TOOL_CALL_INVALID</code>，参数 JSON 解析失败或 Schema 校验失败返回 <code>TOOL_ARGUMENT_INVALID</code>。这些失败保存为配对结果并反馈给模型。<br>Schema 校验通过后，将参数反序列化为具体的 <code>ToolRequest</code>。失败时原异常直接向上传递，保留已登记的调用，不执行工具、不写入结果、不反馈给模型。<br>反序列化成功后从注入的工具 Map 按名分派，独立只读调用可并行。写入前在项目写锁内复核取消状态、当前授权和获批候选，交由 DeckService 核对文件基准。工具返回的结果保存为配对消息，结果可读后通知。执行器不捕获工具执行异常。持久化不确定、内部状态损坏和未知异常向上传递至 RunService，取消走取消流程。</td>
+<td><code>getToolDefinitions(toolTypes)</code> 按 ToolType 枚举顺序返回名单内的定义。<br><code>execute(toolContext)</code> 先检查 <code>toolCallId</code>。ID 缺失、为空白或在同一 Run 内已有调用记录时，直接抛出 <code>IllegalStateException</code>，不追加消息。<br>保存新调用后，工具未知或本轮不可见返回 <code>TOOL_CALL_INVALID</code>，参数 JSON 解析失败或 Schema 校验失败返回 <code>TOOL_ARGUMENT_INVALID</code>。这些失败保存为配对结果并反馈给模型。<br>Schema 校验通过后，将参数反序列化为具体的 <code>ToolRequest</code>。失败时原异常直接向上传递，保留已登记的调用，不执行工具、不写入结果、不反馈给模型。<br>反序列化成功后从注入的工具 Map 按名分派，独立只读调用可并行。编辑工具按授权与审批结果构造定稿，交由 ProjectService 持锁检查删除暂存和活动占用，再由 DeckService 复核文件基准、校验并写入。工具返回的结果保存为配对消息，结果可读后通知。执行器不捕获工具执行异常。持久化不确定、内部状态损坏和未知异常向上传递至 RunService，取消走取消流程。</td>
 </tr>
 <tr id="class-Tool">
 <th scope="row">
@@ -2169,7 +2169,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>命名请求、当前标题、会话历史及取消信号</td>
 <td>本次保留或生成的会话标题</td>
-<td>使用 RenamePrompt 和 ILlmGateway，由 LLM 在一次调用中通过 <code>rename_thread</code> 返回 <code>keep</code> 或 <code>rename</code> 和新标题。提交时，ActionExecutor 通过 IProjectRepository 复核当前标题与受理时的原名一致。仅当决定为 <code>rename</code> 且新标题与原名不同时，才由 IAgentRepository 将新标题与操作终态一并提交。</td>
+<td>使用 RenamePrompt 和 ILlmGateway，由 LLM 在一次调用中通过 <code>rename_thread</code> 返回 <code>keep</code> 或 <code>rename</code> 和新标题。提交时，ActionExecutor 通过 IProjectRepository 复核当前标题与受理时的原名一致。<code>rename</code> 将标题与操作终态一并提交，即使同名也写入并通知项目会话刷新列表。<code>keep</code> 保留原标题，只通知操作状态。</td>
 </tr>
 <tr id="class-SuggestAction">
 <th scope="row">
@@ -2237,13 +2237,13 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <tr class="group-heading">
 <th colspan="4" scope="rowgroup">agent/service/tool/builtin</th>
 </tr>
-<tr id="class-ReadDeckTool">
+<tr id="class-ReadDeck">
 <th scope="row">
-<code>ReadDeckTool</code>
+<code>ReadDeck</code>
 </th>
 <td>资源目标及读取要求</td>
 <td>资源内容、版本基准与可用观察结果</td>
-<td>实现 read_deck，按类型读取单个演示文稿文件的完整源码，并记录后续修改所依赖的内容基准。</td>
+<td>实现 read_deck，按类型读取单个 <code>Document</code>，用 <code>hash</code> 记录已读基准，返回 <code>source</code>。即使 JSON 格式错误也可查看源码。</td>
 </tr>
 <tr id="class-ViewSlide">
 <th scope="row">
@@ -2269,45 +2269,45 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <td>组件 HTML 与本次 Run 的活动组件集合</td>
 <td>实现 <code>load_component</code>。通过 AssetService 加载指定组件的完整 HTML，加入 active_components。</td>
 </tr>
-<tr id="class-EditMetaTool">
+<tr id="class-EditMeta">
 <th scope="row">
-<code>EditMetaTool</code>
+<code>EditMeta</code>
 </th>
 <td>基本信息字段更新及已读基准</td>
 <td>基本信息候选与实际保存的定稿</td>
-<td>实现 <code>edit_meta</code>。合并指定字段，按设置发起资料审批，由 DeckService 校验并提交定稿。</td>
+<td>实现 <code>edit_meta</code>。合并指定字段，按设置发起资料审批，经 ProjectService 持锁，由 DeckService 校验并保存定稿。</td>
 </tr>
-<tr id="class-EditConstraintTool">
+<tr id="class-EditConstraint">
 <th scope="row">
-<code>EditConstraintTool</code>
+<code>EditConstraint</code>
 </th>
 <td>约束类别、列表更新及已读基准</td>
 <td>约束候选与实际保存的定稿</td>
-<td>实现 <code>edit_constraint</code>。替换指定类别中提交的约束列表，按设置发起资料审批，由 DeckService 校验并提交定稿。</td>
+<td>实现 <code>edit_constraint</code>。替换指定类别中提交的约束列表，按设置发起资料审批，经 ProjectService 持锁，由 DeckService 校验并保存定稿。</td>
 </tr>
-<tr id="class-EditOutlineTool">
+<tr id="class-EditOutline">
 <th scope="row">
-<code>EditOutlineTool</code>
+<code>EditOutline</code>
 </th>
 <td>结构化大纲树（pages / chapters）及已读基准</td>
 <td>大纲候选与含正式节点 ID 的大纲定稿对象</td>
-<td>实现 <code>edit_outline</code>。提案和审批修订稿均校验节点类型、ID 唯一性和删页权限。模型新增节点标记为 <code>new</code>，由后端签发 ID。修订稿保留原大纲与提案中已签发的 ID，用户新增节点的临时 ID 由后端替换为正式 ID。审批后对照原大纲和定稿复核删页权限。由 DeckService 校验并提交定稿、清理孤儿页面，提交成功后按定稿同步当前 Run 的页面授权。</td>
+<td>实现 <code>edit_outline</code>。提案和审批修订稿均校验节点类型、ID 唯一性和删页权限。模型新增节点标记为 <code>new</code>，由后端签发 ID。修订稿保留原大纲与提案中已签发的 ID，用户新增节点的临时 ID 由后端替换为正式 ID。审批后对照原大纲和定稿复核删页权限。经 ProjectService 保存，DeckService 先原子替换大纲，再按新页序清理孤儿文件。清理失败时保留定稿并在下次保存大纲时重试。工具每次保存后都按定稿写回当前 Run 的页面授权。</td>
 </tr>
-<tr id="class-EditSpecTool">
+<tr id="class-EditSpec">
 <th scope="row">
-<code>EditSpecTool</code>
+<code>EditSpec</code>
 </th>
 <td>目标页面、规格字段更新及已读基准</td>
 <td>页面规格候选与实际修改结果</td>
-<td>实现 <code>edit_spec</code>。按字段更新目标页面的规格，由 DeckService 校验并提交。</td>
+<td>实现 <code>edit_spec</code>。按字段更新目标页面的规格，经 ProjectService 持锁，由 DeckService 校验定稿和页面归属后保存。</td>
 </tr>
-<tr id="class-EditHtmlTool">
+<tr id="class-EditHtml">
 <th scope="row">
-<code>EditHtmlTool</code>
+<code>EditHtml</code>
 </th>
 <td>目标页面、完整 HTML 或顺序文本替换，以及已读基准</td>
 <td>页面 HTML 候选与实际修改结果</td>
-<td>实现 <code>edit_html</code>。采用完整源码或依次在页面 HTML 中替换唯一匹配的原文，由 DeckService 校验并提交。</td>
+<td>实现 <code>edit_html</code>。采用完整源码或依次在页面 HTML 中替换唯一匹配的原文，经 ProjectService 持锁，由 DeckService 校验定稿和页面归属后保存。</td>
 </tr>
 <tr id="class-RunCommandTool">
 <th scope="row">
@@ -2325,9 +2325,9 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <td>截图、版面检查与可选评分结果</td>
 <td>实现 render_slide。调用渲染 worker，按最新综合输入基准更新截图索引，历史截图随项目保留，当前缩略图可重建。工具结果通过 <code>screenshot_id</code> 引用本次截图，页面 ID 取自配对的工具调用参数。仅当 <code>need_assess</code> 为 true 时调用 JEV 评估内容覆盖度、表达清晰度和要求符合度，三项得分直接保存到 <code>preview</code>。省略开关、传 false 或评分不可用时 <code>preview</code> 为 null，已生成的截图仍可使用。复用评分时核对当时的评估输入。</td>
 </tr>
-<tr id="class-ReviewPptTool">
+<tr id="class-ReviewPpt">
 <th scope="row">
-<code>ReviewPptTool</code>
+<code>ReviewPpt</code>
 </th>
 <td>当前需求、项目源码及本 Run 的实际修改</td>
 <td>内容审查结论与可执行改进意见</td>
@@ -2357,9 +2357,9 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <td>更新后的生效计划或 null</td>
 <td><code>update_plan</code> 要求传入 <code>steps</code>。用非空有序数组替换计划，每步含 <code>title</code> 和 <code>step_status</code>（pending / processing / completed），最多一步 processing。<code>steps=null</code> 清空 sessions.plan，空数组无效。计划、配对工具结果和 revision 同事务提交，提交后按实际变化通知 run、plan、history、context。</td>
 </tr>
-<tr id="class-RequestPrivilegeTool">
+<tr id="class-RequestPrivilege">
 <th scope="row">
-<code>RequestPrivilegeTool</code>
+<code>RequestPrivilege</code>
 </th>
 <td>目标页面 ID 和申请理由</td>
 <td>生效的授权范围及本次审批答复（如有）</td>
@@ -2413,19 +2413,19 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </tbody>
 <tbody>
 <tr class="group-heading">
-<th colspan="4" scope="rowgroup">启动与文件恢复</th>
+<th colspan="4" scope="rowgroup">启动与项目删除恢复</th>
 </tr>
 <tr id="class-StartupRecovery">
 <th scope="row"><code>StartupRecovery</code></th>
 <td>应用单例初始化完成</td>
-<td>按序执行两项文件恢复</td>
-<td>依次调用项目仓储的 <code>recoverProjectDeletions()</code> 和 <code>recoverPendingFiles()</code>。</td>
+<td>处理项目删除暂存目录</td>
+<td>调用项目仓储的 <code>recoverProjectDeletions()</code>。</td>
 </tr>
 <tr id="class-ProjectRepository">
 <th scope="row"><code>ProjectRepository</code></th>
-<td>删除暂存目录、SQLite 项目记录与 file_undo</td>
-<td>恢复或清除的项目目录、还原后的文稿</td>
-<td>项目记录存在时恢复目录，否则清除暂存目录。文稿在项目锁内逐批还原，每批成功后清除对应的撤销记录。</td>
+<td>删除暂存目录与 SQLite 项目记录</td>
+<td>恢复或清除的项目目录</td>
+<td>项目记录存在时恢复目录，否则清除暂存目录。启动时保留已落盘的文稿内容。</td>
 </tr>
 </tbody>
 <tbody>
@@ -2438,15 +2438,19 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>项目 ID、待创建的会话，或会话 ID、标题与可选的预期版本</td>
 <td>项目会话列表、新会话 ID 或改名结果</td>
-<td>归 domain/project/service。通过 IProjectRepository 查询项目会话列表、创建会话和修改标题。写入前检查项目是否有待处理的文件操作，改名时按需校验预期版本。提交后由 NotifyService 通知项目内会话刷新列表。会话删除须协调停止本会话活动，由持久化层原子校验占用。</td>
+<td>归 domain/project/service。通过 IProjectRepository 直接查询会话列表，创建会话时根据插入行数判断项目是否存在。写入前检查项目是否有删除暂存目录，改名时按需校验预期版本，每次保存标题都推进版本和更新时间。提交后由 NotifyService 通知项目内会话刷新列表。会话删除须协调停止本会话活动，由持久化层原子校验占用。</td>
+</tr>
+<tr id="class-ProjectService">
+<th scope="row"><code>ProjectService</code></th>
+<td>项目 ID、文件基准和定稿，工具写入附带 Run ID</td>
+<td>保存后的内容哈希</td>
+<td>归 <code>domain/project/service</code>。统一协调人工和工具写入。持项目锁检查删除暂存及活动占用，调用 DeckService。每次文稿落盘后都更新项目时间，更新 0 行时返回 <code>PROJECT_NOT_FOUND</code>。更新成功并释放锁后发送内容变更通知。每次保存外观都更新时间并在提交后通知会话。项目删除也使用该锁。按用户设置打开项目文件。</td>
 </tr>
 <tr id="class-DeckService">
-<th scope="row">
-<code>DeckService</code>
-</th>
-<td>带来源归属的资源修改、读取或渲染结果</td>
-<td>已校验的 <code>DeckEditCandidate</code>、带归属的已提交修改事实或读取到的项目内容</td>
-<td>归 domain/project/service；统一资源规则、Schema / 引用校验、内容基准和文件提交，工具与人工保存复用。真实提交时可靠记录来源和实际修改，候选不计入已提交差异；工具实际写入时协调检查点失效，人工保存保留各会话原有的检查点和版本。明确业务冲突可抛 BusinessException，由调用边界决定 HTTP 错误响应或失败工具结果；本类不返回工具专属 ToolResult，提交不确定等故障向上传递。</td>
+<th scope="row"><code>DeckService</code></th>
+<td>项目 ID、可选页面 ID、文件基准和待写入内容</td>
+<td><code>Deck</code>、<code>Document&lt;T&gt;</code> 或保存后的内容哈希</td>
+<td>归 <code>domain/shared/service</code>。<code>readDeck</code> 持项目锁按大纲页序组装整稿，无需查询项目表。五类文件分别提供读取、写入和校验方法。写入时复核原始字节哈希、校验最终内容和页面归属，通过 IFileGateway 原子替换单个文件。大纲先落盘再清理未引用的页面。格式校验不访问磁盘或数据库。</td>
 </tr>
 <tr id="class-AssetService">
 <th scope="row">
@@ -2454,7 +2458,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>资产标识与使用场景</td>
 <td>可用技能、组件或主题内容</td>
-<td>归 domain/asset/service；数据库是资产正文来源，统一存在性、类型与禁用校验。</td>
+<td>归 domain/asset/service。统一校验资产存在性、类型与启用状态。每次提交主题正文后，都通知使用该主题的项目会话刷新外观。</td>
 </tr>
 <tr id="class-SettingService">
 <th scope="row">
@@ -2483,9 +2487,9 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <code>IProjectRepository</code>
 <span class="type">接口</span>
 </th>
-<td>项目或会话 ID、会话记录或标题、文稿文件变更集合及本次提交的业务写入</td>
-<td>项目记录与状态、会话列表或单条记录、文稿文件内容或已提交的业务变更</td>
-<td>由 <code>infrastructure/repository/ProjectRepository</code> 实现。归 project/repository。通过 SessionMapper 实现 <code>listProjectSessions</code>、<code>findSession</code>、<code>insertSession</code> 和 <code>updateSessionTitle</code>，负责会话实体与 SessionPo 的转换。在改文稿前独立提交整批旧内容，文件落盘后将业务变更与撤销记录的删除同事务提交。恢复失败时保留整批记录并暂停该项目写入。</td>
+<td>项目或会话 ID、会话记录、标题、外观或更新时间</td>
+<td>项目记录与状态、会话列表或单条记录、业务写入结果</td>
+<td>由 <code>infrastructure/repository/ProjectRepository</code> 实现。归 project/repository。通过 SessionMapper 实现 <code>listProjectSessions</code>、<code>findSession</code>、<code>insertSession</code> 和 <code>updateSessionTitle</code>，负责会话实体与 SessionPo 的转换。查询项目占用和删除暂存状态，每次文稿落盘后更新项目时间。项目删除使用目录暂存与事务回调，启动时按项目记录处理残留目录。</td>
 </tr>
 </tbody>
 <tbody>
