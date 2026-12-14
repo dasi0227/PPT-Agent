@@ -3,15 +3,18 @@ package com.dasi.ppt.agent.infrastructure.repository;
 import com.dasi.ppt.agent.domain.agent.model.entity.Plan;
 import com.dasi.ppt.agent.domain.agent.model.entity.Session;
 import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunStatus;
+import com.dasi.ppt.agent.domain.gateway.IFileGateway;
 import com.dasi.ppt.agent.domain.project.model.entity.FileChange;
 import com.dasi.ppt.agent.domain.project.model.entity.Project;
-import com.dasi.ppt.agent.domain.shared.enumeration.DecorationPosition;
 import com.dasi.ppt.agent.domain.project.repository.IProjectRepository;
-import com.dasi.ppt.agent.domain.gateway.IFileGateway;
+import com.dasi.ppt.agent.domain.shared.enumeration.AssetType;
+import com.dasi.ppt.agent.domain.shared.enumeration.DecorationPosition;
 import com.dasi.ppt.agent.domain.shared.service.PathService;
+import com.dasi.ppt.agent.infrastructure.persistence.mapper.AssetMapper;
 import com.dasi.ppt.agent.infrastructure.persistence.mapper.FileUndoMapper;
 import com.dasi.ppt.agent.infrastructure.persistence.mapper.ProjectMapper;
 import com.dasi.ppt.agent.infrastructure.persistence.mapper.SessionMapper;
+import com.dasi.ppt.agent.infrastructure.persistence.po.AssetPo;
 import com.dasi.ppt.agent.infrastructure.persistence.po.FileUndoPo;
 import com.dasi.ppt.agent.infrastructure.persistence.po.ProjectPo;
 import com.dasi.ppt.agent.infrastructure.persistence.po.SessionPo;
@@ -44,6 +47,7 @@ import static java.nio.file.StandardCopyOption.ATOMIC_MOVE;
 public class ProjectRepository implements IProjectRepository {
 
     private final ProjectMapper projectMapper;
+    private final AssetMapper assetMapper;
     private final SessionMapper sessionMapper;
     private final FileUndoMapper fileUndoMapper;
     private final ObjectMapper objectMapper;
@@ -184,6 +188,20 @@ public class ProjectRepository implements IProjectRepository {
     @Override
     public Project findProjectAppearance(String projectId) {
         return toEntity(projectMapper.findProjectAppearance(projectId));
+    }
+
+    @Override
+    public Boolean isThemeAvailable(String themeId) {
+        AssetPo assetPo = assetMapper.findAssetById(themeId);
+        if (assetPo == null) return null;
+        return AssetType.fromValue(assetPo.getAssetType()) == AssetType.THEME
+                && assetPo.getEnabled()
+                && !assetPo.getContent().isBlank();
+    }
+
+    @Override
+    public String findThemeCss(String themeId) {
+        return assetMapper.findAssetContentById(themeId);
     }
 
     @Override

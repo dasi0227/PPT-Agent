@@ -1,12 +1,12 @@
 package com.dasi.ppt.agent.domain.project.service;
 
-import com.dasi.ppt.agent.domain.asset.service.AssetService;
 import com.dasi.ppt.agent.domain.project.model.entity.Meta;
 import com.dasi.ppt.agent.domain.project.model.entity.Outline;
 import com.dasi.ppt.agent.domain.project.model.entity.Project;
 import com.dasi.ppt.agent.domain.shared.enumeration.FileType;
 import com.dasi.ppt.agent.domain.shared.enumeration.DecorationPosition;
 import com.dasi.ppt.agent.domain.shared.enumeration.DecorationType;
+import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
 import com.dasi.ppt.agent.domain.project.repository.IProjectRepository;
 import com.dasi.ppt.agent.domain.gateway.IFileGateway;
 import com.dasi.ppt.agent.domain.gateway.IRenderGateway;
@@ -27,6 +27,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.notFound;
+
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -36,7 +38,6 @@ public class ThumbnailService {
     private final PathService pathService;
     private final IRenderGateway renderGateway;
     private final IProjectRepository projectRepository;
-    private final AssetService assetService;
     private final SchemaService schemaService;
     private final TransactionTemplate transactionTemplate;
     private final ObjectMapper objectMapper;
@@ -85,10 +86,17 @@ public class ThumbnailService {
             decorations.put(DecorationType.DECK_TITLE, project.getDeckTitlePosition());
             decorations.put(DecorationType.CHAPTER_TITLE, project.getChapterTitlePosition());
             decorations.put(DecorationType.LOGO, project.getLogoPosition());
+            String themeCss = null;
+            if (project.getTheme() != null) {
+                themeCss = projectRepository.findThemeCss(project.getTheme());
+                if (themeCss == null) {
+                    throw notFound(ErrorCode.ASSET_NOT_FOUND);
+                }
+            }
             return IRenderGateway.RenderRequest.builder()
                     .slideId(slideId)
                     .html(new String(html, StandardCharsets.UTF_8))
-                    .themeCss(project.getTheme() == null ? null : assetService.getAssetDetail(project.getTheme()).getContent())
+                    .themeCss(themeCss)
                     .positions(decorations)
                     .deckTitle(meta == null ? null : meta.getTitle())
                     .chapterTitle(outline.findChapterTitle(slideId))

@@ -38,6 +38,11 @@ public interface IProjectRepository {
 
     Project findProjectAppearance(String projectId);
 
+    /** 资产不存在时返回 null，存在时仅已启用且正文非空白的主题可用。 */
+    Boolean isThemeAvailable(String themeId);
+
+    String findThemeCss(String themeId);
+
     int updateProjectTheme(Project project);
 
     int updateProjectPositions(Project project);

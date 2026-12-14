@@ -1,11 +1,8 @@
 package com.dasi.ppt.agent.domain.project.service;
 
-import com.dasi.ppt.agent.domain.asset.model.entity.Asset;
-import com.dasi.ppt.agent.domain.shared.enumeration.AssetType;
-import com.dasi.ppt.agent.domain.asset.repository.IAssetRepository;
 import com.dasi.ppt.agent.domain.project.model.entity.Project;
-import com.dasi.ppt.agent.domain.shared.enumeration.DecorationPosition;
 import com.dasi.ppt.agent.domain.project.repository.IProjectRepository;
+import com.dasi.ppt.agent.domain.shared.enumeration.DecorationPosition;
 import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
 import com.dasi.ppt.agent.domain.shared.service.NotifyService;
 import com.dasi.ppt.agent.domain.shared.sse.EventPublisher;
@@ -27,7 +24,6 @@ import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.*;
 public class ProjectService {
 
     private final IProjectRepository projectRepository;
-    private final IAssetRepository assetRepository;
     private final TransactionTemplate transaction;
     private final EventPublisher eventPublisher;
     private final NotifyService notifyService;
@@ -85,11 +81,11 @@ public class ProjectService {
 
     public void saveProjectTheme(Project project) {
         updateProjectAppearance(project.getId(), () -> {
-            Asset theme = assetRepository.findAssetById(project.getTheme());
-            if (theme == null) {
+            Boolean themeAvailable = projectRepository.isThemeAvailable(project.getTheme());
+            if (themeAvailable == null) {
                 throw notFound(ErrorCode.ASSET_NOT_FOUND);
             }
-            if (theme.getAssetType() != AssetType.THEME || !theme.getEnabled() || theme.getContent().isBlank()) {
+            if (!themeAvailable) {
                 throw invalid("需选择已启用且正文有效的主题");
             }
             project.setUpdatedAt(System.currentTimeMillis());

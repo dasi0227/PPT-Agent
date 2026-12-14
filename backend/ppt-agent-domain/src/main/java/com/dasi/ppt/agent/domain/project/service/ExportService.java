@@ -1,6 +1,5 @@
 package com.dasi.ppt.agent.domain.project.service;
 
-import com.dasi.ppt.agent.domain.asset.service.AssetService;
 import com.dasi.ppt.agent.domain.project.model.entity.*;
 import com.dasi.ppt.agent.domain.shared.enumeration.FileType;
 import com.dasi.ppt.agent.domain.shared.enumeration.DecorationPosition;
@@ -33,7 +32,6 @@ public class ExportService {
 
     private final IProjectRepository projectRepository;
     private final SchemaService schemaService;
-    private final AssetService assetService;
     private final IFileGateway fileGateway;
     private final PathService pathService;
     private final TransactionTemplate transactionTemplate;
@@ -67,12 +65,19 @@ public class ExportService {
                 }
             }
 
-            // 4. 得到装饰
+            // 4. 读取装饰位置和主题样式
             Map<DecorationType, DecorationPosition> positions = new EnumMap<>(DecorationType.class);
             positions.put(DecorationType.SLIDE_PAGINATION, project.getSlidePaginationPosition());
             positions.put(DecorationType.DECK_TITLE, project.getDeckTitlePosition());
             positions.put(DecorationType.CHAPTER_TITLE, project.getChapterTitlePosition());
             positions.put(DecorationType.LOGO, project.getLogoPosition());
+            String themeCss = null;
+            if (project.getTheme() != null) {
+                themeCss = projectRepository.findThemeCss(project.getTheme());
+                if (themeCss == null) {
+                    throw notFound(ErrorCode.ASSET_NOT_FOUND);
+                }
+            }
 
             // 5. 返回完整内存结构
             return ExportRequest.builder()
@@ -80,7 +85,7 @@ public class ExportService {
                     .projectName(project.getTitle())
                     .deckTitle(meta == null ? null : meta.getTitle())
                     .slides(List.copyOf(slides))
-                    .themeCss(project.getTheme() != null ? assetService.getAssetDetail(project.getTheme()).getContent() : null)
+                    .themeCss(themeCss)
                     .positions(positions)
                     .logo(project.isLogoPresent() ? projectRepository.findProjectLogo(projectId) : null)
                     .build();

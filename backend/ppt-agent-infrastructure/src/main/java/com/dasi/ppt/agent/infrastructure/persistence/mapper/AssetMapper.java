@@ -11,6 +11,8 @@ public interface AssetMapper {
 
     AssetPo findAssetById(String assetId);
 
+    String findAssetContentById(String assetId);
+
     String findAssetTypeById(String assetId);
 
     boolean existsAssetByTypeAndName(@Param("type") String assetType, @Param("name") String assetName, @Param("excludeAssetId") String excludeAssetId);
