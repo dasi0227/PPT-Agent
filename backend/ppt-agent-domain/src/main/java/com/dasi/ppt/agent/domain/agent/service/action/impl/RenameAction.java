@@ -1,8 +1,9 @@
 package com.dasi.ppt.agent.domain.agent.service.action.impl;
 
 import com.dasi.ppt.agent.domain.agent.service.action.Action;
+import com.dasi.ppt.agent.domain.agent.service.action.ActionExecutor.ActionContext;
+import com.dasi.ppt.agent.domain.agent.service.action.ActionModel;
 import com.dasi.ppt.agent.domain.agent.service.prompt.impl.RenamePrompt;
-import com.dasi.ppt.agent.domain.gateway.ILlmGateway;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -15,7 +16,7 @@ import org.springframework.stereotype.Component;
 public class RenameAction implements Action<RenameAction.Request> {
 
     private final RenamePrompt renamePrompt;
-    private final ILlmGateway llmGateway;
+    private final ActionModel actionModel;
 
     @Getter
     @SuperBuilder
@@ -33,6 +34,19 @@ public class RenameAction implements Action<RenameAction.Request> {
 
     @Override
     public Response execute(Request request) {
-        throw new UnsupportedOperationException();
+        // 1. 使用受理时的标题和对话材料
+        ActionContext context = request.getActionContext();
+        RenamePrompt.Input input = RenamePrompt.Input.builder()
+                .currentTitle(context.getOriginalTitle())
+                .history(context.getHistory())
+                .build();
+
+        // 2. 一次决策得到保留或改名后的标题，写回时由执行器复核原名
+        return actionModel.call(context, renamePrompt.assemble(input), renamePrompt.getToolDefinitions(), arguments -> {
+            boolean keep = "keep".equals(arguments.get("action").asString());
+            return Response.builder()
+                    .title(keep ? context.getOriginalTitle() : ActionModel.title(arguments))
+                    .build();
+        });
     }
 }
