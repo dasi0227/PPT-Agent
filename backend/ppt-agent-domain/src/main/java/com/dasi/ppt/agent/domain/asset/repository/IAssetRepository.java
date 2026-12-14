@@ -36,7 +36,7 @@ public interface IAssetRepository {
 
     boolean isUsedAsProjectTheme(String assetId);
 
-    List<String> listSessionIdsForThemeContentChange(String themeId, String themeContent);
+    List<String> listSessionIdsByTheme(String themeId);
 
     int deleteAsset(String assetId);
 }

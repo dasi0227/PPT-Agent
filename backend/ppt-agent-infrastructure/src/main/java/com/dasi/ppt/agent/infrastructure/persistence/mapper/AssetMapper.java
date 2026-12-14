@@ -25,7 +25,7 @@ public interface AssetMapper {
 
     boolean isUsedAsProjectTheme(String assetId);
 
-    List<String> listSessionIdsForThemeContentChange(@Param("themeId") String themeId, @Param("content") String themeContent);
+    List<String> listSessionIdsByTheme(String themeId);
 
     int deleteAsset(String assetId);
 }

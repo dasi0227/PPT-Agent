@@ -77,12 +77,12 @@ public class AssetService {
         if (tagIds != null && !tagIds.isEmpty() && assetRepository.countTagsByTypeAndIds(assetType, tagIds) != tagIds.size()) {
             throw invalid("标签需存在、同类且不重复");
         }
-        List<String> affectedSessionIds = assetType == AssetType.THEME && asset.getContent() != null
-                ? assetRepository.listSessionIdsForThemeContentChange(asset.getId(), asset.getContent())
-                : List.of();
         asset.setUpdatedAt(System.currentTimeMillis());
         assetRepository.updateAsset(asset);
-        if (!affectedSessionIds.isEmpty()) {
+
+        // 提交主题正文后，通知所有使用该主题的项目会话
+        if (assetType == AssetType.THEME && asset.getContent() != null) {
+            List<String> affectedSessionIds = assetRepository.listSessionIdsByTheme(asset.getId());
             TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
                 @Override
                 public void afterCommit() {
