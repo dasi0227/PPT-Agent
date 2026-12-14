@@ -1,7 +1,7 @@
 package com.dasi.ppt.agent.domain.agent.service.action;
 
 import com.dasi.ppt.agent.domain.agent.service.action.ActionExecutor.ActionContext;
-import com.dasi.ppt.agent.domain.gateway.ILlmGateway;
+import com.dasi.ppt.agent.domain.shared.gateway.ILlmGateway;
 import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
 import com.dasi.ppt.agent.domain.shared.exception.BusinessException;
 import com.networknt.schema.Error;

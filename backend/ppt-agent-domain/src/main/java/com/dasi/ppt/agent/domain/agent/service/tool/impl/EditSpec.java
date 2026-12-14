@@ -12,7 +12,7 @@ import com.dasi.ppt.agent.domain.project.model.enumeration.SlidePurpose;
 import com.dasi.ppt.agent.domain.project.service.DeckService;
 import com.dasi.ppt.agent.domain.shared.exception.BusinessException;
 import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
-import com.dasi.ppt.agent.domain.gateway.IFileGateway;
+import com.dasi.ppt.agent.domain.shared.gateway.IFileGateway;
 import com.dasi.ppt.agent.domain.shared.service.PathService;
 import com.dasi.ppt.agent.domain.shared.service.SchemaService;
 import com.dasi.ppt.agent.domain.shared.util.HashUtil;

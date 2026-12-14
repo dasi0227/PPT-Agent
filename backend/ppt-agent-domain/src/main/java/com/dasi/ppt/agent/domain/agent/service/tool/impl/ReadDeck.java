@@ -5,7 +5,7 @@ import com.dasi.ppt.agent.domain.agent.service.tool.Tool;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolError;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
 import com.dasi.ppt.agent.domain.shared.enumeration.FileType;
-import com.dasi.ppt.agent.domain.gateway.IFileGateway;
+import com.dasi.ppt.agent.domain.shared.gateway.IFileGateway;
 import com.dasi.ppt.agent.domain.shared.service.PathService;
 import com.dasi.ppt.agent.domain.shared.util.HashUtil;
 import lombok.AllArgsConstructor;

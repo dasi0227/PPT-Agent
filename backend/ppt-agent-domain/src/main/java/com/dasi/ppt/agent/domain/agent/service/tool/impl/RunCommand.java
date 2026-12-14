@@ -7,7 +7,7 @@ import com.dasi.ppt.agent.domain.agent.service.interaction.impl.PermissionIntera
 import com.dasi.ppt.agent.domain.agent.service.tool.Tool;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolError;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
-import com.dasi.ppt.agent.domain.gateway.IShellGateway;
+import com.dasi.ppt.agent.domain.shared.gateway.IShellGateway;
 import com.dasi.ppt.agent.domain.shared.exception.GatewayException;
 import com.dasi.ppt.agent.domain.shared.service.PathService;
 import lombok.AllArgsConstructor;

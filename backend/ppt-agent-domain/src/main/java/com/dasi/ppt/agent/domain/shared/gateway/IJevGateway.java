@@ -1,4 +1,4 @@
-package com.dasi.ppt.agent.domain.gateway;
+package com.dasi.ppt.agent.domain.shared.gateway;
 
 import io.github.premocloud.typesafe.ChoiceAnswer;
 import io.github.premocloud.typesafe.NoulAnswer;

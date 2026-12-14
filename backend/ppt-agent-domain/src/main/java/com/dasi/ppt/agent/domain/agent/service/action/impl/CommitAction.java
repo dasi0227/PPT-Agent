@@ -4,7 +4,7 @@ import com.dasi.ppt.agent.domain.agent.service.action.Action;
 import com.dasi.ppt.agent.domain.agent.service.action.ActionExecutor.ActionContext;
 import com.dasi.ppt.agent.domain.agent.service.action.ActionModel;
 import com.dasi.ppt.agent.domain.agent.service.prompt.impl.CommitPrompt;
-import com.dasi.ppt.agent.domain.gateway.IGitGateway;
+import com.dasi.ppt.agent.domain.shared.gateway.IGitGateway;
 import com.dasi.ppt.agent.domain.shared.service.LockService;
 import com.dasi.ppt.agent.domain.shared.service.PathService;
 import com.fasterxml.jackson.annotation.JsonInclude;

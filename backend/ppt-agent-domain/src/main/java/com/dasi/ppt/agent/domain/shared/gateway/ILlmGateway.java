@@ -1,4 +1,4 @@
-package com.dasi.ppt.agent.domain.gateway;
+package com.dasi.ppt.agent.domain.shared.gateway;
 
 import com.dasi.ppt.agent.domain.setting.model.entity.ModelConfigSettings;
 import lombok.AllArgsConstructor;

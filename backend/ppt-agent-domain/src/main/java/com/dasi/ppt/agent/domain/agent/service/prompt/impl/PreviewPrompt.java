@@ -1,7 +1,7 @@
 package com.dasi.ppt.agent.domain.agent.service.prompt.impl;
 
 import com.dasi.ppt.agent.domain.agent.service.prompt.PromptAssembler;
-import com.dasi.ppt.agent.domain.gateway.IJevGateway.JevRequest;
+import com.dasi.ppt.agent.domain.shared.gateway.IJevGateway.JevRequest;
 import com.dasi.ppt.agent.domain.project.model.entity.Constraint;
 import com.dasi.ppt.agent.domain.project.model.entity.Meta;
 import com.dasi.ppt.agent.domain.project.model.entity.Spec;

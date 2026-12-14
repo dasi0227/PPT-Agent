@@ -1,7 +1,7 @@
 package com.dasi.ppt.agent.domain.agent.service.prompt.impl;
 
 import com.dasi.ppt.agent.domain.agent.service.prompt.PromptAssembler;
-import com.dasi.ppt.agent.domain.gateway.IGitGateway;
+import com.dasi.ppt.agent.domain.shared.gateway.IGitGateway;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
