@@ -13,7 +13,7 @@ import java.util.Map;
 
 public interface IJevGateway {
 
-    JevResponse evaluate(JevRequest request);
+    JevResponse call(JevRequest request);
 
     @Builder
     @Getter

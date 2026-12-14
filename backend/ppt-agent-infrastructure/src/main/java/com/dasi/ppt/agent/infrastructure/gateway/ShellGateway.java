@@ -24,7 +24,7 @@ public class ShellGateway implements IShellGateway {
     private static final int MAX_OUTPUT_BYTES = 8 * 1024 * 1024;
 
     @Override
-    public ShellResult execute(ShellRequest request) {
+    public ShellResult run(ShellRequest request) {
         // 1. 构造 Bash 启动命令
         ProcessBuilder processBuilder = new ProcessBuilder("/bin/bash", "-c", request.getCommand());
         processBuilder.directory(request.getPath().toFile());

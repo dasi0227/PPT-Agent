@@ -77,7 +77,7 @@ public class RunCommand implements Tool<RunCommand.Request> {
                 .build();
         IShellGateway.ShellResult shellResult;
         try {
-            shellResult = shellGateway.execute(shellRequest);
+            shellResult = shellGateway.run(shellRequest);
         } catch (GatewayException ex) {
             String correction = switch (ex.getErrorCode()) {
                 case COMMAND_TIMEOUT -> "命令超时前可能已写入文件。请先检查执行结果，只处理尚未完成的部分，不要直接重复执行原命令。";

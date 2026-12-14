@@ -9,7 +9,7 @@ import java.nio.file.Path;
 
 public interface IShellGateway {
 
-    ShellResult execute(ShellRequest request);
+    ShellResult run(ShellRequest request);
 
     @Builder
     @Getter

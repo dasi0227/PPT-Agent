@@ -46,7 +46,7 @@ public class JevGateway implements IJevGateway {
     private final ObjectMapper objectMapper;
 
     @Override
-    public JevResponse evaluate(JevRequest jevRequest) {
+    public JevResponse call(JevRequest jevRequest) {
 
         // 1. 构造请求载荷
         String text = jevRequest.getText();

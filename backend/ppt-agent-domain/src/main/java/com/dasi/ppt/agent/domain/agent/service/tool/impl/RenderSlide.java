@@ -149,7 +149,7 @@ public class RenderSlide implements Tool<RenderSlide.Request> {
                     .build();
             try {
                 // 5.2 三项评分均有有效答案时才组装评分结果
-                Map<String, ScoreAnswer> scores = jevGateway.evaluate(previewPrompt.assemble(previewInput)).getScores();
+                Map<String, ScoreAnswer> scores = jevGateway.call(previewPrompt.assemble(previewInput)).getScores();
                 ScoreAnswer contentCoverage = scores.get(previewPrompt.CONTENT_COVERAGE);
                 ScoreAnswer expressionClarity = scores.get(previewPrompt.EXPRESSION_CLARITY);
                 ScoreAnswer requirementAdherence = scores.get(previewPrompt.REQUIREMENT_ADHERENCE);
