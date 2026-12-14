@@ -7,16 +7,22 @@ import java.util.List;
 
 public interface MessageMapper {
 
+    /** 新增工具消息。 */
     int insertToolMessage(MessagePo messagePo);
 
+    /** 将已压缩的历史消息移出上下文。 */
     int removeCompressedContext(@Param("sessionId") String sessionId, @Param("actionSeq") long actionSeq,
                                 @Param("retainedMessageIds") String retainedMessageIds);
 
+    /** 新增上下文摘要消息。 */
     int insertSummary(MessagePo summary);
 
+    /** 查询指定工具调用的消息内容。 */
     String findToolContent(@Param("runId") String runId, @Param("toolCallId") String toolCallId, @Param("type") String messageType);
 
+    /** 查询幻灯片最新的截图 ID。 */
     String findLatestScreenshotId(@Param("projectId") String projectId, @Param("slideId") String slideId);
 
+    /** 查询指定运行下的全部消息。 */
     List<MessagePo> listRunMessages(String runId);
 }

@@ -13,6 +13,7 @@ import lombok.experimental.SuperBuilder;
 
 public interface Tool<R extends ToolRequest> {
 
+    /** 执行工具并返回结果。 */
     ToolResponse execute(R toolRequest);
 
     @Getter

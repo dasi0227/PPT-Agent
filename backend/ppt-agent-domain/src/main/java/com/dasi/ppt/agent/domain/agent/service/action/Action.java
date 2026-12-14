@@ -11,6 +11,7 @@ import lombok.experimental.SuperBuilder;
 
 public interface Action<R extends ActionRequest> {
 
+    /** 执行操作并返回结果。 */
     ActionResponse execute(R request);
 
     @Getter

@@ -14,6 +14,7 @@ import java.util.List;
 
 public interface ILlmGateway {
 
+    /** 调用大语言模型生成回复。 */
     LlmResponse call(LlmRequest llmRequest);
 
     @Builder

@@ -13,10 +13,13 @@ import java.util.List;
 
 public interface IRenderGateway {
 
+    /** 渲染单页幻灯片并检测版面问题。 */
     RenderResult render(RenderRequest renderRequest);
 
+    /** 将单页 PNG 截图压缩为 512 × 288 的 WebP 缩略图。 */
     byte[] compress(byte[] screenshot);
 
+    /** 导出整份演示文稿。 */
     ExportResult export(ExportRequest exportRequest);
 
     @Builder

@@ -11,10 +11,10 @@ import java.util.List;
 
 public interface IGitGateway {
 
-    /** 暂存项目文稿并与 HEAD 比较。无变更时 files 为空列表，patch 为空字符串。 */
+    /** 暂存工作区变更并返回差异。 */
     StageResult stage(StageRequest request);
 
-    /** 提交前核对暂存快照，成功后直接返回 JGit 的提交结果。 */
+    /** 提交已暂存的变更。 */
     CommitResult commit(CommitRequest request);
 
     @Builder

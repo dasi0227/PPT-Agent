@@ -13,39 +13,57 @@ import java.util.List;
 
 public interface IAgentRepository {
 
+    /** 批准方案并将运行切换为创建模式。 */
     long approvePlan(RunInfo runInfo, Plan plan);
 
+    /** 更新会话的方案内容。 */
     long updateSessionPlan(String sessionId, Plan plan);
 
+    /** 更新运行的幻灯片作用域。 */
     void updateRunScope(String runId, RunScope runScope);
 
+    /** 按预期版本递增会话版本号。 */
     int advanceSessionRevision(String sessionId, long expectedRevision);
 
+    /** 查询会话下的全部消息。 */
     List<SessionMessage> listMessages(String sessionId);
 
+    /** 查询指定运行下的全部消息。 */
     List<SessionMessage> listRunMessages(String runId);
 
+    /** 追加工具消息并递增会话版本。 */
     Long appendToolMessage(RunInfo runInfo, String toolCallId, MessageType messageType, String contentJson);
 
+    /** 查询指定工具调用的消息内容。 */
     String findToolMessage(String runId, String toolCallId, MessageType messageType);
 
+    /** 查询幻灯片最新的截图 ID。 */
     String findLatestScreenshotId(String projectId, String slideId);
 
+    /** 按 ID 查询运行记录。 */
     RunInfo findRun(String runId);
 
+    /** 按 ID 查询操作记录。 */
     ActionRecord findAction(String actionId);
 
+    /** 查询操作记录的状态。 */
     ActionStatus findActionStatus(String actionId);
 
+    /** 按预期状态更新操作记录并递增会话版本。 */
     long updateAction(ActionRecord actionRecord, ActionStatus expectedStatus, String newTitle);
 
+    /** 判断指定建议操作是否为当前最新建议。 */
     boolean isLatestSuggestion(String sessionId, String actionId, String lastInstructionId);
 
+    /** 压缩历史上下文并插入摘要消息。 */
     String compactContext(ActionRecord actionRecord, String content, List<String> retainedMessageIds);
 
+    /** 查询会话下的全部检查点。 */
     List<Checkpoint> listCheckpoints(String sessionId);
 
+    /** 判断会话是否存在返回检查点。 */
     boolean hasReturnCheckpoint(String sessionId);
 
+    /** 删除会话的返回检查点和游离检查点。 */
     void deleteReturnAndDetachedCheckpoints(String sessionId);
 }

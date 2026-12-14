@@ -13,6 +13,7 @@ import java.util.Map;
 
 public interface IJevGateway {
 
+    /** 调用 JEV 对材料和问题进行评估。 */
     JevResponse call(JevRequest request);
 
     @Builder

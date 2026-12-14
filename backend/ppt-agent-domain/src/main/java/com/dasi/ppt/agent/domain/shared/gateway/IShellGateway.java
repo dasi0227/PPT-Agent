@@ -9,6 +9,7 @@ import java.nio.file.Path;
 
 public interface IShellGateway {
 
+    /** 在指定目录下执行 Shell 命令。 */
     ShellResult run(ShellRequest request);
 
     @Builder

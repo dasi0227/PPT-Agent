@@ -11,6 +11,7 @@ import java.util.List;
 
 public interface Event {
 
+    /** 返回事件名称。 */
     String eventName();
 
     @Builder
