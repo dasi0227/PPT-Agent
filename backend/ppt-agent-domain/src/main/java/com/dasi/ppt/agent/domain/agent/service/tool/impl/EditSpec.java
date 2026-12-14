@@ -7,7 +7,6 @@ import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolError;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
 import com.dasi.ppt.agent.domain.project.service.ProjectService;
 import com.dasi.ppt.agent.domain.shared.entity.Document;
-import com.dasi.ppt.agent.domain.shared.entity.Outline;
 import com.dasi.ppt.agent.domain.shared.entity.Spec;
 import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
 import com.dasi.ppt.agent.domain.shared.enumeration.SlidePurpose;
@@ -68,18 +67,7 @@ public class EditSpec implements Tool<EditSpec.Request> {
                     .build();
         }
 
-        // 2. 校验目标页面存在于当前大纲中
-        Outline currentOutline = deckService.readOutline(projectId).getContent();
-        if (currentOutline == null || !currentOutline.slideIds().contains(slideId)) {
-            return Response.builder()
-                    .toolStatus(ToolStatus.FAILED)
-                    .toolError(ToolError.NOT_FOUND)
-                    .reason("幻灯片不在当前大纲中：" + slideId)
-                    .correction("请核对当前 outline 中的 slide_id，或先调用 edit_outline 创建该页面后再编写规格。")
-                    .build();
-        }
-
-        // 3. 读取当前页面规格文件并校验已有文件的已读基准
+        // 2. 读取当前页面规格文件并校验已有文件的已读基准
         String fileName = pathService.slideSpec(projectId, slideId).getFileName().toString();
         Document<Spec> document = deckService.readSpec(projectId, slideId);
         String currentHash = document.getHash();
@@ -103,7 +91,7 @@ public class EditSpec implements Tool<EditSpec.Request> {
             }
         }
 
-        // 4. 按字段合并生成目标规格
+        // 3. 按字段合并生成目标规格
         Spec current = document.getContent();
         Spec spec;
         if (current == null) {
@@ -130,11 +118,19 @@ public class EditSpec implements Tool<EditSpec.Request> {
                     .build();
         }
 
-        // 5. 在项目锁内复核基准、校验格式与大纲并提交
+        // 4. 在项目锁内复核基准、校验格式与大纲并提交
         String contentHash;
         try {
             contentHash = projectService.saveSlideSpec(projectId, slideId, currentHash, spec, runInfo.getId());
         } catch (BusinessException ex) {
+            if (ex.getErrorCode() == ErrorCode.SLIDE_NOT_FOUND) {
+                return Response.builder()
+                        .toolStatus(ToolStatus.FAILED)
+                        .toolError(ToolError.NOT_FOUND)
+                        .reason(ex.getMessage() + "：" + slideId)
+                        .correction("请核对当前 outline 中的 slide_id，或先调用 edit_outline 创建该页面后再编写规格。")
+                        .build();
+            }
             if (ex.getErrorCode() == ErrorCode.CONTENT_CONFLICT) {
                 return Response.builder()
                         .toolStatus(ToolStatus.FAILED)
@@ -154,7 +150,7 @@ public class EditSpec implements Tool<EditSpec.Request> {
             throw ex;
         }
 
-        // 6. 更新已读基准并返回完整规格
+        // 5. 更新已读基准并返回完整规格
         runState.getReadBaselines().put(fileName, contentHash);
         return Response.builder()
                 .toolStatus(ToolStatus.COMPLETED)

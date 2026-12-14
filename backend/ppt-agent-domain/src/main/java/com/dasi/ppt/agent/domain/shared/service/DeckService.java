@@ -200,7 +200,7 @@ public class DeckService {
         if (fileType == FileType.SPEC || fileType == FileType.HTML) {
             Outline outline = readOutline(projectId).getContent();
             if (outline == null || !outline.slideIds().contains(slideId)) {
-                throw invalid("幻灯片不在当前大纲中");
+                throw fail(ErrorCode.SLIDE_NOT_FOUND);
             }
         }
 

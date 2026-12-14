@@ -12,6 +12,7 @@ public enum ErrorCode {
     INVALID_ARGUMENT("INVALID_ARGUMENT", "请求字段缺失、类型或取值不正确"),
     ILLEGAL_STATE("ILLEGAL_STATE", "文稿文件格式无效"),
     PROJECT_NOT_FOUND("PROJECT_NOT_FOUND", "项目不存在"),
+    SLIDE_NOT_FOUND("SLIDE_NOT_FOUND", "幻灯片不在当前大纲中"),
     SESSION_NOT_FOUND("SESSION_NOT_FOUND", "会话不存在"),
     ASSET_NOT_FOUND("ASSET_NOT_FOUND", "资产不存在"),
     MODEL_NOT_FOUND("MODEL_NOT_FOUND", "模型配置不存在"),

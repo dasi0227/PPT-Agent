@@ -7,7 +7,6 @@ import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolError;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
 import com.dasi.ppt.agent.domain.project.service.ProjectService;
 import com.dasi.ppt.agent.domain.shared.entity.Document;
-import com.dasi.ppt.agent.domain.shared.entity.Outline;
 import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
 import com.dasi.ppt.agent.domain.shared.exception.BusinessException;
 import com.dasi.ppt.agent.domain.shared.service.DeckService;
@@ -71,18 +70,7 @@ public class EditHtml implements Tool<EditHtml.Request> {
                     .build();
         }
 
-        // 2. 校验目标页面存在于当前大纲中
-        Outline currentOutline = deckService.readOutline(projectId).getContent();
-        if (currentOutline == null || !currentOutline.slideIds().contains(slideId)) {
-            return Response.builder()
-                    .toolStatus(ToolStatus.FAILED)
-                    .toolError(ToolError.NOT_FOUND)
-                    .reason("幻灯片不在当前大纲中：" + slideId)
-                    .correction("请核对当前 outline 中的 slide_id，或先调用 edit_outline 创建该页面后再编写 HTML。")
-                    .build();
-        }
-
-        // 3. 读取当前页面 HTML 文件并校验已有文件的已读基准
+        // 2. 读取当前页面 HTML 文件并校验已有文件的已读基准
         String fileName = pathService.slideHtml(projectId, slideId).getFileName().toString();
         Document<String> document = deckService.readHtml(projectId, slideId);
         String currentHash = document.getHash();
@@ -113,7 +101,7 @@ public class EditHtml implements Tool<EditHtml.Request> {
                     .build();
         }
 
-        // 4. 生成目标 HTML（全量覆盖或按顺序执行精确唯一替换）
+        // 3. 生成目标 HTML（全量覆盖或按顺序执行精确唯一替换）
         String html;
         if (request.getContent() != null) {
             html = request.getContent();
@@ -124,7 +112,7 @@ public class EditHtml implements Tool<EditHtml.Request> {
                 Request.Edit edit = edits.get(index);
                 String oldText = edit.getOldText();
                 String newText = edit.getNewText();
-                // 4.1 校验原文存在且唯一匹配
+                // 3.1 校验原文存在且唯一匹配
                 int firstIndex = html.indexOf(oldText);
                 if (firstIndex < 0) {
                     return Response.builder()
@@ -142,16 +130,24 @@ public class EditHtml implements Tool<EditHtml.Request> {
                             .correction("请为该条替换补充更多上下文字符，使 old_text 在源码中仅匹配一次后重试。")
                             .build();
                 }
-                // 4.2 字面量替换该处文本
+                // 3.2 字面量替换该处文本
                 html = html.substring(0, firstIndex) + newText + html.substring(firstIndex + oldText.length());
             }
         }
 
-        // 5. 在项目锁内复核基准、校验结构与大纲并提交
+        // 4. 在项目锁内复核基准、校验结构与大纲并提交
         String contentHash;
         try {
             contentHash = projectService.saveSlideHtml(projectId, slideId, currentHash, html, runInfo.getId());
         } catch (BusinessException ex) {
+            if (ex.getErrorCode() == ErrorCode.SLIDE_NOT_FOUND) {
+                return Response.builder()
+                        .toolStatus(ToolStatus.FAILED)
+                        .toolError(ToolError.NOT_FOUND)
+                        .reason(ex.getMessage() + "：" + slideId)
+                        .correction("请核对当前 outline 中的 slide_id，或先调用 edit_outline 创建该页面后再编写 HTML。")
+                        .build();
+            }
             if (ex.getErrorCode() == ErrorCode.CONTENT_CONFLICT) {
                 return Response.builder()
                         .toolStatus(ToolStatus.FAILED)
@@ -171,7 +167,7 @@ public class EditHtml implements Tool<EditHtml.Request> {
             throw ex;
         }
 
-        // 6. 更新已读基准并返回完成状态
+        // 5. 更新已读基准并返回完成状态
         runState.getReadBaselines().put(fileName, contentHash);
         return Response.builder()
                 .toolStatus(ToolStatus.COMPLETED)

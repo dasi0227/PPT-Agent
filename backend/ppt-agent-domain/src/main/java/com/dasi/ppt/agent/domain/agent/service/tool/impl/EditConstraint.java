@@ -109,26 +109,26 @@ public class EditConstraint implements Tool<EditConstraint.Request> {
                 .visual(visualRules)
                 .build();
 
-        // 4. 预校验候选文档结构
-        try {
-            deckService.validateConstraint(proposal);
-        } catch (BusinessException ex) {
-            if (ex.getErrorCode() != ErrorCode.INVALID_ARGUMENT) {
-                throw ex;
-            }
-            return Response.builder()
-                    .toolStatus(ToolStatus.FAILED)
-                    .toolError(ToolError.TOOL_ARGUMENT_INVALID)
-                    .reason(ex.getMessage())
-                    .correction("请检查 constraint 列表条数与单条长度要求后重试。")
-                    .build();
-        }
-
-        // 5. 按设置发起资料审批，并合并用户在审批中的修订
+        // 4. 仅在需要审批时预校验候选内容并等待用户答复
         Constraint constraint = proposal;
         Response.ResponseBuilder<?, ?> responseBuilder = Response.builder();
         if (runState.getRunConfig().isRequireEditApproval()) {
-            // 5.1 构造审批表单并阻塞等待用户答复
+            // 4.1 校验审批提案
+            try {
+                deckService.validateConstraint(proposal);
+            } catch (BusinessException ex) {
+                if (ex.getErrorCode() != ErrorCode.INVALID_ARGUMENT) {
+                    throw ex;
+                }
+                return responseBuilder
+                        .toolStatus(ToolStatus.FAILED)
+                        .toolError(ToolError.TOOL_ARGUMENT_INVALID)
+                        .reason(ex.getMessage())
+                        .correction("请检查 constraint 列表条数与单条长度要求后重试。")
+                        .build();
+            }
+
+            // 4.2 构造审批表单并阻塞等待用户答复
             EditInteraction.Form form = EditInteraction.Form.builder()
                     .resource(FileType.CONSTRAINT)
                     .base(current == null ? null : objectMapper.valueToTree(current))
@@ -138,7 +138,7 @@ public class EditConstraint implements Tool<EditConstraint.Request> {
             EditInteraction.Answer answer = interactionExecutor.await(runState, toolCallId, editInteraction);
             responseBuilder.interactionDecision(answer.getInteractionDecision()).feedback(answer.getFeedback());
 
-            // 5.2 用户拒绝时直接返回受阻结果，不写磁盘
+            // 4.3 用户拒绝时直接返回受阻结果，不写磁盘
             if (answer.getInteractionDecision() == InteractionDecision.REFUSE) {
                 return responseBuilder
                         .toolStatus(ToolStatus.BLOCKED)
@@ -146,7 +146,7 @@ public class EditConstraint implements Tool<EditConstraint.Request> {
                         .build();
             }
 
-            // 5.3 用户批准且提交修订稿时，解析并覆盖为最终定稿
+            // 4.4 用户批准且提交修订稿时，解析并覆盖为最终定稿
             if (answer.getDraft() != null) {
                 try {
                     constraint = objectMapper.treeToValue(answer.getDraft(), Constraint.class);
@@ -161,7 +161,7 @@ public class EditConstraint implements Tool<EditConstraint.Request> {
             }
         }
 
-        // 6. 在项目锁内复核基准并提交
+        // 5. 在项目锁内复核基准、校验定稿并提交
         String contentHash;
         try {
             contentHash = projectService.saveConstraint(projectId, currentHash, constraint, runInfo.getId());
@@ -185,7 +185,7 @@ public class EditConstraint implements Tool<EditConstraint.Request> {
             throw ex;
         }
 
-        // 7. 更新已读基准并返回完整定稿
+        // 6. 更新已读基准并返回完整定稿
         runState.getReadBaselines().put(fileName, contentHash);
         return responseBuilder
                 .toolStatus(ToolStatus.COMPLETED)

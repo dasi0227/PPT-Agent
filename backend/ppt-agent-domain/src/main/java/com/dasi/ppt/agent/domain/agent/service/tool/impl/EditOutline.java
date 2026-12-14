@@ -117,30 +117,30 @@ public class EditOutline implements Tool<EditOutline.Request> {
                     .build();
         }
 
-        // 4. 提交审批前校验提案结构和删页授权
-        try {
-            deckService.validateOutline(proposal);
-        } catch (BusinessException ex) {
-            if (ex.getErrorCode() != ErrorCode.INVALID_ARGUMENT) {
-                throw ex;
-            }
-            return Response.builder()
-                    .toolStatus(ToolStatus.FAILED)
-                    .toolError(ToolError.TOOL_ARGUMENT_INVALID)
-                    .reason(ex.getMessage())
-                    .correction("请检查 outline 的层级互斥约束、标题长度与节点数量上限后重试。")
-                    .build();
-        }
-        Response.ResponseBuilder<?, ?> responseBuilder = Response.builder();
-        Response scopeFailure = checkSlideDeletions(oldSlideIds, proposal, runState.getRunScope(), responseBuilder);
-        if (scopeFailure != null) {
-            return scopeFailure;
-        }
-
-        // 5. 按设置发起资料审批，并合并用户在审批中的修订
+        // 4. 仅在需要审批时预校验候选内容并等待用户答复
         Outline outline = proposal;
+        Response.ResponseBuilder<?, ?> responseBuilder = Response.builder();
         if (runState.getRunConfig().isRequireEditApproval()) {
-            // 5.1 构造审批表单并阻塞等待用户答复
+            // 4.1 校验审批提案
+            try {
+                deckService.validateOutline(proposal);
+            } catch (BusinessException ex) {
+                if (ex.getErrorCode() != ErrorCode.INVALID_ARGUMENT) {
+                    throw ex;
+                }
+                return responseBuilder
+                        .toolStatus(ToolStatus.FAILED)
+                        .toolError(ToolError.TOOL_ARGUMENT_INVALID)
+                        .reason(ex.getMessage())
+                        .correction("请检查 outline 的层级互斥约束、标题长度与节点数量上限后重试。")
+                        .build();
+            }
+            Response scopeFailure = checkSlideDeletions(oldSlideIds, proposal, runState.getRunScope(), responseBuilder);
+            if (scopeFailure != null) {
+                return scopeFailure;
+            }
+
+            // 4.2 构造审批表单并阻塞等待用户答复
             EditInteraction.Form form = EditInteraction.Form.builder()
                     .resource(FileType.OUTLINE)
                     .base(current == null ? null : objectMapper.valueToTree(current))
@@ -150,7 +150,7 @@ public class EditOutline implements Tool<EditOutline.Request> {
             EditInteraction.Answer answer = interactionExecutor.await(runState, toolCallId, editInteraction);
             responseBuilder.interactionDecision(answer.getInteractionDecision()).feedback(answer.getFeedback());
 
-            // 5.2 用户拒绝时直接返回受阻结果，不写磁盘
+            // 4.3 用户拒绝时直接返回受阻结果，不写磁盘
             if (answer.getInteractionDecision() == InteractionDecision.REFUSE) {
                 return responseBuilder
                         .toolStatus(ToolStatus.BLOCKED)
@@ -158,7 +158,7 @@ public class EditOutline implements Tool<EditOutline.Request> {
                         .build();
             }
 
-            // 5.3 修订稿须先符合完整大纲的结构和 ID 类型，用户新增节点再由后端签发 ID
+            // 4.4 修订稿须先符合完整大纲的结构和 ID 类型，用户新增节点再由后端签发 ID
             if (answer.getDraft() != null) {
                 try {
                     Outline draft = objectMapper.treeToValue(answer.getDraft(), Outline.class);
@@ -178,12 +178,12 @@ public class EditOutline implements Tool<EditOutline.Request> {
                             .build();
                 }
             }
+        }
 
-            // 5.4 审批期间授权或定稿可能变化，按原大纲与最终定稿复核实际删页
-            scopeFailure = checkSlideDeletions(oldSlideIds, outline, runState.getRunScope(), responseBuilder);
-            if (scopeFailure != null) {
-                return scopeFailure;
-            }
+        // 5. 校验最终删页权限，审批期间授权范围或定稿都可能变化
+        Response scopeFailure = checkSlideDeletions(oldSlideIds, outline, runState.getRunScope(), responseBuilder);
+        if (scopeFailure != null) {
+            return scopeFailure;
         }
 
         // 6. 在项目锁内复核基准、校验结构并提交大纲及孤儿页面清理
