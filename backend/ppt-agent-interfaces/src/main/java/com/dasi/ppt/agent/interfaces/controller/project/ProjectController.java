@@ -12,8 +12,8 @@ import com.dasi.ppt.agent.interfaces.controller.project.dto.SaveOutlineDto;
 import com.dasi.ppt.agent.interfaces.controller.project.dto.SaveProjectLogoDto;
 import com.dasi.ppt.agent.interfaces.controller.project.dto.SaveProjectPositionsDto;
 import com.dasi.ppt.agent.interfaces.controller.project.dto.SaveProjectThemeDto;
-import com.dasi.ppt.agent.interfaces.controller.project.dto.SaveSlideHtmlDto;
-import com.dasi.ppt.agent.interfaces.controller.project.dto.SaveSlideSpecDto;
+import com.dasi.ppt.agent.interfaces.controller.project.dto.SaveHtmlDto;
+import com.dasi.ppt.agent.interfaces.controller.project.dto.SaveSpecDto;
 import com.dasi.ppt.agent.interfaces.controller.project.dto.UpdateProjectDto;
 import com.dasi.ppt.agent.interfaces.controller.project.vo.ContentHashVo;
 import com.dasi.ppt.agent.interfaces.controller.project.vo.DeckInfoVo;
@@ -134,16 +134,16 @@ public class ProjectController {
     }
 
     @PostMapping("/slides/spec/save")
-    public ContentHashVo saveSlideSpec(@Valid @RequestBody SaveSlideSpecDto request) {
+    public ContentHashVo saveSpec(@Valid @RequestBody SaveSpecDto request) {
         return ContentHashVo.builder()
-                .hash(projectService.saveSlideSpec(request.getProjectId(), request.getSlideId(), request.getBaseHash(), request.getSpec(), null))
+                .hash(projectService.saveSpec(request.getProjectId(), request.getSlideId(), request.getBaseHash(), request.getSpec(), null))
                 .build();
     }
 
     @PostMapping("/slides/html/save")
-    public ContentHashVo saveSlideHtml(@Valid @RequestBody SaveSlideHtmlDto request) {
+    public ContentHashVo saveHtml(@Valid @RequestBody SaveHtmlDto request) {
         return ContentHashVo.builder()
-                .hash(projectService.saveSlideHtml(request.getProjectId(), request.getSlideId(), request.getBaseHash(), request.getHtml(), null))
+                .hash(projectService.saveHtml(request.getProjectId(), request.getSlideId(), request.getBaseHash(), request.getHtml(), null))
                 .build();
     }
 }

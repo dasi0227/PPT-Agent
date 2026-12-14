@@ -85,11 +85,11 @@ public class ProjectService {
         return updateProjectContent(projectId, runId, () -> deckService.writeOutline(projectId, baseHash, outline));
     }
 
-    public String saveSlideSpec(String projectId, String slideId, String baseHash, Spec spec, String runId) {
+    public String saveSpec(String projectId, String slideId, String baseHash, Spec spec, String runId) {
         return updateProjectContent(projectId, runId, () -> deckService.writeSpec(projectId, slideId, baseHash, spec));
     }
 
-    public String saveSlideHtml(String projectId, String slideId, String baseHash, String html, String runId) {
+    public String saveHtml(String projectId, String slideId, String baseHash, String html, String runId) {
         return updateProjectContent(projectId, runId, () -> deckService.writeHtml(projectId, slideId, baseHash, html));
     }
 

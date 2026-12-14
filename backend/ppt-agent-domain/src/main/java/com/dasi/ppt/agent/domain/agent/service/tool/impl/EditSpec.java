@@ -121,7 +121,7 @@ public class EditSpec implements Tool<EditSpec.Request> {
         // 4. 在项目锁内复核基准、校验格式与大纲并提交
         String contentHash;
         try {
-            contentHash = projectService.saveSlideSpec(projectId, slideId, currentHash, spec, runInfo.getId());
+            contentHash = projectService.saveSpec(projectId, slideId, currentHash, spec, runInfo.getId());
         } catch (BusinessException ex) {
             if (ex.getErrorCode() == ErrorCode.SLIDE_NOT_FOUND) {
                 return Response.builder()

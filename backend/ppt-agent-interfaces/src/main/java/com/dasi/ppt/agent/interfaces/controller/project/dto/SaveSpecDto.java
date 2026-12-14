@@ -13,7 +13,7 @@ import lombok.NoArgsConstructor;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class SaveSlideSpecDto {
+public class SaveSpecDto {
     @NotBlank
     @Pattern(regexp = "[a-zA-Z0-9_-]+")
     private String projectId;

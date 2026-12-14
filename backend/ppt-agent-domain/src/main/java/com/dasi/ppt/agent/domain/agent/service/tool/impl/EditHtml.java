@@ -138,7 +138,7 @@ public class EditHtml implements Tool<EditHtml.Request> {
         // 4. 在项目锁内复核基准、校验结构与大纲并提交
         String contentHash;
         try {
-            contentHash = projectService.saveSlideHtml(projectId, slideId, currentHash, html, runInfo.getId());
+            contentHash = projectService.saveHtml(projectId, slideId, currentHash, html, runInfo.getId());
         } catch (BusinessException ex) {
             if (ex.getErrorCode() == ErrorCode.SLIDE_NOT_FOUND) {
                 return Response.builder()
