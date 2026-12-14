@@ -1,7 +1,6 @@
 package com.dasi.ppt.agent.domain.shared.service;
 
 import com.dasi.ppt.agent.domain.shared.enumeration.FileType;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -9,9 +8,6 @@ import java.nio.file.Path;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import static com.dasi.ppt.agent.domain.shared.constant.SystemConstant.PROJECT_FILE;
-
-@Slf4j
 @Component
 public class PathService {
 
@@ -32,7 +28,7 @@ public class PathService {
 
     private static final String DELETING_DIRECTORY_PREFIX = ".deleting-";
 
-    private static final Pattern PROJECT_FILE_NAME = Pattern.compile(PROJECT_FILE);
+    private static final Pattern PROJECT_FILE = Pattern.compile("\\.(?:meta|constraint|outline)\\.json|(sli_[A-Za-z0-9_-]+)\\.(?:json|html)");
 
     @Value("${ppt.root}")
     private Path root;
@@ -91,13 +87,12 @@ public class PathService {
         return projectDirectory(projectId).resolve(THUMBNAIL_DIR).resolve(slideId + THUMBNAIL_SUFFIX);
     }
 
-    public boolean isProjectFile(Path projectDirectory, Path filePath) {
-        return projectDirectory.toAbsolutePath().equals(filePath.toAbsolutePath().getParent())
-                && PROJECT_FILE_NAME.matcher(filePath.getFileName().toString()).matches();
+    public static boolean isProjectFile(String fileName) {
+        return PROJECT_FILE.matcher(fileName).matches();
     }
 
     public String slideIdFromFileName(String fileName) {
-        Matcher match = PROJECT_FILE_NAME.matcher(fileName);
+        Matcher match = PROJECT_FILE.matcher(fileName);
         return match.matches() ? match.group(1) : null;
     }
 
@@ -105,7 +100,6 @@ public class PathService {
         if (!directoryName.startsWith(DELETING_DIRECTORY_PREFIX)) return null;
         String projectId = directoryName.substring(DELETING_DIRECTORY_PREFIX.length());
         if (projectId.isEmpty() || projectId.equals(".") || projectId.equals("..")) {
-            log.warn("跳过无效的项目删除暂存目录：{}", directoryName);
             return null;
         }
         return projectId;

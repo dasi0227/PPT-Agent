@@ -1,10 +1,10 @@
 package com.dasi.ppt.agent.infrastructure.gateway;
 
 import com.dasi.ppt.agent.domain.shared.enumeration.ChangeStatus;
-import com.dasi.ppt.agent.domain.shared.constant.SystemConstant;
 import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
 import com.dasi.ppt.agent.domain.shared.exception.GatewayException;
 import com.dasi.ppt.agent.domain.shared.gateway.IGitGateway;
+import com.dasi.ppt.agent.domain.shared.service.PathService;
 import org.eclipse.jgit.api.Git;
 import org.eclipse.jgit.api.errors.GitAPIException;
 import org.eclipse.jgit.api.errors.JGitInternalException;
@@ -36,7 +36,6 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import static java.nio.file.LinkOption.NOFOLLOW_LINKS;
@@ -87,7 +86,7 @@ public class GitGateway implements IGitGateway {
                 sourceFiles = entries
                         .filter(path -> Files.isRegularFile(path, NOFOLLOW_LINKS))
                         .map(path -> path.getFileName().toString())
-                        .filter(name -> Pattern.compile(SystemConstant.PROJECT_FILE).matcher(name).matches())
+                        .filter(PathService::isProjectFile)
                         .sorted(Comparator.naturalOrder())
                         .toList();
             }

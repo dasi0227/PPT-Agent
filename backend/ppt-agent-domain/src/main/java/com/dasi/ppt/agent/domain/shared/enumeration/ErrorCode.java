@@ -16,7 +16,6 @@ public enum ErrorCode {
     ASSET_NOT_FOUND("ASSET_NOT_FOUND", "资产不存在"),
     MODEL_NOT_FOUND("MODEL_NOT_FOUND", "模型配置不存在"),
     MODEL_IN_USE("MODEL_IN_USE", "路由正在使用该模型，无法删除"),
-    FILE_NOT_FOUND("FILE_NOT_FOUND", "项目文件不存在"),
     FILE_OPEN_FAILED("FILE_OPEN_FAILED", "无法打开文件，请确认应用已安装或在设置中更换打开方式"),
     APPLICATION_PICK_FAILED("APPLICATION_PICK_FAILED", "无法打开应用选择器，请确认桌面环境可用"),
     TAG_NOT_FOUND("TAG_NOT_FOUND", "标签不存在"),

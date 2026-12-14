@@ -10,8 +10,6 @@ import lombok.NoArgsConstructor;
 import org.springframework.web.bind.annotation.BindParam;
 import org.springframework.web.multipart.MultipartFile;
 
-import static com.dasi.ppt.agent.domain.shared.constant.SystemConstant.PROJECT_ID;
-
 @Getter
 @Builder
 @NoArgsConstructor
@@ -19,7 +17,7 @@ import static com.dasi.ppt.agent.domain.shared.constant.SystemConstant.PROJECT_I
 public class UploadAttachmentDto {
 
     @NotBlank
-    @Pattern(regexp = PROJECT_ID)
+    @Pattern(regexp = "[a-zA-Z0-9_-]+")
     @BindParam("project_id")
     private String projectId;
 

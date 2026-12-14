@@ -9,15 +9,13 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-import static com.dasi.ppt.agent.domain.shared.constant.SystemConstant.PROJECT_ID;
-
 @Getter
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
 public class SaveOutlineDto {
     @NotBlank
-    @Pattern(regexp = PROJECT_ID)
+    @Pattern(regexp = "[a-zA-Z0-9_-]+")
     private String projectId;
     private String baseHash;
     @NotNull

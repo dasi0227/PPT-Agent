@@ -2,18 +2,14 @@ package com.dasi.ppt.agent.domain.project.service;
 
 import com.dasi.ppt.agent.domain.project.model.entity.Project;
 import com.dasi.ppt.agent.domain.project.repository.IProjectRepository;
-import com.dasi.ppt.agent.domain.setting.model.entity.FileOpenSettings;
-import com.dasi.ppt.agent.domain.setting.service.SettingService;
 import com.dasi.ppt.agent.domain.shared.entity.Constraint;
 import com.dasi.ppt.agent.domain.shared.entity.Meta;
 import com.dasi.ppt.agent.domain.shared.entity.Outline;
 import com.dasi.ppt.agent.domain.shared.entity.Spec;
 import com.dasi.ppt.agent.domain.shared.enumeration.DecorationPosition;
 import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
-import com.dasi.ppt.agent.domain.shared.gateway.IDesktopGateway;
 import com.dasi.ppt.agent.domain.shared.service.DeckService;
 import com.dasi.ppt.agent.domain.shared.service.LockService;
-import com.dasi.ppt.agent.domain.shared.service.PathService;
 import com.dasi.ppt.agent.domain.shared.event.Event;
 import com.dasi.ppt.agent.domain.shared.event.EventPublisher;
 import com.dasi.ppt.agent.domain.shared.event.ProjectChangeArea;
@@ -23,18 +19,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.NoSuchFileException;
-import java.nio.file.Path;
-import java.nio.file.attribute.BasicFileAttributes;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 
-import static com.dasi.ppt.agent.domain.setting.model.entity.FileOpenSettings.INHERIT_OPEN;
-import static com.dasi.ppt.agent.domain.setting.model.entity.FileOpenSettings.SYSTEM_OPEN;
 import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.*;
 
 @Service
@@ -46,9 +35,6 @@ public class ProjectService {
     private final EventPublisher eventPublisher;
     private final LockService lockService;
     private final DeckService deckService;
-    private final PathService pathService;
-    private final SettingService settingService;
-    private final IDesktopGateway desktopGateway;
 
     public List<Project> listProjects() {
         return projectRepository.listProjects();
@@ -85,31 +71,6 @@ public class ProjectService {
         }
         // 2. 提交后关闭项目下的在线连接
         eventPublisher.closeProject(projectId);
-    }
-
-    public void openFile(String projectId, String fileName) {
-        // 1. 解析文件打开方式
-        FileOpenSettings settings = settingService.getFileOpenSettings();
-        String application = fileName.endsWith(".json") ? settings.getJsonOpen() : settings.getHtmlOpen();
-        if (INHERIT_OPEN.equals(application)) {
-            application = settings.getDefaultOpen();
-        }
-
-        // 2. 只允许打开项目根目录中的文稿文件
-        Path directory = pathService.projectDirectory(projectId);
-        Path document = directory.resolve(fileName);
-        try {
-            if (!pathService.isProjectFile(directory, document) || !Files.readAttributes(document, BasicFileAttributes.class).isRegularFile()) {
-                throw invalid("只能打开项目根目录下的普通文稿文件");
-            }
-        } catch (NoSuchFileException ex) {
-            throw notFound(ErrorCode.FILE_NOT_FOUND);
-        } catch (IOException ex) {
-            throw failed(ErrorCode.FILE_OPEN_FAILED, ex.getMessage());
-        }
-
-        // 3. 调用操作系统打开文件
-        desktopGateway.openFile(document, SYSTEM_OPEN.equals(application) ? null : Path.of(application));
     }
 
     public String saveMeta(String projectId, String baseHash, Meta meta, String runId) {
