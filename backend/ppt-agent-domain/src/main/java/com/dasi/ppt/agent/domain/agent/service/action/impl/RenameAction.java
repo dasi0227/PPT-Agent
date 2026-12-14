@@ -4,6 +4,7 @@ import com.dasi.ppt.agent.domain.agent.service.action.Action;
 import com.dasi.ppt.agent.domain.agent.service.action.ActionExecutor.ActionContext;
 import com.dasi.ppt.agent.domain.agent.service.action.ActionModel;
 import com.dasi.ppt.agent.domain.agent.service.prompt.impl.RenamePrompt;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -30,6 +31,8 @@ public class RenameAction implements Action<RenameAction.Request> {
     @NoArgsConstructor
     public static class Response extends ActionResponse {
         private String title;
+        @JsonIgnore
+        private boolean keep;
     }
 
     @Override
@@ -45,6 +48,7 @@ public class RenameAction implements Action<RenameAction.Request> {
         return actionModel.call(context, renamePrompt.assemble(input), renamePrompt.getToolDefinitions(), arguments -> {
             boolean keep = "keep".equals(arguments.get("action").asString());
             return Response.builder()
+                    .keep(keep)
                     .title(keep ? context.getOriginalTitle() : ActionModel.title(arguments))
                     .build();
         });

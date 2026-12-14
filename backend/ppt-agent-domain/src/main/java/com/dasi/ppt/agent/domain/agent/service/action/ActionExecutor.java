@@ -148,8 +148,7 @@ public class ActionExecutor {
 
         // 3. 同事务复核写回依据、保存产物和终态、推进会话版本。已确认的 Git 提交不再响应取消
         boolean committed = response instanceof CommitAction.Response commit && !commit.isEmpty();
-        String newTitle = response instanceof RenameAction.Response rename && !rename.getTitle().equals(actionContext.getOriginalTitle())
-                ? rename.getTitle() : null;
+        String newTitle = response instanceof RenameAction.Response rename && !rename.isKeep() ? rename.getTitle() : null;
         Long revision = transaction.execute(status -> {
             if (actionRecord.getActionStatus() == ActionStatus.DONE) {
                 boolean stale = switch (actionType) {
@@ -166,7 +165,7 @@ public class ActionExecutor {
                     actionRecord.getActionStatus() == ActionStatus.DONE ? newTitle : null);
         });
 
-        // 4. 提交后通知受影响的区域，实际改名才刷新项目会话列表
+        // 4. 提交后通知受影响的区域，写回标题时刷新项目会话列表
         boolean done = actionRecord.getActionStatus() == ActionStatus.DONE;
         List<SessionChangeArea> areas = switch (actionType) {
             case RENAME -> List.of(SessionChangeArea.ACTIONS);
