@@ -1,4 +1,4 @@
-package com.dasi.ppt.agent.domain.project.model.entity;
+package com.dasi.ppt.agent.domain.shared.entity;
 
 import lombok.*;
 

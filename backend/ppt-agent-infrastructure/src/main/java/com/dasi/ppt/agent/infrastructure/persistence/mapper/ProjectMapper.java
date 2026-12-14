@@ -9,8 +9,6 @@ public interface ProjectMapper {
 
     List<ProjectPo> listProjects();
 
-    boolean existsProject(String projectId);
-
     ProjectPo findProjectAppearance(String projectId);
 
     ProjectPo findProjectLogo(String projectId);
@@ -19,15 +17,15 @@ public interface ProjectMapper {
 
     int updateProjectTitle(@Param("projectId") String projectId, @Param("title") String title, @Param("updatedAt") long updatedAt);
 
-    int updateProjectTheme(@Param("projectId") String projectId, @Param("themeId") String themeId, @Param("updatedAt") long updatedAt);
+    int updateProjectTheme(ProjectPo project);
 
     int updateProjectPositions(ProjectPo project);
 
-    int updateProjectLogo(@Param("projectId") String projectId, @Param("logo") byte[] logo, @Param("updatedAt") long updatedAt);
+    int updateProjectLogo(ProjectPo project);
 
     int deleteProject(String projectId);
 
     boolean hasActiveDocumentOperation(@Param("projectId") String projectId, @Param("excludeRunId") String excludeRunId);
 
-    void updateProjectTime(@Param("projectId") String projectId, @Param("updatedAt") long updatedAt);
+    int updateProjectTime(@Param("projectId") String projectId, @Param("updatedAt") long updatedAt);
 }

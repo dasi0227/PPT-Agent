@@ -1,25 +1,24 @@
 package com.dasi.ppt.agent.domain.agent.service.tool.impl;
 
-import com.dasi.ppt.agent.domain.agent.service.run.entity.RunInfo;
-import com.dasi.ppt.agent.domain.agent.service.run.entity.RunScope;
 import com.dasi.ppt.agent.domain.agent.repository.IAgentRepository;
 import com.dasi.ppt.agent.domain.agent.service.interaction.InteractionExecutor;
 import com.dasi.ppt.agent.domain.agent.service.interaction.enumeration.InteractionDecision;
 import com.dasi.ppt.agent.domain.agent.service.interaction.impl.EditInteraction;
+import com.dasi.ppt.agent.domain.agent.service.run.entity.RunInfo;
+import com.dasi.ppt.agent.domain.agent.service.run.entity.RunScope;
 import com.dasi.ppt.agent.domain.agent.service.run.entity.RunState;
 import com.dasi.ppt.agent.domain.agent.service.tool.Tool;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolError;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
-import com.dasi.ppt.agent.domain.project.model.entity.Outline;
-import com.dasi.ppt.agent.domain.shared.enumeration.FileType;
-import com.dasi.ppt.agent.domain.project.model.enumeration.OutlineNodeType;
-import com.dasi.ppt.agent.domain.project.service.DeckService;
-import com.dasi.ppt.agent.domain.shared.exception.BusinessException;
+import com.dasi.ppt.agent.domain.project.service.ProjectService;
+import com.dasi.ppt.agent.domain.shared.entity.Document;
+import com.dasi.ppt.agent.domain.shared.entity.Outline;
 import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
-import com.dasi.ppt.agent.domain.shared.gateway.IFileGateway;
+import com.dasi.ppt.agent.domain.shared.enumeration.FileType;
+import com.dasi.ppt.agent.domain.shared.enumeration.OutlineNodeType;
+import com.dasi.ppt.agent.domain.shared.exception.BusinessException;
+import com.dasi.ppt.agent.domain.shared.service.DeckService;
 import com.dasi.ppt.agent.domain.shared.service.PathService;
-import com.dasi.ppt.agent.domain.shared.service.SchemaService;
-import com.dasi.ppt.agent.domain.shared.util.HashUtil;
 import com.dasi.ppt.agent.domain.shared.util.IdUtil;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -30,7 +29,6 @@ import org.springframework.stereotype.Component;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.exc.MismatchedInputException;
 
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -38,7 +36,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
-import static com.dasi.ppt.agent.domain.project.model.enumeration.OutlineNodeType.*;
+import static com.dasi.ppt.agent.domain.shared.enumeration.OutlineNodeType.*;
 import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.invalid;
 
 @Component("edit_outline")
@@ -47,9 +45,8 @@ public class EditOutline implements Tool<EditOutline.Request> {
 
     private static final String NEW_NODE_ID = "new";
 
-    private final IFileGateway fileGateway;
+    private final ProjectService projectService;
     private final PathService pathService;
-    private final SchemaService schemaService;
     private final DeckService deckService;
     private final InteractionExecutor interactionExecutor;
     private final IAgentRepository agentRepository;
@@ -79,13 +76,12 @@ public class EditOutline implements Tool<EditOutline.Request> {
         String projectId = request.getToolContext().getProjectId();
         RunState runState = request.getToolContext().getRunState();
         RunInfo runInfo = runState.getRunInfo();
-        Path filePath = pathService.outline(projectId);
-        String fileName = filePath.getFileName().toString();
-        byte[] currentBytes = fileGateway.readFile(filePath);
-        String currentHash = HashUtil.contentHash(currentBytes);
+        String fileName = pathService.outline(projectId).getFileName().toString();
+        Document<Outline> document = deckService.readOutline(projectId);
+        String currentHash = document.getHash();
 
         // 2. 校验已有文件的已读基准
-        if (currentBytes != null) {
+        if (currentHash != null) {
             String baselineHash = runState.getReadBaselines().get(fileName);
             if (baselineHash == null) {
                 return Response.builder()
@@ -106,7 +102,7 @@ public class EditOutline implements Tool<EditOutline.Request> {
         }
 
         // 3. 保留原大纲的节点身份，为模型标记为 new 的节点签发正式 ID
-        Outline current = schemaService.decode(FileType.OUTLINE, currentBytes, Outline.class);
+        Outline current = document.getContent();
         Set<String> existingIds = current == null ? Set.of() : current.nodeIds();
         Set<String> oldSlideIds = current == null ? Set.of() : current.slideIds();
         Outline proposal;
@@ -123,7 +119,7 @@ public class EditOutline implements Tool<EditOutline.Request> {
 
         // 4. 提交审批前校验提案结构和删页授权
         try {
-            schemaService.validate(FileType.OUTLINE, objectMapper.writeValueAsBytes(proposal));
+            deckService.validateOutline(proposal);
         } catch (BusinessException ex) {
             if (ex.getErrorCode() != ErrorCode.INVALID_ARGUMENT) {
                 throw ex;
@@ -165,8 +161,8 @@ public class EditOutline implements Tool<EditOutline.Request> {
             // 5.3 修订稿须先符合完整大纲的结构和 ID 类型，用户新增节点再由后端签发 ID
             if (answer.getDraft() != null) {
                 try {
-                    schemaService.validate(FileType.OUTLINE, objectMapper.writeValueAsBytes(answer.getDraft()));
                     Outline draft = objectMapper.treeToValue(answer.getDraft(), Outline.class);
+                    deckService.validateOutline(draft);
                     Set<String> issuedIds = new HashSet<>(existingIds);
                     issuedIds.addAll(proposal.nodeIds());
                     outline = resolveOutline(draft.getPages(), draft.getChapters(), issuedIds, true);
@@ -190,10 +186,10 @@ public class EditOutline implements Tool<EditOutline.Request> {
             }
         }
 
-        // 6. 由 DeckService 复核基准、校验结构并提交大纲及孤儿页面清理
+        // 6. 在项目锁内复核基准、校验结构并提交大纲及孤儿页面清理
         String contentHash;
         try {
-            contentHash = deckService.saveOutline(projectId, currentHash, outline, runInfo.getId());
+            contentHash = projectService.saveOutline(projectId, currentHash, outline, runInfo.getId());
         } catch (BusinessException ex) {
             if (ex.getErrorCode() == ErrorCode.CONTENT_CONFLICT) {
                 return responseBuilder
@@ -217,26 +213,19 @@ public class EditOutline implements Tool<EditOutline.Request> {
         // 7. 更新已读基准、同步页面授权并清理已删页面残留基准，返回完整定稿
         runState.getReadBaselines().put(fileName, contentHash);
         Set<String> finalSlideIds = outline.slideIds();
-        List<String> addedSlideIds = finalSlideIds.stream()
-                .filter(slideId -> !oldSlideIds.contains(slideId))
-                .toList();
-        List<String> removedSlideIds = oldSlideIds.stream()
-                .filter(slideId -> !finalSlideIds.contains(slideId))
-                .toList();
-        for (String removedSlideId : removedSlideIds) {
-            runState.getReadBaselines().remove(pathService.slideSpec(projectId, removedSlideId).getFileName().toString());
-            runState.getReadBaselines().remove(pathService.slideHtml(projectId, removedSlideId).getFileName().toString());
+        Set<String> updatedSlideIds = new LinkedHashSet<>(runState.getRunScope().getSlideIds());
+        for (String slideId : oldSlideIds) {
+            if (finalSlideIds.contains(slideId)) continue;
+            updatedSlideIds.remove(slideId);
+            runState.getReadBaselines().remove(pathService.slideSpec(projectId, slideId).getFileName().toString());
+            runState.getReadBaselines().remove(pathService.slideHtml(projectId, slideId).getFileName().toString());
         }
-        if (!addedSlideIds.isEmpty() || !removedSlideIds.isEmpty()) {
-            Set<String> updatedSlideIds = new LinkedHashSet<>(runState.getRunScope().getSlideIds());
-            boolean scopeChanged = updatedSlideIds.removeAll(removedSlideIds);
-            scopeChanged |= updatedSlideIds.addAll(addedSlideIds);
-            if (scopeChanged) {
-                RunScope updatedRunScope = RunScope.builder().slideIds(List.copyOf(updatedSlideIds)).build();
-                agentRepository.updateRunScope(runInfo.getId(), updatedRunScope);
-                runState.setRunScope(updatedRunScope);
-            }
+        for (String slideId : finalSlideIds) {
+            if (!oldSlideIds.contains(slideId)) updatedSlideIds.add(slideId);
         }
+        RunScope updatedRunScope = RunScope.builder().slideIds(List.copyOf(updatedSlideIds)).build();
+        agentRepository.updateRunScope(runInfo.getId(), updatedRunScope);
+        runState.setRunScope(updatedRunScope);
         return responseBuilder
                 .toolStatus(ToolStatus.COMPLETED)
                 .content(outline)

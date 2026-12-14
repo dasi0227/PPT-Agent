@@ -18,10 +18,6 @@
         SELECT id, title, updated_at FROM projects ORDER BY updated_at DESC, id ASC
     </select>
 
-    <select id="existsProject" resultType="boolean">
-        SELECT EXISTS (SELECT 1 FROM projects WHERE id = #{projectId})
-    </select>
-
     <select id="findProjectAppearance" resultMap="projectPo">
         SELECT id, title, theme, logo IS NOT NULL AS has_logo, slide_pagination_position,
                deck_title_position, chapter_title_position, project_logo_position
@@ -42,25 +38,20 @@
     </update>
 
     <update id="updateProjectTheme">
-        UPDATE projects SET theme = #{themeId}, updated_at = MAX(updated_at + 1, #{updatedAt})
-        WHERE id = #{projectId} AND theme IS NOT #{themeId}
+        UPDATE projects SET theme = #{theme}, updated_at = MAX(updated_at + 1, #{updatedAt})
+        WHERE id = #{id}
     </update>
 
     <update id="updateProjectPositions">
         UPDATE projects SET slide_pagination_position = #{slidePaginationPosition},
-               deck_title_position = #{deckTitlePosition}, chapter_title_position = #{chapterTitlePosition},
-               project_logo_position = #{projectLogoPosition}, updated_at = MAX(updated_at + 1, #{updatedAt})
-        WHERE id = #{id} AND (
-            slide_pagination_position IS NOT #{slidePaginationPosition}
-            OR deck_title_position IS NOT #{deckTitlePosition}
-            OR chapter_title_position IS NOT #{chapterTitlePosition}
-            OR project_logo_position IS NOT #{projectLogoPosition}
-        )
+            deck_title_position = #{deckTitlePosition}, chapter_title_position = #{chapterTitlePosition},
+            project_logo_position = #{projectLogoPosition}, updated_at = MAX(updated_at + 1, #{updatedAt})
+        WHERE id = #{id}
     </update>
 
     <update id="updateProjectLogo">
         UPDATE projects SET logo = #{logo}, updated_at = MAX(updated_at + 1, #{updatedAt})
-        WHERE id = #{projectId} AND logo IS NOT #{logo}
+        WHERE id = #{id}
     </update>
 
     <delete id="deleteProject">

@@ -1,10 +1,10 @@
 package com.dasi.ppt.agent.interfaces.controller.project.vo;
 
-import com.dasi.ppt.agent.domain.project.model.entity.Constraint;
-import com.dasi.ppt.agent.domain.project.model.entity.Deck;
-import com.dasi.ppt.agent.domain.project.model.entity.Meta;
-import com.dasi.ppt.agent.domain.project.model.entity.Outline;
-import com.dasi.ppt.agent.domain.project.model.entity.Spec;
+import com.dasi.ppt.agent.domain.shared.entity.Constraint;
+import com.dasi.ppt.agent.domain.shared.entity.Deck;
+import com.dasi.ppt.agent.domain.shared.entity.Meta;
+import com.dasi.ppt.agent.domain.shared.entity.Outline;
+import com.dasi.ppt.agent.domain.shared.entity.Spec;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -30,23 +30,23 @@ public class DeckInfoVo {
         deck.getSlides().forEach(slide -> {
             String slideId = slide.getSlideId();
             slides.put(slideId, SlideContentVo.builder()
-                    .spec(slide.getSpec())
-                    .html(slide.getHtml())
+                    .spec(slide.getSpec().getContent())
+                    .html(slide.getHtml().getContent())
                     .build());
             hashes.put(slideId, SlideHashesVo.builder()
-                    .spec(slide.getSpecHash())
-                    .html(slide.getHtmlHash())
+                    .spec(slide.getSpec().getHash())
+                    .html(slide.getHtml().getHash())
                     .build());
         });
         return DeckInfoVo.builder()
-                .meta(deck.getMeta())
-                .constraint(deck.getConstraint())
-                .outline(deck.getOutline())
+                .meta(deck.getMeta().getContent())
+                .constraint(deck.getConstraint().getContent())
+                .outline(deck.getOutline().getContent())
                 .slides(slides)
                 .hashes(DeckHashesVo.builder()
-                        .meta(deck.getMetaHash())
-                        .constraint(deck.getConstraintHash())
-                        .outline(deck.getOutlineHash())
+                        .meta(deck.getMeta().getHash())
+                        .constraint(deck.getConstraint().getHash())
+                        .outline(deck.getOutline().getHash())
                         .slides(hashes)
                         .build())
                 .build();

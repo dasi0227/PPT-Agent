@@ -1,20 +1,17 @@
 package com.dasi.ppt.agent.domain.agent.service.tool.impl;
 
-import com.dasi.ppt.agent.domain.agent.service.run.entity.RunInfo;
-import com.dasi.ppt.agent.domain.agent.service.run.entity.RunScope;
 import com.dasi.ppt.agent.domain.agent.repository.IAgentRepository;
 import com.dasi.ppt.agent.domain.agent.service.interaction.InteractionExecutor;
 import com.dasi.ppt.agent.domain.agent.service.interaction.enumeration.InteractionDecision;
 import com.dasi.ppt.agent.domain.agent.service.interaction.impl.ScopeInteraction;
+import com.dasi.ppt.agent.domain.agent.service.run.entity.RunInfo;
+import com.dasi.ppt.agent.domain.agent.service.run.entity.RunScope;
 import com.dasi.ppt.agent.domain.agent.service.run.entity.RunState;
 import com.dasi.ppt.agent.domain.agent.service.tool.Tool;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolError;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
-import com.dasi.ppt.agent.domain.project.model.entity.Outline;
-import com.dasi.ppt.agent.domain.shared.enumeration.FileType;
-import com.dasi.ppt.agent.domain.shared.gateway.IFileGateway;
-import com.dasi.ppt.agent.domain.shared.service.PathService;
-import com.dasi.ppt.agent.domain.shared.service.SchemaService;
+import com.dasi.ppt.agent.domain.shared.entity.Outline;
+import com.dasi.ppt.agent.domain.shared.service.DeckService;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -30,9 +27,7 @@ import java.util.Set;
 @RequiredArgsConstructor
 public class RequestPrivilege implements Tool<RequestPrivilege.Request> {
 
-    private final IFileGateway fileGateway;
-    private final PathService pathService;
-    private final SchemaService schemaService;
+    private final DeckService deckService;
     private final InteractionExecutor interactionExecutor;
     private final IAgentRepository agentRepository;
 
@@ -64,8 +59,7 @@ public class RequestPrivilege implements Tool<RequestPrivilege.Request> {
         String reason = request.getReason().trim();
 
         // 2. 校验申请的目标页面均存在于当前大纲中
-        byte[] outlineBytes = fileGateway.readFile(pathService.outline(projectId));
-        Outline currentOutline = schemaService.decode(FileType.OUTLINE, outlineBytes, Outline.class);
+        Outline currentOutline = deckService.readOutline(projectId).getContent();
         Set<String> outlineSlideIds = currentOutline == null ? Set.of() : currentOutline.slideIds();
         List<String> missingSlideIds = slideIds.stream()
                 .filter(slideId -> !outlineSlideIds.contains(slideId))

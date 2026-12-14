@@ -1,22 +1,21 @@
 package com.dasi.ppt.agent.domain.agent.service.tool.impl;
 
-import com.dasi.ppt.agent.domain.agent.service.run.entity.RunInfo;
 import com.dasi.ppt.agent.domain.agent.service.interaction.InteractionExecutor;
+import com.dasi.ppt.agent.domain.agent.service.interaction.enumeration.InteractionDecision;
 import com.dasi.ppt.agent.domain.agent.service.interaction.impl.EditInteraction;
+import com.dasi.ppt.agent.domain.agent.service.run.entity.RunInfo;
 import com.dasi.ppt.agent.domain.agent.service.run.entity.RunState;
 import com.dasi.ppt.agent.domain.agent.service.tool.Tool;
-import com.dasi.ppt.agent.domain.agent.service.interaction.enumeration.InteractionDecision;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolError;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
-import com.dasi.ppt.agent.domain.project.model.entity.Meta;
-import com.dasi.ppt.agent.domain.shared.enumeration.FileType;
-import com.dasi.ppt.agent.domain.project.service.DeckService;
-import com.dasi.ppt.agent.domain.shared.exception.BusinessException;
+import com.dasi.ppt.agent.domain.project.service.ProjectService;
+import com.dasi.ppt.agent.domain.shared.entity.Document;
+import com.dasi.ppt.agent.domain.shared.entity.Meta;
 import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
-import com.dasi.ppt.agent.domain.shared.gateway.IFileGateway;
+import com.dasi.ppt.agent.domain.shared.enumeration.FileType;
+import com.dasi.ppt.agent.domain.shared.exception.BusinessException;
+import com.dasi.ppt.agent.domain.shared.service.DeckService;
 import com.dasi.ppt.agent.domain.shared.service.PathService;
-import com.dasi.ppt.agent.domain.shared.service.SchemaService;
-import com.dasi.ppt.agent.domain.shared.util.HashUtil;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -26,16 +25,14 @@ import org.springframework.stereotype.Component;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.exc.MismatchedInputException;
 
-import java.nio.file.Path;
 import java.util.Objects;
 
 @Component("edit_meta")
 @RequiredArgsConstructor
 public class EditMeta implements Tool<EditMeta.Request> {
 
-    private final IFileGateway fileGateway;
+    private final ProjectService projectService;
     private final PathService pathService;
-    private final SchemaService schemaService;
     private final DeckService deckService;
     private final InteractionExecutor interactionExecutor;
     private final ObjectMapper objectMapper;
@@ -67,13 +64,12 @@ public class EditMeta implements Tool<EditMeta.Request> {
         String projectId = request.getToolContext().getProjectId();
         RunState runState = request.getToolContext().getRunState();
         RunInfo runInfo = runState.getRunInfo();
-        Path filePath = pathService.meta(projectId);
-        String fileName = filePath.getFileName().toString();
-        byte[] currentBytes = fileGateway.readFile(filePath);
-        String currentHash = HashUtil.contentHash(currentBytes);
+        String fileName = pathService.meta(projectId).getFileName().toString();
+        Document<Meta> document = deckService.readMeta(projectId);
+        String currentHash = document.getHash();
 
         // 2. 校验已有文件的已读基准
-        if (currentBytes != null) {
+        if (currentHash != null) {
             String baselineHash = runState.getReadBaselines().get(fileName);
             if (baselineHash == null) {
                 return Response.builder()
@@ -93,8 +89,8 @@ public class EditMeta implements Tool<EditMeta.Request> {
             }
         }
 
-        // 3. 解码旧值并按字段合并生成候选定稿
-        Meta current = schemaService.decode(FileType.META, currentBytes, Meta.class);
+        // 3. 按字段合并生成候选定稿
+        Meta current = document.getContent();
         Meta base = current != null ? current : Meta.empty();
         Meta proposal = Meta.builder()
                 .title(Objects.requireNonNullElse(request.getTitle(), base.getTitle()))
@@ -106,7 +102,7 @@ public class EditMeta implements Tool<EditMeta.Request> {
 
         // 4. 预校验候选文档结构
         try {
-            schemaService.validate(FileType.META, objectMapper.writeValueAsBytes(proposal));
+            deckService.validateMeta(proposal);
         } catch (BusinessException ex) {
             if (ex.getErrorCode() != ErrorCode.INVALID_ARGUMENT) {
                 throw ex;
@@ -156,10 +152,10 @@ public class EditMeta implements Tool<EditMeta.Request> {
             }
         }
 
-        // 6. 由 DeckService 复核基准并提交
+        // 6. 在项目锁内复核基准并提交
         String contentHash;
         try {
-            contentHash = deckService.saveMeta(projectId, currentHash, meta, runInfo.getId());
+            contentHash = projectService.saveMeta(projectId, currentHash, meta, runInfo.getId());
         } catch (BusinessException ex) {
             if (ex.getErrorCode() == ErrorCode.CONTENT_CONFLICT) {
                 return responseBuilder

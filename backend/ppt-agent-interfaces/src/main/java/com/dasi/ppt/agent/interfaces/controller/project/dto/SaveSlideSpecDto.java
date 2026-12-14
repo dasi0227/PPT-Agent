@@ -1,6 +1,6 @@
 package com.dasi.ppt.agent.interfaces.controller.project.dto;
 
-import com.dasi.ppt.agent.domain.project.model.entity.Spec;
+import com.dasi.ppt.agent.domain.shared.entity.Spec;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;

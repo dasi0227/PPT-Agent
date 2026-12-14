@@ -31,6 +31,7 @@ public class PathService {
     private static final String THUMBNAIL_DIR = RUNTIME_DIR + "thumbnails/";
 
     private static final String DELETING_DIRECTORY_PREFIX = ".deleting-";
+
     private static final Pattern PROJECT_FILE_NAME = Pattern.compile(PROJECT_FILE);
 
     @Value("${ppt.root}")

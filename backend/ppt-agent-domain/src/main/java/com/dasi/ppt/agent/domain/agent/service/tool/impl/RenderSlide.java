@@ -5,19 +5,18 @@ import com.dasi.ppt.agent.domain.agent.service.run.entity.RunState;
 import com.dasi.ppt.agent.domain.agent.service.tool.Tool;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolError;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
+import com.dasi.ppt.agent.domain.project.service.ThumbnailService;
+import com.dasi.ppt.agent.domain.shared.entity.Constraint;
+import com.dasi.ppt.agent.domain.shared.entity.Meta;
+import com.dasi.ppt.agent.domain.shared.entity.Spec;
+import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
+import com.dasi.ppt.agent.domain.shared.exception.BusinessException;
+import com.dasi.ppt.agent.domain.shared.exception.GatewayException;
 import com.dasi.ppt.agent.domain.shared.gateway.IFileGateway;
 import com.dasi.ppt.agent.domain.shared.gateway.IJevGateway;
 import com.dasi.ppt.agent.domain.shared.gateway.IRenderGateway;
-import com.dasi.ppt.agent.domain.project.model.entity.Constraint;
-import com.dasi.ppt.agent.domain.project.model.entity.Meta;
-import com.dasi.ppt.agent.domain.project.model.entity.Spec;
-import com.dasi.ppt.agent.domain.project.service.ThumbnailService;
-import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
-import com.dasi.ppt.agent.domain.shared.enumeration.FileType;
-import com.dasi.ppt.agent.domain.shared.exception.BusinessException;
-import com.dasi.ppt.agent.domain.shared.exception.GatewayException;
+import com.dasi.ppt.agent.domain.shared.service.DeckService;
 import com.dasi.ppt.agent.domain.shared.service.PathService;
-import com.dasi.ppt.agent.domain.shared.service.SchemaService;
 import com.dasi.ppt.agent.domain.shared.util.IdUtil;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.github.premocloud.typesafe.ScoreAnswer;
@@ -44,7 +43,7 @@ public class RenderSlide implements Tool<RenderSlide.Request> {
     private final IJevGateway jevGateway;
     private final IFileGateway fileGateway;
     private final PathService pathService;
-    private final SchemaService schemaService;
+    private final DeckService deckService;
     private final PreviewPrompt previewPrompt;
 
     @Getter
@@ -109,9 +108,9 @@ public class RenderSlide implements Tool<RenderSlide.Request> {
         Constraint constraint = null;
         Spec spec = null;
         if (needAssess) {
-            meta = schemaService.decode(FileType.META, fileGateway.readFile(pathService.meta(projectId)), Meta.class);
-            constraint = schemaService.decode(FileType.CONSTRAINT, fileGateway.readFile(pathService.constraint(projectId)), Constraint.class);
-            spec = schemaService.decode(FileType.SPEC, fileGateway.readFile(pathService.slideSpec(projectId, slideId)), Spec.class);
+            meta = deckService.readMeta(projectId).getContent();
+            constraint = deckService.readConstraint(projectId).getContent();
+            spec = deckService.readSpec(projectId, slideId).getContent();
         }
 
         // 3. 调用渲染网关生成截图与版面检查结果

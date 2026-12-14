@@ -124,13 +124,6 @@ CREATE TABLE checkpoints (
     CHECK (json_valid(snapshot) AND json_type(snapshot) = 'object')
 );
 
-CREATE TABLE file_undo (
-    project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE RESTRICT,
-    file_name TEXT NOT NULL,
-    before_content BLOB,
-    PRIMARY KEY (project_id, file_name)
-);
-
 CREATE TABLE asset_tags (
     asset_id TEXT NOT NULL REFERENCES assets(id) ON DELETE CASCADE,
     tag_id TEXT NOT NULL REFERENCES tags(id) ON DELETE CASCADE,

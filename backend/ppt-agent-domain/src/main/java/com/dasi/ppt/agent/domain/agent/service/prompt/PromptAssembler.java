@@ -2,8 +2,8 @@ package com.dasi.ppt.agent.domain.agent.service.prompt;
 
 import com.dasi.ppt.agent.domain.agent.model.entity.SessionMessage;
 import com.dasi.ppt.agent.domain.agent.model.enumeration.MessageType;
-import com.dasi.ppt.agent.domain.project.model.entity.Deck;
-import com.dasi.ppt.agent.domain.project.model.entity.Slide;
+import com.dasi.ppt.agent.domain.shared.entity.Deck;
+import com.dasi.ppt.agent.domain.shared.entity.Deck.Slide;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.chat.messages.Message;
@@ -65,14 +65,14 @@ public abstract class PromptAssembler<I, O> {
     // 组装项目文档
     protected String formatDeck(Deck deck) {
         StringJoiner payload = new StringJoiner("\n");
-        payload.add(wrap("meta", objectMapper.writeValueAsString(deck.getMeta())))
-                .add(wrap("constraint", objectMapper.writeValueAsString(deck.getConstraint())))
-                .add(wrap("outline", objectMapper.writeValueAsString(deck.getOutline())));
+        payload.add(wrap("meta", objectMapper.writeValueAsString(deck.getMeta().getContent())))
+                .add(wrap("constraint", objectMapper.writeValueAsString(deck.getConstraint().getContent())))
+                .add(wrap("outline", objectMapper.writeValueAsString(deck.getOutline().getContent())));
         for (Slide slide : deck.getSlides()) {
             String page = String.join("\n",
                     wrap("slide_id", slide.getSlideId()),
-                    wrap("spec", objectMapper.writeValueAsString(slide.getSpec())),
-                    wrap("html", slide.getHtml() == null ? "null" : slide.getHtml()));
+                    wrap("spec", objectMapper.writeValueAsString(slide.getSpec().getContent())),
+                    wrap("html", String.valueOf(slide.getHtml().getContent())));
             payload.add(wrap("slide", page));
         }
         return payload.toString();

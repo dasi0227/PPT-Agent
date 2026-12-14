@@ -2,7 +2,7 @@ package com.dasi.ppt.agent.domain.agent.service.run;
 
 import com.dasi.ppt.agent.domain.agent.repository.IAgentRepository;
 import com.dasi.ppt.agent.domain.project.repository.IProjectRepository;
-import com.dasi.ppt.agent.domain.project.service.DeckService;
+import com.dasi.ppt.agent.domain.shared.service.DeckService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

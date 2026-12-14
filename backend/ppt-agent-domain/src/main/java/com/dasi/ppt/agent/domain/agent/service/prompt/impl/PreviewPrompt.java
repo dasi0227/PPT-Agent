@@ -2,9 +2,9 @@ package com.dasi.ppt.agent.domain.agent.service.prompt.impl;
 
 import com.dasi.ppt.agent.domain.agent.service.prompt.PromptAssembler;
 import com.dasi.ppt.agent.domain.shared.gateway.IJevGateway.JevRequest;
-import com.dasi.ppt.agent.domain.project.model.entity.Constraint;
-import com.dasi.ppt.agent.domain.project.model.entity.Meta;
-import com.dasi.ppt.agent.domain.project.model.entity.Spec;
+import com.dasi.ppt.agent.domain.shared.entity.Constraint;
+import com.dasi.ppt.agent.domain.shared.entity.Meta;
+import com.dasi.ppt.agent.domain.shared.entity.Spec;
 import io.github.premocloud.typesafe.Score;
 import io.github.premocloud.typesafe.TypeSafeQuestion;
 import lombok.AllArgsConstructor;

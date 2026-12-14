@@ -1,7 +1,7 @@
 package com.dasi.ppt.agent.interfaces.controller.project;
 
-import com.dasi.ppt.agent.domain.project.service.DeckService;
 import com.dasi.ppt.agent.domain.project.service.ProjectService;
+import com.dasi.ppt.agent.domain.shared.service.DeckService;
 import com.dasi.ppt.agent.interfaces.controller.IdVo;
 import com.dasi.ppt.agent.interfaces.controller.project.dto.CreateProjectDto;
 import com.dasi.ppt.agent.interfaces.controller.project.dto.DeleteProjectDto;
@@ -39,8 +39,8 @@ import java.io.IOException;
 @RequiredArgsConstructor
 public class ProjectController {
 
-    private final DeckService deckService;
     private final ProjectService projectService;
+    private final DeckService deckService;
 
     @GetMapping("/projects")
     public ProjectListVo listProjects() {
@@ -115,35 +115,35 @@ public class ProjectController {
     @PostMapping("/projects/meta/save")
     public ContentHashVo saveMeta(@Valid @RequestBody SaveMetaDto request) {
         return ContentHashVo.builder()
-                .hash(deckService.saveMeta(request.getProjectId(), request.getBaseHash(), request.getMeta()))
+                .hash(projectService.saveMeta(request.getProjectId(), request.getBaseHash(), request.getMeta(), null))
                 .build();
     }
 
     @PostMapping("/projects/outline/save")
     public ContentHashVo saveOutline(@Valid @RequestBody SaveOutlineDto request) {
         return ContentHashVo.builder()
-                .hash(deckService.saveOutline(request.getProjectId(), request.getBaseHash(), request.getOutline()))
+                .hash(projectService.saveOutline(request.getProjectId(), request.getBaseHash(), request.getOutline(), null))
                 .build();
     }
 
     @PostMapping("/projects/constraint/save")
     public ContentHashVo saveConstraint(@Valid @RequestBody SaveConstraintDto request) {
         return ContentHashVo.builder()
-                .hash(deckService.saveConstraint(request.getProjectId(), request.getBaseHash(), request.getConstraint()))
+                .hash(projectService.saveConstraint(request.getProjectId(), request.getBaseHash(), request.getConstraint(), null))
                 .build();
     }
 
     @PostMapping("/slides/spec/save")
     public ContentHashVo saveSlideSpec(@Valid @RequestBody SaveSlideSpecDto request) {
         return ContentHashVo.builder()
-                .hash(deckService.saveSlideSpec(request.getProjectId(), request.getSlideId(), request.getBaseHash(), request.getSpec()))
+                .hash(projectService.saveSlideSpec(request.getProjectId(), request.getSlideId(), request.getBaseHash(), request.getSpec(), null))
                 .build();
     }
 
     @PostMapping("/slides/html/save")
     public ContentHashVo saveSlideHtml(@Valid @RequestBody SaveSlideHtmlDto request) {
         return ContentHashVo.builder()
-                .hash(deckService.saveSlideHtml(request.getProjectId(), request.getSlideId(), request.getBaseHash(), request.getHtml()))
+                .hash(projectService.saveSlideHtml(request.getProjectId(), request.getSlideId(), request.getBaseHash(), request.getHtml(), null))
                 .build();
     }
 }

@@ -14,6 +14,5 @@ public class StartupRecovery implements SmartInitializingSingleton {
     @Override
     public void afterSingletonsInstantiated() {
         projectRepository.recoverProjectDeletions();
-        projectRepository.recoverPendingFiles();
     }
 }

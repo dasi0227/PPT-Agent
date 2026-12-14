@@ -4,7 +4,7 @@ import com.dasi.ppt.agent.domain.agent.repository.IAgentRepository;
 import com.dasi.ppt.agent.domain.agent.service.prompt.impl.GossipPrompt;
 import com.dasi.ppt.agent.domain.agent.service.prompt.impl.ModePrompt;
 import com.dasi.ppt.agent.domain.asset.service.AssetService;
-import com.dasi.ppt.agent.domain.project.service.DeckService;
+import com.dasi.ppt.agent.domain.shared.service.DeckService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

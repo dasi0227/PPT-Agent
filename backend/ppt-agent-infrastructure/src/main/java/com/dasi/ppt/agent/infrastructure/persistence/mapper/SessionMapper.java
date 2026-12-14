@@ -16,7 +16,7 @@ public interface SessionMapper {
 
     List<SessionPo> listProjectSessions(String projectId);
 
-    void insertSession(SessionPo session);
+    int insertSession(SessionPo session);
 
     void updateSessionTitle(@Param("sessionId") String sessionId, @Param("title") String title, @Param("updatedAt") long updatedAt);
 

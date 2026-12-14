@@ -5,15 +5,13 @@ import com.dasi.ppt.agent.domain.agent.service.run.entity.RunState;
 import com.dasi.ppt.agent.domain.agent.service.tool.Tool;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolError;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
-import com.dasi.ppt.agent.domain.project.model.entity.Outline;
-import com.dasi.ppt.agent.domain.shared.enumeration.FileType;
-import com.dasi.ppt.agent.domain.project.service.DeckService;
-import com.dasi.ppt.agent.domain.shared.exception.BusinessException;
+import com.dasi.ppt.agent.domain.project.service.ProjectService;
+import com.dasi.ppt.agent.domain.shared.entity.Document;
+import com.dasi.ppt.agent.domain.shared.entity.Outline;
 import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
-import com.dasi.ppt.agent.domain.shared.gateway.IFileGateway;
+import com.dasi.ppt.agent.domain.shared.exception.BusinessException;
+import com.dasi.ppt.agent.domain.shared.service.DeckService;
 import com.dasi.ppt.agent.domain.shared.service.PathService;
-import com.dasi.ppt.agent.domain.shared.service.SchemaService;
-import com.dasi.ppt.agent.domain.shared.util.HashUtil;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -22,17 +20,14 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import org.springframework.stereotype.Component;
 
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Path;
 import java.util.List;
 
 @Component("edit_html")
 @RequiredArgsConstructor
 public class EditHtml implements Tool<EditHtml.Request> {
 
-    private final IFileGateway fileGateway;
+    private final ProjectService projectService;
     private final PathService pathService;
-    private final SchemaService schemaService;
     private final DeckService deckService;
 
     @Getter
@@ -77,8 +72,7 @@ public class EditHtml implements Tool<EditHtml.Request> {
         }
 
         // 2. 校验目标页面存在于当前大纲中
-        byte[] outlineBytes = fileGateway.readFile(pathService.outline(projectId));
-        Outline currentOutline = schemaService.decode(FileType.OUTLINE, outlineBytes, Outline.class);
+        Outline currentOutline = deckService.readOutline(projectId).getContent();
         if (currentOutline == null || !currentOutline.slideIds().contains(slideId)) {
             return Response.builder()
                     .toolStatus(ToolStatus.FAILED)
@@ -89,11 +83,10 @@ public class EditHtml implements Tool<EditHtml.Request> {
         }
 
         // 3. 读取当前页面 HTML 文件并校验已有文件的已读基准
-        Path filePath = pathService.slideHtml(projectId, slideId);
-        String fileName = filePath.getFileName().toString();
-        byte[] currentBytes = fileGateway.readFile(filePath);
-        String currentHash = HashUtil.contentHash(currentBytes);
-        if (currentBytes != null) {
+        String fileName = pathService.slideHtml(projectId, slideId).getFileName().toString();
+        Document<String> document = deckService.readHtml(projectId, slideId);
+        String currentHash = document.getHash();
+        if (currentHash != null) {
             String baselineHash = runState.getReadBaselines().get(fileName);
             if (baselineHash == null) {
                 return Response.builder()
@@ -125,7 +118,7 @@ public class EditHtml implements Tool<EditHtml.Request> {
         if (request.getContent() != null) {
             html = request.getContent();
         } else {
-            html = new String(currentBytes, StandardCharsets.UTF_8);
+            html = document.getContent();
             List<Request.Edit> edits = request.getEdits();
             for (int index = 0; index < edits.size(); index++) {
                 Request.Edit edit = edits.get(index);
@@ -154,10 +147,10 @@ public class EditHtml implements Tool<EditHtml.Request> {
             }
         }
 
-        // 5. 由 DeckService 复核基准、校验结构与大纲并提交
+        // 5. 在项目锁内复核基准、校验结构与大纲并提交
         String contentHash;
         try {
-            contentHash = deckService.saveSlideHtml(projectId, slideId, currentHash, html, runInfo.getId());
+            contentHash = projectService.saveSlideHtml(projectId, slideId, currentHash, html, runInfo.getId());
         } catch (BusinessException ex) {
             if (ex.getErrorCode() == ErrorCode.CONTENT_CONFLICT) {
                 return Response.builder()

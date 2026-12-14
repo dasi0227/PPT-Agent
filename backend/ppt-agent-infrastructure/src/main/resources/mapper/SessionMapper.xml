@@ -38,11 +38,11 @@
     </select>
 
     <insert id="insertSession">
-        INSERT INTO sessions (id, project_id, title, updated_at) VALUES (#{id}, #{projectId}, #{title}, #{updatedAt})
+        INSERT INTO sessions (id, project_id, title, updated_at)
+        SELECT #{id}, id, #{title}, #{updatedAt} FROM projects WHERE id = #{projectId}
     </insert>
     <update id="updateSessionTitle">
-        UPDATE sessions SET title = #{title}, updated_at = MAX(updated_at + 1, #{updatedAt}),
-                            revision = revision + CASE WHEN title = #{title} THEN 0 ELSE 1 END
+        UPDATE sessions SET title = #{title}, updated_at = MAX(updated_at + 1, #{updatedAt}), revision = revision + 1
         WHERE id = #{sessionId}
     </update>
     <select id="updateSessionPlan" resultType="long" affectData="true" flushCache="true">

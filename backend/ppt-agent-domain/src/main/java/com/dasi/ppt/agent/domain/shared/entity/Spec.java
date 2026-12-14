@@ -1,7 +1,7 @@
-package com.dasi.ppt.agent.domain.project.model.entity;
+package com.dasi.ppt.agent.domain.shared.entity;
 
-import com.dasi.ppt.agent.domain.project.model.enumeration.SlideElementType;
-import com.dasi.ppt.agent.domain.project.model.enumeration.SlidePurpose;
+import com.dasi.ppt.agent.domain.shared.enumeration.SlideElementType;
+import com.dasi.ppt.agent.domain.shared.enumeration.SlidePurpose;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;

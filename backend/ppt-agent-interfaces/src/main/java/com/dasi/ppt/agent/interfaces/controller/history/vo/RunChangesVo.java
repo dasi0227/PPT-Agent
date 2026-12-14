@@ -4,7 +4,7 @@ import com.dasi.ppt.agent.domain.shared.enumeration.FileType;
 import com.dasi.ppt.agent.domain.shared.enumeration.ChangeStatus;
 import com.dasi.ppt.agent.domain.project.model.enumeration.DiffRowType;
 import com.dasi.ppt.agent.domain.project.model.enumeration.DiffType;
-import com.dasi.ppt.agent.domain.project.model.enumeration.OutlineNodeType;
+import com.dasi.ppt.agent.domain.shared.enumeration.OutlineNodeType;
 import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import lombok.AllArgsConstructor;
 import lombok.Builder;

@@ -8,9 +8,9 @@ import com.dasi.ppt.agent.domain.agent.service.prompt.PromptAssembler;
 import com.dasi.ppt.agent.domain.agent.service.run.entity.RunState;
 import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunMode;
 import com.dasi.ppt.agent.domain.asset.model.entity.Asset;
-import com.dasi.ppt.agent.domain.project.model.entity.Deck;
+import com.dasi.ppt.agent.domain.shared.entity.Deck;
 import com.dasi.ppt.agent.domain.project.model.entity.DeckChange;
-import com.dasi.ppt.agent.domain.project.model.entity.Slide;
+import com.dasi.ppt.agent.domain.shared.entity.Deck.Slide;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -112,15 +112,15 @@ public class ModePrompt extends PromptAssembler<ModePrompt.Input, List<Message>>
 
         Deck deck = input.getDeck();
         ObjectNode projectState = objectMapper.createObjectNode()
-                .put("has_meta", deck.getMeta() != null)
-                .put("has_constraint", deck.getConstraint() != null)
-                .put("has_outline", deck.getOutline() != null);
+                .put("has_meta", deck.getMeta().getHash() != null)
+                .put("has_constraint", deck.getConstraint().getHash() != null)
+                .put("has_outline", deck.getOutline().getHash() != null);
         ArrayNode slides = projectState.putArray("slides");
         for (Slide slide : deck.getSlides()) {
             slides.addObject()
                     .put("slide_id", slide.getSlideId())
-                    .put("has_spec", slide.getSpec() != null)
-                    .put("has_html", slide.getHtml() != null)
+                    .put("has_spec", slide.getSpec().getHash() != null)
+                    .put("has_html", slide.getHtml().getHash() != null)
                     .put("render_state", input.getRenderStates().get(slide.getSlideId()));
         }
         ArrayNode changes = projectState.putArray("changes");

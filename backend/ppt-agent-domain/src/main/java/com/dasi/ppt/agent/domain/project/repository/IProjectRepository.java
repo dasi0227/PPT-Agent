@@ -1,7 +1,6 @@
 package com.dasi.ppt.agent.domain.project.repository;
 
 import com.dasi.ppt.agent.domain.agent.model.entity.Session;
-import com.dasi.ppt.agent.domain.project.model.entity.FileChange;
 import com.dasi.ppt.agent.domain.project.model.entity.Project;
 
 import java.util.List;
@@ -20,13 +19,13 @@ public interface IProjectRepository {
 
     List<Session> listProjectSessions(String projectId);
 
-    void insertSession(Session session);
+    int insertSession(Session session);
 
     void updateSessionTitle(String sessionId, String title, long updatedAt);
 
     int deleteProject(String projectId);
 
-    boolean hasPendingFileOperation(String projectId);
+    boolean hasPendingProjectDeletion(String projectId);
 
     default boolean isProjectBusy(String projectId) {
         return isProjectBusy(projectId, null);
@@ -34,11 +33,8 @@ public interface IProjectRepository {
 
     boolean isProjectBusy(String projectId, String excludeRunId);
 
-    boolean existsProject(String projectId);
-
     Project findProjectAppearance(String projectId);
 
-    /** 资产不存在时返回 null，存在时仅已启用且正文非空白的主题可用。 */
     Boolean isThemeAvailable(String themeId);
 
     String findThemeCss(String themeId);
@@ -51,5 +47,5 @@ public interface IProjectRepository {
 
     int updateProjectLogo(Project project);
 
-    void commitFiles(String projectId, List<FileChange> fileChanges);
+    int updateProjectTime(String projectId, long updatedAt);
 }

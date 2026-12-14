@@ -1,22 +1,21 @@
 package com.dasi.ppt.agent.domain.agent.service.tool.impl;
 
-import com.dasi.ppt.agent.domain.agent.service.run.entity.RunInfo;
 import com.dasi.ppt.agent.domain.agent.service.interaction.InteractionExecutor;
 import com.dasi.ppt.agent.domain.agent.service.interaction.enumeration.InteractionDecision;
 import com.dasi.ppt.agent.domain.agent.service.interaction.impl.EditInteraction;
+import com.dasi.ppt.agent.domain.agent.service.run.entity.RunInfo;
 import com.dasi.ppt.agent.domain.agent.service.run.entity.RunState;
 import com.dasi.ppt.agent.domain.agent.service.tool.Tool;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolError;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
-import com.dasi.ppt.agent.domain.project.model.entity.Constraint;
-import com.dasi.ppt.agent.domain.shared.enumeration.FileType;
-import com.dasi.ppt.agent.domain.project.service.DeckService;
-import com.dasi.ppt.agent.domain.shared.exception.BusinessException;
+import com.dasi.ppt.agent.domain.project.service.ProjectService;
+import com.dasi.ppt.agent.domain.shared.entity.Constraint;
+import com.dasi.ppt.agent.domain.shared.entity.Document;
 import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
-import com.dasi.ppt.agent.domain.shared.gateway.IFileGateway;
+import com.dasi.ppt.agent.domain.shared.enumeration.FileType;
+import com.dasi.ppt.agent.domain.shared.exception.BusinessException;
+import com.dasi.ppt.agent.domain.shared.service.DeckService;
 import com.dasi.ppt.agent.domain.shared.service.PathService;
-import com.dasi.ppt.agent.domain.shared.service.SchemaService;
-import com.dasi.ppt.agent.domain.shared.util.HashUtil;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -26,7 +25,6 @@ import org.springframework.stereotype.Component;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.exc.MismatchedInputException;
 
-import java.nio.file.Path;
 import java.util.List;
 import java.util.Objects;
 
@@ -34,9 +32,8 @@ import java.util.Objects;
 @RequiredArgsConstructor
 public class EditConstraint implements Tool<EditConstraint.Request> {
 
-    private final IFileGateway fileGateway;
+    private final ProjectService projectService;
     private final PathService pathService;
-    private final SchemaService schemaService;
     private final DeckService deckService;
     private final InteractionExecutor interactionExecutor;
     private final ObjectMapper objectMapper;
@@ -66,13 +63,12 @@ public class EditConstraint implements Tool<EditConstraint.Request> {
         String projectId = request.getToolContext().getProjectId();
         RunState runState = request.getToolContext().getRunState();
         RunInfo runInfo = runState.getRunInfo();
-        Path filePath = pathService.constraint(projectId);
-        String fileName = filePath.getFileName().toString();
-        byte[] currentBytes = fileGateway.readFile(filePath);
-        String currentHash = HashUtil.contentHash(currentBytes);
+        String fileName = pathService.constraint(projectId).getFileName().toString();
+        Document<Constraint> document = deckService.readConstraint(projectId);
+        String currentHash = document.getHash();
 
         // 2. 校验已有文件的已读基准
-        if (currentBytes != null) {
+        if (currentHash != null) {
             String baselineHash = runState.getReadBaselines().get(fileName);
             if (baselineHash == null) {
                 return Response.builder()
@@ -93,7 +89,7 @@ public class EditConstraint implements Tool<EditConstraint.Request> {
         }
 
         // 3. 解码旧值并按目标类别合并生成候选定稿
-        Constraint current = schemaService.decode(FileType.CONSTRAINT, currentBytes, Constraint.class);
+        Constraint current = document.getContent();
         Constraint base = current != null ? current : Constraint.empty();
         Constraint.Rules textualRules = base.getTextual();
         Constraint.Rules visualRules = base.getVisual();
@@ -115,7 +111,7 @@ public class EditConstraint implements Tool<EditConstraint.Request> {
 
         // 4. 预校验候选文档结构
         try {
-            schemaService.validate(FileType.CONSTRAINT, objectMapper.writeValueAsBytes(proposal));
+            deckService.validateConstraint(proposal);
         } catch (BusinessException ex) {
             if (ex.getErrorCode() != ErrorCode.INVALID_ARGUMENT) {
                 throw ex;
@@ -165,10 +161,10 @@ public class EditConstraint implements Tool<EditConstraint.Request> {
             }
         }
 
-        // 6. 由 DeckService 复核基准并提交
+        // 6. 在项目锁内复核基准并提交
         String contentHash;
         try {
-            contentHash = deckService.saveConstraint(projectId, currentHash, constraint, runInfo.getId());
+            contentHash = projectService.saveConstraint(projectId, currentHash, constraint, runInfo.getId());
         } catch (BusinessException ex) {
             if (ex.getErrorCode() == ErrorCode.CONTENT_CONFLICT) {
                 return responseBuilder

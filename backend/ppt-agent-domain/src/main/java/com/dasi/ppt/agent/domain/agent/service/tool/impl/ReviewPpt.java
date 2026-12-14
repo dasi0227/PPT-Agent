@@ -13,17 +13,17 @@ import com.dasi.ppt.agent.domain.agent.service.tool.Tool;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolError;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolType;
-import com.dasi.ppt.agent.domain.shared.gateway.ILlmGateway;
-import com.dasi.ppt.agent.domain.shared.gateway.IRenderGateway;
-import com.dasi.ppt.agent.domain.project.model.entity.Deck;
 import com.dasi.ppt.agent.domain.project.model.entity.DeckChange;
-import com.dasi.ppt.agent.domain.project.model.entity.Slide;
-import com.dasi.ppt.agent.domain.project.service.DeckService;
 import com.dasi.ppt.agent.domain.project.service.ThumbnailService;
 import com.dasi.ppt.agent.domain.setting.model.entity.ModelConfigSettings;
+import com.dasi.ppt.agent.domain.shared.entity.Deck;
+import com.dasi.ppt.agent.domain.shared.entity.Deck.Slide;
 import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
 import com.dasi.ppt.agent.domain.shared.exception.BusinessException;
 import com.dasi.ppt.agent.domain.shared.exception.GatewayException;
+import com.dasi.ppt.agent.domain.shared.gateway.ILlmGateway;
+import com.dasi.ppt.agent.domain.shared.gateway.IRenderGateway;
+import com.dasi.ppt.agent.domain.shared.service.DeckService;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -146,7 +146,7 @@ public class ReviewPpt implements Tool<ReviewPpt.Request> {
         Deck deck = deckService.readDeck(projectId);
         Map<String, IRenderGateway.RenderRequest> renderRequests = new LinkedHashMap<>();
         for (Slide slide : deck.getSlides()) {
-            if (slide.getHtml() == null) {
+            if (slide.getHtml().getContent() == null) {
                 continue;
             }
             IRenderGateway.RenderRequest renderRequest = thumbnailService.getRenderRequest(projectId, slide.getSlideId());

@@ -4,10 +4,10 @@ import com.dasi.ppt.agent.domain.agent.service.run.entity.RunState;
 import com.dasi.ppt.agent.domain.agent.service.tool.Tool;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolError;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
+import com.dasi.ppt.agent.domain.shared.entity.Document;
 import com.dasi.ppt.agent.domain.shared.enumeration.FileType;
-import com.dasi.ppt.agent.domain.shared.gateway.IFileGateway;
+import com.dasi.ppt.agent.domain.shared.service.DeckService;
 import com.dasi.ppt.agent.domain.shared.service.PathService;
-import com.dasi.ppt.agent.domain.shared.util.HashUtil;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -15,14 +15,13 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import org.springframework.stereotype.Component;
 
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 
 @Component("read_deck")
 @RequiredArgsConstructor
 public class ReadDeck implements Tool<ReadDeck.Request> {
 
-    private final IFileGateway fileGateway;
+    private final DeckService deckService;
     private final PathService pathService;
 
     @Getter
@@ -52,8 +51,14 @@ public class ReadDeck implements Tool<ReadDeck.Request> {
         String fileName = filePath.getFileName().toString();
 
         // 2. 读取文件内容
-        byte[] contentBytes = fileGateway.readFile(filePath);
-        if (contentBytes == null) {
+        Document<?> document = switch (fileType) {
+            case META -> deckService.readMeta(projectId);
+            case CONSTRAINT -> deckService.readConstraint(projectId);
+            case OUTLINE -> deckService.readOutline(projectId);
+            case SPEC -> deckService.readSpec(projectId, slideId);
+            case HTML -> deckService.readHtml(projectId, slideId);
+        };
+        if (document.getSource() == null) {
             return Response.builder()
                     .toolStatus(ToolStatus.FAILED)
                     .toolError(ToolError.NOT_FOUND)
@@ -64,14 +69,12 @@ public class ReadDeck implements Tool<ReadDeck.Request> {
 
         // 3. 记录内容基准
         RunState runState = request.getToolContext().getRunState();
-        String contentHash = HashUtil.contentHash(contentBytes);
-        runState.getReadBaselines().put(fileName, contentHash);
+        runState.getReadBaselines().put(fileName, document.getHash());
 
         // 4. 返回完整字符串内容
-        String contentString = new String(contentBytes, StandardCharsets.UTF_8);
         return Response.builder()
                 .toolStatus(ToolStatus.COMPLETED)
-                .content(contentString)
+                .content(document.getSource())
                 .build();
     }
 }

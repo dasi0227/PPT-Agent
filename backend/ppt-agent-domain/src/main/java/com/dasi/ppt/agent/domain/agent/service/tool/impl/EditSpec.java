@@ -5,17 +5,15 @@ import com.dasi.ppt.agent.domain.agent.service.run.entity.RunState;
 import com.dasi.ppt.agent.domain.agent.service.tool.Tool;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolError;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
-import com.dasi.ppt.agent.domain.project.model.entity.Outline;
-import com.dasi.ppt.agent.domain.project.model.entity.Spec;
-import com.dasi.ppt.agent.domain.shared.enumeration.FileType;
-import com.dasi.ppt.agent.domain.project.model.enumeration.SlidePurpose;
-import com.dasi.ppt.agent.domain.project.service.DeckService;
-import com.dasi.ppt.agent.domain.shared.exception.BusinessException;
+import com.dasi.ppt.agent.domain.project.service.ProjectService;
+import com.dasi.ppt.agent.domain.shared.entity.Document;
+import com.dasi.ppt.agent.domain.shared.entity.Outline;
+import com.dasi.ppt.agent.domain.shared.entity.Spec;
 import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
-import com.dasi.ppt.agent.domain.shared.gateway.IFileGateway;
+import com.dasi.ppt.agent.domain.shared.enumeration.SlidePurpose;
+import com.dasi.ppt.agent.domain.shared.exception.BusinessException;
+import com.dasi.ppt.agent.domain.shared.service.DeckService;
 import com.dasi.ppt.agent.domain.shared.service.PathService;
-import com.dasi.ppt.agent.domain.shared.service.SchemaService;
-import com.dasi.ppt.agent.domain.shared.util.HashUtil;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -23,7 +21,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import org.springframework.stereotype.Component;
 
-import java.nio.file.Path;
 import java.util.List;
 import java.util.Objects;
 
@@ -31,9 +28,8 @@ import java.util.Objects;
 @RequiredArgsConstructor
 public class EditSpec implements Tool<EditSpec.Request> {
 
-    private final IFileGateway fileGateway;
+    private final ProjectService projectService;
     private final PathService pathService;
-    private final SchemaService schemaService;
     private final DeckService deckService;
 
     @Getter
@@ -73,8 +69,7 @@ public class EditSpec implements Tool<EditSpec.Request> {
         }
 
         // 2. 校验目标页面存在于当前大纲中
-        byte[] outlineBytes = fileGateway.readFile(pathService.outline(projectId));
-        Outline currentOutline = schemaService.decode(FileType.OUTLINE, outlineBytes, Outline.class);
+        Outline currentOutline = deckService.readOutline(projectId).getContent();
         if (currentOutline == null || !currentOutline.slideIds().contains(slideId)) {
             return Response.builder()
                     .toolStatus(ToolStatus.FAILED)
@@ -85,11 +80,10 @@ public class EditSpec implements Tool<EditSpec.Request> {
         }
 
         // 3. 读取当前页面规格文件并校验已有文件的已读基准
-        Path filePath = pathService.slideSpec(projectId, slideId);
-        String fileName = filePath.getFileName().toString();
-        byte[] currentBytes = fileGateway.readFile(filePath);
-        String currentHash = HashUtil.contentHash(currentBytes);
-        if (currentBytes != null) {
+        String fileName = pathService.slideSpec(projectId, slideId).getFileName().toString();
+        Document<Spec> document = deckService.readSpec(projectId, slideId);
+        String currentHash = document.getHash();
+        if (currentHash != null) {
             String baselineHash = runState.getReadBaselines().get(fileName);
             if (baselineHash == null) {
                 return Response.builder()
@@ -109,8 +103,8 @@ public class EditSpec implements Tool<EditSpec.Request> {
             }
         }
 
-        // 4. 解码旧值并按字段合并生成目标规格
-        Spec current = schemaService.decode(FileType.SPEC, currentBytes, Spec.class);
+        // 4. 按字段合并生成目标规格
+        Spec current = document.getContent();
         Spec spec;
         if (current == null) {
             if (request.getCore() == null || request.getPurpose() == null || request.getLayout() == null) {
@@ -136,10 +130,10 @@ public class EditSpec implements Tool<EditSpec.Request> {
                     .build();
         }
 
-        // 5. 由 DeckService 复核基准、校验格式与大纲并提交
+        // 5. 在项目锁内复核基准、校验格式与大纲并提交
         String contentHash;
         try {
-            contentHash = deckService.saveSlideSpec(projectId, slideId, currentHash, spec, runInfo.getId());
+            contentHash = projectService.saveSlideSpec(projectId, slideId, currentHash, spec, runInfo.getId());
         } catch (BusinessException ex) {
             if (ex.getErrorCode() == ErrorCode.CONTENT_CONFLICT) {
                 return Response.builder()

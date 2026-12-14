@@ -24,20 +24,14 @@ public class SessionService {
     private final NotifyService notifyService;
 
     public List<Session> listProjectSessions(String projectId) {
-        if (!projectRepository.existsProject(projectId)) {
-            throw notFound(ErrorCode.PROJECT_NOT_FOUND);
-        }
         return projectRepository.listProjectSessions(projectId);
     }
 
     public String createSession(Session session) {
         String projectId = session.getProjectId();
         transaction.executeWithoutResult(transactionStatus -> {
-            // 1. 校验项目存在且没有待处理的文件操作
-            if (!projectRepository.existsProject(projectId)) {
-                throw notFound(ErrorCode.PROJECT_NOT_FOUND);
-            }
-            if (projectRepository.hasPendingFileOperation(projectId)) {
+            // 1. 检查项目删除暂存状态
+            if (projectRepository.hasPendingProjectDeletion(projectId)) {
                 throw conflict(ErrorCode.PROJECT_BUSY);
             }
 
@@ -47,7 +41,9 @@ public class SessionService {
                 session.setTitle("新会话");
             }
             session.setUpdatedAt(System.currentTimeMillis());
-            projectRepository.insertSession(session);
+            if (projectRepository.insertSession(session) == 0) {
+                throw notFound(ErrorCode.PROJECT_NOT_FOUND);
+            }
         });
 
         // 3. 提交后通知项目内的会话刷新列表
@@ -62,17 +58,15 @@ public class SessionService {
             if (session == null) {
                 throw notFound(ErrorCode.SESSION_NOT_FOUND);
             }
-            if (projectRepository.hasPendingFileOperation(session.getProjectId())) {
+            if (projectRepository.hasPendingProjectDeletion(session.getProjectId())) {
                 throw conflict(ErrorCode.PROJECT_BUSY);
             }
             if (expectedRevision != null && expectedRevision != session.getRevision()) {
                 throw conflict(ErrorCode.STALE_REVISION);
             }
 
-            // 2. 标题仅有首尾空白差异时保留原值
-            String normalizedTitle = title.strip();
-            boolean titleChanged = !normalizedTitle.equals(session.getTitle().strip());
-            projectRepository.updateSessionTitle(sessionId, titleChanged ? normalizedTitle : session.getTitle(), System.currentTimeMillis());
+            // 2. 保存去除首尾空白的标题并推进会话版本
+            projectRepository.updateSessionTitle(sessionId, title.strip(), System.currentTimeMillis());
             return session.getProjectId();
         });
 

@@ -4,7 +4,7 @@ import com.dasi.ppt.agent.domain.agent.service.action.Action;
 import com.dasi.ppt.agent.domain.agent.service.action.ActionExecutor.ActionContext;
 import com.dasi.ppt.agent.domain.agent.service.action.ActionModel;
 import com.dasi.ppt.agent.domain.agent.service.prompt.impl.SuggestPrompt;
-import com.dasi.ppt.agent.domain.project.service.DeckService;
+import com.dasi.ppt.agent.domain.shared.service.DeckService;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
