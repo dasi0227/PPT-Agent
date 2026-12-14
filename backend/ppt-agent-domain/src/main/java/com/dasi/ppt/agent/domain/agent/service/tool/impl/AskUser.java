@@ -6,29 +6,20 @@ import com.dasi.ppt.agent.domain.agent.service.run.entity.RunState;
 import com.dasi.ppt.agent.domain.agent.service.tool.Tool;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolError;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.RequiredArgsConstructor;
+import lombok.*;
 import lombok.experimental.SuperBuilder;
 import org.springframework.stereotype.Component;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-
-import static com.dasi.ppt.agent.domain.shared.constant.SystemConstant.OPTION_ID_PREFIX;
-import static com.dasi.ppt.agent.domain.shared.constant.SystemConstant.QUESTION_ID_PREFIX;
+import java.util.*;
 
 @Component("ask_user")
 @RequiredArgsConstructor
 public class AskUser implements Tool<AskUser.Request> {
 
     private final InteractionExecutor interactionExecutor;
+
+    private static final String QUESTION_ID_PREFIX = "q_";
+    private static final String OPTION_ID_PREFIX = "opt_";
 
     @Getter
     @SuperBuilder
