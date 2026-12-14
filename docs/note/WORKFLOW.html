@@ -210,7 +210,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <div class="diagram-scroll" data-scroll-id="main-loop" tabindex="0" role="region" aria-label="主循环图">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 2480" width="1240" height="2480" role="group" aria-labelledby="loop-title loop-description">
 <title id="loop-title">Harness 主循环</title>
-<desc id="loop-description">首条指令与发送前检查点提交后进入 HarnessLoop。输入处理和主模型调用前经 HookDispatcher 传递各阶段 Result，主流程应用结果。实际发送前检查新输入，有则返回输入处理并重建请求。尝试完成时由主流程控制输入边界并准备材料，CompletionHook 返回完成阶段 Result；不满足则恢复受理并继续循环，满足则提交最终回复及回复后的检查点，再异步调度建议。Hook 不控制输入、Loop 或终态提交。</desc>
+<desc id="loop-description">首条指令落库后进入 HarnessLoop，经 HookDispatcher 串联输入判定、工具裁剪与完成检查，在模型调用前检查新输入，满足完成条件后由 RunService 提交终态并异步触发建议。</desc>
 <defs>
 <marker id="loop-arrow-normal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
 <path class="arrow-normal" d="M1 1 L9 5 L1 9 Z"/>
@@ -546,7 +546,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <div class="diagram-scroll" data-scroll-id="hook-flow" tabindex="0" role="region" aria-label="四个生命周期入口、阶段结果与五个 Hook">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 1420" width="1240" height="1420" role="group" aria-labelledby="hooks-title hooks-description">
 <title id="hooks-title">四个生命周期、阶段 Result 与五个 Hook</title>
-<desc id="hooks-description">各生命周期定义独立 Event 与 Result。HookDispatcher 创建初始结果，按顺序执行 SyncHook 并传递 currentResult，再按阶段规则投递 AsyncHook，主流程应用最终结果。完成检查由 CompletionHook 执行，输入边界、循环控制和终态提交仍归主流程；完成提交成功后投递建议。</desc>
+<desc id="hooks-description">HookDispatcher 按生命周期依次执行 SyncHook 链并按需调度 AsyncHook，主流程统一应用结果并控制循环与终态提交。</desc>
 <defs>
 <marker id="hooks-arrow-normal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
 <path class="arrow-normal" d="M1 1 L9 5 L1 9 Z"/>
@@ -820,7 +820,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <div class="diagram-scroll" data-scroll-id="tool-flow" tabindex="0" role="region" aria-label="工具执行、审批与提交图">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 2240" width="1240" height="2240" role="group" aria-labelledby="tool-title tool-description">
 <title id="tool-title">工具分发与修改提交</title>
-<desc id="tool-description">ToolExecutor 在登记调用前检查 ID，缺失或在同一 Run 内重复时直接抛出异常。登记后校验工具名称、可见性、参数 JSON 和 Schema，校验失败时反馈给模型。Schema 通过后反序列化失败则直接向上抛出原异常。反序列化成功后按名分派。读取直接返回，命令经用户批准后执行并返回结果及审批信息。文稿编辑工具核对授权、准备候选并按设置审批。ProjectService 持项目锁检查占用，并依次调用 DeckService 复核基准、校验定稿、检查单页归属和原子写入文件。每次落盘后更新项目时间并通知会话。各工具只转换可反馈的已知业务失败。未知异常传至 RunService，取消独立处理。</desc>
+<desc id="tool-description">ToolExecutor 校验 toolCallId、可见性与参数后按名分派工具并持久化配对结果；文稿编辑由 ProjectService 加锁调用 DeckService 校验落盘并广播通知，未知异常向上传播。</desc>
 <defs>
 <marker id="tool-arrow-normal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
 <path class="arrow-normal" d="M1 1 L9 5 L1 9 Z"/>
@@ -930,12 +930,12 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <text class="node-name" x="16" y="73">ViewSlide</text>
 </a>
 <text class="node-caption" x="258" y="73" text-anchor="end">view_slide</text>
-<a class="class-link" href="#class-LoadSkillTool" aria-label="查看 LoadSkillTool 职责">
-<text class="node-name" x="16" y="96">LoadSkillTool</text>
+<a class="class-link" href="#class-LoadSkill" aria-label="查看 LoadSkill 职责">
+<text class="node-name" x="16" y="96">LoadSkill</text>
 </a>
 <text class="node-caption" x="258" y="96" text-anchor="end">load_skill</text>
-<a class="class-link" href="#class-LoadComponentTool" aria-label="查看 LoadComponentTool 职责">
-<text class="node-name" x="16" y="119">LoadComponentTool</text>
+<a class="class-link" href="#class-LoadComponent" aria-label="查看 LoadComponent 职责">
+<text class="node-name" x="16" y="119">LoadComponent</text>
 </a>
 <text class="node-caption" x="258" y="119" text-anchor="end">load_component</text>
 </g>
@@ -966,8 +966,8 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <g id="tool-external" class="node plain" transform="translate(636 530)">
 <rect width="274" height="182" rx="10"/>
 <text class="node-tag" x="16" y="25">外部能力</text>
-<a class="class-link" href="#class-RunCommandTool" aria-label="查看 RunCommandTool 职责">
-<text class="node-name" x="16" y="50">RunCommandTool</text>
+<a class="class-link" href="#class-RunCommand" aria-label="查看 RunCommand 职责">
+<text class="node-name" x="16" y="50">RunCommand</text>
 </a>
 <a class="class-link" href="#class-RenderSlide" aria-label="查看 RenderSlide 职责">
 <text class="node-name" x="16" y="73">RenderSlide</text>
@@ -981,14 +981,14 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <g id="tool-control" class="node plain" transform="translate(942 530)">
 <rect width="274" height="182" rx="10"/>
 <text class="node-tag" x="16" y="25">交互 / 控制</text>
-<a class="class-link" href="#class-AskUserTool" aria-label="查看 AskUserTool 职责">
-<text class="node-name" x="16" y="50">AskUserTool</text>
+<a class="class-link" href="#class-AskUser" aria-label="查看 AskUser 职责">
+<text class="node-name" x="16" y="50">AskUser</text>
 </a>
-<a class="class-link" href="#class-CreatePlanTool" aria-label="查看 CreatePlanTool 职责">
-<text class="node-name" x="16" y="73">CreatePlanTool</text>
+<a class="class-link" href="#class-CreatePlan" aria-label="查看 CreatePlan 职责">
+<text class="node-name" x="16" y="73">CreatePlan</text>
 </a>
-<a class="class-link" href="#class-UpdatePlanTool" aria-label="查看 UpdatePlanTool 职责">
-<text class="node-name" x="16" y="96">UpdatePlanTool</text>
+<a class="class-link" href="#class-UpdatePlan" aria-label="查看 UpdatePlan 职责">
+<text class="node-name" x="16" y="96">UpdatePlan</text>
 </a>
 <a class="class-link" href="#class-RequestPrivilege" aria-label="查看 RequestPrivilege 职责">
 <text class="node-name" x="16" y="119">RequestPrivilege</text>
@@ -1164,8 +1164,8 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <a class="class-link" href="#class-ToolResult" aria-label="查看 ToolResult 职责">
 <text class="node-name" x="16" y="50">ToolResult</text>
 </a>
-<a class="class-link" href="#class-ToolErrorCode" aria-label="查看 ToolErrorCode 职责">
-<text class="node-name" x="16" y="73">ToolErrorCode</text>
+<a class="class-link" href="#class-ToolError" aria-label="查看 ToolError 职责">
+<text class="node-name" x="16" y="73">ToolError</text>
 </a>
 <text class="node-caption" x="16" y="99">按调用配对生成 observation</text>
 <text class="node-caption" x="16" y="122">工具不可用、参数校验失败等</text>
@@ -1716,96 +1716,96 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <tr class="group-heading">
 <th colspan="4" scope="rowgroup">agent/model/enumeration</th>
 </tr>
-<tr id="class-ToolErrorCode">
-<th scope="row">
-<code>ToolErrorCode</code>
-<span class="type">枚举</span>
-</th>
-<td>工具调用契约或执行失败的具体原因</td>
-<td>稳定的工具错误标识</td>
-<td>归属工具专属错误，如参数不合法、替换目标不存在、渲染失败。用于失败 ToolResult 和模型 observation；按业务含义分类，不按前端或模型接收方分类，不表示所有工具错误都可重试。跨领域共用错误仍保留 shared/exception/ErrorCode。</td>
-</tr>
 <tr id="class-HarnessErrorCode">
 <th scope="row">
 <code>HarnessErrorCode</code>
 <span class="type">枚举</span>
 </th>
-<td>运行协调、持久化或执行状态异常的具体原因</td>
+<td>运行协调、持久化或执行状态异常原因</td>
 <td>稳定的 Harness 错误标识</td>
-<td>归属 Harness 专属错误，如持久化结果无法确认、内部执行状态异常。由执行边界根据具体含义决定重试、终止与收尾；即使发生在工具内部，也不能一律转成失败 observation 继续运行。取消走独立取消流程。</td>
+<td>Harness 专属错误码，由执行边界决定重试、终止与收尾，不转为失败 observation 继续运行；取消走独立流程。</td>
 </tr>
 </tbody>
 <tbody>
 <tr class="group-heading">
-<th colspan="4" scope="rowgroup">agent/model/event</th>
+<th colspan="4" scope="rowgroup">agent/service/tool/enumeration</th>
+</tr>
+<tr id="class-ToolError">
+<th scope="row">
+<code>ToolError</code>
+<span class="type">枚举</span>
+</th>
+<td>工具调用契约或执行失败原因</td>
+<td>稳定的工具错误标识</td>
+<td>工具专属错误码，按业务含义分类（如参数不合法、目标不存在、渲染失败），用于失败 ToolResult 与模型 observation；跨领域共用错误归 <code>shared/enumeration/ErrorCode</code>。</td>
+</tr>
+</tbody>
+<tbody>
+<tr class="group-heading">
+<th colspan="4" scope="rowgroup">agent/model/entity</th>
 </tr>
 <tr id="class-BeforeInputProcessedEvent">
 <th scope="row">
 <code>BeforeInputProcessedEvent</code>
 <span class="type">不可变事件</span>
 </th>
-<td>已受理落库、即将开始处理的输入及必要上下文</td>
+<td>已受理落库、即将处理的输入及必要上下文</td>
 <td>输入处理生命周期的不可变输入</td>
-<td>只携带 Intent 的输入材料及自动命名所需的 Run 固定开关、路由和命名依据；同步 Hook 另行接收 currentResult，异步 Hook 仅接收此事件。事件不包含可写 RunState 或可变阶段结果。</td>
+<td>携带 Intent 判定材料与自动命名所需的固定开关和路由；只读，不含可写 <code>RunState</code> 或可变阶段结果。</td>
 </tr>
 <tr id="class-BeforeModelCallEvent">
 <th scope="row">
 <code>BeforeModelCallEvent</code>
 <span class="type">不可变事件</span>
 </th>
-<td>本轮材料及 HarnessLoop 按意图、模式和授权确定的候选工具</td>
+<td>本轮材料及按意图、模式和授权确定的候选工具</td>
 <td>主模型调用前生命周期的不可变输入</td>
-<td>仅用于 Harness 主模型请求，不覆盖 JEV 或旁路操作；候选工具是裁剪上限，事件及集合保持不可变，筛选结果单独保存在 BeforeModelCallResult。</td>
+<td>仅用于主模型请求，候选工具为不可变裁剪上限，筛选结果写入 <code>BeforeModelCallResult</code>。</td>
 </tr>
 <tr id="class-BeforeRunCompletedEvent">
 <th scope="row">
 <code>BeforeRunCompletedEvent</code>
 <span class="type">不可变事件</span>
 </th>
-<td>主流程准备的候选回复、模式、计划、授权、产物与仍待截图检查的页面 ID。主流程按任务明确要求的页面，通过截图索引核对检查记录所指的截图是否对应当前渲染输入。</td>
+<td>候选回复、模式、计划、授权、产物与待核对截图的页面 ID</td>
 <td>完成检查生命周期的不可变输入</td>
-<td>由主流程控制输入边界、处理剩余输入后准备；只提供完成检查材料，不提供修改输入开关、Run 状态或提交终态的能力。</td>
+<td>主流程处理完剩余输入后构造，仅提供完成检查材料，不提供修改状态或提交终态的能力。</td>
 </tr>
 <tr id="class-RunCompletedEvent">
 <th scope="row">
 <code>RunCompletedEvent</code>
 <span class="type">不可变事件</span>
 </th>
-<td>Run 已成功提交的完成结果及关联信息</td>
+<td>Run 已提交的完成结果及关联信息</td>
 <td>供 AutoSuggestHook 读取的不可变事件</td>
-<td>由 RunService 在完成结果提交成功后构造；携带触发 Run 的最后用户输入 ID、已固定的自动建议开关及所需路由，不作为 SSE 消息或可写运行状态。</td>
-</tr>
-</tbody>
-<tbody>
-<tr class="group-heading">
-<th colspan="4" scope="rowgroup">agent/model/result</th>
+<td>Run 完成提交成功后构造，携带触发该 Run 的最后用户输入 ID、自动建议开关与路由。</td>
 </tr>
 <tr id="class-BeforeInputProcessedResult">
 <th scope="row">
 <code>BeforeInputProcessedResult</code>
 <span class="type">不可变阶段结果</span>
 </th>
-<td>阶段初始值，或前序同步 Hook 已产生的输入处理结果</td>
-<td>供 InputService 应用的最终输入处理结果</td>
-<td>由 IntentHook 写入每条输入的判定：task 沿用模式，gossip 切换提示词与工具，disclosure / bypass / irrelevant 直接拒绝。未取得有效判定进入技术错误处理。</td>
+<td>阶段初始值或前序同步 Hook 结果</td>
+<td>供 InputService 应用的最终判定结果</td>
+<td>由 <code>IntentHook</code> 写入判定：<code>task</code> 沿用模式，<code>gossip</code> 切闲聊提示词与空工具集，<code>disclosure / bypass / irrelevant</code> 直接拒绝；无有效判定进入失败收尾。</td>
 </tr>
 <tr id="class-BeforeModelCallResult">
 <th scope="row">
 <code>BeforeModelCallResult</code>
 <span class="type">不可变阶段结果</span>
 </th>
-<td>允许的候选工具，以及前序同步 Hook 的筛选结果</td>
-<td>供 HarnessLoop 向 ToolExecutor 获取定义的最终工具名单</td>
-<td>属于 beforeModelCall 生命周期。初始保留允许的候选工具，同步 Hook 基于 currentResult 更新；Prune 不可用时保留该 Hook 调用前的结果，不能扩大授权。</td>
+<td>允许的候选工具及前序同步 Hook 筛选结果</td>
+<td>供 HarnessLoop 获取工具定义的最终名单</td>
+<td>初始保留候选工具上限，同步 Hook 只能缩减不能扩权；<code>ToolPruneHook</code> 不可用时保留原集合。</td>
 </tr>
 <tr id="class-BeforeRunCompletedResult">
 <th scope="row">
 <code>BeforeRunCompletedResult</code>
 <span class="type">不可变阶段结果</span>
 </th>
-<td>阶段初始值，或前序同步 Hook 的完成检查结果</td>
-<td>完成判定及需要继续处理的问题</td>
-<td>属于 beforeRunCompleted 生命周期。初始尚未确认完成，由 CompletionHook 更新；HarnessLoop 据此继续执行或交给 RunService 提交。检查失败不能按允许完成处理。</td>
+<td>阶段初始值或前序同步 Hook 检查结果</td>
+<td>完成判定及待处理问题</td>
+<td>初始未确认完成，由 <code>CompletionHook</code> 更新；检查失败不得按允许完成处理。</td>
 </tr>
 </tbody>
 <tbody>
@@ -1816,15 +1816,15 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <th scope="row">
 <code>RunService</code>
 </th>
-<td>新开、追加或取消请求；对话调用用量、已提交修改事实与主循环结束结果</td>
-<td>受理的 Run；状态变化与最终持久结果</td>
-<td>组织受理、模型配置固定、后台执行和统一收尾；协调会话占用与初始检查点。在同一受理临界区将模型配置、执行开关与审查文件基准固定在内存，受理成功后释放锁并调度。收尾时将自动建议所需材料交给异步事件，再释放本 Run 的执行材料。在 <code>RunState.runStat</code> 中累计主循环用量和有效执行毫秒数并持久化，停止计时时将 <code>activeSince</code> 置为 0。在 <code>RunState.changes</code> 中按目标归集本 Run 成功提交的净修改，抵消自身撤销的修改。完成条件满足后从 <code>RunState.changes</code> 的值生成本次净差异列表，通过 IAgentRepository 与最终回复、回复后检查点及终态一起保存；传播至 Run 边界的异常按具体原因及 HarnessErrorCode 处理；取消独立收尾，保留已确认修改和此前成功调用累计的 token 用量。完成提交成功后调用 afterRunCompleted；Hook 不负责终态提交。</td>
+<td>新开、追加或取消请求；主循环用量、已提交修改与结束结果</td>
+<td>受理的 Run、状态变化与最终持久结果</td>
+<td>负责 Run 受理、固定模型配置与审查基准、后台调度及统一收尾。在 <code>RunState</code> 中累计主循环用量、有效执行时长与净修改；完成时同事务提交最终回复、检查点、净差异与终态并在提交后触发 <code>afterRunCompleted</code>；异常按 <code>HarnessErrorCode</code> 收尾，取消独立收尾并保留已确认修改与此前用量。</td>
 </tr>
 <tr id="class-RunState">
 <th scope="row"><code>RunState</code><span class="type">Run 内存状态</span></th>
-<td>基本信息 <code>runInfo</code>、当前模式 <code>runMode</code>、页面授权 <code>runScope</code>、执行状态 <code>runStatus</code> 和统计 <code>runStat</code>，以及受理时固定的 <code>RunConfig</code> 与审查基准</td>
-<td>本次执行材料及最近一次完整的上下文估算</td>
-<td>RunService 受理时组装 RunState，同时传入本次 Run 的统计。模式、授权、状态和用量按原有事务写入 runs 表，工具读取 RunState 中的生效值。ContextService 按完整请求更新上下文估算，查询运行中的上下文用量时读取该值。收尾后释放 RunState。</td>
+<td>基本信息、生效模式、页面授权、状态、统计、固定 <code>RunConfig</code> 与审查基准</td>
+<td>本次执行材料及最近一次上下文估算</td>
+<td>Run 受理时组装，供工具读取生效值及状态查询读取最近上下文估算；状态与用量按事务持久化，收尾后释放。</td>
 </tr>
 <tr id="class-HarnessLoop">
 <th scope="row">
@@ -1832,15 +1832,15 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>本次 Run 的配置、输入、上下文及取消信号</td>
 <td>待收尾的执行结果</td>
-<td>主循环按输入意图、当前模式和授权生成候选工具集合，gossip 使用空集。通过 HookDispatcher 调用 <code>beforeModelCall</code>，将裁剪后的名单传给 <code>ToolExecutor.getToolDefinitions</code>，同一名单用于本轮调用的可见性校验。完成请求组装、估算与校验，发送前协调 InputService 检查新输入。有新输入则处理并重新准备请求，否则调用模型。协调工具执行、交互等待和自动压缩。尝试结束时处理剩余输入，准备检查材料并调用 beforeRunCompleted。未满足条件则恢复受理并继续循环，满足则交给 RunService 提交。</td>
+<td>主循环核心：生成候选工具并经 <code>beforeModelCall</code> 裁剪、组装并校验请求、发模型前检查追加输入、协调工具执行/交互等待与自动压缩；尝试结束前处理剩余输入并调用 <code>beforeRunCompleted</code>，通过后交 <code>RunService</code> 提交。</td>
 </tr>
 <tr id="class-RunGuard">
 <th scope="row">
 <code>RunGuard</code>
 </th>
-<td>当前 Run 的取消状态、执行用量与最近进展</td>
+<td>取消状态、执行用量与最近进展</td>
 <td>继续执行或停止原因</td>
-<td>在循环和外部调用边界检查取消、轮次与活动时间预算、连续失败、重复读取及重复完成驳回；等待人工的时间不计入活动执行时间。</td>
+<td>在循环与外部调用边界检查取消信号、轮次与活动时间预算、连续失败、重复读取及重复完成驳回；等待人工时不计入活动时间。</td>
 </tr>
 <tr id="class-RunRecoveryService">
 <th scope="row">
@@ -1848,7 +1848,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>启动时遗留的活动 Run 和操作</td>
 <td>Run 和操作的终态</td>
-<td>处理项目删除暂存目录后，通过 <code>IAgentRepository</code> 将无法继续的 Run 标记为 <code>interrupted</code>，无法继续的旁路操作记为 <code>failed</code>。保留已确认的工具与 Git 结果。旧 Loop 和结果未知的工具均不重放。</td>
+<td>启动时将无法继续的活动 Run 标为 <code>interrupted</code>、旁路操作标为 <code>failed</code>；保留已确认的工具与 Git 结果，不重放旧循环或结果未知的工具。</td>
 </tr>
 </tbody>
 <tbody>
@@ -1859,9 +1859,9 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <th scope="row">
 <code>InputService</code>
 </th>
-<td>首条指令或追加输入；引用、当前授权与待答状态</td>
-<td>受理回执、已处理输入与授权状态；输入边界控制结果</td>
-<td>校验消息引用与输入开关，受理时一并保存发送前检查点，随后在安全边界消费队列；发送前检查是否有新输入待处理。输入开始处理时调用 beforeInputProcessed，应用 Result 并保存处理状态。输入出队、授权变化及实际接入对话由本类负责。按主流程要求封闭或恢复受理；追加授权取并集，引用不扩大范围，首条输入被拒后关闭入口，未处理输入留在原 Run 历史。</td>
+<td>首条或追加指令；引用、当前授权与待答状态</td>
+<td>受理回执、已处理输入与授权状态</td>
+<td>校验引用与输入开关，受理首条/追加输入并保存发送前检查点；在安全边界出队消费并调用 <code>beforeInputProcessed</code> 应用判定与授权变化（追加授权取并集，引用不扩权，首条被拒即关闭入口）。</td>
 </tr>
 </tbody>
 <tbody>
@@ -1873,8 +1873,8 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <code>HookDispatcher</code>
 </th>
 <td>四个生命周期各自的不可变 Event</td>
-<td>前三个入口返回各自的 Result；afterRunCompleted 返回 void</td>
-<td>通过构造器接收 Hook 与执行器。为阶段创建初始 Result，按明确顺序调用同步 Hook 并传递 currentResult；按阶段规则投递异步 Hook，再返回最终结果。统一负责顺序、异步调度和阶段错误处理，不应用业务状态变化。</td>
+<td>前三个返回阶段 Result；afterRunCompleted 返回 void</td>
+<td>创建阶段初始 Result，按序执行同步 Hook、按规则投递异步 Hook，并统一处理阶段降级与错误隔离，不直接改业务状态。</td>
 </tr>
 <tr id="class-SyncHook">
 <th scope="row">
@@ -1883,7 +1883,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>不可变 E event 与前序 R currentResult</td>
 <td>更新后的不可变 R</td>
-<td>SyncHook&lt;E, R&gt; 契约：<code>R execute(E event, R currentResult)</code>。接收前序阶段结果，返回新结果并保留其他已产生的信息；失败交由 Dispatcher 按阶段规则处理，不直接控制 Loop、修改 Run 状态或提交终态。</td>
+<td>契约 <code>R execute(E event, R currentResult)</code>，基于前序结果返回新结果；异常交 <code>HookDispatcher</code> 处理，不控制循环或提交终态。</td>
 </tr>
 <tr id="class-AsyncHook">
 <th scope="row">
@@ -1892,67 +1892,52 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>不可变 E event</td>
 <td>void；不参与同步阶段结果</td>
-<td>AsyncHook&lt;E&gt; 契约：<code>void execute(E event)</code>。执行附加行为，只接收事件，不读取或修改同步链的 Result；调度和错误隔离由 Dispatcher 负责，Hook 不创建线程池。</td>
+<td>契约 <code>void execute(E event)</code>，异步执行附加行为；调度与错误隔离由 <code>HookDispatcher</code> 负责。</td>
 </tr>
 </tbody>
 <tbody>
 <tr class="group-heading">
-<th colspan="4" scope="rowgroup">agent/service/hook/beforeinputprocessed</th>
+<th colspan="4" scope="rowgroup">agent/service/hook/builtin</th>
 </tr>
 <tr id="class-IntentHook">
 <th scope="row">
 <code>IntentHook</code>
 </th>
-<td>BeforeInputProcessedEvent 与当前 BeforeInputProcessedResult</td>
+<td>BeforeInputProcessedEvent 与当前阶段 Result</td>
 <td>更新后的 BeforeInputProcessedResult</td>
-<td>实现 SyncHook，使用 IntentPrompt 组装材料后，通过 IJevGateway 执行 Intent 判定并更新输入处理阶段结果；不控制队列或直接更新授权。由 InputService 应用最终结果，Intent 调用失败或无有效判定时经 Dispatcher 传播，由 RunService 按 failed 收尾。</td>
+<td>同步 Hook，用 <code>IntentPrompt</code> 调用 <code>IJevGateway</code> 完成意图判定；调用失败或无有效判定时经 Dispatcher 上抛，由 <code>RunService</code> 记失败。</td>
 </tr>
 <tr id="class-AutoRenameHook">
 <th scope="row">
 <code>AutoRenameHook</code>
 </th>
-<td>BeforeInputProcessedEvent 及命名所需设置、会话状态</td>
-<td><code>void</code>，满足触发条件时发起 rename</td>
-<td>输入开始处理时，AutoRenameHook 按 Run 固定的自动命名开关和路由异步发起 rename，与手动命名共用操作入口和 RenameAction。会话可返回最新状态时跳过自动命名。此 Hook 独立于同步意图判定。</td>
-</tr>
-</tbody>
-<tbody>
-<tr class="group-heading">
-<th colspan="4" scope="rowgroup">agent/service/hook/beforemodelcall</th>
+<td>BeforeInputProcessedEvent 及命名设置、会话状态</td>
+<td><code>void</code>，符合条件时发起 rename</td>
+<td>异步 Hook，在输入开始处理时按固定自动命名开关与路由发起 <code>rename</code>；会话可返回最新状态时跳过。</td>
 </tr>
 <tr id="class-ToolPruneHook">
 <th scope="row">
 <code>ToolPruneHook</code>
 </th>
-<td>BeforeModelCallEvent 与当前 BeforeModelCallResult</td>
+<td>BeforeModelCallEvent 与当前阶段 Result</td>
 <td>更新后的 BeforeModelCallResult</td>
-<td>实现 SyncHook，使用 PrunePrompt 组装材料后，通过 IJevGateway 取得裁剪判定，基于当前 Result 更新工具选择；只缩减允许的候选集合。候选已为空（如 gossip）时直接沿用空集。不可用时由 Dispatcher 保留进入该 Hook 前的 Result，不在 Hook 内分散定义阶段降级规则。</td>
-</tr>
-</tbody>
-<tbody>
-<tr class="group-heading">
-<th colspan="4" scope="rowgroup">agent/service/hook/beforeruncompleted</th>
+<td>同步 Hook，用 <code>PrunePrompt</code> 调用 <code>IJevGateway</code> 缩减候选工具集；候选已为空（如 gossip）直接沿用，不可用时由 Dispatcher 保留原集合。</td>
 </tr>
 <tr id="class-CompletionHook">
 <th scope="row">
 <code>CompletionHook</code>
 </th>
-<td>BeforeRunCompletedEvent 与当前 BeforeRunCompletedResult</td>
+<td>BeforeRunCompletedEvent 与当前阶段 Result</td>
 <td>更新后的 BeforeRunCompletedResult</td>
-<td>直接实现 SyncHook&lt;BeforeRunCompletedEvent, BeforeRunCompletedResult&gt;。检查计划、授权、产物及任务要求的必要校验，更新完成判定与问题。不以所有页面或每次 HTML 修改都有最新截图为门槛；明确要求的截图检查须完成，旧截图不证明新版已检查。Plan 模式的任务须通过计划审批；仅含 gossip 的 Run 按闲聊答复完成，不要求计划或文稿产物。只检查条件，不控制输入、Loop 或终态提交。</td>
-</tr>
-</tbody>
-<tbody>
-<tr class="group-heading">
-<th colspan="4" scope="rowgroup">agent/service/hook/afterruncompleted</th>
+<td>同步 Hook，检查计划、授权、产物与任务要求的必要校验（明确要求的截图须对应当前源码，Plan 模式须过审批，纯 gossip 免检产物）；只返回判定，不提交终态。</td>
 </tr>
 <tr id="class-AutoSuggestHook">
 <th scope="row">
 <code>AutoSuggestHook</code>
 </th>
-<td>RunCompletedEvent 及建议所需设置、会话状态</td>
-<td>void；符合条件时发起 suggest</td>
-<td>实现 AsyncHook，在完成提交成功后使用事件内的开关与路由，核对触发输入仍是会话最新用户输入，通过 ActionService 受理 suggest；可返回最新时不自动发起。调度及执行失败由 Dispatcher 隔离，不改变已提交的主流程结果。</td>
+<td>RunCompletedEvent 及建议设置、会话状态</td>
+<td><code>void</code>，符合条件时发起 suggest</td>
+<td>异步 Hook，完成提交后按固定开关与路由，核对触发输入仍为最新用户输入后发起 <code>suggest</code>；失败隔离不影响主流程。</td>
 </tr>
 </tbody>
 <tbody>
@@ -1963,17 +1948,17 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <th scope="row">
 <code>ContextService</code>
 </th>
-<td>Run 状态、项目材料、当前分支的会话消息与引用，或上下文统计查询</td>
-<td>最终请求材料、Token 估算与校验结果；当前上下文统计</td>
-<td>通过 IAgentRepository 读取当前分支中 <code>context_position</code> 非空的消息，按位置升序组装摘要和对话，仅使用工具结果已全部配对的 Assistant / Tool 轮次。应用 BeforeModelCallResult 后，选择 PromptAssembler 组装并校验请求，压缩或处理新输入后重新组装。按完整请求的实际路由、消息和工具估算 Token 总量与分类明细，写入 RunState。查询时读取最近一次估算，空闲时使用 Create 提示词、工具及当前会话材料估算。</td>
+<td>Run 状态、项目材料、当前分支消息与引用，或上下文统计查询</td>
+<td>最终请求材料、Token 估算与校验结果；上下文统计</td>
+<td>按 <code>context_position</code> 升序读取当前分支消息（仅纳入工具结果已配对的轮次），拼装并校验模型请求；按实际请求估算 Token 明细写入 <code>RunState</code>，空闲会话按 Create 提示词与工具估算。</td>
 </tr>
 <tr id="class-ContextCompactor">
 <th scope="row">
 <code>ContextCompactor</code>
 </th>
 <td>原摘要、待压缩内容、保留内容及压缩模型</td>
-<td>新摘要、保留的上下文成员及前后用量</td>
-<td>由 CompactAction 调用；使用 CompactPrompt 和 ILlmGateway 生成并校验压缩结果，对明确格式或业务约束违规执行有限纠错，保留工具轮次完整性。校验通过后交给 ActionService 保存，历史正文不删除；不反向调用 ActionService。</td>
+<td>新摘要、保留成员及前后用量</td>
+<td>由 <code>CompactAction</code> 调用，经 <code>CompactPrompt</code> 与 <code>ILlmGateway</code> 生成并校验摘要（支持有限纠错，保持工具轮次完整），校验通过后交上层持久化，不删除历史正文。</td>
 </tr>
 </tbody>
 <tbody>
@@ -1987,7 +1972,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>子类定义的场景输入 I</td>
 <td>子类定义的拼装结果 O</td>
-<td>定义抽象方法 <code>assemble(I input)</code>。<code>loadFileContent</code> 读取 Markdown 正文，<code>formatDeck</code>、<code>formatDialogue</code> 和 <code>formatSession</code> 组装内部内容。各子类在 <code>assemble</code> 中选择模块、指定外层标签和拼装顺序。<code>wrap</code> 按原文包装标签，不做 XML 转义。只拼装，不调用模型、不管理执行状态或持久化。</td>
+<td>定义 <code>assemble(I)</code> 及模板加载、文稿/对话/会话格式化和无转义标签包装；仅负责拼装，不调模型、不持久化。</td>
 </tr>
 </tbody>
 <tbody>
@@ -1998,9 +1983,9 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <th scope="row">
 <code>ModePrompt</code>
 </th>
-<td>Run 状态、会话历史、项目文稿、首条指令及其引用、首条指令之后的原生消息列表 <code>List&lt;Message&gt;</code></td>
+<td>Run 状态、会话历史、项目文稿、首条指令及其引用、后续原生消息</td>
 <td>当前模式的任务提示词与消息</td>
-<td>初始化时加载各模块正文。assemble 按 ASSEMBLE 的顺序拼装系统消息，四种模式共用 core、playbook 和 rule，随后按当前模式加入 mode_chat、mode_ask、mode_plan 或 mode_create，最后附上边界提醒。组装上下文和首条指令后，按原顺序追加 ContextService 提供的原生消息，包括追加指令、运行时指令和已配对的 Assistant / Tool 消息。提问工具的候选范围由 HarnessLoop 确定，计划执行与审批仍归原服务。</td>
+<td>按 <code>ASSEMBLE</code> 顺序拼装系统消息（core/playbook/rule + 模式片段 + 边界提醒）、上下文、首条指令与后续已配对原生消息。</td>
 </tr>
 <tr id="class-GossipPrompt">
 <th scope="row">
@@ -2062,9 +2047,9 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <th scope="row">
 <code>ReviewPrompt</code>
 </th>
-<td>用户指令、审查要求、本 Run 已完成的审查记录、当前文稿、逐页截图和已提交的净差异</td>
-<td>一条系统消息和一条包含图文的用户消息</td>
-<td>系统消息只加载 reviewer_agent，其中包含 HTML 编写与样式审查标准。用户消息按 ASSEMBLE 顺序拼装审查材料，按大纲顺序遍历页面，通过 slide_id 将原生截图紧跟在对应源码之后。由调用方准备材料并调用模型。</td>
+<td>用户指令、审查要求、已完成的审查记录、当前文稿、逐页截图与净差异</td>
+<td>系统消息与含图文的用户消息</td>
+<td>系统消息加载 <code>reviewer_agent</code>；用户消息按 <code>ASSEMBLE</code> 顺序拼装审查材料，按大纲页序将逐页原生截图紧跟对应源码。</td>
 </tr>
 <tr id="class-IntentPrompt">
 <th scope="row">
@@ -2100,26 +2085,26 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <code>ToolResult</code>
 <span class="type">ToolExecutor 内部类</span>
 </th>
-<td>具体工具的响应，或工具名称、可见性、参数 JSON 及 Schema 的校验失败</td>
-<td>供 HarnessLoop 使用的成功标记和有序消息内容</td>
-<td>仅 <code>completed</code> 对应 <code>success=true</code>。用户拒绝命令时返回 <code>blocked</code>，已识别的工具错误返回 <code>failed</code>。消息先包含响应文本，再按需附上截图。调用 ID 缺失、重复或 Schema 通过后请求反序列化失败时，直接上抛异常，不生成 ToolResult，不反馈给模型。</td>
+<td>工具响应，或工具名/可见性/参数 JSON 与 Schema 校验失败</td>
+<td>成功标记与有序消息内容</td>
+<td>仅 <code>completed</code> 为 <code>success=true</code>，拒绝命令为 <code>blocked</code>，可反馈错误为 <code>failed</code>；消息含响应文本与可选截图。调用 ID 异常或反序列化失败直接上抛，不生成 <code>ToolResult</code>。</td>
 </tr>
 <tr id="class-ToolExecutor">
 <th scope="row">
 <code>ToolExecutor</code>
 </th>
-<td>Spring 注入的工具实现、HarnessLoop 提供的最终名单和每次调用的 <code>ToolContext</code>（Spring AI 的 <code>AssistantMessage.ToolCall</code>、项目 ID、RunState 和本轮可见工具）</td>
-<td>最终工具定义和按原调用顺序返回的 ToolResult</td>
-<td><code>getToolDefinitions(toolTypes)</code> 按 ToolType 枚举顺序返回名单内的定义。<br><code>execute(toolContext)</code> 先检查 <code>toolCallId</code>。ID 缺失、为空白或在同一 Run 内已有调用记录时，直接抛出 <code>IllegalStateException</code>，不追加消息。<br>保存新调用后，工具未知或本轮不可见返回 <code>TOOL_CALL_INVALID</code>，参数 JSON 解析失败或 Schema 校验失败返回 <code>TOOL_ARGUMENT_INVALID</code>。这些失败保存为配对结果并反馈给模型。<br>Schema 校验通过后，将参数反序列化为具体的 <code>ToolRequest</code>。失败时原异常直接向上传递，保留已登记的调用，不执行工具、不写入结果、不反馈给模型。<br>反序列化成功后从注入的工具 Map 按名分派，独立只读调用可并行。编辑工具按授权与审批结果构造定稿，交由 ProjectService 持锁检查删除暂存和活动占用，再按文件类型调用 DeckService 的检查、校验和写入方法。工具返回的结果保存为配对消息，结果可读后通知。执行器不捕获工具执行异常。持久化不确定、内部状态损坏和未知异常向上传递至 RunService，取消走取消流程。</td>
+<td>注入的工具实现、最终工具名单与单次 <code>ToolContext</code></td>
+<td>最终工具定义与按原序返回的 ToolResult</td>
+<td>按 <code>ToolType</code> 顺序提供开放工具定义。执行时校验 <code>toolCallId</code> 唯一性、可见性与参数 JSON/Schema（可反馈错误落库并返回模型，反序列化失败直接上抛）；按名分派工具（独立只读调用可并行），持久化结果并通知；不吞系统异常或取消信号。</td>
 </tr>
 <tr id="class-Tool">
 <th scope="row">
 <code>Tool</code>
 <span class="type">接口</span>
 </th>
-<td>已验证的工具参数与当前运行上下文</td>
-<td>具体工具的 ToolResponse，包含执行状态、产物或失败反馈。资料编辑工具收到审批答复后，即使修订稿校验、删页权限检查或提交失败，返回的 <code>failed</code> 结果也保留 <code>interaction_decision</code> 和 <code>feedback</code>。</td>
-<td>执行器将模型参数解析为具体工具的 <code>ToolRequest</code>，设置本次调用的 <code>ToolContext</code>，再调用 <code>Tool.execute(toolRequest)</code>。工具校验目标授权，按需读取 <code>toolCall.id()</code> 关联审批。各工具只将已识别且可反馈的业务失败转换为带错误码、原因和修正提示的结果。其余异常和取消直接向上传递。只有导致整个 Run 失败的错误才记录到 <code>RunInfo.errorCode</code> 和 <code>RunInfo.errorMessage</code>。</td>
+<td>已验证的 <code>ToolRequest</code> 与 <code>ToolContext</code></td>
+<td>工具响应（状态、产物或失败反馈；资料编辑审批后若后续失败仍保留 <code>interaction_decision</code> 与 <code>feedback</code>）</td>
+<td>工具执行接口：校验目标授权与审批，仅将已识别业务失败转为带错误码、原因和修正提示的响应，其余异常与取消直接上抛。</td>
 </tr>
 </tbody>
 <tbody>
@@ -2131,8 +2116,8 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <code>InteractionExecutor</code>
 </th>
 <td>待答交互实例（Interaction&lt;F, A&gt;）与用户答复</td>
-<td>有效答复、拒绝或取消信号；同一 Run 的唤醒与待答查询</td>
-<td>统一协调 question、plan、permission、scope、edit 五类交互。按 (run_id, tool_call_id) 登记与单次原子认领答复，通过 CompletableFuture 唤醒原调用并在取消时中断等待。</td>
+<td>有效答复、拒绝或取消信号；唤醒与待答查询</td>
+<td>协调 question、plan、permission、scope、edit 五类交互；按 <code>(run_id, tool_call_id)</code> 登记并原子认领答复，通过 <code>CompletableFuture</code> 唤醒原调用并在取消时中断等待。</td>
 </tr>
 </tbody>
 <tbody>
@@ -2219,8 +2204,8 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <code>HistoryService</code>
 </th>
 <td>会话 ID、历史游标、Run / 操作 / 工具定位信息</td>
-<td>带版本和分页游标的历史分组、执行详情与已保存差异</td>
-<td>通过 IAgentRepository 读取当前分支可见的消息、Run 和操作，按分组首条记录的 <code>seq</code> 分页，批内升序展示。已移出模型上下文的消息仍保留在历史中。按 API 过滤供应商原生数据和内部提示，保留失败工具记录，展示设置不改变历史。</td>
+<td>带版本和分页游标的历史分组、执行详情与净差异</td>
+<td>按当前分支读取可见消息、Run 与操作，按分组首条 <code>seq</code> 分页并批内升序展示；已移出上下文的消息仍可见，过滤供应商原生数据与内部提示。</td>
 </tr>
 <tr id="class-CheckpointService">
 <th scope="row">
@@ -2233,135 +2218,135 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </tbody>
 <tbody>
 <tr class="group-heading">
-<th colspan="4" scope="rowgroup">agent/service/tool/builtin</th>
+<th colspan="4" scope="rowgroup">agent/service/tool/impl</th>
 </tr>
 <tr id="class-ReadDeck">
 <th scope="row">
 <code>ReadDeck</code>
 </th>
 <td>资源目标及读取要求</td>
-<td>资源内容、版本基准与可用观察结果</td>
-<td>实现 read_deck，按类型读取单个 <code>Document</code>，用 <code>hash</code> 记录已读基准，返回 <code>source</code>。即使 JSON 格式错误也可查看源码。</td>
+<td>资源源码与哈希基准</td>
+<td>实现 <code>read_deck</code>，按类型读取单个文稿源码与哈希基准；JSON 损坏时仍可读原文。</td>
 </tr>
 <tr id="class-ViewSlide">
 <th scope="row">
 <code>ViewSlide</code>
 </th>
-<td><code>slide_id</code> 或 <code>screenshot_id</code>，二选一</td>
+<td><code>slide_id</code> 或 <code>screenshot_id</code>（二选一）</td>
 <td>截图内容及截图 ID</td>
-<td>实现 <code>view_slide</code>。按页面 ID 查看时，按 <code>run_id</code> 和 <code>tool_call_id</code> 关联当前项目中该页面的 <code>render_slide</code> 调用和成功结果，读取最新截图。按截图 ID 查看时，直接读取当前项目内该 ID 对应的截图。截图缺失时返回 <code>NOT_FOUND</code>。</td>
+<td>实现 <code>view_slide</code>，按 <code>slide_id</code>（关联最新成功 <code>render_slide</code>）或 <code>screenshot_id</code> 读取当前项目截图；缺失返回 <code>NOT_FOUND</code>。</td>
 </tr>
-<tr id="class-LoadSkillTool">
+<tr id="class-LoadSkill">
 <th scope="row">
-<code>LoadSkillTool</code>
+<code>LoadSkill</code>
 </th>
 <td>技能 ID</td>
-<td>技能正文与本次 Run 的活动技能集合</td>
-<td>实现 <code>load_skill</code>。通过 AssetService 加载指定技能的完整说明，加入 active_skills。</td>
+<td>技能正文与活动技能集合</td>
+<td>实现 <code>load_skill</code>，经 <code>AssetService</code> 加载技能正文并加入 <code>active_skills</code>。</td>
 </tr>
-<tr id="class-LoadComponentTool">
+<tr id="class-LoadComponent">
 <th scope="row">
-<code>LoadComponentTool</code>
+<code>LoadComponent</code>
 </th>
 <td>组件 ID</td>
-<td>组件 HTML 与本次 Run 的活动组件集合</td>
-<td>实现 <code>load_component</code>。通过 AssetService 加载指定组件的完整 HTML，加入 active_components。</td>
+<td>组件 HTML 与活动组件集合</td>
+<td>实现 <code>load_component</code>，经 <code>AssetService</code> 加载组件 HTML 并加入 <code>active_components</code>。</td>
 </tr>
 <tr id="class-EditMeta">
 <th scope="row">
 <code>EditMeta</code>
 </th>
 <td>基本信息字段更新及已读基准</td>
-<td>基本信息候选与实际保存的定稿</td>
-<td>实现 <code>edit_meta</code>。合并指定字段，仅在需要审批时预校验提案并发起审批，由 ProjectService 持锁复核基准、校验定稿并调用对应的写入方法。</td>
+<td>提案与实际保存定稿</td>
+<td>实现 <code>edit_meta</code>，合并字段并在需审批时预校验后发起 <code>edit</code> 审批，经 <code>ProjectService</code> 持锁复核基准并写入。</td>
 </tr>
 <tr id="class-EditConstraint">
 <th scope="row">
 <code>EditConstraint</code>
 </th>
 <td>约束类别、列表更新及已读基准</td>
-<td>约束候选与实际保存的定稿</td>
-<td>实现 <code>edit_constraint</code>。替换指定类别中提交的约束列表，仅在需要审批时预校验提案并发起审批，由 ProjectService 持锁复核基准、校验定稿并调用对应的写入方法。</td>
+<td>提案与实际保存定稿</td>
+<td>实现 <code>edit_constraint</code>，按类别替换约束并在需审批时预校验后发起 <code>edit</code> 审批，经 <code>ProjectService</code> 持锁复核基准并写入。</td>
 </tr>
 <tr id="class-EditOutline">
 <th scope="row">
 <code>EditOutline</code>
 </th>
 <td>结构化大纲树（pages / chapters）及已读基准</td>
-<td>大纲候选与含正式节点 ID 的大纲定稿对象</td>
-<td>实现 <code>edit_outline</code>。模型只能引用当前大纲的节点 ID 或用 <code>new</code> 新增节点。直接更新模型提交的章、节、页节点 ID，由 <code>resolvePageIds</code> 处理各级页面。需要审批时，先调用 <code>DeckService.validateOutline</code> 校验提案结构和 ID 唯一性。修订稿通过同一校验后直接采用，保留前端生成的正式 ID。仅在提交前对照原大纲和定稿检查一次删页权限。定稿超出当前 Run 的删页授权时返回 <code>OUT_OF_SCOPE</code>，不写入文件。ProjectService 持锁复核基准和定稿，调用 <code>writeOutline</code> 成功后再调用 <code>cleanOrphanSlides</code> 清理孤儿文件。清理失败时保留定稿并在下次保存大纲时重试。工具每次保存后都按定稿写回当前 Run 的页面授权。</td>
+<td>含正式节点 ID 的大纲定稿</td>
+<td>实现 <code>edit_outline</code>，复用现有 ID 或以 <code>new</code> 新增节点，需审批时预校验并支持前端修订稿；提交前校验删页授权（越权返回 <code>OUT_OF_SCOPE</code>），经 <code>ProjectService</code> 持锁写入并清理孤儿页，成功后同步写回当前 Run 页面授权。</td>
 </tr>
 <tr id="class-EditSpec">
 <th scope="row">
 <code>EditSpec</code>
 </th>
 <td>目标页面、规格字段更新及已读基准</td>
-<td>页面规格候选与实际修改结果</td>
-<td>实现 <code>edit_spec</code>。按字段更新目标页面的规格，工具不预读大纲。ProjectService 持锁复核基准和定稿，再调用 <code>checkSlideExist</code> 读取一次大纲检查页面归属，通过后写入。工具将 <code>SLIDE_NOT_FOUND</code> 转换为 <code>NOT_FOUND</code>。</td>
+<td>规格提案与实际修改结果</td>
+<td>实现 <code>edit_spec</code>，按字段更新单页规格；经 <code>ProjectService</code> 持锁复核基准、校验大纲归属并写入（缺页转 <code>NOT_FOUND</code>）。</td>
 </tr>
 <tr id="class-EditHtml">
 <th scope="row">
 <code>EditHtml</code>
 </th>
-<td>目标页面、完整 HTML 或顺序文本替换，以及已读基准</td>
-<td>页面 HTML 候选与实际修改结果</td>
-<td>实现 <code>edit_html</code>。采用完整源码或依次在页面 HTML 中替换唯一匹配的原文，工具不预读大纲。ProjectService 持锁复核基准和定稿，再调用 <code>checkSlideExist</code> 读取一次大纲检查页面归属，通过后写入。工具将 <code>SLIDE_NOT_FOUND</code> 转换为 <code>NOT_FOUND</code>。</td>
+<td>目标页面、完整 HTML 或顺序文本替换及已读基准</td>
+<td>HTML 提案与实际修改结果</td>
+<td>实现 <code>edit_html</code>，支持整页替换或顺序唯一文本替换；经 <code>ProjectService</code> 持锁复核基准、校验大纲归属并写入（缺页转 <code>NOT_FOUND</code>）。</td>
 </tr>
-<tr id="class-RunCommandTool">
+<tr id="class-RunCommand">
 <th scope="row">
-<code>RunCommandTool</code>
+<code>RunCommand</code>
 </th>
 <td>模型提出的命令、工作目录与已授权能力</td>
-<td>退出码、标准输出、标准错误和本次审批记录</td>
-<td>实现 <code>run_command</code>。通过 InteractionExecutor 展示完整命令并取得答复，获批后调用 IShellGateway 在项目目录执行一次。拒绝时返回受阻状态和审批记录。命令超时返回 <code>failed</code>，保留审批记录。<code>correction</code> 提醒模型写入可能已生效，先检查执行结果，只处理未完成的部分，避免重复执行原命令。</td>
+<td>退出码、输出与审批记录</td>
+<td>实现 <code>run_command</code>，经 <code>InteractionExecutor</code> 审批后通过 <code>IShellGateway</code> 在项目目录执行；拒绝返回 <code>blocked</code>，超时返回 <code>failed</code> 并提示模型先核对副作用再继续。</td>
 </tr>
 <tr id="class-RenderSlide">
 <th scope="row">
 <code>RenderSlide</code>
 </th>
-<td>幻灯片、当前渲染输入与可选开关 <code>need_assess</code></td>
-<td>截图、版面检查与可选评分结果</td>
-<td>实现 render_slide。通过 <code>RenderService.getRenderRequest</code> 准备单页输入，调用 <code>IRenderGateway.render</code> 渲染，按最新综合输入基准更新截图索引，历史截图随项目保留，当前缩略图可重建。工具结果通过 <code>screenshot_id</code> 引用本次截图，页面 ID 取自配对的工具调用参数。仅当 <code>need_assess</code> 为 true 时调用 JEV 评估内容覆盖度、表达清晰度和要求符合度，三项得分直接保存到 <code>preview</code>。省略开关、传 false 或评分不可用时 <code>preview</code> 为 null，已生成的截图仍可使用。复用评分时核对当时的评估输入。</td>
+<td>幻灯片 ID 与可选开关 <code>need_assess</code></td>
+<td>截图、版面检查与可选评分</td>
+<td>实现 <code>render_slide</code>，经 <code>RenderService</code> 与 <code>IRenderGateway</code> 渲染单页并更新截图索引，结果通过 <code>screenshot_id</code> 引用；仅 <code>need_assess=true</code> 时调用 JEV 评分写入 <code>preview</code>，评分不可用不影响截图使用。</td>
 </tr>
 <tr id="class-ReviewPpt">
 <th scope="row">
 <code>ReviewPpt</code>
 </th>
-<td>当前需求、项目源码及本 Run 的实际修改</td>
-<td>内容审查结论与可执行改进意见</td>
-<td>实现 review_ppt。读取一次 <code>Deck</code>，交给 <code>RenderService.getRenderRequests</code> 组装请求，按大纲顺序逐页截图。用同一份文稿和截图通过 <code>ReviewPrompt</code> 组装审查请求，使用 <code>runConfig.selectedModel</code> 和 <code>runConfig.mainFallback</code> 调用 ILlmGateway。结合受理时固定的内存文件基准、已提交净差异与当前源文件审查，检查点失效后仍可审查。结果交回主循环。</td>
+<td>当前需求、项目源码及本 Run 净修改</td>
+<td>内容审查结论与改进意见</td>
+<td>实现 <code>review_ppt</code>，读取文稿并逐页截图，用 <code>ReviewPrompt</code> 与主模型路由（<code>selectedModel</code> / <code>mainFallback</code>）调用 <code>ILlmGateway</code>，结合内存审查基准与净差异完成审查。</td>
 </tr>
-<tr id="class-AskUserTool">
+<tr id="class-AskUser">
 <th scope="row">
-<code>AskUserTool</code>
+<code>AskUser</code>
 </th>
 <td>待澄清问题与可选答案</td>
 <td>用户选择、自填内容或跳过结果</td>
-<td>实现 ask_user；由 InteractionExecutor 挂起待答项，答复后继续原 Run。</td>
+<td>实现 <code>ask_user</code>，经 <code>InteractionExecutor</code> 挂起待答并在答复后继续原 Run。</td>
 </tr>
-<tr id="class-CreatePlanTool">
+<tr id="class-CreatePlan">
 <th scope="row">
-<code>CreatePlanTool</code>
+<code>CreatePlan</code>
 </th>
 <td>规划模式下的完整计划提案</td>
-<td>计划审批结果及生效计划</td>
-<td>实现 create_plan；批准后同一 Run 从 plan 转为 create，拒绝后继续规划，不覆盖已有生效计划。</td>
+<td>审批结果及生效计划</td>
+<td>实现 <code>create_plan</code>，批准后同一 Run 从 <code>plan</code> 切为 <code>create</code>，拒绝则继续规划且不覆盖已有计划。</td>
 </tr>
-<tr id="class-UpdatePlanTool">
+<tr id="class-UpdatePlan">
 <th scope="row">
-<code>UpdatePlanTool</code>
+<code>UpdatePlan</code>
 </th>
 <td>执行中的计划步骤更新</td>
 <td>更新后的生效计划或 null</td>
-<td><code>update_plan</code> 要求传入 <code>steps</code>。用非空有序数组替换计划，每步含 <code>title</code> 和 <code>step_status</code>（pending / processing / completed），最多一步 processing。<code>steps=null</code> 清空 sessions.plan，空数组无效。计划、配对工具结果和 revision 同事务提交，提交后按实际变化通知 run、plan、history、context。</td>
+<td>实现 <code>update_plan</code>，以非空有序步骤替换计划（最多一步 <code>processing</code>，<code>steps=null</code> 清空，空数组无效）；计划、工具结果与会话版本同事务提交并通知。</td>
 </tr>
 <tr id="class-RequestPrivilege">
 <th scope="row">
 <code>RequestPrivilege</code>
 </th>
 <td>目标页面 ID 和申请理由</td>
-<td>生效的授权范围及本次审批答复（如有）</td>
-<td>实现 <code>request_privilege</code>。先校验目标页面均在当前大纲中。若已全部授权，直接返回 <code>completed</code> 和当前 <code>run_scope</code>，不创建交互、不写入授权范围。仅在需要扩大范围时发起 <code>scope</code> 审批，批准后更新当前 Run 的授权范围，拒绝则维持原范围。</td>
+<td>生效授权范围及审批答复（如有）</td>
+<td>实现 <code>request_privilege</code>，校验目标页在大纲中；若已全部授权直接返回当前范围，否则发起 <code>scope</code> 审批并按结果更新授权范围。</td>
 </tr>
 </tbody>
 <tbody>
@@ -2374,7 +2359,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>发送指令、发起操作及取消的 HTTP 请求</td>
 <td>受理 ID 或空成功响应</td>
-<td>通过 <code>@Valid</code> 触发 DTO 校验，调用 DTO 的 <code>toEntity()</code> 转换领域输入，再调用 RunService / ActionService。</td>
+<td>校验并转换请求 DTO 后委派给 <code>RunService</code> / <code>ActionService</code>。</td>
 </tr>
 <tr id="class-InteractionController">
 <th scope="row">
@@ -2382,7 +2367,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>待答读取或人工答复 HTTP 请求</td>
 <td>公开待答表单或空成功响应</td>
-<td>调用 InteractionExecutor 读取表单并按交互类型分发答复；空响应仅表示答复已受理，实际工具结果仍从详情读取。</td>
+<td>委派 <code>InteractionExecutor</code> 读取表单与分发答复；空响应仅表示已受理。</td>
 </tr>
 <tr id="class-SessionController">
 <th scope="row">
@@ -2390,7 +2375,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>会话列表、状态或管理 HTTP 请求</td>
 <td>会话 VO 或管理结果</td>
-<td>项目会话管理调用 SessionService。状态查询按会话接口返回持久版本、当前计划、活动执行、建议及 ContextService 提供的上下文统计。计划变更与会话版本由 Agent 侧同事务提交。</td>
+<td>委派 <code>SessionService</code> 管理会话；状态查询整合持久版本、计划、活动执行、建议及 <code>ContextService</code> 上下文统计。</td>
 </tr>
 <tr id="class-HistoryController">
 <th scope="row">
@@ -2398,7 +2383,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>订阅路径中的项目 ID 和会话 ID</td>
 <td>SSE 连接</td>
-<td>直接调用 <code>SseEventPublisher.subscribe(projectId, sessionId)</code> 建立连接。断开连接不影响 Run 执行。</td>
+<td>调用 <code>SseEventPublisher.subscribe</code> 建立会话 SSE 连接；断连不影响 Run 执行。</td>
 </tr>
 <tr id="class-CheckpointController">
 <th scope="row">
@@ -2417,13 +2402,13 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <th scope="row"><code>StartupRecovery</code></th>
 <td>应用单例初始化完成</td>
 <td>处理项目删除暂存目录</td>
-<td>调用项目仓储的 <code>recoverProjectDeletions()</code>。</td>
+<td>调用 <code>ProjectRepository.recoverProjectDeletions()</code>。</td>
 </tr>
 <tr id="class-ProjectRepository">
 <th scope="row"><code>ProjectRepository</code></th>
 <td>删除暂存目录与 SQLite 项目记录</td>
 <td>恢复或清除的项目目录</td>
-<td>直接打开项目根目录，根目录缺失时跳过扫描。项目记录存在时恢复目录，否则清除暂存目录。启动时保留已落盘的文稿内容。</td>
+<td>扫描项目根目录残留的删除暂存目录：数据库记录仍存在则恢复，已删除则清除。</td>
 </tr>
 </tbody>
 <tbody>
@@ -2434,33 +2419,33 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <th scope="row">
 <code>SessionService</code>
 </th>
-<td>项目 ID、待创建的会话，或会话 ID、标题与可选的预期版本</td>
+<td>项目 ID、会话 ID、标题与可选预期版本</td>
 <td>项目会话列表、新会话 ID 或改名结果</td>
-<td>归 domain/project/service。通过 IProjectRepository 直接查询会话列表，创建会话时根据插入行数判断项目是否存在。写入前检查项目是否有删除暂存目录，改名时按需校验预期版本，每次保存标题都推进版本和更新时间。提交后由 EventPublisher 按项目通知在线会话刷新列表。会话删除须协调停止本会话活动，由持久化层原子校验占用。</td>
+<td>归 <code>domain/project/service</code>。管理会话列表、创建、改名与删除；改名按需校验预期版本并推进版本，删除需协调停止活动；提交后按项目广播变更。</td>
 </tr>
 <tr id="class-ProjectService">
 <th scope="row"><code>ProjectService</code></th>
-<td>项目 ID、文件基准和定稿，工具写入附带 Run ID</td>
+<td>项目 ID、文件基准和定稿（工具写入附带 Run ID）</td>
 <td>保存后的内容哈希</td>
-<td>归 <code>domain/project/service</code>。统一协调人工和工具写入。持项目锁检查删除暂存及活动占用后，依次调用 DeckService 的 <code>checkBaseHash</code>、<code>validateXxx</code> 和单页专用的 <code>checkSlideExist</code>，通过后调用 <code>writeXxx</code>。大纲写入成功后调用 <code>cleanOrphanSlides</code>。每次文稿落盘后都更新项目时间，更新 0 行时返回 <code>PROJECT_NOT_FOUND</code>。更新成功并释放锁后发送内容变更通知。每次保存外观都更新时间并在提交后通知会话。项目删除也使用该锁，事务提交并释放锁后由 <code>closeProject</code> 关闭该项目的在线连接。</td>
+<td>归 <code>domain/project/service</code>。统一协调人工与工具的文稿/外观写入及项目删除：持项目锁校验删除暂存、占用、基准哈希与内容后落盘并更新时间，释放锁后广播事件（删除项目后关闭该项目在线连接）。</td>
 </tr>
 <tr id="class-FileOpenService">
 <th scope="row"><code>FileOpenService</code></th>
 <td>项目 ID 和文稿文件名</td>
-<td>由指定应用或系统默认应用打开文稿</td>
-<td>归 <code>domain/project/service</code>。调用 <code>PathService.isProjectFile</code> 校验原始文件名，拒绝带路径的输入。按文件类型读取打开设置，在项目根目录下解析路径，直接调用 <code>IDesktopGateway.openFile</code>。打开命令失败时返回 <code>FILE_OPEN_FAILED</code>。</td>
+<td>由指定或系统默认应用打开文件</td>
+<td>归 <code>domain/project/service</code>。校验裸文件名并按文件类型读取打开设置，经 <code>IDesktopGateway</code> 打开项目文件，失败返回 <code>FILE_OPEN_FAILED</code>。</td>
 </tr>
 <tr id="class-RenderService">
 <th scope="row"><code>RenderService</code></th>
-<td>项目 ID 与页面 ID、已有的 <code>Deck</code> 或导出格式</td>
-<td>单页或批量渲染请求、WebP 缩略图或整稿文件流</td>
-<td>归 <code>domain/project/service</code>。组装 <code>Appearance</code> 并赋给单页渲染或整稿导出请求。批量组装时各页共用同一份外观，保留原页码，跳过缺少 HTML 的页面。<code>getThumbnail</code> 按渲染输入哈希复用或重建缩略图。<code>exportProject</code> 检查项目占用和页面完整性，拒绝空文稿或缺页的导出。</td>
+<td>项目 ID 与页面 ID、<code>Deck</code> 或导出格式</td>
+<td>渲染请求、WebP 缩略图或整稿文件流</td>
+<td>归 <code>domain/project/service</code>。组装单页/批量渲染与整稿导出请求（共享项目外观），按渲染输入哈希复用或重建缩略图，并在导出前校验项目占用与页面完整性。</td>
 </tr>
 <tr id="class-DeckService">
 <th scope="row"><code>DeckService</code></th>
-<td>项目 ID、可选页面 ID、检查用的基准哈希或待保存的定稿</td>
-<td><code>Deck</code>、<code>Document&lt;T&gt;</code> 或保存后的内容哈希</td>
-<td>归 <code>domain/shared/service</code>。<code>readDeck</code> 持项目锁按大纲页序组装整稿，无需查询项目表。<code>checkBaseHash</code> 比较原始文件哈希，<code>validateXxx</code> 只校验传入内容。<code>validateOutline</code> 校验大纲结构和章、节、页 ID 在整份大纲内的唯一性。<code>checkSlideExist</code> 在大纲缺失或目标页不在大纲中时抛出 <code>SLIDE_NOT_FOUND</code>。<code>writeXxx</code> 只将定稿转成字节、通过 <code>IFileGateway</code> 原子替换单个文件并返回哈希。<code>cleanOrphanSlides</code> 按新大纲清理未引用的页面文件。</td>
+<td>项目 ID、页面 ID、基准哈希或待保存定稿</td>
+<td><code>Deck</code>、<code>Document&lt;T&gt;</code> 或内容哈希</td>
+<td>归 <code>domain/shared/service</code>。持项目锁读取整稿，提供基准哈希校验、文稿结构/大纲唯一性/页面归属校验、单文件原子写入及孤儿页清理。</td>
 </tr>
 <tr id="class-AssetService">
 <th scope="row">
@@ -2468,15 +2453,15 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>资产标识与使用场景</td>
 <td>可用技能、组件或主题内容</td>
-<td>归 domain/asset/service。统一校验资产存在性、类型与启用状态。保存主题正文时查询引用该主题的项目 ID，提交后逐项目广播外观变更。</td>
+<td>归 <code>domain/asset/service</code>。管理技能、组件与主题的启用校验与读写；保存主题正文提交后向引用该主题的项目广播外观变更。</td>
 </tr>
 <tr id="class-SettingService">
 <th scope="row">
 <code>SettingService</code>
 </th>
 <td>模型选择与所需行为设置</td>
-<td>已校验的模型 / 路由与行为配置</td>
-<td>归 domain/setting/service，提供全局模型、路由和行为设置。RunService 受理时根据请求选定主模型，将配置保存到 <code>runConfig.selectedModel</code>，供主循环和 review_ppt 使用。创建 Run 记录时将 <code>selectedModel.getName()</code> 写入 <code>runs.model</code>，供历史查询和检查点读取。主路备用配置、旁路路由、审批与自动操作开关也固定在 <code>RunConfig</code> 中。手动操作在自身受理时取设置，show_tool_failures 即时影响展示。</td>
+<td>已校验的模型、路由与行为配置</td>
+<td>归 <code>domain/setting/service</code>。提供模型、路由与行为配置；Run 受理时将选定主模型、备用路由与开关固定到 <code>RunConfig</code>，手动操作在各自受理时读取。</td>
 </tr>
 </tbody>
 <tbody>
@@ -2488,9 +2473,9 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <code>IAgentRepository</code>
 <span class="type">接口</span>
 </th>
-<td>Run、操作、消息、计划、上下文与检查点的查询及业务变更</td>
-<td>当前分支的历史与上下文消息、会话版本、执行状态、操作产物和恢复基准</td>
-<td>由 <code>infrastructure/repository/AgentRepository</code> 实现，按业务操作协调各表 Mapper。<br>Run 受理时固定指令归属与序号，将首条及追加指令分别与发送前检查点同事务写入，对话用量去重累计。Run 收尾时一并提交最终回复、回复后检查点、净差异和终态。失败、取消或中断时保留已确认修改和此前成功调用累计的 token 用量。<br>历史消息、计划与对应会话版本一致地读取，受影响数据与版本变更在同一事务提交。按请求标识受理操作，写回时核对占用与修订基准，一并保存产物、关联业务变更和终态。compact 的摘要、上下文位置与 done 在同一事务提交。<br>检查点用于保存普通及返回快照和清理分支，不保存周期性 Loop 运行快照。历史切换在同一事务内恢复计划、上下文消息顺序和历史位置，处理返回快照并按预期版本推进会话版本。</td>
+<td>Run、操作、消息、计划、上下文与检查点的读写</td>
+<td>当前分支消息、会话版本、执行状态、操作产物和恢复基准</td>
+<td>由 <code>AgentRepository</code> 实现，按业务边界同事务持久化 Run 受理/追加指令与检查点、终态与净差异、计划/上下文变更与会话版本及操作产物；异常或取消保留已确认修改与此前用量。</td>
 </tr>
 <tr id="class-IProjectRepository">
 <th scope="row">
@@ -2498,31 +2483,31 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <span class="type">接口</span>
 </th>
 <td>项目或会话 ID、会话记录、标题、外观或更新时间</td>
-<td>项目记录与状态、会话列表或单条记录、业务写入结果</td>
-<td>由 <code>infrastructure/repository/ProjectRepository</code> 实现。归 project/repository。通过 SessionMapper 实现 <code>listProjectSessions</code>、<code>findSession</code>、<code>insertSession</code> 和 <code>updateSessionTitle</code>，负责会话实体与 SessionPo 的转换。查询项目占用和删除暂存状态，每次文稿落盘后更新项目时间。项目删除使用目录暂存与事务回调，启动时按项目记录处理残留目录。</td>
+<td>项目与会话记录、占用状态及写入结果</td>
+<td>由 <code>ProjectRepository</code> 实现（归 <code>project/repository</code>）。管理项目、会话记录与占用/删除暂存状态；删除项目时在事务内原子移入暂存目录，提交后清理、回滚时恢复，启动时兜底修复残留。</td>
 </tr>
 </tbody>
 <tbody>
 <tr class="group-heading">
-<th colspan="4" scope="rowgroup">domain/gateway · 外部能力接口</th>
+<th colspan="4" scope="rowgroup">domain/shared/gateway · 外部能力接口</th>
 </tr>
 <tr id="class-ILlmGateway">
 <th scope="row">
 <code>ILlmGateway</code>
 <span class="type">接口</span>
 </th>
-<td><code>LlmRequest</code>（Spring AI 的 <code>List&lt;Message&gt;</code>、本次开放的工具定义、<code>List&lt;ModelConfigSettings&gt; modelConfigs</code>）及取消信号。调用方将首选模型放在列表首位，配置了备用模型时将其追加在后。</td>
-<td><code>LlmResponse</code>，含 Spring AI 返回的完整助手消息 <code>assistantMessage</code> 和各次调用已报告的用量列表 <code>usages</code>。</td>
-<td>由 <code>infrastructure/gateway/LlmGateway</code> 实现。网关直接用请求中的消息构造 <code>Prompt</code>，推理块的回传由 Spring AI 的模型适配器处理。网关仅接受 Spring AI 结束类别为 <code>COMPLETED</code> 或 <code>TOOL_CALL</code> 且助手消息含有内容块的响应。网关成功时按响应顺序返回本次调用各候选模型已报告的用量。所有候选模型均失败时抛出携带 <code>LLM_CALL_FAILED</code> 和最后一次失败原因的 <code>GatewayException</code>；取消时直接抛出 <code>CancellationException</code>，停止模型回退。本次调用失败或取消时丢弃该次 token 用量。调用场景决定统计归属，主循环对话用量由 RunService 累计。工具执行由 ToolExecutor 负责。</td>
+<td><code>LlmRequest</code>（消息、开放工具定义、有序 <code>modelConfigs</code>）及取消信号</td>
+<td><code>LlmResponse</code>（助手消息与各次调用用量）</td>
+<td>由 <code>LlmGateway</code> 实现，按 <code>modelConfigs</code> 顺序尝试并接受 <code>COMPLETED / TOOL_CALL</code> 响应；全部失败抛 <code>LLM_CALL_FAILED</code>，取消直抛 <code>CancellationException</code> 并丢弃本次用量。</td>
 </tr>
 <tr id="class-IJevGateway">
 <th scope="row">
 <code>IJevGateway</code>
 <span class="type">接口</span>
 </th>
-<td><code>JevRequest</code>（文本 <code>text</code>、可选截图 <code>image</code> 和按题号索引的 <code>Map&lt;String, TypeSafeQuestion&gt;</code>）及取消信号 <code>CancellationSignal</code></td>
-<td><code>JevResponse</code>，包含按题号索引的 <code>nouls</code>、<code>choices</code>、<code>scores</code> 三组 SDK 答案</td>
-<td>由 <code>infrastructure/gateway/JevGateway</code> 实现。网关向 JEV 的 <code>/systemone</code> 接口发送请求，纯文本使用 JSON，含截图时缩放为 PNG 并使用 multipart/form-data。网关在发送前、调用失败后和处理结果时检查取消信号，已取消时抛出 <code>CancellationException</code>。单次调用超时为 20 秒。遇到 I/O 异常或非成功 HTTP 状态时，网关等待 250 毫秒后重试一次。整次协议异常抛出错误码为 <code>JEV_CALL_FAILED</code> 的 <code>GatewayException</code>，单题答案缺失或协议无效时忽略该题，交由调用方按业务规则处理。JEV 调用在主模型 Hook 生命周期之外执行。</td>
+<td><code>JevRequest</code>（文本、可选截图与题组）及取消信号</td>
+<td><code>JevResponse</code>（nouls / choices / scores 答案）</td>
+<td>由 <code>JevGateway</code> 实现，调用 JEV <code>/systemone</code>（纯文本 JSON，含图 multipart PNG）；单次超时 20 秒、失败间隔 250ms 重试一次，协议异常抛 <code>JEV_CALL_FAILED</code>，单题缺失交由调用方处理。</td>
 </tr>
 <tr id="class-IShellGateway">
 <th scope="row">
@@ -2530,40 +2515,40 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <span class="type">接口</span>
 </th>
 <td><code>ShellRequest</code>（工作目录、命令）与取消信号</td>
-<td><code>ShellResult</code>（退出码、标准输出和标准错误）</td>
-<td>由 <code>infrastructure/gateway/ShellGateway</code> 实现。启动本机 Shell 进程，处理超时与取消。标准输出和标准错误按读取顺序合计保留最多 8 MiB，超出部分继续读取并丢弃。命令退出后返回实际退出码和保留的输出。</td>
+<td><code>ShellResult</code>（退出码、stdout、stderr）</td>
+<td>由 <code>ShellGateway</code> 实现，在项目目录执行本机 Shell 命令并处理超时与取消，stdout/stderr 合计保留最多 8 MiB。</td>
 </tr>
 <tr id="class-IRenderGateway">
 <th scope="row">
 <code>IRenderGateway</code>
 <span class="type">接口</span>
 </th>
-<td>单页渲染请求（<code>RenderRequest</code>）、PNG 截图或整稿导出请求（<code>ExportRequest</code>）</td>
-<td>单页截图与版面检查结果、WebP 缩略图或整稿成品文件流</td>
-<td>由 <code>infrastructure/gateway/RenderGateway</code> 实现。<code>render</code> 和 <code>export</code> 从请求的 <code>appearance</code> 读取样式与装饰信息，组装参数后调用外部 render-worker。<code>compress</code> 在 Java 中将传入的截图压缩为 512 × 288 的 WebP 缩略图，供 <code>RenderService.getThumbnail</code> 缓存。</td>
+<td>单页渲染、PNG 压缩或整稿导出请求</td>
+<td>截图与版面检查、WebP 缩略图或整稿成品流</td>
+<td>由 <code>RenderGateway</code> 实现，调用外部 render-worker 执行单页渲染与整稿导出，并在 Java 侧将 PNG 截图压缩为 512×288 WebP 缩略图。</td>
 </tr>
 <tr id="class-IGitGateway">
 <th scope="row">
 <code>IGitGateway</code>
 <span class="type">接口</span>
 </th>
-<td>项目 Git 操作及确定的提交意图</td>
+<td>项目 Git 操作及提交意图</td>
 <td>状态 / 差异或已确认的提交结果</td>
-<td>由 <code>infrastructure/gateway/GitGateway</code> 实现。执行 Git 能力；项目互斥和操作生命周期由 ActionService 协调。无法确认的提交结果不能假定成功或重复执行。</td>
+<td>由 <code>GitGateway</code> 实现，提供项目 Git 状态、差异与提交能力；无法确认结果的提交不得假定成功或重复执行。</td>
 </tr>
 </tbody>
 <tbody>
 <tr class="group-heading">
-<th colspan="4" scope="rowgroup">domain/shared/sse · 订阅事件与发布接口</th>
+<th colspan="4" scope="rowgroup">domain/shared/event · 订阅事件与发布接口</th>
 </tr>
 <tr id="class-EventPublisher">
 <th scope="row">
 <code>EventPublisher</code>
 <span class="type">接口</span>
 </th>
-<td>会话或项目 ID，发布时传入 <code>Event</code></td>
+<td>会话或项目 ID 与 <code>Event</code></td>
 <td>投递事件或关闭目标连接</td>
-<td>项目、资产和 Agent 的业务代码构建事件后，调用 <code>publishSession</code> 投递到目标会话，或调用 <code>publishProject</code> 广播到目标项目的所有在线会话。<code>closeSession</code> 和 <code>closeProject</code> 分别按会话和项目关闭连接。</td>
+<td>领域事件发布接口，支持按会话定向推送、按项目广播以及关闭会话/项目连接。</td>
 </tr>
 </tbody>
 <tbody>
@@ -2575,8 +2560,8 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <code>SseEventPublisher</code>
 </th>
 <td>会话订阅、投递目标与 <code>Event</code></td>
-<td>SSE 流中的事件名和 JSON 数据</td>
-<td>实现 <code>EventPublisher</code> 的四个方法。发布时读取 <code>event.eventName()</code> 并将事件序列化为 JSON，同一次项目广播的所有窗口共用该 JSON。订阅时使用调用方传入的项目 ID 和会话 ID，按会话 ID 保存项目 ID 和所有窗口连接。按项目广播或关闭连接时遍历在线会话，按会话发送时直接定位连接。订阅与项目关闭可并发执行，关闭期间新登记的连接可能保留。订阅、投递和关闭均无需查库。单个窗口断开仅清理该连接，最后一个窗口断开后移除会话订阅。断线后 Run 继续，重连或 reset 后通过查询重新同步。</td>
+<td>SSE 事件名和 JSON 数据</td>
+<td>实现 <code>EventPublisher</code>，内存维护项目/会话与多窗口 SSE 连接映射，免查库完成定向投递、项目广播与连接清理；断线不影响 Run 执行，重连后通过查询同步。</td>
 </tr>
 </tbody>
 <tbody>
@@ -2587,9 +2572,9 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <th scope="row">
 <code>LlmGateway</code>
 </th>
-<td>领域模型请求及固定的协议 / 路由配置</td>
-<td>转换后的领域模型响应或可识别错误</td>
-<td>实现 ILlmGateway，由 Spring AI 2.1 的 OpenAiResponsesChatModel 对接 responses，AnthropicChatModel 对接 anthropic。关闭框架自动工具执行。同步调用 <code>ChatModel.call</code>，单次请求超时 80 秒，同模型由 SDK 最多重试一次。网关按 <code>modelConfigs</code> 的顺序逐个尝试，每次调用前后检查取消。成功即返回，失败后尝试下一项，取消时立即结束流程。操作产物的业务校验与纠错归对应的 Action 实现 或 ContextCompactor。</td>
+<td>领域模型请求及固定路由配置</td>
+<td>领域模型响应或可识别错误</td>
+<td>实现 <code>ILlmGateway</code>，基于 Spring AI 对接 <code>responses</code> 与 <code>anthropic</code>（关闭框架自动工具执行），单次超时 80 秒、同模型最多重试 1 次，按 <code>modelConfigs</code> 顺序回退并在每次调用前后检查取消。</td>
 </tr>
 </tbody>
 </table>

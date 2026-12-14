@@ -197,11 +197,6 @@
       <h1>提示词拼装</h1>
     </header>
 
-    <!-- 每条输入先做意图判定。task 按本 Run 当前模式拼装；gossip 使用下方闲聊分支。两者共用主循环和受理时的模型配置。
-         恢复检查点后，current_plan 取该位置的计划。compact_summary 和 conversation_history 按恢复的有序消息 ID 读取，保持摘要与成组工具消息的顺序。当前分支之外的业务记录排除在拼装之外。
-         追加输入被拒时，其正文和引用只留在历史中，不拼入主模型的 user_addition 或后续上下文。后续追加仍在原 Run 中依次判定，通过后按各自意图拼装。
-         task 的 run_command 仅在 Create 模式获批后执行。工具说明告知模型，命令在项目目录直接运行，正常退出时返回退出码、标准输出、标准错误和审批信息。超时后先核对执行结果，只处理未完成的部分。
-         edit_meta、edit_constraint、edit_outline 在审批后返回的失败结果中保留 interaction_decision 和 feedback。request_privilege 在目标页面已全部授权时直接返回当前 run_scope，无需用户答复。 -->
     <section class="assembly-group" aria-label="主 Agent 提示词拼装">
       <div class="assembly-grid">
       <article class="assembly-card" data-case="create" aria-labelledby="create-title">
@@ -241,7 +236,6 @@
         </section>
         <section class="request-section" aria-labelledby="create-user-title">
           <h4 class="request-label" id="create-user-title">User</h4>
-          <!-- 空闲会话的 context 估算复用 Create 的 System 和模式工具，使用当前项目材料、会话计划、摘要和仍在上下文的消息。Run 首次组装完成前沿用该估算。此后每轮按实际路由、消息和裁剪后的工具完整组装后，才更新 RunState 内的总量与分类明细。 -->
           <ol class="assembly-sequence" role="list" aria-label="User 拼装顺序">
             <li class="sequence-group">
               <div>
@@ -287,7 +281,7 @@
             <li><code>edit_spec</code></li>
             <li><code>edit_html</code></li>
             <li><code>ask_user</code></li>
-            <li><code>update_plan</code> · <code>steps</code> 必传。有序非空数组替换计划，每步含 <code>title</code> 和 <code>step_status</code>（pending / processing / completed），最多一步 processing。<code>steps=null</code> 清空计划。</li>
+            <li><code>update_plan</code></li>
             <li><code>request_privilege</code></li>
             <li><code>review_ppt</code></li>
           </ul>
@@ -404,7 +398,6 @@
     <section class="assembly-group" aria-label="Reviewer 提示词拼装">
       <div class="assembly-grid">
         <article class="assembly-card" data-case="reviewer" aria-labelledby="reviewer-title">
-          <!-- review_ppt 独立组装审查请求，使用本 Run 固定的主模型和主路备用配置。该请求的用量不计入主循环。 -->
           <header class="card-header">
             <h3 id="reviewer-title">Reviewer</h3>
           </header>
@@ -417,11 +410,11 @@
           <section class="request-section" aria-labelledby="reviewer-user-title">
             <h4 class="request-label" id="reviewer-user-title">User</h4>
             <ol class="assembly-sequence" role="list" aria-label="Reviewer User 拼装顺序">
-              <li><div><code>user_instruction</code> · 按时间顺序列出本 Run 的原始指令和已接受的追加指令。</div></li>
+              <li><div><code>user_instruction</code> · 本 Run 原始与已接受的追加指令</div></li>
               <li><code>review_demand</code></li>
-              <li><div><code>review_history</code> · 按时间顺序列出本 Run 已完成的审查，每项包含 demand 和 response。</div></li>
-              <li><div><code>current_sources</code> · 先提供 meta、constraint、outline，再按大纲顺序逐页提供页码、slide_id、spec、完整 HTML 和对应的原生 PNG 截图。</div></li>
-              <li><div><code>diff_changes</code> · 对照 Run 受理时固定的内存文件基准，列出本 Run 已成功提交的净差异。</div></li>
+              <li><div><code>review_history</code> · 本 Run 已完成的审查（<code>demand / response</code>）</div></li>
+              <li><div><code>current_sources</code> · <code>meta / constraint / outline</code> + 按大纲序逐页源码与原生 PNG 截图</div></li>
+              <li><div><code>diff_changes</code> · 相对 Run 受理基准的净差异</div></li>
             </ol>
           </section>
         </article>
@@ -607,7 +600,7 @@
               <li><code>disclosure</code> · <code>noul</code></li>
               <li><code>bypass</code> · <code>noul</code></li>
               <li><code>irrelevant</code> · <code>noul</code></li>
-              <li><code>intent</code> · <code>choice</code>（task / gossip）。命中 disclosure、bypass、irrelevant 时直接拒绝。</li>
+              <li><code>intent</code> · <code>choice</code>（task / gossip）；命中上述三项直接拒绝</li>
             </ul>
           </section>
         </article>
@@ -635,9 +628,8 @@
           <section class="request-section" aria-labelledby="prune-rule-title">
             <h4 class="request-label" id="prune-rule-title">裁剪规则</h4>
             <ul class="tool-list">
-              <li>每题独立选择 <code>needed</code>（任务需要）、<code>possible</code>（可能需要）或 <code>not_needed</code>（整个任务都不需要）。</li>
-              <li>仅当选中 <code>not_needed</code>，且 <code>probabilities.not_needed ≥ 0.95</code>、<code>confidence ≥ 0.85</code> 时，从本轮候选集中移除对应工具。</li>
-              <li>其余情况保留该工具。单题答案缺失或无效时只跳过该题的裁剪，其他题照常处理。整次请求失败时沿用原候选集。</li>
+              <li>每题选 <code>needed / possible / not_needed</code>；仅 <code>not_needed</code> 且 <code>probabilities.not_needed ≥ 0.95</code>、<code>confidence ≥ 0.85</code> 时移除对应工具。</li>
+              <li>其余情况、单题缺失/无效或整次请求失败时保留原工具。</li>
             </ul>
           </section>
         </article>

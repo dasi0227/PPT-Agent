@@ -173,18 +173,16 @@
               <td><code>GET /api/projects/{project_id}</code></td>
               <td>
                 <ul class="fields">
-                  <li><code>project_id</code>：项目 ID，仅允许字母、数字、下划线和短横线。直接读取文稿文件，项目目录缺失时返回空文稿</li>
+                  <li><code>project_id</code>：项目 ID（<code>[a-zA-Z0-9_-]+</code>）；目录缺失返回空文稿</li>
                 </ul>
               </td>
               <td>
                 <ul class="fields">
-                  <li><code>meta</code>：基本信息对象，含 title、language、count、audience、goal 五个字符串；未建立为 null</li>
-                  <li><code>constraint</code>：约束对象，textual 与 visual 各含 requirements、prohibitions 字符串数组；未建立为 null</li>
-                  <li><code>outline</code>：大纲对象，未建立为 null。根含有序直属页数组 <code>pages</code> 和有序章数组 <code>chapters</code>，最多一个非空。章含 <code>id、title、pages、sections</code>，其直属页与节最多一项非空。节含 <code>id、title、pages</code>，页含 <code>id、title</code>。空列表为 <code>[]</code></li>
-
-                  <li><code>slides</code>：按 <code>slide_id</code> 索引，每项包含 <code>spec</code> 与 <code>html</code>。<code>spec</code> 沿用 <code>{slide_id}.json</code>，含 <code>purpose、core、elements、layout</code>。文稿 JSON 文件格式错误时，整次读取返回 <code>ILLEGAL_STATE</code>。<code>html</code> 为源码字符串，已存在的空 HTML 返回空串。文件缺失时对应值为 null，没有幻灯片时为 <code>{}</code></li>
-                  <li><code>hashes</code>：含 <code>meta、constraint、outline</code> 的哈希及 <code>hashes.slides</code>，其中页键与 <code>slides</code> 相同。内容哈希为 64 个小写十六进制字符的 SHA-256 摘要，缺失文件的哈希为 null</li>
-
+                  <li><code>meta</code>：基本信息对象（<code>title / language / count / audience / goal</code> 字符串）；未建立为 null</li>
+                  <li><code>constraint</code>：约束对象，<code>textual / visual</code> 各含 <code>requirements / prohibitions</code> 字符串数组；未建立为 null</li>
+                  <li><code>outline</code>：大纲对象（未建立为 null）：根含 <code>pages / chapters</code>（最多一项非空），章含 <code>id、title、pages、sections</code>（后两项最多一项非空），节含 <code>id、title、pages</code>，页含 <code>id、title</code>；空列表为 <code>[]</code></li>
+                  <li><code>slides</code>：按 <code>slide_id</code> 索引，每项含 <code>spec</code>（<code>purpose / core / elements / layout</code>）与 <code>html</code>；文件缺失为 null，无页面为 <code>{}</code>；文稿 JSON 损坏返回 <code>ILLEGAL_STATE</code></li>
+                  <li><code>hashes</code>：含 <code>meta / constraint / outline</code> 与 <code>slides</code> 哈希（64 位小写 SHA-256，缺失为 null）</li>
                 </ul>
               </td>
             </tr>
@@ -216,7 +214,7 @@
               </td>
               <td>
                 <ul class="fields">
-                  <li><code>响应体</code>：当前页面与外观对应的 512 × 288 缩略图，格式为 <code>image/webp</code>，支持 ETag 与 304。页面或 HTML 缺失时为 404，渲染或缩略图转换失败时为 503。</li>
+                  <li><code>响应体</code>：512 × 288 <code>image/webp</code> 缩略图，支持 ETag 与 304；缺页或缺 HTML 返回 404，渲染失败返回 503</li>
                 </ul>
               </td>
             </tr>
@@ -239,7 +237,7 @@
               <td><code>POST /api/projects/create</code></td>
               <td>
                 <ul class="fields">
-                  <li><code>title</code>：非空白项目名称，提交值最多 60 个 UTF-16 代码单元，按原样保存</li>
+                  <li><code>title</code>：非空白项目名称，最长 60 字符，原样保存</li>
                 </ul>
                 <p>新项目默认无主题。</p>
               </td>
@@ -250,8 +248,8 @@
               <td><code>POST /api/projects/update</code></td>
               <td>
                 <ul class="fields">
-                  <li><code>project_id</code>：需修改的项目 ID</li>
-                  <li><code>title</code>：非空白项目名称，提交值最多 60 个 UTF-16 代码单元，按原样保存</li>
+                  <li><code>project_id</code>：项目 ID</li>
+                  <li><code>title</code>：非空白项目名称，最长 60 字符，原样保存</li>
                 </ul>
               </td>
               <td>无</td>
@@ -275,7 +273,7 @@
                   <li><code>project_id</code>：必填，项目 ID</li>
                   <li><code>theme_id</code>：必填，主题资产 ID</li>
                 </ul>
-                <p>每次保存都需选择存在、已启用且正文非空白的主题。同值保存也执行校验。</p>
+                <p>主题须存在、已启用且正文非空（同值保存同样校验）。</p>
               </td>
               <td>无</td>
             </tr>
@@ -299,14 +297,14 @@
               <td><code>POST /api/projects/meta/save</code></td>
               <td>
                 <ul class="fields">
-                  <li><code>project_id</code>：项目 ID，仅允许字母、数字、下划线和短横线</li>
-                  <li><code>base_hash</code>：打开编辑器时的内容哈希，可为 null，仅在预期文件尚不存在时创建</li>
-                  <li><code>meta</code>：基本信息对象，含 title、language、count、audience、goal 五个字符串；首次建立可传空串</li>
+                  <li><code>project_id</code>：项目 ID</li>
+                  <li><code>base_hash</code>：读取时的内容哈希，仅首次创建可为 null</li>
+                  <li><code>meta</code>：基本信息对象（<code>title / language / count / audience / goal</code>，首次建立可传空串）</li>
                 </ul>
               </td>
               <td>
                 <ul class="fields">
-                  <li><code>hash</code>：已保存正文的内容哈希，字符串</li>
+                  <li><code>hash</code>：保存后的内容哈希</li>
                 </ul>
               </td>
             </tr>
@@ -315,14 +313,14 @@
               <td><code>POST /api/projects/constraint/save</code></td>
               <td>
                 <ul class="fields">
-                  <li><code>project_id</code>：项目 ID，仅允许字母、数字、下划线和短横线</li>
-                  <li><code>base_hash</code>：打开编辑器时的内容哈希，可为 null，仅在预期文件尚不存在时创建</li>
-                  <li><code>constraint</code>：约束对象，textual 与 visual 各含 requirements、prohibitions 两个有序字符串数组；空清单传 []</li>
+                  <li><code>project_id</code>：项目 ID</li>
+                  <li><code>base_hash</code>：读取时的内容哈希，仅首次创建可为 null</li>
+                  <li><code>constraint</code>：约束对象，<code>textual / visual</code> 各含 <code>requirements / prohibitions</code> 数组（空传 <code>[]</code>）</li>
                 </ul>
               </td>
               <td>
                 <ul class="fields">
-                  <li><code>hash</code>：已保存正文的内容哈希，字符串</li>
+                  <li><code>hash</code>：保存后的内容哈希</li>
                 </ul>
               </td>
             </tr>
@@ -331,14 +329,14 @@
               <td><code>POST /api/projects/outline/save</code></td>
               <td>
                 <ul class="fields">
-                  <li><code>project_id</code>：项目 ID，仅允许字母、数字、下划线和短横线</li>
-                  <li><code>base_hash</code>：打开编辑器时的内容哈希，可为 null，仅在预期文件尚不存在时创建</li>
-                  <li><code>outline</code>：完整大纲，必填 <code>pages</code> 和 <code>chapters</code>，最多一个数组非空。空大纲为 <code>{"pages":[],"chapters":[]}</code>。章、节、页须使用前缀分别为 <code>cha_</code>、<code>sec_</code>、<code>sli_</code> 的正式 ID，整份大纲内不得重复。新增节点由前端生成 ID。先保存大纲，再清理项目根目录中未被根、章、节引用的页面规格和 HTML。清理失败不撤销大纲，下次保存会重试，即使大纲内容相同</li>
+                  <li><code>project_id</code>：项目 ID</li>
+                  <li><code>base_hash</code>：读取时的内容哈希，仅首次创建可为 null</li>
+                  <li><code>outline</code>：完整大纲（<code>pages / chapters</code> 最多一项非空，空大纲为 <code>{"pages":[],"chapters":[]}</code>）；章/节/页须使用 <code>cha_ / sec_ / sli_</code> 前缀且整纲唯一，新增节点由前端生成 ID。保存后清理未引用页面文件（清理失败不回滚，下次保存重试）</li>
                 </ul>
               </td>
               <td>
                 <ul class="fields">
-                  <li><code>hash</code>：已保存正文的内容哈希，字符串</li>
+                  <li><code>hash</code>：保存后的内容哈希</li>
                 </ul>
               </td>
             </tr>
@@ -347,16 +345,16 @@
               <td><code>POST /api/slides/spec/save</code></td>
               <td>
                 <ul class="fields">
-                  <li><code>project_id</code>：项目 ID，仅允许字母、数字、下划线和短横线</li>
-                  <li><code>slide_id</code>：项目内的幻灯片 ID</li>
-                  <li><code>base_hash</code>：打开编辑器时的内容哈希，可为 null，仅在预期文件尚不存在时创建</li>
-                  <li><code>spec</code>：完整规格对象，沿用现有 <code>{slide_id}.json</code> 文件格式</li>
+                  <li><code>project_id</code>：项目 ID</li>
+                  <li><code>slide_id</code>：幻灯片 ID</li>
+                  <li><code>base_hash</code>：读取时的内容哈希，仅首次创建可为 null</li>
+                  <li><code>spec</code>：完整规格对象（<code>{slide_id}.json</code> 格式）</li>
                 </ul>
               </td>
               <td>
                 <ul class="fields">
-                  <li><code>hash</code>：已保存正文的内容哈希，字符串</li>
-                  <li>大纲缺失或目标页不在当前大纲中时，返回 <code>SLIDE_NOT_FOUND</code>，不写入文件</li>
+                  <li><code>hash</code>：保存后的内容哈希</li>
+                  <li>缺页返回 <code>SLIDE_NOT_FOUND</code>，基准冲突返回 <code>CONTENT_CONFLICT</code>，格式无效返回 <code>INVALID_ARGUMENT</code>（校验失败不写入）</li>
                 </ul>
               </td>
             </tr>
@@ -365,16 +363,16 @@
               <td><code>POST /api/slides/html/save</code></td>
               <td>
                 <ul class="fields">
-                  <li><code>project_id</code>：项目 ID，仅允许字母、数字、下划线和短横线</li>
-                  <li><code>slide_id</code>：项目内的幻灯片 ID</li>
-                  <li><code>base_hash</code>：打开编辑器时的内容哈希，可为 null，仅在预期文件尚不存在时创建</li>
-                  <li><code>html</code>：完整 UTF-8 HTML 源码，字符串</li>
+                  <li><code>project_id</code>：项目 ID</li>
+                  <li><code>slide_id</code>：幻灯片 ID</li>
+                  <li><code>base_hash</code>：读取时的内容哈希，仅首次创建可为 null</li>
+                  <li><code>html</code>：完整 UTF-8 HTML 源码</li>
                 </ul>
               </td>
               <td>
                 <ul class="fields">
-                  <li><code>hash</code>：已保存正文的内容哈希，字符串</li>
-                  <li>大纲缺失或目标页不在当前大纲中时，返回 <code>SLIDE_NOT_FOUND</code>，不写入文件</li>
+                  <li><code>hash</code>：保存后的内容哈希</li>
+                  <li>缺页返回 <code>SLIDE_NOT_FOUND</code>，基准冲突返回 <code>CONTENT_CONFLICT</code>，格式无效返回 <code>INVALID_ARGUMENT</code>（校验失败不写入）</li>
                 </ul>
               </td>
             </tr>
@@ -431,7 +429,7 @@
               </td>
               <td>
                 <ul class="fields">
-                  <li><code>items</code>：资产摘要数组，包含启用和停用资产，统一按 updated_at 降序、name 升序、id 升序排列；无结果为 []</li>
+                  <li><code>items</code>：资产摘要数组（含停用项），按 <code>updated_at DESC, name ASC, id ASC</code> 排序；无结果为 <code>[]</code></li>
                   <li><code>items[].id</code>：稳定资产 ID</li>
                   <li><code>items[].type</code>：theme / component / skill / snippet</li>
                   <li><code>items[].name</code>：显示名</li>
@@ -518,12 +516,12 @@
               <td>
                 <ul class="fields">
                   <li><code>type</code>：theme / component / skill / snippet</li>
-                  <li><code>name</code>：提交值不能为空白，最长 80，按原样保存，同一类型内按原名称保持唯一</li>
-                  <li><code>description</code>：提交值不能为空白，最长 500，按原样保存</li>
-                  <li><code>content</code>：该类型的完整正文</li>
-                  <li><code>tag_ids</code>：可选，同类标签 ID 数组，默认空数组</li>
+                  <li><code>name</code>：非空白，最长 80，同类型精确唯一</li>
+                  <li><code>description</code>：非空白，最长 500</li>
+                  <li><code>content</code>：完整正文</li>
+                  <li><code>tag_ids</code>：可选，同类标签 ID 数组，默认 <code>[]</code></li>
                 </ul>
-                <p>新资产默认启用。type、name、description 和 content 均需提供。</p>
+                <p>新资产默认启用；除 <code>tag_ids</code> 外均必填。</p>
               </td>
               <td><code>id</code>：新资产 ID</td>
             </tr>
@@ -532,15 +530,14 @@
               <td><code>POST /api/assets/update</code></td>
               <td>
                 <ul class="fields">
-                  <li><code>asset_id</code>：已有资产的 ID</li>
-                  <li><code>name</code>：提交值不能为空白，最长 80，按原样保存，同一类型内按原名称保持唯一</li>
-                  <li><code>description</code>：提交值不能为空白，最长 500，按原样保存</li>
-                  <li><code>content</code>：替换后的完整正文</li>
-                  <li><code>tag_ids</code>：同类标签 ID 数组，传 [] 清空</li>
-                  <li><code>enabled</code>：布尔值，true 启用，false 停用</li>
+                  <li><code>asset_id</code>：必填，资产 ID</li>
+                  <li><code>name</code>：非空白，最长 80，同类型精确唯一</li>
+                  <li><code>description</code>：非空白，最长 500</li>
+                  <li><code>content</code>：完整正文</li>
+                  <li><code>tag_ids</code>：同类标签 ID 数组，传 <code>[]</code> 清空</li>
+                  <li><code>enabled</code>：布尔值，true 启用 / false 停用</li>
                 </ul>
-                <p>仅 asset_id 必填。可修改字段省略或为 null 时保留原值。每次成功更新均刷新 updated_at，包括仅提交 ID、可修改字段均为 null 或重复提交相同值。每次提交主题正文后，都通知使用该主题的项目会话刷新外观。</p>
-                <p>停用项目正在使用的主题时返回 <code>ASSET_IN_USE</code>，提示“项目正在使用该主题，无法停用或删除”。</p>
+                <p>其余字段省略或为 null 保留原值；每次更新刷新 <code>updated_at</code>，更新主题正文后向引用项目广播外观变更；停用被引用主题返回 <code>ASSET_IN_USE</code>。</p>
               </td>
               <td>无</td>
             </tr>
@@ -551,7 +548,7 @@
                 <ul class="fields">
                   <li><code>asset_id</code>：资产 ID</li>
                 </ul>
-                <p>删除项目正在使用的主题时返回 <code>ASSET_IN_USE</code>，提示“项目正在使用该主题，无法停用或删除”。</p>
+                <p>删除被项目引用的主题返回 <code>ASSET_IN_USE</code>。</p>
               </td>
               <td>无</td>
             </tr>
@@ -646,7 +643,7 @@
               <th scope="row">保存快捷键</th>
               <td><code>POST /api/settings/shortcuts/save</code></td>
               <td>
-                <p>五个触发符各取 <code>/~!@#$%^&amp;*&gt;\+</code> 中的一个字符，且互不重复。操作快捷键使用 Primary、Option 或 Alt 中的一个修饰键加一个普通键。组合需避开保留键且互不重复，检查冲突时 Option 与 Alt 等价。</p>
+                <p>五个触发符取 <code>/~!@#$%^&amp;*&gt;\+</code> 且互不重复；快捷键为 <code>Primary / Option / Alt</code> + 普通键，避开保留键且不冲突（Option 与 Alt 等价）。</p>
                 <ul class="fields">
                   <li><code>command_trigger</code>：命令，默认 /</li>
                   <li><code>reference_trigger</code>：综合引用菜单，默认 @</li>
@@ -714,14 +711,14 @@
               <td><code>POST /api/settings/models/create</code></td>
               <td>
                 <ul class="fields">
-                  <li><code>name</code>：唯一配置名，提交值不能为空白，最长 80，按原样保存</li>
-                  <li><code>protocol</code>：responses 或 anthropic</li>
-                  <li><code>base_url</code>：模型基础地址，提供时需为非空白字符串。Anthropic 示例为 <code>https://api.anthropic.com</code>，SDK 追加 <code>/v1/messages</code></li>
-                  <li><code>provider</code>：模型品牌，可选值为deepseek、kimi、mimo、gpt、claude、gemini、qwen、minimax、glm、grok</li>
-                  <li><code>model</code>：非空白的上游模型名</li>
-                  <li><code>key</code>：只写的非空白密钥</li>
+                  <li><code>name</code>：非空白，最长 80，全局唯一</li>
+                  <li><code>protocol</code>：<code>responses</code> 或 <code>anthropic</code></li>
+                  <li><code>base_url</code>：非空白；Anthropic 填 <code>/v1/messages</code> 前缀</li>
+                  <li><code>provider</code>：<code>deepseek / kimi / mimo / gpt / claude / gemini / qwen / minimax / glm / grok</code></li>
+                  <li><code>model</code>：非空白上游模型名</li>
+                  <li><code>key</code>：只写非空白密钥</li>
                 </ul>
-                <p>六个字段均需提供。思考模式由模型默认设置决定。</p>
+                <p>六字段均必填。</p>
               </td>
               <td><code>id</code>：新模型配置 ID</td>
             </tr>
@@ -730,32 +727,32 @@
               <td><code>POST /api/settings/models/update</code></td>
               <td>
                 <ul class="fields">
-                  <li><code>id</code>：已有模型配置的 ID</li>
-                  <li><code>name</code>：唯一配置名，提交值不能为空白，最长 80，按原样保存</li>
-                  <li><code>protocol</code>：responses 或 anthropic</li>
-                  <li><code>base_url</code>：模型基础地址，提供时需为非空白字符串。Anthropic 示例为 <code>https://api.anthropic.com</code>，SDK 追加 <code>/v1/messages</code></li>
-                  <li><code>provider</code>：模型品牌，可选值为deepseek、kimi、mimo、gpt、claude、gemini、qwen、minimax、glm、grok</li>
-                  <li><code>model</code>：非空白的上游模型名</li>
-                  <li><code>key</code>：只写的非空白密钥</li>
+                  <li><code>id</code>：必填，模型配置 ID</li>
+                  <li><code>name</code>：非空白，最长 80，全局唯一</li>
+                  <li><code>protocol</code>：<code>responses</code> 或 <code>anthropic</code></li>
+                  <li><code>base_url</code>：非空白；Anthropic 填 <code>/v1/messages</code> 前缀</li>
+                  <li><code>provider</code>：<code>deepseek / kimi / mimo / gpt / claude / gemini / qwen / minimax / glm / grok</code></li>
+                  <li><code>model</code>：非空白上游模型名</li>
+                  <li><code>key</code>：只写非空白密钥</li>
                 </ul>
-                <p>可修改字段省略或为 null 时保留原值，包括密钥。只传 ID 时保留现有配置。</p>
+                <p>其余字段省略或为 null 保留原值。</p>
               </td>
               <td>无</td>
             </tr>
             <tr>
               <th scope="row">删除单个模型配置</th>
               <td><code>POST /api/settings/models/delete</code></td>
-              <td><code>id</code>：要删除的模型配置 ID。至少保留一个模型，删除前需解除路由引用。</td>
+              <td><code>id</code>：模型配置 ID（至少保留一个模型，删除前须解除路由引用）</td>
               <td>无</td>
             </tr>
             <tr>
               <th scope="row">更新单个模型路由</th>
               <td><code>POST /api/settings/routes/save</code></td>
               <td>
-                <p>只接受以下两个字段，未声明的字段返回 <code>INVALID_ARGUMENT</code>。</p>
+                <p>仅接受下列两字段。</p>
                 <ul class="fields">
-                  <li><code>route</code>：main_default、side_default、main_fallback、side_fallback、rename、compact、commit、polish、handoff 或 suggest</li>
-                  <li><code>model_id</code>：已有模型配置 ID。两个默认路由均需提供；对备用路由省略或传 null 表示关闭，对操作路由则表示跟随 side_default。</li>
+                  <li><code>route</code>：<code>main_default / side_default / main_fallback / side_fallback / rename / compact / commit / polish / handoff / suggest</code></li>
+                  <li><code>model_id</code>：已有模型 ID；默认路由必填，备用路由传 null 关闭，操作路由传 null 跟随 <code>side_default</code></li>
                 </ul>
               </td>
               <td>无</td>
@@ -778,7 +775,7 @@
               <th scope="row">保存智能体行为</th>
               <td><code>POST /api/settings/behavior/save</code></td>
               <td>
-                <p>各开关均可选。传 <code>true</code> 开启，传 <code>false</code> 关闭，省略或传 <code>null</code> 保留当前值。</p>
+                <p>各开关均可选，省略或为 null 保留原值。</p>
                 <ul class="fields">
                   <li><code>enable_auto_rename</code>：自动命名</li>
                   <li><code>enable_auto_suggest</code>：自动建议</li>
@@ -852,13 +849,13 @@
               <td><code>POST /api/attachments/upload</code></td>
               <td>
                 <ul class="fields">
-                  <li><code>project_id</code>：项目 ID，仅允许字母、数字、下划线和短横线</li>
-                  <li><code>file</code>：multipart 图片文件，PNG，最多 10 MiB、4000 万像素</li>
+                  <li><code>project_id</code>：项目 ID（<code>[a-zA-Z0-9_-]+</code>）</li>
+                  <li><code>file</code>：multipart PNG，最大 10 MiB、4000 万像素</li>
                 </ul>
               </td>
               <td>
                 <ul class="fields">
-                  <li><code>id</code>：字符串，附件 ID</li>
+                  <li><code>id</code>：附件 ID</li>
                 </ul>
               </td>
             </tr>
@@ -867,7 +864,7 @@
               <td><code>GET /api/projects/{project_id}/attachments/{attachment_id}</code></td>
               <td>
                 <ul class="fields">
-                  <li><code>project_id</code>：项目 ID，仅允许字母、数字、下划线和短横线</li>
+                  <li><code>project_id</code>：项目 ID（<code>[a-zA-Z0-9_-]+</code>）</li>
                   <li><code>attachment_id</code>：附件 ID</li>
                 </ul>
               </td>
@@ -942,16 +939,13 @@
               </td>
               <td>
                 <ul class="fields">
-                  <li><code>revision</code>：本次读取的会话版本，十进制字符串</li>
-                  <li><code>plan</code> 为生效的计划或 null。<code>steps</code> 按顺序保存，每步含 <code>title</code> 和 <code>step_status</code>（pending / processing / completed），最多一步 processing。<code>update_plan(steps=null)</code> 清空计划。</li>
-                  <li><code>context</code>：对象，含 <code>current、total、threshold_min、threshold_max、details</code>，均必返且非 null</li>
-                  <li><code>context.current</code>：非负整数，各明细项 Token 数之和</li>
-                  <li><code>context.total</code>：正整数，总窗口 200000 Token</li>
-                  <li><code>context.threshold_min / threshold_max</code>：正整数，分别为 12000 和 170000 Token</li>
-                  <li><code>context.details</code>：含 <code>system_prompt、runtime、chat_history、read_file、other</code>。各类为有序 <code>{name, tokens}</code> 数组，name 为字符串，tokens 为非负整数，无明细为 []</li>
-                  <li><code>active_run_id</code>：当前会话的非终态 Run ID，无则 null；据此读取状态、进度与待答事项</li>
-                  <li><code>active_command_ids</code>：当前会话非终态旁路操作的 id 数组，无则 []</li>
-                  <li><code>suggestions</code>：当前会话最后一条用户输入之后最近成功的 suggest 结果。无用户输入时取最近成功结果，无匹配则为 []</li>
+                  <li><code>revision</code>：会话版本（十进制字符串）</li>
+                  <li><code>plan</code>：生效计划或 null；<code>steps</code> 为有序步骤（<code>title / step_status</code>：pending / processing / completed，最多一步 processing）</li>
+                  <li><code>context</code>：必返对象，含 <code>current</code>（明细之和）、<code>total</code>（200000）、<code>threshold_min</code>（12000）、<code>threshold_max</code>（170000）及 <code>details</code></li>
+                  <li><code>context.details</code>：含 <code>system_prompt / runtime / chat_history / read_file / other</code> 五类有序 <code>{name, tokens}</code> 数组（无明细为 <code>[]</code>）</li>
+                  <li><code>active_run_id</code>：非终态 Run ID，无则 null</li>
+                  <li><code>active_command_ids</code>：非终态旁路操作 ID 数组，无则 <code>[]</code></li>
+                  <li><code>suggestions</code>：最后一条用户输入后最近成功的建议列表（无输入取最近一次，无则 <code>[]</code>）</li>
                 </ul>
               </td>
             </tr>
@@ -975,9 +969,9 @@
               <td><code>POST /api/sessions/update</code></td>
               <td>
                 <ul class="fields">
-                  <li><code>session_id</code>：已有会话的 ID</li>
-                  <li><code>title</code>：新的会话标题，去除首尾空白后非空。每次成功提交均递增会话版本并刷新会话列表</li>
-                  <li><code>expected_revision</code>：可选的会话版本，十进制字符串。提供时校验，改名保留返回入口</li>
+                  <li><code>session_id</code>：会话 ID</li>
+                  <li><code>title</code>：非空白标题（成功即递增版本并广播会话列表变更）</li>
+                  <li><code>expected_revision</code>：可选，十进制字符串，提供时校验版本</li>
                 </ul>
               </td>
               <td>无</td>
@@ -1045,10 +1039,10 @@
                   <li><code>items</code>：当前批次的分组，按创建 seq 升序展示，首次取最新一批；无历史为 []</li>
                   <li><code>items[].seq</code>：分组首条记录的序号，十进制字符串</li>
                   <li><code>items[].created_at</code>：分组开始时间，毫秒时间戳</li>
-                  <li><code>items[].run</code>：对象，仅 Run 分组返回。含字符串 <code>id、status</code>，<code>scope</code> 为幻灯片 ID 数组，<code>[]</code> 表示无授权。<code>active_duration_ms、total_tokens</code> 为非负 64 位整数，<code>failure</code> 为 <code>{code, message}</code> 或 null</li>
-                  <li><code>items[].run.instructions</code>：全部指令，按 <code>seq</code> 升序，无时为 <code>[]</code>。每项含字符串 <code>id、text</code>、毫秒时间戳 <code>created_at</code>、<code>instruction_status</code>（queued / sent）和有序公开 <code>references</code>（无时为 <code>[]</code>）。被拒输入另含 <code>instruction_decision</code>（disclosure / bypass / irrelevant）</li>
-                  <li><code>items[].run.response</code>：最终回复，最多一条。含字符串 <code>id、text</code> 和毫秒时间戳 <code>created_at</code>，未生成时为 null。指令和回复均返回原消息 ID 和完整正文</li>
-                  <li><code>items[].run.changes</code>：净差异概况，每项含 <code>target、status</code>（added / modified / deleted）。已知时含增删行数 <code>insertions、deletions</code>。未生成或不可得为 null，确认无变化为 <code>[]</code></li>
+                  <li><code>items[].run</code>：仅 Run 分组返回，含 <code>id、status、scope</code>（幻灯片 ID 数组）、<code>active_duration_ms、total_tokens</code>、<code>failure</code>（<code>{code, message}</code> 或 null）</li>
+                  <li><code>items[].run.instructions</code>：按 <code>seq</code> 升序，含 <code>id、text、created_at、instruction_status</code>（queued / sent）、有序 <code>references</code>；被拒输入另含 <code>instruction_decision</code>（disclosure / bypass / irrelevant）</li>
+                  <li><code>items[].run.response</code>：最终回复（最多一条），含 <code>id、text、created_at</code>；未生成为 null</li>
+                  <li><code>items[].run.changes</code>：净差异概况，每项含 <code>target、status</code>（added / modified / deleted）及可选 <code>insertions / deletions</code>；未生成为 null，无变化为 <code>[]</code></li>
                   <li><code>items[].command</code>：对象，仅操作分组返回。含 <code>id、operation_id、type、status、phase、failure、last_success_id、result</code>。<code>type</code> 可为 polish / handoff / compact / commit，<code>status</code> 同操作详情，<code>phase</code> 为非负整数或 null，<code>failure</code> 为 <code>{code, message}</code> 或 null</li>
                   <li><code>items[].command.result</code>：<code>polish / handoff</code> 含字符串 <code>title</code>。<code>compact</code> 含 <code>title</code> 和非负整数 <code>before_tokens、after_tokens、max_tokens</code>。<code>commit</code> 为空时仅为 <code>{empty: true}</code>，否则另含字符串 <code>title、hash、branch</code> 和非负整数 <code>files_changed、insertions、deletions</code></li>
                 </ul>
@@ -1090,9 +1084,9 @@
                   <li><code>model</code>：启动时选定的模型配置名</li>
                   <li><code>scope</code>：当前允许的幻灯片 ID 数组；[] 表示未授权任何幻灯片</li>
                   <li><code>revision</code>：本次读取的会话版本，十进制字符串</li>
-                  <li><code>usage</code> 含 input_tokens、output_tokens、total_tokens、call_count 四个非负 64 位整数，初始值均为 0。Token 按主循环成功返回的网关响应用量累计，call_count 按主循环调用 LLM 网关的次数累计，包含失败或取消的调用</li>
-                  <li><code>active_duration_ms</code> 为已累计的有效执行毫秒数，使用非负 64 位整数，扣除等待答复或审批的时间</li>
-                  <li><code>active_since</code> 为当前计时段开始的毫秒时间戳，使用 64 位整数，未计时或已停止计时时返回 0</li>
+                  <li><code>usage</code>：<code>{input_tokens, output_tokens, total_tokens, call_count}</code>（非负 64 位整数，默认 0；Token 统计主循环成功响应，<code>call_count</code> 含失败/取消）</li>
+                  <li><code>active_duration_ms</code>：累计有效执行毫秒数（不含等待人工时间）</li>
+                  <li><code>active_since</code>：当前计时段起始毫秒时间戳，未计时为 0</li>
                   <li><code>created_at</code>：受理时间，毫秒时间戳</li>
                   <li><code>updated_at</code>：最近状态更新时间，毫秒时间戳</li>
                   <li><code>failure</code>：Run 失败原因 {code, message}，没有为 null</li>
@@ -1107,7 +1101,7 @@
                   <li><code>messages[].text</code>：字符串，仅 thinking / commentary 返回完整正文，不截断</li>
                   <li><code>messages[].name</code>：字符串，仅工具消息返回工具名称</li>
                   <li><code>messages[].target</code>：对象，可选，仅 tool_call。工具的主要目标，结构同 run.changes[].target</li>
-                  <li><code>messages[].tool_call_id</code> 在工具调用和结果中必有，其他类型省略。同一 Run 内按此 ID 配对。调用 ID 缺失或重复时不追加消息。Schema 通过后请求反序列化失败时，仅保留本次调用消息。</li>
+                  <li><code>messages[].tool_call_id</code>：仅 <code>tool_call / tool_result</code> 必返，用于同 Run 配对</li>
                   <li><code>messages[].status</code>：仅 tool_result 返回 completed / blocked / failed；其他类型省略</li>
                   <li><code>messages[].has_detail</code>：布尔值，仅工具消息返回；同次调用有可展示的参数或结果时为 true</li>
                 </ul>
@@ -1159,17 +1153,16 @@
                   <li><code>arguments</code>：对象，必返；可向用户展示的调用参数，无参数为 {}</li>
                   <li><code>result</code>：必返，值为已保存的工具结果对象，尚无记录时为 null。各工具按其结果类型返回公开字段，字段值为 null 时保留该键</li>
                   <li><code>result.status</code>：字符串，result 非 null 时必返；completed / blocked / failed</li>
-                  <li><code>result.content</code>：三种资料编辑工具（edit_meta、edit_constraint、edit_outline）成功保存的完整定稿对象，其中 <code>edit_outline</code> 返回实际保存的节点 ID。模型新增节点用 <code>new</code> 占位，后端在组装提案时为每个占位符生成独立的正式 ID。受阻或失败时为 null</li>
-                  <li><code>result.reason</code>：字符串或 null，说明工具受阻或失败的原因</li>
-                  <li><code>result.targets</code>：文稿编辑工具的变更目标数组或 null。每项含 part、path、diff，可选 slide_id。发生变更的目标必返 status（added / modified / deleted）。diff 复用「读取变更差异」每项的 type 与对应差异字段</li>
-                  <li><code>result.image</code>：对象或 null。图片对象含 url 与 slide_id，定位调用当时的页面截图</li>
-                  <li><code>result.resources</code>：已加载资产的 {type, id, name} 数组或 null</li>
-                  <li><code>result.command</code>：对象或 null。命令对象含 text、exit_code、duration_ms、stdout_preview、stderr_preview，未知值为 null</li>
-                  <li><code>result.interaction</code>：对象或 null。交互对象含 type、request、answer。type 与人工模块一致，request 为当时展示的表单内容。request_privilege 的目标页面已全部授权时直接完成，未发起交互，此字段为 null</li>
-                  <li><code>result.interaction.answer</code>：无人工答复时为 null。提问答复为 {answers}，审批答复为 {interaction_decision, feedback}，无反馈时 feedback 为 null。资料编辑获批后校验或提交失败、命令获批后超时，均保留审批答复</li>
-                  <li><code>result.interaction.applied_scope</code>：仅 scope，处理完成时返回最终允许的幻灯片 ID 数组；[] 表示未授权任何幻灯片</li>
-                  <li><code>result.preview</code> 为本次渲染的可选评分。仅在 <code>render_slide</code> 的 <code>need_assess</code> 为 true 且三项评分齐全时返回对象，省略开关、传 false 或评分不可用时为 null。</li>
-                  <li><code>result.preview.content_coverage</code>（内容覆盖度）、<code>result.preview.expression_clarity</code>（表达清晰度）和 <code>result.preview.requirement_adherence</code>（要求符合度）均为 0 至 3 的有限数值，允许小数。</li>
+                  <li><code>result.content</code>：<code>edit_meta / edit_constraint / edit_outline</code> 成功保存的定稿（大纲含正式节点 ID）；受阻或失败为 null</li>
+                  <li><code>result.reason</code>：字符串或 null，受阻或失败原因</li>
+                  <li><code>result.targets</code>：文稿编辑变更目标数组或 null，每项含 <code>part / path / diff</code> 及可选 <code>slide_id / status</code>（<code>diff</code> 复用「读取变更差异」）</li>
+                  <li><code>result.image</code>：<code>{url, slide_id}</code> 或 null，定位调用当时的页面截图</li>
+                  <li><code>result.resources</code>：已加载资产的 <code>{type, id, name}</code> 数组或 null</li>
+                  <li><code>result.command</code>：<code>{text, exit_code, duration_ms, stdout_preview, stderr_preview}</code> 或 null（未知项为 null）</li>
+                  <li><code>result.interaction</code>：<code>{type, request, answer}</code> 或 null（无需交互时为 null）</li>
+                  <li><code>result.interaction.answer</code>：提问为 <code>{answers}</code>，审批为 <code>{interaction_decision, feedback}</code>（审批后若提交失败或命令超时仍保留）；无答复为 null</li>
+                  <li><code>result.interaction.applied_scope</code>：仅 scope，生效的幻灯片 ID 数组（无授权为 <code>[]</code>）</li>
+                  <li><code>result.preview</code>：<code>render_slide</code> 且 <code>need_assess=true</code> 评分齐全时返回 <code>{content_coverage, expression_clarity, requirement_adherence}</code>（0–3 有限小数），否则为 null</li>
                 </ul>
               </td>
             </tr>
@@ -1178,18 +1171,18 @@
               <td><code>GET /api/projects/{project_id}/sessions/{session_id}/events</code></td>
               <td>
                 <ul class="fields">
-                  <li><code>project_id</code>：项目 ID，用于按项目广播和关闭连接</li>
-                  <li><code>session_id</code>：该项目下的会话 ID，支持多个窗口同时订阅。调用方保证归属正确，订阅时不查库</li>
+                  <li><code>project_id</code>：项目 ID，用于按项目广播与关闭连接</li>
+                  <li><code>session_id</code>：会话 ID，支持多窗口订阅（订阅不查库；删项目后关闭连接，单窗口断连不影响 Run）</li>
                 </ul>
               </td>
               <td>
                 <ul class="fields">
-                  <li><code>project_changed</code>：按项目广播至该项目所有在线会话，data 仅含 areas。content 表示项目文稿，appearance 表示项目外观，sessions 表示项目会话列表。文稿、外观和会话标题同值保存也发送对应通知</li>
-                  <li><code>session_changed</code>：发送至目标会话的所有在线窗口，data 中的 revision 为十进制字符串，areas 为 history / run / commands / plan / suggestions / context / checkpoints 数组，重读对应数据</li>
-                  <li><code>progress</code>：SSE 事件，data 含 run_id、activity、commentary，后两项可为 null</li>
-                  <li><code>interaction</code>：SSE 事件，data 含 run_id；重读 Run 当前待答项</li>
-                  <li><code>command_progress</code>：SSE 事件，data 含 id、phase（当前阶段序号，整数），id 为单次操作执行的 ID</li>
-                  <li><code>reset</code>：SSE 事件，data 为 {}。历史切换、删除或同步中断时，废弃旧状态并重新同步</li>
+                  <li><code>project_changed</code>：广播至项目在线会话，<code>data={areas}</code>（<code>content / appearance / sessions</code>，同值保存亦发送）</li>
+                  <li><code>session_changed</code>：发至会话在线窗口，<code>data={revision, areas}</code>（<code>history / run / commands / plan / suggestions / context / checkpoints</code>）</li>
+                  <li><code>progress</code>：<code>data={run_id, activity, commentary}</code>（后两项可为 null）</li>
+                  <li><code>interaction</code>：<code>data={run_id}</code>，提示重读待答项</li>
+                  <li><code>command_progress</code>：<code>data={id, phase}</code>（操作执行 ID 与阶段序号）</li>
+                  <li><code>reset</code>：<code>data={}</code>，历史切换、删除或同步中断时重同步</li>
                 </ul>
               </td>
             </tr>
@@ -1225,17 +1218,16 @@
                   <li><code>text</code>：字符串，必填。只发图片或带非空注释的 DOM 选区时可为空字符串</li>
                   <li><code>mode</code>：新开 Run 时必填，chat / ask / plan / create。追加沿用该模式；gossip 仅切换当轮提示词及工具</li>
                   <li><code>model</code>：字符串，新开 Run 时必填。在受理时解析并固定模型及备用路由，整次 Run 复用</li>
-                  <li><code>scope</code> 对象只含 <code>slide_ids</code> 数组，页面须属于当前项目。前端按大纲顺序将当前页、自选页、章、节或全部页展开为去重的页面 ID，选章时包含章内各节的页面。新开 Run 必填，无页面授权传 <code>{"slide_ids": []}</code>。追加时省略则沿用现有授权，显式提交则与现有授权取并集。</li>
-                  <li><code>references</code>：可选，有序引用数组，默认 []；顺序与输入框一致</li>
-                  <li><code>references[].type</code>：skill / component 用 asset_id，slide 用 slide_id，image 必填 attachment_id 和 original_name（文件显示名），dom 用下列选区字段。追加仅支持 image / dom</li>
-                  <li><code>references[].slide_id</code>：幻灯片或 DOM 引用必填；所属项目由会话确定</li>
-                  <li><code>references[].selection_id</code>：DOM 必填，输入框选区的稳定 ID</li>
-                  <li><code>references[].marker_no</code>：DOM 必填，标注序号，正整数</li>
-                  <li><code>references[].html</code>：DOM 必填，提交时的选区 HTML 原文</li>
-                  <li><code>references[].comment</code>：DOM 必填，关联注释，可为空串</li>
-                  <li><code>references[].html_hash</code>：DOM 必填，选区所属幻灯片的源码哈希</li>
-                  <li><code>references[].region</code>：DOM 选区定位对象，含画布坐标 rect（x、y、width、height）；targets 为非空数组，按前端实际选中的元素记录</li>
-                  <li><code>references[].region.targets</code>：页内元素和预览层元素（如页码、Logo）共用 target_id、tag、fingerprint、rect；fingerprint 含 tag、sibling_index，可附 stable_id、classes、ancestors。坐标以 1920 × 1080 为基准</li>
+                  <li><code>scope</code>：<code>{slide_ids}</code>（项目内去重页面 ID，按大纲序展开）；新开必填（无授权传 <code>[]</code>），追加省略沿用、显式提交取并集</li>
+                  <li><code>references</code>：可选有序引用数组，默认 <code>[]</code></li>
+                  <li><code>references[].type</code>：<code>skill / component</code> 传 <code>asset_id</code>；<code>slide</code> 传 <code>slide_id</code>；<code>image</code> 传 <code>attachment_id / original_name</code>；<code>dom</code> 传下列选区字段（追加仅支持 <code>image / dom</code>）</li>
+                  <li><code>references[].slide_id</code>：<code>slide / dom</code> 必填</li>
+                  <li><code>references[].selection_id</code>：DOM 必填，选区稳定 ID</li>
+                  <li><code>references[].marker_no</code>：DOM 必填，标注序号（正整数）</li>
+                  <li><code>references[].html</code>：DOM 必填，选区 HTML 原文</li>
+                  <li><code>references[].comment</code>：DOM 必填，关联注释（可为空串）</li>
+                  <li><code>references[].html_hash</code>：DOM 必填，所属页源码哈希</li>
+                  <li><code>references[].region</code>：DOM 定位（1920×1080 基准），含 <code>rect</code>（<code>x / y / width / height</code>）与非空 <code>targets</code>（每项含 <code>target_id / tag / fingerprint / rect</code>，<code>fingerprint</code> 含 <code>tag / sibling_index</code> 及可选 <code>stable_id / classes / ancestors</code>）</li>
                   <li><code>branch_revision</code>：十进制字符串，可返回最新时新开 Run 必填。用户确认放弃「返回最新」时的会话版本</li>
                 </ul>
               </td>
@@ -1343,7 +1335,7 @@
                       <li>plan：interaction_decision（approve / refuse），可选 feedback</li>
                       <li>permission：interaction_decision（approve / refuse），可选 feedback</li>
                       <li>scope：interaction_decision（approve / refuse），可选 feedback</li>
-                      <li><code>edit</code> 必填 <code>interaction_decision</code>（approve / refuse），可选 <code>feedback</code>。批准时可提交完整的 <code>draft</code>（meta / constraint / outline），省略时采用原提案。大纲修订稿须保留原大纲和提案中沿用节点的 ID。用户新增节点由前端生成符合类型前缀的正式 ID，后端原样保存。修订稿中出现 <code>new</code> 或重复 ID 时校验失败。工具仅在提交定稿前检查一次删页权限。修订稿可以恢复提案中删除的页面。批准后若定稿仍删除当前 Run 授权范围外的原有页面，工具返回 <code>OUT_OF_SCOPE</code>，保留审批决定和反馈，不保存大纲。</li>
+                      <li><code>edit</code>：必填 <code>interaction_decision</code>（approve / refuse），可选 <code>feedback</code>；批准时可选提交完整 <code>draft</code>（省略采用原提案；大纲修订稿须使用正式前缀 ID 且无重复，超范围删页返回 <code>OUT_OF_SCOPE</code> 且不落盘）</li>
                     </ul>
                   </li>
                 </ul>
@@ -1525,8 +1517,8 @@
               <td><code>POST /api/files/open</code></td>
               <td>
                 <ul class="fields">
-                  <li><code>project_id</code>：项目 ID，仅允许字母、数字、下划线和短横线</li>
-                  <li><code>file_name</code>：必填，只接受项目根目录下的文稿文件名，不接受绝对路径或带目录的相对路径。允许 <code>.meta.json</code>、<code>.constraint.json</code>、<code>.outline.json</code>、<code>{slide_id}.json</code>、<code>{slide_id}.html</code>。按设置调用系统打开目标，不预查文件是否存在或是否为普通文件。打开命令失败时返回 <code>FILE_OPEN_FAILED</code></li>
+                  <li><code>project_id</code>：项目 ID（<code>[a-zA-Z0-9_-]+</code>）</li>
+                  <li><code>file_name</code>：必填，项目根目录裸文稿文件名（<code>.meta.json / .constraint.json / .outline.json / {slide_id}.json / {slide_id}.html</code>，拒绝带路径输入）；打开失败返回 <code>FILE_OPEN_FAILED</code></li>
                 </ul>
               </td>
               <td>无</td>

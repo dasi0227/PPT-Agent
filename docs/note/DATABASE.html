@@ -162,7 +162,7 @@
             <h2 id="projects-heading"><code>projects</code></h2>
             <span class="table-label">项目</span>
           </div>
-          <p class="table-purpose">一行对应一个创作项目，保存项目身份、管理名称和项目级设置。</p>
+          <p class="table-purpose">一行对应一个项目，保存身份、名称与外观配置；文稿存于项目目录，删除时通过暂存目录保证库与目录一致。</p>
         </div>
         <span class="status">已确定</span>
       </header>
@@ -206,7 +206,7 @@
               <td class="nullable">是</td>
               <td><code>NULL</code></td>
               <td>当前选中的主题 ID，<code>NULL</code> 表示未选择主题。</td>
-              <td class="decision">非空值引用 <code>assets.id</code>，目标 <code>type</code> 为 <code>theme</code>。</td>
+              <td class="decision">外键 <code>assets.id</code>（<code>ON DELETE RESTRICT</code>），目标 <code>type</code> 为 <code>theme</code>。</td>
             </tr>
             <tr id="projects-logo">
               <th scope="row"><code>logo</code></th>
@@ -253,8 +253,8 @@
               <td><code>INTEGER</code></td>
               <td class="nullable">否</td>
               <td>无</td>
-              <td>项目最后修改时间，毫秒时间戳，供列表排序及显示。文稿每次落盘成功后更新。</td>
-              <td class="decision">每次成功改名、保存文稿或保存外观都严格递增，包括同值提交。</td>
+              <td>项目最后修改时间（毫秒时间戳），供列表排序。</td>
+              <td class="decision">改名、文稿落盘或外观变更成功后严格递增（含同值提交）；文稿替换、孤儿清理与时间更新不跨文件整体回滚。</td>
             </tr>
           </tbody>
         </table>
@@ -328,15 +328,15 @@
               <td class="nullable">是</td>
               <td><code>NULL</code></td>
               <td>会话当前生效的执行计划。</td>
-              <td class="decision"><code>{steps}</code>，每步含 <code>title</code> 和 <code>step_status</code>（pending / processing / completed），最多一步 processing。<code>update_plan(steps=null)</code> 清空整项。</td>
+              <td class="decision">JSON 对象 <code>{steps}</code>，每步含 <code>title</code> 与 <code>step_status</code>（pending / processing / completed），最多一步 processing。</td>
             </tr>
             <tr id="sessions-updated-at">
               <th scope="row"><code>updated_at</code></th>
               <td><code>INTEGER</code></td>
               <td class="nullable">否</td>
               <td>无</td>
-              <td>会话的更新时间，毫秒时间戳；供列表排序。</td>
-              <td class="decision">更新会话接口每次成功提交标题都严格递增，包括提交原名。<code>RenameAction</code> 选择 <code>rename</code> 时写回标题，选择 <code>keep</code> 时保留原标题。两种情况均随操作终态推进版本和更新时间。</td>
+              <td>会话更新时间（毫秒时间戳），供列表排序。</td>
+              <td class="decision">改名或命名操作终态时严格递增（含同值提交）。</td>
             </tr>
           </tbody>
         </table>
@@ -350,7 +350,7 @@
             <h2 id="runs-heading"><code>runs</code></h2>
             <span class="table-label">执行任务</span>
           </div>
-          <p class="table-purpose">一行对应一次 Agent 任务。等待回答或审批沿用当前 Run，任务结束后重新发起新 Run。RunStat 的四项用量和两项计时分别存为非负 64 位整数，默认均为 0。</p>
+          <p class="table-purpose">一行对应一次 Agent 任务，等待人工沿用当前 Run，结束后新开 Run。</p>
         </div>
         <span class="status">已确定</span>
       </header>
@@ -442,7 +442,7 @@
               <td class="nullable">否</td>
               <td><code>0</code></td>
               <td>累计主循环对话已报告的输入 Token 数。</td>
-              <td class="decision">非负整数；同一次调用的用量不重复累计。</td>
+              <td class="decision">非负整数；单次调用不重复累计。</td>
             </tr>
             <tr id="runs-output-tokens">
               <th scope="row"><code>output_tokens</code></th>
@@ -450,7 +450,7 @@
               <td class="nullable">否</td>
               <td><code>0</code></td>
               <td>累计主循环对话已报告的输出 Token 数。</td>
-              <td class="decision">非负整数；同一次调用的用量不重复累计。</td>
+              <td class="decision">非负整数；单次调用不重复累计。</td>
             </tr>
             <tr id="runs-total-tokens">
               <th scope="row"><code>total_tokens</code></th>
@@ -458,15 +458,15 @@
               <td class="nullable">否</td>
               <td><code>0</code></td>
               <td>累计主循环对话已报告的总 Token 数。</td>
-              <td class="decision">使用供应商报告的总量。</td>
+              <td class="decision">非负整数；按供应商报告总量累计。</td>
             </tr>
             <tr id="runs-call-count">
               <th scope="row"><code>call_count</code></th>
               <td><code>INTEGER</code></td>
               <td class="nullable">否</td>
               <td><code>0</code></td>
-              <td>累计主循环对 <code>ILlmGateway.call</code> 的调用次数。</td>
-              <td class="decision">每次网关调用计一次，包含未报告 Token 用量的调用。</td>
+              <td>累计主循环模型网关调用次数。</td>
+              <td class="decision">非负整数；每次调用计一次（含未报告用量）。</td>
             </tr>
             <tr id="runs-active-duration">
               <th scope="row"><code>active_duration</code></th>
@@ -580,7 +580,7 @@
               <td class="nullable">否</td>
               <td>无</td>
               <td>正文、引用及工具内容。</td>
-              <td class="decision">合法 JSON。<code>instruction</code> 保存 <code>text</code>、有序 <code>references</code> 及可选 <code>scope</code>。DOM 引用保存 <code>type=dom、slide_id、html、comment</code> 和必要定位信息；图片引用保存 <code>type=image、attachment_id</code>；其他引用保留稳定 ID 及必要信息。引用的正文和附件字节由各自存储管理。<code>response / thinking / commentary / summary</code> 保存 JSON 字符串，<code>tool_call</code> 只保存 <code>{name, arguments}</code>：<code>name</code> 为模型请求的工具名，<code>arguments</code> 原样保存模型返回的参数字符串，解析失败时也保留原文。<code>tool_result</code> 保存实际结果，保持图文顺序。</td>
+              <td class="decision">合法 JSON。<code>instruction</code> 存 <code>text</code>、有序 <code>references</code> 及可选 <code>scope</code>（DOM 含 <code>slide_id / html / comment</code> 与定位，图片存 <code>attachment_id</code>）；<code>response / thinking / commentary / summary</code> 存 JSON 字符串；<code>tool_call</code> 存 <code>{name, arguments}</code>（原文保留）；<code>tool_result</code> 存图文有序结果。</td>
             </tr>
             <tr id="messages-raw">
               <th scope="row"><code>raw</code></th>
@@ -588,31 +588,31 @@
               <td class="nullable">是</td>
               <td><code>NULL</code></td>
               <td>后续模型调用要求携带的原生协议数据。</td>
-              <td class="decision">合法 JSON，含必要的原生协议数据和来源信息。</td>
+              <td class="decision">合法 JSON。</td>
             </tr>
             <tr id="messages-tool-call-id">
               <th scope="row"><code>tool_call_id</code></th>
               <td><code>TEXT</code></td>
               <td class="nullable">是</td>
               <td><code>NULL</code></td>
-              <td>单独保存模型返回的调用 ID，关联同一 Run 的工具调用与结果。</td>
-              <td class="decision"><code>tool_call / tool_result</code> 必填，其他类型为 <code>NULL</code>。同一 Run 的同一调用，两种记录各最多一条。调用 ID 缺失、为空白或重复时直接抛出异常，不追加消息。Schema 通过后请求反序列化失败时保留已写入的 <code>tool_call</code>，不写入 <code>tool_result</code>。</td>
+              <td>模型返回的调用 ID，关联同 Run 的工具调用与结果。</td>
+              <td class="decision">仅 <code>tool_call / tool_result</code> 必填；同 Run 同调用 ID 两种类型各最多一条。</td>
             </tr>
             <tr id="messages-instruction-decision">
               <th scope="row"><code>instruction_decision</code></th>
               <td><code>TEXT</code></td>
               <td class="nullable">是</td>
               <td><code>NULL</code></td>
-              <td>JEV 对用户输入的分类结果。</td>
-              <td class="decision">仅 <code>instruction</code> 使用：<code>task / gossip / disclosure / bypass / irrelevant</code>；task 使用 Run 模式，gossip 切换当轮提示词、工具为空，其余三类拒绝。未判定或检测失败时为空。</td>
+              <td>JEV 对用户输入的意图分类。</td>
+              <td class="decision">仅 <code>instruction</code> 使用：<code>task / gossip / disclosure / bypass / irrelevant</code>；未判定或失败时为 <code>NULL</code>。</td>
             </tr>
             <tr id="messages-instruction-status">
               <th scope="row"><code>instruction_status</code></th>
               <td><code>TEXT</code></td>
               <td class="nullable">是</td>
               <td><code>NULL</code></td>
-              <td>用户输入的信箱处理状态。</td>
-              <td class="decision">仅 <code>instruction</code> 使用：<code>queued / sent</code>，初始为 <code>queued</code>（尚待处理，包含等待判定）。<code>sent</code> 表示信箱处理完成。其他消息为 <code>NULL</code>。</td>
+              <td>用户输入的队列处理状态。</td>
+              <td class="decision">仅 <code>instruction</code> 必填：<code>queued / sent</code>（初始 <code>queued</code>）；其他类型为 <code>NULL</code>。</td>
             </tr>
             <tr id="messages-context-position">
               <th scope="row"><code>context_position</code></th>
@@ -866,23 +866,23 @@
               <td class="nullable">否</td>
               <td>无</td>
               <td>资产列表、选择器与搜索使用的名称。</td>
-              <td class="decision">非空，最多 80 字符。同一类型内名称按原名称精确比较，必须唯一。</td>
+              <td class="decision">非空，1–80 字符；同 <code>type</code> 内精确唯一。</td>
             </tr>
             <tr id="assets-description">
               <th scope="row"><code>description</code></th>
               <td><code>TEXT</code></td>
               <td class="nullable">否</td>
               <td>无</td>
-              <td>供界面展示、搜索与 Agent 选择的简介。</td>
-              <td class="decision">非空，最多 500 字符。</td>
+              <td>供展示、搜索与 Agent 选择的简介。</td>
+              <td class="decision">非空，1–500 字符。</td>
             </tr>
             <tr id="assets-content">
               <th scope="row"><code>content</code></th>
               <td><code>TEXT</code></td>
               <td class="nullable">否</td>
               <td>无</td>
-              <td>资产的完整正文。</td>
-              <td class="decision">直接保存原文：主题为 CSS，组件为 HTML，技能为 Markdown，短语为纯文本。</td>
+              <td>资产完整正文。</td>
+              <td class="decision">保存原文：主题 CSS、组件 HTML、技能 Markdown、短语纯文本。</td>
             </tr>
             <tr id="assets-enabled">
               <th scope="row"><code>enabled</code></th>
@@ -890,15 +890,15 @@
               <td class="nullable">否</td>
               <td><code>1</code></td>
               <td>是否启用该资产。</td>
-              <td class="decision"><code>1</code> 为启用，<code>0</code> 为停用。主题被项目引用时禁止停用。</td>
+              <td class="decision"><code>1</code> 启用 / <code>0</code> 停用；被项目引用的主题不可停用或删除。</td>
             </tr>
             <tr id="assets-updated-at">
               <th scope="row"><code>updated_at</code></th>
               <td><code>INTEGER</code></td>
               <td class="nullable">否</td>
               <td>无</td>
-              <td>资产最后更新时间，毫秒时间戳，供资产列表、选择器及短语候选统一排序。</td>
-              <td class="decision">每次成功更新资产均递增，包括同值保存。</td>
+              <td>资产最后更新时间（毫秒时间戳），供统一排序。</td>
+              <td class="decision">每次成功更新递增（含同值保存）。</td>
             </tr>
           </tbody>
         </table>
@@ -1300,7 +1300,7 @@
               <td class="nullable">否</td>
               <td>无</td>
               <td>模型配置名称。</td>
-              <td class="decision">全局唯一。</td>
+              <td class="decision">全局唯一，1–80 字符。</td>
             </tr>
             <tr id="settings-models-protocol">
               <th scope="row"><code>protocol</code></th>
@@ -1324,7 +1324,7 @@
               <td class="nullable">否</td>
               <td>无</td>
               <td>模型 API 的基础地址。</td>
-              <td class="decision">非空白字符串，按提交值保存。Anthropic 填写 <code>/v1/messages</code> 前的地址前缀，SDK 负责追加该路径。</td>
+              <td class="decision">非空白字符串；Anthropic 填 <code>/v1/messages</code> 前缀。</td>
             </tr>
             <tr id="settings-models-model">
               <th scope="row"><code>model</code></th>
@@ -1332,7 +1332,7 @@
               <td class="nullable">否</td>
               <td>无</td>
               <td>实际请求的模型标识。</td>
-              <td class="decision">非空字符串。</td>
+              <td class="decision">非空白字符串。</td>
             </tr>
             <tr id="settings-models-key">
               <th scope="row"><code>key</code></th>
@@ -1340,7 +1340,7 @@
               <td class="nullable">否</td>
               <td>无</td>
               <td>调用模型所需的密钥。</td>
-              <td class="decision">非空且不能仅含空白字符。</td>
+              <td class="decision">非空白字符串。</td>
             </tr>
           </tbody>
         </table>
