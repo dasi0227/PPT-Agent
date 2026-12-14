@@ -32,6 +32,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -134,19 +135,48 @@ public class DeckService {
         return document.build();
     }
 
-    public String writeMeta(String projectId, String baseHash, Meta meta) {
-        return write(projectId, FileType.META, null, baseHash, meta);
+    public void checkBaseHash(String projectId, FileType fileType, String slideId, String baseHash) {
+        Path path = pathService.document(projectId, fileType, slideId);
+        byte[] bytes = fileGateway.readFile(path);
+        if (!Objects.equals(baseHash, HashUtil.contentHash(bytes))) {
+            throw fail(ErrorCode.CONTENT_CONFLICT);
+        }
     }
 
-    public String writeConstraint(String projectId, String baseHash, Constraint constraint) {
-        return write(projectId, FileType.CONSTRAINT, null, baseHash, constraint);
+    public void checkSlideExist(String projectId, String slideId) {
+        Outline outline = readOutline(projectId).getValue();
+        if (outline == null || !outline.slideIds().contains(slideId)) {
+            throw fail(ErrorCode.SLIDE_NOT_FOUND);
+        }
     }
 
-    public String writeOutline(String projectId, String baseHash, Outline outline) {
-        // 1. 大纲成功落盘后才可以删除页面
-        String hash = write(projectId, FileType.OUTLINE, null, baseHash, outline);
+    public String writeMeta(String projectId, Meta meta) {
+        return write(pathService.meta(projectId), objectMapper.writeValueAsBytes(meta));
+    }
 
-        // 2. 每次保存都重试清理孤儿文件，清理失败不撤销已生效的大纲
+    public String writeConstraint(String projectId, Constraint constraint) {
+        return write(pathService.constraint(projectId), objectMapper.writeValueAsBytes(constraint));
+    }
+
+    public String writeOutline(String projectId, Outline outline) {
+        return write(pathService.outline(projectId), objectMapper.writeValueAsBytes(outline));
+    }
+
+    public String writeSpec(String projectId, String slideId, Spec spec) {
+        return write(pathService.slideSpec(projectId, slideId), objectMapper.writeValueAsBytes(spec));
+    }
+
+    public String writeHtml(String projectId, String slideId, String html) {
+        return write(pathService.slideHtml(projectId, slideId), html.getBytes(StandardCharsets.UTF_8));
+    }
+
+    private String write(Path path, byte[] bytes) {
+        fileGateway.replaceFile(path, bytes);
+        return HashUtil.contentHash(bytes);
+    }
+
+    public void cleanOrphanSlides(String projectId, Outline outline) {
+        // 1. 大纲落盘后扫描项目目录
         Set<String> slideIds = outline.slideIds();
         Path directory = pathService.projectDirectory(projectId);
         List<String> names;
@@ -154,8 +184,10 @@ public class DeckService {
             names = fileGateway.listFileNames(directory);
         } catch (UncheckedIOException ex) {
             log.warn("大纲已保存，扫描孤儿页面失败，projectId={}", projectId, ex);
-            return hash;
+            return;
         }
+
+        // 2. 清理大纲未引用的页面文件，失败时留待下次保存重试
         for (String name : names) {
             String slideId = pathService.slideIdFromFileName(name);
             if (slideId == null || slideIds.contains(slideId)) continue;
@@ -165,83 +197,61 @@ public class DeckService {
                 log.warn("大纲已保存，删除孤儿文件失败，projectId={}，file={}", projectId, name, ex);
             }
         }
-        return hash;
-    }
-
-    public String writeSpec(String projectId, String slideId, String baseHash, Spec spec) {
-        return write(projectId, FileType.SPEC, slideId, baseHash, spec);
-    }
-
-    public String writeHtml(String projectId, String slideId, String baseHash, String html) {
-        return write(projectId, FileType.HTML, slideId, baseHash, html);
-    }
-
-    private String write(String projectId, FileType fileType, String slideId, String baseHash, Object content) {
-        // 1. 在调用方持有项目锁时重新读取磁盘基准
-        Path path = pathService.document(projectId, fileType, slideId);
-        byte[] before = fileGateway.readFile(path);
-        if (!Objects.equals(baseHash, HashUtil.contentHash(before))) {
-            throw fail(ErrorCode.CONTENT_CONFLICT);
-        }
-
-        // 2. 校验最终内容，按校验过的结构生成文件字节
-        byte[] bytes;
-        if (fileType == FileType.HTML) {
-            String html = (String) content;
-            validateHtml(html);
-            bytes = html.getBytes(StandardCharsets.UTF_8);
-        } else {
-            JsonNode json = objectMapper.valueToTree(content);
-            validateJson(fileType, json);
-            bytes = objectMapper.writeValueAsBytes(json);
-        }
-
-        // 3. 保存单页内容时复核页面仍在当前大纲中
-        if (fileType == FileType.SPEC || fileType == FileType.HTML) {
-            Outline outline = readOutline(projectId).getValue();
-            if (outline == null || !outline.slideIds().contains(slideId)) {
-                throw fail(ErrorCode.SLIDE_NOT_FOUND);
-            }
-        }
-
-        // 4. 原子替换文件并返回本次写入的哈希
-        fileGateway.replaceFile(path, bytes);
-        return HashUtil.contentHash(bytes);
     }
 
     public void validateMeta(Meta meta) {
-        validateJson(FileType.META, objectMapper.valueToTree(meta));
+        validateJsonSchema(FileType.META, objectMapper.valueToTree(meta));
     }
 
     public void validateConstraint(Constraint constraint) {
-        validateJson(FileType.CONSTRAINT, objectMapper.valueToTree(constraint));
+        validateJsonSchema(FileType.CONSTRAINT, objectMapper.valueToTree(constraint));
     }
 
     public void validateOutline(Outline outline) {
-        validateJson(FileType.OUTLINE, objectMapper.valueToTree(outline));
+        // 1. 校验大纲层级、节点字段和 ID 前缀
+        validateJsonSchema(FileType.OUTLINE, objectMapper.valueToTree(outline));
+
+        // 2. 按原始层级检查整份大纲，避免 ID 集合提前去重
+        Set<String> nodeIds = new HashSet<>();
+        validatePageIds(outline.getPages(), nodeIds);
+        for (Outline.Chapter chapter : outline.getChapters()) {
+            if (!nodeIds.add(chapter.getId())) {
+                throw invalid("重复 chapter ID：" + chapter.getId());
+            }
+            validatePageIds(chapter.getPages(), nodeIds);
+            for (Outline.Section section : chapter.getSections()) {
+                if (!nodeIds.add(section.getId())) {
+                    throw invalid("重复 section ID：" + section.getId());
+                }
+                validatePageIds(section.getPages(), nodeIds);
+            }
+        }
+    }
+
+    private void validatePageIds(List<Outline.Page> pages, Set<String> nodeIds) {
+        for (Outline.Page page : pages) {
+            if (!nodeIds.add(page.getId())) {
+                throw invalid("重复 slide ID：" + page.getId());
+            }
+        }
     }
 
     public void validateSpec(Spec spec) {
-        validateJson(FileType.SPEC, objectMapper.valueToTree(spec));
+        validateJsonSchema(FileType.SPEC, objectMapper.valueToTree(spec));
     }
 
     public void validateHtml(String html) {
         Parser parser = Parser.htmlParser().setTrackErrors(1);
-        org.jsoup.nodes.Document document = parser.parseInput(html, "");
+        parser.parseInput(html, "");
         if (!parser.getErrors().isEmpty()) {
-            throw invalid(parser.getErrors().stream().map(ParseError::toString)
-                    .collect(Collectors.joining("\n", "HTML 解析错误：\n", "")));
-        }
-        if (document.head().children().isEmpty() && document.body().children().isEmpty()) {
-            throw invalid("HTML 文档缺少内容元素");
+            throw invalid(parser.getErrors().stream().map(ParseError::toString).collect(Collectors.joining("\n", "HTML 解析错误：\n", "")));
         }
     }
 
-    private void validateJson(FileType fileType, JsonNode json) {
+    private void validateJsonSchema(FileType fileType, JsonNode json) {
         List<Error> errors = schemas.get(fileType).validate(json);
         if (!errors.isEmpty()) {
-            throw invalid(errors.stream().map(Error::toString)
-                    .collect(Collectors.joining("\n", "JSON Schema 错误：\n", "")));
+            throw invalid(errors.stream().map(Error::toString).collect(Collectors.joining("\n", "JSON Schema 错误：\n", "")));
         }
     }
 }

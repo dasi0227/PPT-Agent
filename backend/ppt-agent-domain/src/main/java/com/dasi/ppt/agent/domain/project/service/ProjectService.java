@@ -8,6 +8,7 @@ import com.dasi.ppt.agent.domain.shared.entity.Outline;
 import com.dasi.ppt.agent.domain.shared.entity.Spec;
 import com.dasi.ppt.agent.domain.shared.enumeration.DecorationPosition;
 import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
+import com.dasi.ppt.agent.domain.shared.enumeration.FileType;
 import com.dasi.ppt.agent.domain.shared.service.DeckService;
 import com.dasi.ppt.agent.domain.shared.service.LockService;
 import com.dasi.ppt.agent.domain.shared.event.Event;
@@ -74,26 +75,53 @@ public class ProjectService {
     }
 
     public String saveMeta(String projectId, String baseHash, Meta meta, String runId) {
-        return updateProjectContent(projectId, runId, () -> deckService.writeMeta(projectId, baseHash, meta));
+        return updateProjectContent(projectId, runId, () -> {
+            deckService.checkBaseHash(projectId, FileType.META, null, baseHash);
+            deckService.validateMeta(meta);
+            return deckService.writeMeta(projectId, meta);
+        });
     }
 
     public String saveConstraint(String projectId, String baseHash, Constraint constraint, String runId) {
-        return updateProjectContent(projectId, runId, () -> deckService.writeConstraint(projectId, baseHash, constraint));
+        return updateProjectContent(projectId, runId, () -> {
+            deckService.checkBaseHash(projectId, FileType.CONSTRAINT, null, baseHash);
+            deckService.validateConstraint(constraint);
+            return deckService.writeConstraint(projectId, constraint);
+        });
     }
 
     public String saveOutline(String projectId, String baseHash, Outline outline, String runId) {
-        return updateProjectContent(projectId, runId, () -> deckService.writeOutline(projectId, baseHash, outline));
+        return updateProjectContent(projectId, runId, () -> {
+            // 1. 复核基准和定稿后保存大纲
+            deckService.checkBaseHash(projectId, FileType.OUTLINE, null, baseHash);
+            deckService.validateOutline(outline);
+            String hash = deckService.writeOutline(projectId, outline);
+
+            // 2. 仅在大纲落盘成功后清理孤儿页面
+            deckService.cleanOrphanSlides(projectId, outline);
+            return hash;
+        });
     }
 
     public String saveSpec(String projectId, String slideId, String baseHash, Spec spec, String runId) {
-        return updateProjectContent(projectId, runId, () -> deckService.writeSpec(projectId, slideId, baseHash, spec));
+        return updateProjectContent(projectId, runId, () -> {
+            deckService.checkBaseHash(projectId, FileType.SPEC, slideId, baseHash);
+            deckService.validateSpec(spec);
+            deckService.checkSlideExist(projectId, slideId);
+            return deckService.writeSpec(projectId, slideId, spec);
+        });
     }
 
     public String saveHtml(String projectId, String slideId, String baseHash, String html, String runId) {
-        return updateProjectContent(projectId, runId, () -> deckService.writeHtml(projectId, slideId, baseHash, html));
+        return updateProjectContent(projectId, runId, () -> {
+            deckService.checkBaseHash(projectId, FileType.HTML, slideId, baseHash);
+            deckService.validateHtml(html);
+            deckService.checkSlideExist(projectId, slideId);
+            return deckService.writeHtml(projectId, slideId, html);
+        });
     }
 
-    private String updateProjectContent(String projectId, String runId, Supplier<String> write) {
+    private String updateProjectContent(String projectId, String runId, Supplier<String> save) {
         String hash;
         synchronized (lockService.projectLock(projectId)) {
             // 1. 人工和工具写入共用项目锁，工具排除所属 Run
@@ -101,8 +129,8 @@ public class ProjectService {
                 throw fail(ErrorCode.PROJECT_BUSY);
             }
 
-            // 2. 在锁内复核文件基准、落盘并更新项目时间
-            hash = write.get();
+            // 2. 在锁内完成校验和写入，再更新项目时间
+            hash = save.get();
             if (projectRepository.updateProjectTime(projectId, System.currentTimeMillis()) == 0) {
                 throw fail(ErrorCode.PROJECT_NOT_FOUND);
             }
