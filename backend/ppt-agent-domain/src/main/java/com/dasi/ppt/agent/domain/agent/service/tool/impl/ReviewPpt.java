@@ -14,15 +14,15 @@ import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolError;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolType;
 import com.dasi.ppt.agent.domain.project.model.entity.DeckChange;
-import com.dasi.ppt.agent.domain.project.service.ThumbnailService;
+import com.dasi.ppt.agent.domain.project.service.RenderService;
 import com.dasi.ppt.agent.domain.setting.model.entity.ModelConfigSettings;
 import com.dasi.ppt.agent.domain.shared.entity.Deck;
-import com.dasi.ppt.agent.domain.shared.entity.Deck.Slide;
 import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
 import com.dasi.ppt.agent.domain.shared.exception.BusinessException;
 import com.dasi.ppt.agent.domain.shared.exception.GatewayException;
 import com.dasi.ppt.agent.domain.shared.gateway.ILlmGateway;
 import com.dasi.ppt.agent.domain.shared.gateway.IRenderGateway;
+import com.dasi.ppt.agent.domain.shared.gateway.IRenderGateway.RenderRequest;
 import com.dasi.ppt.agent.domain.shared.service.DeckService;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -46,7 +46,7 @@ public class ReviewPpt implements Tool<ReviewPpt.Request> {
 
     private final IAgentRepository agentRepository;
     private final DeckService deckService;
-    private final ThumbnailService thumbnailService;
+    private final RenderService renderService;
     private final IRenderGateway renderGateway;
     private final ReviewPrompt reviewPrompt;
     private final ILlmGateway llmGateway;
@@ -142,25 +142,16 @@ public class ReviewPpt implements Tool<ReviewPpt.Request> {
             }
         }
 
-        // 3. 读取当前文稿，为已有 HTML 的页面准备渲染请求
+        // 3. 截图与审查提示词复用同一份文稿
         Deck deck = deckService.readDeck(projectId);
-        Map<String, IRenderGateway.RenderRequest> renderRequests = new LinkedHashMap<>();
-        for (Slide slide : deck.getSlides()) {
-            if (slide.getHtml().getContent() == null) {
-                continue;
-            }
-            IRenderGateway.RenderRequest renderRequest = thumbnailService.getRenderRequest(projectId, slide.getSlideId());
-            if (renderRequest != null) {
-                renderRequests.put(slide.getSlideId(), renderRequest);
-            }
-        }
+        List<RenderRequest> renderRequests = renderService.getRenderRequests(projectId, deck);
 
         // 4. 按大纲顺序渲染各页原生 PNG 截图
         Map<String, byte[]> screenshots = new LinkedHashMap<>(renderRequests.size());
-        for (Map.Entry<String, IRenderGateway.RenderRequest> entry : renderRequests.entrySet()) {
-            String slideId = entry.getKey();
+        for (RenderRequest renderRequest : renderRequests) {
+            String slideId = renderRequest.getSlideId();
             try {
-                screenshots.put(slideId, renderGateway.render(entry.getValue()).getScreenshot());
+                screenshots.put(slideId, renderGateway.render(renderRequest).getScreenshot());
             } catch (GatewayException | BusinessException ex) {
                 if (ex instanceof BusinessException business && business.getErrorCode() != ErrorCode.INVALID_ARGUMENT
                         || ex instanceof GatewayException gateway && gateway.getErrorCode() != ErrorCode.RENDER_UNAVAILABLE) {

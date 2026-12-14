@@ -1,7 +1,6 @@
 package com.dasi.ppt.agent.infrastructure.gateway;
 
-import com.dasi.ppt.agent.domain.shared.enumeration.DecorationPosition;
-import com.dasi.ppt.agent.domain.shared.enumeration.DecorationType;
+import com.dasi.ppt.agent.domain.shared.entity.Appearance;
 import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
 import com.dasi.ppt.agent.domain.shared.exception.GatewayException;
 import com.dasi.ppt.agent.domain.shared.gateway.IRenderGateway;
@@ -17,7 +16,13 @@ import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
+import javax.imageio.ImageIO;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import java.awt.image.BufferedImage;
 import java.io.BufferedInputStream;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
 import java.io.IOException;
 import java.io.OutputStream;
@@ -65,9 +70,9 @@ public class RenderGateway implements IRenderGateway {
         }
         try {
             // 2. 组装单页 HTML、样式和装饰参数，写入 worker 请求
-            String css = styles(request.getThemeCss());
-            Map<String, Object> frame = commonFrame(request.getTotalPages(), request.getDeckTitle(),
-                    request.getPositions(), request.getLogo());
+            Appearance appearance = request.getAppearance();
+            String css = styles(appearance.getThemeCss());
+            Map<String, Object> frame = commonFrame(request.getTotalPages(), appearance);
             frame.put("slide_id", request.getSlideId());
             frame.put("ordinal", request.getPageNumber());
             frame.put("chapter", request.getChapterTitle() == null ? null : Map.of("title", request.getChapterTitle()));
@@ -129,9 +134,40 @@ public class RenderGateway implements IRenderGateway {
     }
 
     @Override
+    public byte[] compress(byte[] screenshot) {
+        try {
+            // 1. 解码渲染器返回的截图
+            BufferedImage source = ImageIO.read(new ByteArrayInputStream(screenshot));
+            if (source == null) {
+                throw new GatewayException(ErrorCode.RENDER_UNAVAILABLE, "无法解码页面截图");
+            }
+
+            // 2. 将 16:9 画布缩放为固定尺寸的缩略图
+            BufferedImage thumbnail = new BufferedImage(512, 288, BufferedImage.TYPE_INT_ARGB);
+            Graphics2D graphics = thumbnail.createGraphics();
+            try {
+                graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+                graphics.drawImage(source, 0, 0, thumbnail.getWidth(), thumbnail.getHeight(), null);
+            } finally {
+                graphics.dispose();
+            }
+
+            // 3. 编码为 WebP
+            ByteArrayOutputStream output = new ByteArrayOutputStream();
+            if (!ImageIO.write(thumbnail, "webp", output)) {
+                throw new GatewayException(ErrorCode.RENDER_UNAVAILABLE, "WebP 编码器不可用");
+            }
+            return output.toByteArray();
+        } catch (IOException ex) {
+            throw new GatewayException(ErrorCode.RENDER_UNAVAILABLE, "无法生成页面缩略图", ex);
+        }
+    }
+
+    @Override
     public ExportResult export(ExportRequest request) {
         // 1. 组装整稿公共样式、装饰参数和各页 HTML
-        String css = styles(request.getThemeCss());
+        Appearance appearance = request.getAppearance();
+        String css = styles(appearance.getThemeCss());
         List<Map<String, Object>> pages = new ArrayList<>();
         for (ExportSlide slide : request.getSlides()) {
             Map<String, Object> page = new LinkedHashMap<>();
@@ -141,7 +177,7 @@ public class RenderGateway implements IRenderGateway {
             page.put("html", html(slide.getHtml(), css));
             pages.add(page);
         }
-        Map<String, Object> frame = commonFrame(pages.size(), request.getDeckTitle(), request.getPositions(), request.getLogo());
+        Map<String, Object> frame = commonFrame(pages.size(), appearance);
         Map<String, Object> exportJob = Map.of("format", request.getFormat().getValue(), "title", request.getProjectName(),
                 "frame", frame, "pages", pages,
                 "styles", css, "decorations_js", decorations);
@@ -222,13 +258,13 @@ public class RenderGateway implements IRenderGateway {
         return css.replaceAll("(?i)</style", "<\\\\/style");
     }
 
-    private Map<String, Object> commonFrame(int totalPages, String deckTitle,
-                                            Map<DecorationType, DecorationPosition> positions, byte[] logo) {
+    private Map<String, Object> commonFrame(int totalPages, Appearance appearance) {
         Map<String, Object> frame = new LinkedHashMap<>();
         frame.put("canvas", Map.of("width", 1920, "height", 1080, "aspect_ratio", "16:9"));
         frame.put("total", totalPages);
-        frame.put("deck_title", deckTitle);
-        frame.put("decorations", positions);
+        frame.put("deck_title", appearance.getDeckTitle());
+        frame.put("decorations", appearance.getPositions());
+        byte[] logo = appearance.getLogo();
         frame.put("logo", logo == null ? null : Map.of("src", "data:image/png;base64," + Base64.getEncoder().encodeToString(logo)));
         return frame;
     }

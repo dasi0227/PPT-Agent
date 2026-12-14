@@ -1,7 +1,6 @@
 package com.dasi.ppt.agent.domain.shared.gateway;
 
-import com.dasi.ppt.agent.domain.shared.enumeration.DecorationPosition;
-import com.dasi.ppt.agent.domain.shared.enumeration.DecorationType;
+import com.dasi.ppt.agent.domain.shared.entity.Appearance;
 import com.dasi.ppt.agent.domain.shared.enumeration.ExportFormat;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -11,11 +10,12 @@ import lombok.NoArgsConstructor;
 
 import java.io.InputStream;
 import java.util.List;
-import java.util.Map;
 
 public interface IRenderGateway {
 
     RenderResult render(RenderRequest renderRequest);
+
+    byte[] compress(byte[] screenshot);
 
     ExportResult export(ExportRequest exportRequest);
 
@@ -26,13 +26,10 @@ public interface IRenderGateway {
     class RenderRequest {
         private String slideId;
         private String html;
-        private String themeCss;
-        private Map<DecorationType, DecorationPosition> positions;
-        private String deckTitle;
+        private Appearance appearance;
         private String chapterTitle;
         private int pageNumber;
         private int totalPages;
-        private byte[] logo;
     }
 
     @Builder
@@ -51,11 +48,8 @@ public interface IRenderGateway {
     class ExportRequest {
         private ExportFormat format;
         private String projectName;
-        private String deckTitle;
+        private Appearance appearance;
         private List<ExportSlide> slides;
-        private String themeCss;
-        private Map<DecorationType, DecorationPosition> positions;
-        private byte[] logo;
 
         @Builder
         @Getter

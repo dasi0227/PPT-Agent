@@ -1,9 +1,12 @@
 package com.dasi.ppt.agent.domain.shared.entity;
 
+import com.dasi.ppt.agent.domain.shared.enumeration.OutlineNodeType;
 import lombok.*;
 
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 @Builder
@@ -82,17 +85,36 @@ public class Outline {
         return nodeIds;
     }
 
-    public String findChapterTitle(String slideId) {
+    public Map<String, String> chapterTitlesBySlideId() {
+        return titlesBySlideId(OutlineNodeType.CHAPTER);
+    }
+
+    public Map<String, String> sectionTitlesBySlideId() {
+        return titlesBySlideId(OutlineNodeType.SECTION);
+    }
+
+    public Map<String, String> pageTitlesBySlideId() {
+        return titlesBySlideId(OutlineNodeType.SLIDE);
+    }
+
+    private Map<String, String> titlesBySlideId(OutlineNodeType type) {
+        Map<String, String> titles = new LinkedHashMap<>();
+        boolean usePageTitle = type == OutlineNodeType.SLIDE;
+        for (Page page : pages) {
+            titles.put(page.id, usePageTitle ? page.title : null);
+        }
         for (Chapter chapter : chapters) {
-            if (chapter.pages.stream().anyMatch(page -> slideId.equals(page.id))) {
-                return chapter.title;
+            String chapterTitle = type == OutlineNodeType.CHAPTER ? chapter.title : null;
+            for (Page page : chapter.pages) {
+                titles.put(page.id, usePageTitle ? page.title : chapterTitle);
             }
             for (Section section : chapter.sections) {
-                if (section.pages.stream().anyMatch(page -> slideId.equals(page.id))) {
-                    return chapter.title;
+                String parentTitle = type == OutlineNodeType.SECTION ? section.title : chapterTitle;
+                for (Page page : section.pages) {
+                    titles.put(page.id, usePageTitle ? page.title : parentTitle);
                 }
             }
         }
-        return null;
+        return titles;
     }
 }

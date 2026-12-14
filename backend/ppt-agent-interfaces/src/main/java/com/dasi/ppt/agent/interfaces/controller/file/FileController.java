@@ -2,7 +2,7 @@ package com.dasi.ppt.agent.interfaces.controller.file;
 
 import com.dasi.ppt.agent.domain.project.service.AttachmentService;
 import com.dasi.ppt.agent.domain.project.service.FileOpenService;
-import com.dasi.ppt.agent.domain.project.service.ThumbnailService;
+import com.dasi.ppt.agent.domain.project.service.RenderService;
 import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
 import com.dasi.ppt.agent.domain.shared.exception.GatewayException;
 import com.dasi.ppt.agent.interfaces.controller.IdVo;
@@ -26,13 +26,13 @@ import java.io.IOException;
 public class FileController {
 
     private final AttachmentService attachmentService;
-    private final ThumbnailService thumbnailService;
+    private final RenderService renderService;
     private final FileOpenService fileOpenService;
 
     @GetMapping("/projects/{projectId}/slides/{slideId}/thumbnail")
     public ResponseEntity<byte[]> readThumbnail(@PathVariable String projectId, @PathVariable String slideId) {
         try {
-            byte[] image = thumbnailService.readThumbnail(projectId, slideId);
+            byte[] image = renderService.getThumbnail(projectId, slideId);
             if (image == null) return ResponseEntity.notFound().build();
             return ResponseEntity.ok()
                     .contentType(MediaType.parseMediaType("image/webp"))

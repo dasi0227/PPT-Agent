@@ -5,7 +5,7 @@ import com.dasi.ppt.agent.domain.agent.service.run.entity.RunState;
 import com.dasi.ppt.agent.domain.agent.service.tool.Tool;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolError;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
-import com.dasi.ppt.agent.domain.project.service.ThumbnailService;
+import com.dasi.ppt.agent.domain.project.service.RenderService;
 import com.dasi.ppt.agent.domain.shared.entity.Constraint;
 import com.dasi.ppt.agent.domain.shared.entity.Meta;
 import com.dasi.ppt.agent.domain.shared.entity.Spec;
@@ -38,7 +38,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class RenderSlide implements Tool<RenderSlide.Request> {
 
-    private final ThumbnailService thumbnailService;
+    private final RenderService renderService;
     private final IRenderGateway renderGateway;
     private final IJevGateway jevGateway;
     private final IFileGateway fileGateway;
@@ -94,7 +94,7 @@ public class RenderSlide implements Tool<RenderSlide.Request> {
         }
 
         // 2. 读取渲染输入和评分所需的资料
-        IRenderGateway.RenderRequest renderRequest = thumbnailService.getRenderRequest(projectId, slideId);
+        IRenderGateway.RenderRequest renderRequest = renderService.getRenderRequest(projectId, slideId);
         if (renderRequest == null) {
             return Response.builder()
                     .toolStatus(ToolStatus.FAILED)
