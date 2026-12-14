@@ -278,14 +278,14 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </g>
 <g id="loop-settings" class="node plain" transform="translate(24 164)">
 <rect width="330" height="120" rx="10"/>
-<text class="node-tag" x="16" y="25">session · setting</text>
-<a class="class-link" href="#class-SessionService" aria-label="查看 SessionService 职责">
-<text class="node-name" x="16" y="50">SessionService</text>
+<text class="node-tag" x="16" y="25">project/repository · setting</text>
+<a class="class-link" href="#class-IProjectRepository" aria-label="查看 IProjectRepository 职责">
+<text class="node-name" x="16" y="50">IProjectRepository</text>
 </a>
 <a class="class-link" href="#class-SettingService" aria-label="查看 SettingService 职责">
 <text class="node-name" x="16" y="73">SettingService</text>
 </a>
-<text class="node-caption" x="16" y="99">读取会话与本次模型 / 行为设置</text>
+<text class="node-caption" x="16" y="99">读取会话记录与本次模型 / 行为设置</text>
 </g>
 <g id="loop-checkpoint" class="node plain" transform="translate(24 316)">
 <rect width="330" height="94" rx="10"/>
@@ -1034,12 +1034,12 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </g>
 <g id="tool-controls" class="node plain" transform="translate(942 772)">
 <rect width="274" height="120" rx="10"/>
-<text class="node-tag" x="16" y="25">interaction · session</text>
+<text class="node-tag" x="16" y="25">interaction · agent/repository</text>
 <a class="class-link" href="#class-InteractionExecutor" aria-label="查看 InteractionExecutor 职责">
 <text class="node-name" x="16" y="50">InteractionExecutor</text>
 </a>
-<a class="class-link" href="#class-SessionService" aria-label="查看 SessionService 职责">
-<text class="node-name" x="16" y="73">SessionService</text>
+<a class="class-link" href="#class-IAgentRepository" aria-label="查看 IAgentRepository 职责">
+<text class="node-name" x="16" y="73">IAgentRepository</text>
 </a>
 <text class="node-caption" x="16" y="99">交互生效或更新计划状态</text>
 </g>
@@ -1337,21 +1337,21 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <a class="class-link" href="#class-SessionController" aria-label="查看 SessionController 职责">
 <text class="node-name" x="16" y="25">SessionController</text>
 </a>
-<text class="node-caption" x="16" y="51">管理 / 状态查询</text>
+<text class="node-caption" x="16" y="51">项目会话管理</text>
 </g>
 <g id="support-session" class="node plain" transform="translate(460 706)">
 <rect width="310" height="88" rx="10"/>
 <a class="class-link" href="#class-SessionService" aria-label="查看 SessionService 职责">
 <text class="node-name" x="16" y="25">SessionService</text>
 </a>
-<text class="node-caption" x="16" y="51">会话业务状态与计划</text>
+<text class="node-caption" x="16" y="51">会话列表、创建与改名</text>
 </g>
 <g id="support-session-repo" class="node plain" transform="translate(900 706)">
 <rect width="316" height="88" rx="10"/>
-<a class="class-link" href="#class-IAgentRepository" aria-label="查看 IAgentRepository 职责">
-<text class="node-name" x="16" y="25">IAgentRepository</text>
+<a class="class-link" href="#class-IProjectRepository" aria-label="查看 IProjectRepository 职责">
+<text class="node-name" x="16" y="25">IProjectRepository</text>
 </a>
-<text class="node-caption" x="16" y="51">一致的会话数据与版本</text>
+<text class="node-caption" x="16" y="51">查询会话、写入记录与标题</text>
 </g>
 <g id="support-history-api" class="node plain" transform="translate(24 840)">
 <rect width="300" height="88" rx="10"/>
@@ -1365,14 +1365,14 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <a class="class-link" href="#class-HistoryService" aria-label="查看 HistoryService 职责">
 <text class="node-name" x="16" y="25">HistoryService</text>
 </a>
-<text class="node-caption" x="16" y="51">公开投影与已保存的差异</text>
+<text class="node-caption" x="16" y="51">按历史序号分页，聚合公开详情</text>
 </g>
 <g id="support-history-repo" class="node plain" transform="translate(900 832)">
 <rect width="316" height="104" rx="10"/>
 <a class="class-link" href="#class-IAgentRepository" aria-label="查看 IAgentRepository 职责">
 <text class="node-name" x="16" y="39">IAgentRepository</text>
 </a>
-<text class="node-caption" x="16" y="65">按 API 聚合历史与详情</text>
+<text class="node-caption" x="16" y="65">当前分支的消息、执行记录与差异</text>
 </g>
 <g id="support-checkpoint-api" class="node plain" transform="translate(24 974)">
 <rect width="300" height="88" rx="10"/>
@@ -1467,7 +1467,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <div class="diagram-scroll" data-scroll-id="handler-assembler-flow" tabindex="0" role="region" aria-label="操作执行与提示词拼装多态图">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 1400" width="1240" height="1400" role="group" aria-labelledby="dispatch-title dispatch-description">
 <title id="dispatch-title">操作处理与提示词拼装的类关系</title>
-<desc id="dispatch-description">ActionService 按操作类型选择六个 Action 之一；各处理器使用对应 PromptAssembler，压缩经 ContextCompactor，提交协调 Git 与模型。PromptAssembler 的实现覆盖四种主模式、六种操作、Reviewer 和三种 JEV 判定；具体实现负责拼装，模型或 JEV 调用由调用方负责。</desc>
+<desc id="dispatch-description">ActionService 按操作类型选择六个 Action 之一。各操作的 Prompt 只拼装系统消息和用户消息，调用方将对应的输出工具定义单独传入模型接口。压缩经 ContextCompactor，提交协调 Git 与模型。PromptAssembler 还负责四种主模式、闲聊、Reviewer 和三种 JEV 判定的提示词拼装。</desc>
 <defs>
 <marker id="dispatch-arrow-normal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
 <path class="arrow-normal" d="M1 1 L9 5 L1 9 Z"/>
@@ -1597,7 +1597,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <a class="class-link" href="#class-PromptAssembler" aria-label="查看 PromptAssembler 职责">
 <text class="node-name" x="16" y="50">PromptAssembler</text>
 </a>
-<text class="node-caption" x="16" y="76">读取提示词正文、转义并包装材料</text>
+<text class="node-caption" x="16" y="76">读取提示词正文、组装内容与标签</text>
 </g>
 <g id="dispatch-review" class="node plain" transform="translate(856 690)">
 <rect width="360" height="104" rx="10"/>
@@ -1678,7 +1678,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <a class="class-link" href="#class-PreviewPrompt" aria-label="查看 PreviewPrompt 职责">
 <text class="node-name" x="16" y="96">PreviewPrompt</text>
 </a>
-<text class="node-caption" x="16" y="126">返回判定材料与问题</text>
+<text class="node-caption" x="16" y="126">返回 JevRequest</text>
 </g>
 <g id="dispatch-jev-gateway" class="node plain" transform="translate(856 1160)">
 <rect width="360" height="180" rx="10"/>
@@ -1826,7 +1826,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <th scope="row"><code>RunState</code><span class="type">Run 内存状态</span></th>
 <td>基本信息 <code>runInfo</code>、当前模式 <code>runMode</code>、页面授权 <code>runScope</code>、执行状态 <code>runStatus</code> 和统计 <code>runStat</code>，以及受理时固定的 <code>RunConfig</code> 与审查基准</td>
 <td>本次执行材料及最近一次完整的上下文估算</td>
-<td>RunService 受理时组装 RunState，同时传入本次 Run 的统计。模式、授权、状态和用量按原有事务写入 runs 表，工具读取 RunState 中的生效值。ContextService 按完整请求更新上下文估算，SessionService 读取该值。收尾后释放 RunState。</td>
+<td>RunService 受理时组装 RunState，同时传入本次 Run 的统计。模式、授权、状态和用量按原有事务写入 runs 表，工具读取 RunState 中的生效值。ContextService 按完整请求更新上下文估算，查询运行中的上下文用量时读取该值。收尾后释放 RunState。</td>
 </tr>
 <tr id="class-HarnessLoop">
 <th scope="row">
@@ -1965,9 +1965,9 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <th scope="row">
 <code>ContextService</code>
 </th>
-<td>Run 状态、项目材料、会话上下文与引用；请求准备或会话统计查询</td>
+<td>Run 状态、项目材料、当前分支的会话消息与引用，或上下文统计查询</td>
 <td>最终请求材料、Token 估算与校验结果；当前上下文统计</td>
-<td>应用 BeforeModelCallResult 后，选择 PromptAssembler 组装请求并校验。仅使用已有全部配对结果的 Assistant / Tool 轮次，保留消息顺序，压缩或处理新输入后重新组装。根据完整请求的实际路由、消息及工具估算 Token 总量和分类明细，发布到 RunState。空闲时使用 Create 提示词、工具及当前会话材料估算。</td>
+<td>通过 IAgentRepository 读取当前分支中 <code>context_position</code> 非空的消息，按位置升序组装摘要和对话，仅使用工具结果已全部配对的 Assistant / Tool 轮次。应用 BeforeModelCallResult 后，选择 PromptAssembler 组装并校验请求，压缩或处理新输入后重新组装。按完整请求的实际路由、消息和工具估算 Token 总量与分类明细，写入 RunState。查询时读取最近一次估算，空闲时使用 Create 提示词、工具及当前会话材料估算。</td>
 </tr>
 <tr id="class-ContextCompactor">
 <th scope="row">
@@ -1989,7 +1989,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>子类定义的场景输入 I</td>
 <td>子类定义的拼装结果 O</td>
-<td>定义抽象方法 <code>assemble(I input)</code>。提供 <code>loadFileContent</code> 读取 Markdown 正文，<code>wrapContentInTag</code> 转义材料并包装标签。各子类决定模块选择、材料组织、可选块与拼装顺序。只拼装，不调用模型、不管理执行状态或持久化。</td>
+<td>定义抽象方法 <code>assemble(I input)</code>。<code>loadFileContent</code> 读取 Markdown 正文，<code>formatDeck</code>、<code>formatDialogue</code> 和 <code>formatSession</code> 组装内部内容。各子类在 <code>assemble</code> 中选择模块、指定外层标签和拼装顺序。<code>wrap</code> 按原文包装标签，不做 XML 转义。只拼装，不调用模型、不管理执行状态或持久化。</td>
 </tr>
 </tbody>
 <tbody>
@@ -2000,9 +2000,9 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <th scope="row">
 <code>ModePrompt</code>
 </th>
-<td>Run 状态、会话历史、引用与项目文稿</td>
+<td>Run 状态、会话历史、项目文稿、首条指令及其引用、首条指令之后的原生消息列表 <code>List&lt;Message&gt;</code></td>
 <td>当前模式的任务提示词与消息</td>
-<td>按 ASSEMBLE 中各模式的顺序拼装。Chat 使用 mode_chat 与上下文。Ask 和 Plan 使用公共模块、对应的 mode_ask 或 mode_plan 及上下文。Create 使用核心、playbook、rule、mode_create、边界提醒与上下文。提问工具的候选范围由 HarnessLoop 确定，计划执行与审批仍归原服务。</td>
+<td>初始化时加载各模块正文。assemble 按 ASSEMBLE 的顺序拼装系统消息，四种模式共用 core、playbook 和 rule，随后按当前模式加入 mode_chat、mode_ask、mode_plan 或 mode_create，最后附上边界提醒。组装上下文和首条指令后，按原顺序追加 ContextService 提供的原生消息，包括追加指令、运行时指令和已配对的 Assistant / Tool 消息。提问工具的候选范围由 HarnessLoop 确定，计划执行与审批仍归原服务。</td>
 </tr>
 <tr id="class-GossipPrompt">
 <th scope="row">
@@ -2010,55 +2010,55 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>当前用户输入</td>
 <td>闲聊提示词与消息</td>
-<td>任一模式收到 gossip 时仅拼装 prompts/gossip.md 与该条输入，工具为空。</td>
+<td>任一模式收到 gossip 时仅拼装 <code>prompts/subagent/replier.md</code>（<code>replier_agent</code>）与该条输入，工具为空。</td>
 </tr>
 <tr id="class-RenamePrompt">
 <th scope="row">
 <code>RenamePrompt</code>
 </th>
-<td>当前标题、会话历史及命名要求</td>
-<td>命名提示词与所需工具定义</td>
-<td>拼装 action_rename、当前标题、历史和用户要求，附带 rename_thread 输出约束。</td>
+<td>当前标题和会话历史</td>
+<td>系统消息和用户消息</td>
+<td>使用 <code>action_rename</code> 作为系统消息，按顺序将当前标题和会话历史拼入用户消息。</td>
 </tr>
 <tr id="class-SuggestPrompt">
 <th scope="row">
 <code>SuggestPrompt</code>
 </th>
-<td>项目与计划状态、会话历史及建议要求</td>
-<td>建议提示词与所需工具定义</td>
-<td>拼装 action_suggest、项目与计划上下文、历史和用户要求，附带 suggest_request 输出约束。</td>
+<td>项目上下文、当前计划和会话历史</td>
+<td>系统消息和用户消息</td>
+<td>使用 <code>action_suggest</code> 作为系统消息，按顺序将项目上下文、当前计划和会话历史拼入用户消息。</td>
 </tr>
 <tr id="class-PolishPrompt">
 <th scope="row">
 <code>PolishPrompt</code>
 </th>
-<td>用户草稿、上一修订、反馈及当前要求</td>
-<td>润色提示词与所需工具定义</td>
-<td>拼装 action_polish、草稿及修订材料，附带 polish_instruction 输出约束；保持修订材料顺序。</td>
+<td>用户草稿、上一修订和修订反馈</td>
+<td>系统消息和用户消息</td>
+<td>使用 <code>action_polish</code> 作为系统消息，按顺序将原稿、上一修订和修订反馈拼入用户消息。</td>
 </tr>
 <tr id="class-HandoffPrompt">
 <th scope="row">
 <code>HandoffPrompt</code>
 </th>
-<td>项目上下文、会话历史、上一修订及反馈</td>
-<td>交接提示词与所需工具定义</td>
-<td>拼装 action_handoff、项目与历史、修订反馈和用户要求，附带 handoff_thread 输出约束。</td>
+<td>项目上下文、会话历史、上一修订和修订反馈</td>
+<td>系统消息和用户消息</td>
+<td>使用 <code>action_handoff</code> 作为系统消息，按顺序将项目上下文、会话历史、上一修订和修订反馈拼入用户消息。</td>
 </tr>
 <tr id="class-CompactPrompt">
 <th scope="row">
 <code>CompactPrompt</code>
 </th>
 <td>原摘要、待压缩上下文与需要保留的上下文</td>
-<td>压缩提示词与所需工具定义</td>
-<td>拼装 action_compact、previous_summary、compressed_context、retained_context，附带 compact_context 输出约束。</td>
+<td>系统消息和用户消息</td>
+<td>使用 <code>action_compact</code> 作为系统消息，按顺序将原摘要、待压缩上下文和保留上下文拼入用户消息。</td>
 </tr>
 <tr id="class-CommitPrompt">
 <th scope="row">
 <code>CommitPrompt</code>
 </th>
-<td>Git 状态、变更统计、暂存差异及提交要求</td>
-<td>提交分析提示词与所需工具定义</td>
-<td>拼装 action_commit、文件状态、行数统计、暂存差异和用户要求，附带 git_commit 输出约束；不执行 Git。</td>
+<td>Git 文件状态、行数统计和暂存差异</td>
+<td>系统消息和用户消息</td>
+<td>使用 <code>action_commit</code> 作为系统消息，按顺序将文件状态、行数统计和暂存差异拼入用户消息。Git 操作由调用方执行。</td>
 </tr>
 <tr id="class-ReviewPrompt">
 <th scope="row">
@@ -2072,25 +2072,25 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <th scope="row">
 <code>IntentPrompt</code>
 </th>
-<td>会话历史、当前输入及是否包含显式引用</td>
-<td>Intent 判定材料与问题</td>
-<td>拼装 jev_intent、会话历史、引用标记和当前输入及对应问题；供 IntentHook 调用 IJevGateway。</td>
+<td>会话历史、当前输入</td>
+<td><code>JevRequest</code>（文本、问题）</td>
+<td>将 jev_intent、会话历史和当前输入拼成文本，附上四道意图判定题。IntentHook 将请求交给 IJevGateway。</td>
 </tr>
 <tr id="class-PrunePrompt">
 <th scope="row">
 <code>PrunePrompt</code>
 </th>
 <td>会话历史与当前输入</td>
-<td>Prune 判定材料与问题</td>
-<td>拼装 jev_prune、历史与当前输入，附带 meta / constraint / outline 裁剪问题；供 ToolPruneHook 调用 IJevGateway。</td>
+<td><code>JevRequest</code>（文本、问题）</td>
+<td>将 jev_prune、会话历史和当前输入拼成文本，附上 meta、constraint 和 outline 三道工具裁剪题。ToolPruneHook 将请求交给 IJevGateway。</td>
 </tr>
 <tr id="class-PreviewPrompt">
 <th scope="row">
 <code>PreviewPrompt</code>
 </th>
-<td>项目资料、页面规范与本次渲染的完整 HTML</td>
-<td>单页质量评分的提示词文本</td>
-<td>拼装 decision_preview、meta、constraint、spec 和 HTML。RenderSlide 将文本、当前截图和三道打分题交给 IJevGateway。</td>
+<td>项目资料、页面规范、本次渲染的完整 HTML 与截图</td>
+<td><code>JevRequest</code>（文本、截图、问题）</td>
+<td>将 decision_preview、meta、constraint、spec 和 HTML 拼成文本，将截图放入 image，附上三道打分题。RenderSlide 将请求交给 IJevGateway 并处理评分结果。</td>
 </tr>
 </tbody>
 <tbody>
@@ -2169,7 +2169,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>命名请求、当前标题、会话历史及取消信号</td>
 <td>本次保留或生成的会话标题</td>
-<td>使用 RenamePrompt 和 ILlmGateway，由 LLM 在一次调用中通过 <code>rename_thread</code> 返回 <code>keep</code> 或 <code>rename</code> 和新标题。校验结果后，ActionService 在提交时核对会话标题仍与受理时原名一致。仅当决定为 <code>rename</code> 且新标题不同于原名时写回会话。</td>
+<td>使用 RenamePrompt 和 ILlmGateway，由 LLM 在一次调用中通过 <code>rename_thread</code> 返回 <code>keep</code> 或 <code>rename</code> 和新标题。提交时，ActionExecutor 通过 IProjectRepository 复核当前标题与受理时的原名一致。仅当决定为 <code>rename</code> 且新标题与原名不同时，才由 IAgentRepository 将新标题与操作终态一并提交。</td>
 </tr>
 <tr id="class-SuggestAction">
 <th scope="row">
@@ -2207,22 +2207,9 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <th scope="row">
 <code>CommitAction</code>
 </th>
-<td>提交请求、项目 Git 状态、用户要求及取消信号</td>
+<td>提交请求、项目 Git 状态及取消信号</td>
 <td>已确认的 Git 提交事实或明确失败</td>
 <td>通过 IGitGateway 获取状态、暂存及差异，调用 CommitPrompt 与 ILlmGateway 分析并生成提交意图，再由 IGitGateway 核对暂存快照、执行提交并返回回执。已确认提交不因随后取消而改记失败。</td>
-</tr>
-</tbody>
-<tbody>
-<tr class="group-heading">
-<th colspan="4" scope="rowgroup">agent/service/session</th>
-</tr>
-<tr id="class-SessionService">
-<th scope="row">
-<code>SessionService</code>
-</th>
-<td>会话管理请求或执行引起的会话状态变更</td>
-<td>会话信息、状态及一致版本</td>
-<td>管理会话创建、改名、删除、当前计划与状态查询。查询时返回会话持久版本与实时上下文估算。删除时协调停止本会话活动，占用规则由原子持久化操作保证。</td>
 </tr>
 </tbody>
 <tbody>
@@ -2233,9 +2220,9 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <th scope="row">
 <code>HistoryService</code>
 </th>
-<td>历史游标、Run / 操作 / 工具定位信息</td>
-<td>历史分组、执行详情与已保存差异</td>
-<td>按 API 聚合可公开历史，过滤供应商原生数据和内部提示；失败工具结果仍可持久化，展示设置不改变事实。</td>
+<td>会话 ID、历史游标、Run / 操作 / 工具定位信息</td>
+<td>带版本和分页游标的历史分组、执行详情与已保存差异</td>
+<td>通过 IAgentRepository 读取当前分支可见的消息、Run 和操作，按分组首条记录的 <code>seq</code> 分页，批内升序展示。已移出模型上下文的消息仍保留在历史中。按 API 过滤供应商原生数据和内部提示，保留失败工具记录，展示设置不改变历史。</td>
 </tr>
 <tr id="class-CheckpointService">
 <th scope="row">
@@ -2405,7 +2392,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>会话列表、状态或管理 HTTP 请求</td>
 <td>会话 VO 或管理结果</td>
-<td>调用 SessionService；公开字段遵循会话接口契约。</td>
+<td>项目会话管理调用 SessionService。状态查询按会话接口返回持久版本、当前计划、活动执行、建议及 ContextService 提供的上下文统计。计划变更与会话版本由 Agent 侧同事务提交。</td>
 </tr>
 <tr id="class-HistoryController">
 <th scope="row">
@@ -2445,6 +2432,14 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <tr class="group-heading">
 <th colspan="4" scope="rowgroup">相邻领域 · 调用边界</th>
 </tr>
+<tr id="class-SessionService">
+<th scope="row">
+<code>SessionService</code>
+</th>
+<td>项目 ID、待创建的会话，或会话 ID、标题与可选的预期版本</td>
+<td>项目会话列表、新会话 ID 或改名结果</td>
+<td>归 domain/project/service。通过 IProjectRepository 查询项目会话列表、创建会话和修改标题。写入前检查项目是否有待处理的文件操作，改名时按需校验预期版本。提交后由 NotifyService 通知项目内会话刷新列表。会话删除须协调停止本会话活动，由持久化层原子校验占用。</td>
+</tr>
 <tr id="class-DeckService">
 <th scope="row">
 <code>DeckService</code>
@@ -2479,18 +2474,18 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <code>IAgentRepository</code>
 <span class="type">接口</span>
 </th>
-<td>会话、Run、操作与检查点的查询及业务变更</td>
-<td>会话数据及对应 revision、执行状态、持久消息、操作产物和恢复基准</td>
-<td>由 <code>infrastructure/repository/AgentRepository</code> 实现，按业务操作协调各表 Mapper。<br>Run 受理时固定指令归属与序号，将首条及追加指令分别与发送前检查点同事务写入，对话用量去重累计。Run 收尾时一并提交最终回复、回复后检查点、净差异和终态。失败、取消或中断时保留已确认修改和此前成功调用累计的 token 用量。<br>会话数据与对应版本一致地读取，受影响数据与版本变更在同一事务提交。按请求标识受理操作，写回时核对占用与修订基准，一并保存产物、关联业务变更和终态。compact 的摘要、上下文位置与 done 在同一事务提交。<br>检查点用于保存普通及返回快照和清理分支，不保存周期性 Loop 运行快照。历史切换在同一事务内恢复计划、上下文消息顺序和历史位置，处理返回快照并按预期版本推进会话版本。</td>
+<td>Run、操作、消息、计划、上下文与检查点的查询及业务变更</td>
+<td>当前分支的历史与上下文消息、会话版本、执行状态、操作产物和恢复基准</td>
+<td>由 <code>infrastructure/repository/AgentRepository</code> 实现，按业务操作协调各表 Mapper。<br>Run 受理时固定指令归属与序号，将首条及追加指令分别与发送前检查点同事务写入，对话用量去重累计。Run 收尾时一并提交最终回复、回复后检查点、净差异和终态。失败、取消或中断时保留已确认修改和此前成功调用累计的 token 用量。<br>历史消息、计划与对应会话版本一致地读取，受影响数据与版本变更在同一事务提交。按请求标识受理操作，写回时核对占用与修订基准，一并保存产物、关联业务变更和终态。compact 的摘要、上下文位置与 done 在同一事务提交。<br>检查点用于保存普通及返回快照和清理分支，不保存周期性 Loop 运行快照。历史切换在同一事务内恢复计划、上下文消息顺序和历史位置，处理返回快照并按预期版本推进会话版本。</td>
 </tr>
 <tr id="class-IProjectRepository">
 <th scope="row">
 <code>IProjectRepository</code>
 <span class="type">接口</span>
 </th>
-<td>项目 ID、文稿文件变更集合及本次提交的业务写入</td>
-<td>项目记录与状态、文稿文件内容或已提交的业务变更</td>
-<td>由 <code>infrastructure/repository/ProjectRepository</code> 实现。归 project/repository。在改文稿前独立提交整批旧内容，文件落盘后将业务变更与撤销记录的删除同事务提交。恢复失败时保留整批记录并暂停该项目写入。</td>
+<td>项目或会话 ID、会话记录或标题、文稿文件变更集合及本次提交的业务写入</td>
+<td>项目记录与状态、会话列表或单条记录、文稿文件内容或已提交的业务变更</td>
+<td>由 <code>infrastructure/repository/ProjectRepository</code> 实现。归 project/repository。通过 SessionMapper 实现 <code>listProjectSessions</code>、<code>findSession</code>、<code>insertSession</code> 和 <code>updateSessionTitle</code>，负责会话实体与 SessionPo 的转换。在改文稿前独立提交整批旧内容，文件落盘后将业务变更与撤销记录的删除同事务提交。恢复失败时保留整批记录并暂停该项目写入。</td>
 </tr>
 </tbody>
 <tbody>

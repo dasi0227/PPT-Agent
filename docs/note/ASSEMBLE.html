@@ -382,7 +382,7 @@
         <section class="request-section" aria-labelledby="gossip-system-title">
           <h4 class="request-label" id="gossip-system-title">System</h4>
           <ol class="assembly-sequence" role="list">
-            <li><code>prompts/gossip.md</code></li>
+            <li><code>replier_agent</code></li>
           </ol>
         </section>
         <section class="request-section" aria-labelledby="gossip-user-title">
@@ -446,11 +446,10 @@
               <li><code>file_status</code></li>
               <li><code>line_statistics</code></li>
               <li><code>staged_diff</code></li>
-              <li><code>user_instruction</code></li>
             </ol>
           </section>
           <section class="request-section" aria-labelledby="commit-tools-title">
-            <h4 class="request-label" id="commit-tools-title">Tools</h4>
+            <h4 class="request-label" id="commit-tools-title">Tools · 调用方传入</h4>
             <ul class="tool-list" aria-label="Commit Tools">
               <li><code>git_commit</code></li>
             </ul>
@@ -476,7 +475,7 @@
             </ol>
           </section>
           <section class="request-section" aria-labelledby="polish-tools-title">
-            <h4 class="request-label" id="polish-tools-title">Tools</h4>
+            <h4 class="request-label" id="polish-tools-title">Tools · 调用方传入</h4>
             <ul class="tool-list" aria-label="Polish Tools">
               <li><code>polish_instruction</code></li>
             </ul>
@@ -498,11 +497,10 @@
             <ol class="assembly-sequence" role="list" aria-label="Rename 输入拼装顺序">
               <li><div><code>current_title</code> · 操作受理时的标题，同时用于写回核对。</div></li>
               <li><code>conversation_history</code></li>
-              <li><code>user_instruction</code></li>
             </ol>
           </section>
           <section class="request-section" aria-labelledby="rename-tools-title">
-            <h4 class="request-label" id="rename-tools-title">Tools</h4>
+            <h4 class="request-label" id="rename-tools-title">Tools · 调用方传入</h4>
             <ul class="tool-list" aria-label="Rename Tools">
               <li><code>rename_thread</code> · LLM 在一次调用中决定是否改名。保留原标题时返回 <code>action=keep</code>，改名时返回 <code>action=rename</code> 和 <code>title</code>。</li>
             </ul>
@@ -525,11 +523,10 @@
               <li><code>project_context</code></li>
               <li><code>current_plan</code></li>
               <li><code>conversation_history</code></li>
-              <li><div><code>user_instruction</code> · 固定所依据的用户输入正文。写回时由操作服务核对输入 ID 和 suggest 的受理顺序。</div></li>
             </ol>
           </section>
           <section class="request-section" aria-labelledby="suggest-tools-title">
-            <h4 class="request-label" id="suggest-tools-title">Tools</h4>
+            <h4 class="request-label" id="suggest-tools-title">Tools · 调用方传入</h4>
             <ul class="tool-list" aria-label="Suggest Tools">
               <li><code>suggest_request</code></li>
             </ul>
@@ -553,11 +550,10 @@
               <li><code>conversation_history</code></li>
               <li><code>last_revision</code></li>
               <li><code>revision_feedback</code></li>
-              <li><code>user_instruction</code></li>
             </ol>
           </section>
           <section class="request-section" aria-labelledby="handoff-tools-title">
-            <h4 class="request-label" id="handoff-tools-title">Tools</h4>
+            <h4 class="request-label" id="handoff-tools-title">Tools · 调用方传入</h4>
             <ul class="tool-list" aria-label="Handoff Tools">
               <li><code>handoff_thread</code></li>
             </ul>
@@ -583,7 +579,7 @@
             </ol>
           </section>
           <section class="request-section" aria-labelledby="compact-tools-title">
-            <h4 class="request-label" id="compact-tools-title">Tools</h4>
+            <h4 class="request-label" id="compact-tools-title">Tools · 调用方传入</h4>
             <ul class="tool-list" aria-label="Compact Tools">
               <li><code>compact_context</code></li>
             </ul>
@@ -602,7 +598,6 @@
             <ol class="assembly-sequence" role="list" aria-label="Intent State 拼装顺序">
               <li data-layer="jev"><code>jev_intent</code></li>
               <li><code>conversation_history</code></li>
-              <li><code>has_explicit_references</code></li>
               <li><code>current_user_input</code></li>
             </ol>
           </section>
