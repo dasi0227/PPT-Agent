@@ -820,7 +820,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <div class="diagram-scroll" data-scroll-id="tool-flow" tabindex="0" role="region" aria-label="工具执行、审批与提交图">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 2240" width="1240" height="2240" role="group" aria-labelledby="tool-title tool-description">
 <title id="tool-title">工具分发与修改提交</title>
-<desc id="tool-description">ToolExecutor 在登记调用前检查 ID，缺失或在同一 Run 内重复时直接抛出异常。登记后校验工具名称、可见性、参数 JSON 和 Schema，校验失败时反馈给模型。Schema 通过后反序列化失败则直接向上抛出原异常。反序列化成功后按名分派。读取直接返回，命令经用户批准后执行并返回结果及审批信息。文稿编辑工具核对授权、准备候选并按设置审批。ProjectService 持项目锁检查占用，DeckService 复核基准并原子替换单个文件。每次落盘后更新项目时间并通知会话。各工具只转换可反馈的已知业务失败。未知异常传至 RunService，取消独立处理。</desc>
+<desc id="tool-description">ToolExecutor 在登记调用前检查 ID，缺失或在同一 Run 内重复时直接抛出异常。登记后校验工具名称、可见性、参数 JSON 和 Schema，校验失败时反馈给模型。Schema 通过后反序列化失败则直接向上抛出原异常。反序列化成功后按名分派。读取直接返回，命令经用户批准后执行并返回结果及审批信息。文稿编辑工具核对授权、准备候选并按设置审批。ProjectService 持项目锁检查占用，并依次调用 DeckService 复核基准、校验定稿、检查单页归属和原子写入文件。每次落盘后更新项目时间并通知会话。各工具只转换可反馈的已知业务失败。未知异常传至 RunService，取消独立处理。</desc>
 <defs>
 <marker id="tool-arrow-normal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
 <path class="arrow-normal" d="M1 1 L9 5 L1 9 Z"/>
@@ -1070,8 +1070,8 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <a class="class-link" href="#class-ProjectService" aria-label="查看 ProjectService 职责">
 <text class="node-name" x="16" y="50">ProjectService</text>
 </a>
-<text class="node-caption" x="16" y="76">检查删除暂存和活动占用</text>
-<text class="node-caption" x="16" y="96">工具写入时排除当前 Run</text>
+<text class="node-caption" x="16" y="76">检查占用，复核基准和定稿</text>
+<text class="node-caption" x="16" y="96">单页写入前检查大纲归属</text>
 </g>
 <g id="tool-commit" class="node plain" transform="translate(330 1304)">
 <rect width="274" height="120" rx="10"/>
@@ -1079,8 +1079,8 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <a class="class-link" href="#class-DeckService" aria-label="查看 DeckService 职责">
 <text class="node-name" x="16" y="50">DeckService</text>
 </a>
-<text class="node-caption" x="16" y="76">复核基准和定稿，原子替换单文件</text>
-<text class="node-caption" x="16" y="96">大纲落盘后清理孤儿页面</text>
+<text class="node-caption" x="16" y="76">原子替换单文件并返回哈希</text>
+<text class="node-caption" x="16" y="96">大纲落盘后另行清理孤儿页面</text>
 </g>
 <g id="tool-result" class="node plain" transform="translate(465 1474)">
 <rect width="310" height="120" rx="10"/>
@@ -2110,7 +2110,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>Spring 注入的工具实现、HarnessLoop 提供的最终名单和每次调用的 <code>ToolContext</code>（Spring AI 的 <code>AssistantMessage.ToolCall</code>、项目 ID、RunState 和本轮可见工具）</td>
 <td>最终工具定义和按原调用顺序返回的 ToolResult</td>
-<td><code>getToolDefinitions(toolTypes)</code> 按 ToolType 枚举顺序返回名单内的定义。<br><code>execute(toolContext)</code> 先检查 <code>toolCallId</code>。ID 缺失、为空白或在同一 Run 内已有调用记录时，直接抛出 <code>IllegalStateException</code>，不追加消息。<br>保存新调用后，工具未知或本轮不可见返回 <code>TOOL_CALL_INVALID</code>，参数 JSON 解析失败或 Schema 校验失败返回 <code>TOOL_ARGUMENT_INVALID</code>。这些失败保存为配对结果并反馈给模型。<br>Schema 校验通过后，将参数反序列化为具体的 <code>ToolRequest</code>。失败时原异常直接向上传递，保留已登记的调用，不执行工具、不写入结果、不反馈给模型。<br>反序列化成功后从注入的工具 Map 按名分派，独立只读调用可并行。编辑工具按授权与审批结果构造定稿，交由 ProjectService 持锁检查删除暂存和活动占用，再由 DeckService 复核文件基准、校验并写入。工具返回的结果保存为配对消息，结果可读后通知。执行器不捕获工具执行异常。持久化不确定、内部状态损坏和未知异常向上传递至 RunService，取消走取消流程。</td>
+<td><code>getToolDefinitions(toolTypes)</code> 按 ToolType 枚举顺序返回名单内的定义。<br><code>execute(toolContext)</code> 先检查 <code>toolCallId</code>。ID 缺失、为空白或在同一 Run 内已有调用记录时，直接抛出 <code>IllegalStateException</code>，不追加消息。<br>保存新调用后，工具未知或本轮不可见返回 <code>TOOL_CALL_INVALID</code>，参数 JSON 解析失败或 Schema 校验失败返回 <code>TOOL_ARGUMENT_INVALID</code>。这些失败保存为配对结果并反馈给模型。<br>Schema 校验通过后，将参数反序列化为具体的 <code>ToolRequest</code>。失败时原异常直接向上传递，保留已登记的调用，不执行工具、不写入结果、不反馈给模型。<br>反序列化成功后从注入的工具 Map 按名分派，独立只读调用可并行。编辑工具按授权与审批结果构造定稿，交由 ProjectService 持锁检查删除暂存和活动占用，再按文件类型调用 DeckService 的检查、校验和写入方法。工具返回的结果保存为配对消息，结果可读后通知。执行器不捕获工具执行异常。持久化不确定、内部状态损坏和未知异常向上传递至 RunService，取消走取消流程。</td>
 </tr>
 <tr id="class-Tool">
 <th scope="row">
@@ -2118,7 +2118,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <span class="type">接口</span>
 </th>
 <td>已验证的工具参数与当前运行上下文</td>
-<td>具体工具的 ToolResponse，包含执行状态、产物或失败反馈。资料编辑工具收到审批答复后，即使修订稿校验、删页授权复核或提交失败，返回的 <code>failed</code> 结果也保留 <code>interaction_decision</code> 和 <code>feedback</code>。</td>
+<td>具体工具的 ToolResponse，包含执行状态、产物或失败反馈。资料编辑工具收到审批答复后，即使修订稿校验、删页权限检查或提交失败，返回的 <code>failed</code> 结果也保留 <code>interaction_decision</code> 和 <code>feedback</code>。</td>
 <td>执行器将模型参数解析为具体工具的 <code>ToolRequest</code>，设置本次调用的 <code>ToolContext</code>，再调用 <code>Tool.execute(toolRequest)</code>。工具校验目标授权，按需读取 <code>toolCall.id()</code> 关联审批。各工具只将已识别且可反馈的业务失败转换为带错误码、原因和修正提示的结果。其余异常和取消直接向上传递。只有导致整个 Run 失败的错误才记录到 <code>RunInfo.errorCode</code> 和 <code>RunInfo.errorMessage</code>。</td>
 </tr>
 </tbody>
@@ -2273,7 +2273,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>基本信息字段更新及已读基准</td>
 <td>基本信息候选与实际保存的定稿</td>
-<td>实现 <code>edit_meta</code>。合并指定字段，仅在需要审批时预校验提案并发起审批，经 ProjectService 持锁，由 DeckService 校验并保存定稿。</td>
+<td>实现 <code>edit_meta</code>。合并指定字段，仅在需要审批时预校验提案并发起审批，由 ProjectService 持锁复核基准、校验定稿并调用对应的写入方法。</td>
 </tr>
 <tr id="class-EditConstraint">
 <th scope="row">
@@ -2281,7 +2281,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>约束类别、列表更新及已读基准</td>
 <td>约束候选与实际保存的定稿</td>
-<td>实现 <code>edit_constraint</code>。替换指定类别中提交的约束列表，仅在需要审批时预校验提案并发起审批，经 ProjectService 持锁，由 DeckService 校验并保存定稿。</td>
+<td>实现 <code>edit_constraint</code>。替换指定类别中提交的约束列表，仅在需要审批时预校验提案并发起审批，由 ProjectService 持锁复核基准、校验定稿并调用对应的写入方法。</td>
 </tr>
 <tr id="class-EditOutline">
 <th scope="row">
@@ -2289,7 +2289,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>结构化大纲树（pages / chapters）及已读基准</td>
 <td>大纲候选与含正式节点 ID 的大纲定稿对象</td>
-<td>实现 <code>edit_outline</code>。仅在需要审批时预校验提案结构和删页权限。检查节点类型及 ID 唯一性。模型新增节点标记为 <code>new</code>，由后端签发 ID。修订稿保留原大纲与提案中已签发的 ID，用户新增节点的临时 ID 由后端替换为正式 ID。无论是否审批，提交前都对照原大纲和定稿检查删页权限。经 ProjectService 保存，DeckService 先原子替换大纲，再按新页序清理孤儿文件。清理失败时保留定稿并在下次保存大纲时重试。工具每次保存后都按定稿写回当前 Run 的页面授权。</td>
+<td>实现 <code>edit_outline</code>。模型只能引用当前大纲的节点 ID 或用 <code>new</code> 新增节点。直接更新模型提交的章、节、页节点 ID，由 <code>resolvePageIds</code> 处理各级页面。需要审批时，先调用 <code>DeckService.validateOutline</code> 校验提案结构和 ID 唯一性。修订稿通过同一校验后直接采用，保留前端生成的正式 ID。仅在提交前对照原大纲和定稿检查一次删页权限。定稿超出当前 Run 的删页授权时返回 <code>OUT_OF_SCOPE</code>，不写入文件。ProjectService 持锁复核基准和定稿，调用 <code>writeOutline</code> 成功后再调用 <code>cleanOrphanSlides</code> 清理孤儿文件。清理失败时保留定稿并在下次保存大纲时重试。工具每次保存后都按定稿写回当前 Run 的页面授权。</td>
 </tr>
 <tr id="class-EditSpec">
 <th scope="row">
@@ -2297,7 +2297,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>目标页面、规格字段更新及已读基准</td>
 <td>页面规格候选与实际修改结果</td>
-<td>实现 <code>edit_spec</code>。按字段更新目标页面的规格，工具不预读大纲。由 ProjectService 持锁，DeckService 校验定稿并读取一次大纲检查页面归属，工具将 <code>SLIDE_NOT_FOUND</code> 转换为 <code>NOT_FOUND</code>。</td>
+<td>实现 <code>edit_spec</code>。按字段更新目标页面的规格，工具不预读大纲。ProjectService 持锁复核基准和定稿，再调用 <code>checkSlideExist</code> 读取一次大纲检查页面归属，通过后写入。工具将 <code>SLIDE_NOT_FOUND</code> 转换为 <code>NOT_FOUND</code>。</td>
 </tr>
 <tr id="class-EditHtml">
 <th scope="row">
@@ -2305,7 +2305,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>目标页面、完整 HTML 或顺序文本替换，以及已读基准</td>
 <td>页面 HTML 候选与实际修改结果</td>
-<td>实现 <code>edit_html</code>。采用完整源码或依次在页面 HTML 中替换唯一匹配的原文，工具不预读大纲。由 ProjectService 持锁，DeckService 校验定稿并读取一次大纲检查页面归属，工具将 <code>SLIDE_NOT_FOUND</code> 转换为 <code>NOT_FOUND</code>。</td>
+<td>实现 <code>edit_html</code>。采用完整源码或依次在页面 HTML 中替换唯一匹配的原文，工具不预读大纲。ProjectService 持锁复核基准和定稿，再调用 <code>checkSlideExist</code> 读取一次大纲检查页面归属，通过后写入。工具将 <code>SLIDE_NOT_FOUND</code> 转换为 <code>NOT_FOUND</code>。</td>
 </tr>
 <tr id="class-RunCommandTool">
 <th scope="row">
@@ -2442,7 +2442,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <th scope="row"><code>ProjectService</code></th>
 <td>项目 ID、文件基准和定稿，工具写入附带 Run ID</td>
 <td>保存后的内容哈希</td>
-<td>归 <code>domain/project/service</code>。统一协调人工和工具写入。持项目锁检查删除暂存及活动占用，调用 DeckService。每次文稿落盘后都更新项目时间，更新 0 行时返回 <code>PROJECT_NOT_FOUND</code>。更新成功并释放锁后发送内容变更通知。每次保存外观都更新时间并在提交后通知会话。项目删除也使用该锁，事务提交并释放锁后由 <code>closeProject</code> 关闭该项目的在线连接。</td>
+<td>归 <code>domain/project/service</code>。统一协调人工和工具写入。持项目锁检查删除暂存及活动占用后，依次调用 DeckService 的 <code>checkBaseHash</code>、<code>validateXxx</code> 和单页专用的 <code>checkSlideExist</code>，通过后调用 <code>writeXxx</code>。大纲写入成功后调用 <code>cleanOrphanSlides</code>。每次文稿落盘后都更新项目时间，更新 0 行时返回 <code>PROJECT_NOT_FOUND</code>。更新成功并释放锁后发送内容变更通知。每次保存外观都更新时间并在提交后通知会话。项目删除也使用该锁，事务提交并释放锁后由 <code>closeProject</code> 关闭该项目的在线连接。</td>
 </tr>
 <tr id="class-FileOpenService">
 <th scope="row"><code>FileOpenService</code></th>
@@ -2458,9 +2458,9 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </tr>
 <tr id="class-DeckService">
 <th scope="row"><code>DeckService</code></th>
-<td>项目 ID、可选页面 ID、文件基准和待写入内容</td>
+<td>项目 ID、可选页面 ID、检查用的基准哈希或待保存的定稿</td>
 <td><code>Deck</code>、<code>Document&lt;T&gt;</code> 或保存后的内容哈希</td>
-<td>归 <code>domain/shared/service</code>。<code>readDeck</code> 持项目锁按大纲页序组装整稿，无需查询项目表。五类文件分别提供读取、写入和校验方法。写入时复核原始字节哈希并校验最终内容。保存规格或 HTML 时，若大纲缺失或目标页不在大纲中，抛出错误码为 <code>SLIDE_NOT_FOUND</code> 的 <code>BusinessException</code>。校验通过后由 IFileGateway 原子替换单个文件。大纲先落盘再清理未引用的页面。格式校验不访问磁盘或数据库。</td>
+<td>归 <code>domain/shared/service</code>。<code>readDeck</code> 持项目锁按大纲页序组装整稿，无需查询项目表。<code>checkBaseHash</code> 比较原始文件哈希，<code>validateXxx</code> 只校验传入内容。<code>validateOutline</code> 校验大纲结构和章、节、页 ID 在整份大纲内的唯一性。<code>checkSlideExist</code> 在大纲缺失或目标页不在大纲中时抛出 <code>SLIDE_NOT_FOUND</code>。<code>writeXxx</code> 只将定稿转成字节、通过 <code>IFileGateway</code> 原子替换单个文件并返回哈希。<code>cleanOrphanSlides</code> 按新大纲清理未引用的页面文件。</td>
 </tr>
 <tr id="class-AssetService">
 <th scope="row">

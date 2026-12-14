@@ -22,7 +22,7 @@
 - `shared/entity/Document<T>` 表示一个文件。`content` 是解析结果，`source` 是 UTF-8 原文，`hash` 是同一份原始字节的 SHA-256 小写十六进制摘要。缺失时三个字段均为 `null`。JSON 损坏时仍可读取原文和哈希，访问结构化内容会抛出 `ILLEGAL_STATE`。
 - `shared/entity/Deck` 聚合基本信息、约束、大纲和按大纲顺序排列的 `List<Deck.Slide>`。每个 `Slide` 由页面 ID、规格文档和 HTML 文档组成。页面文件缺失时保留该页。整稿没有独立文件或哈希。
 - `Meta`、`Constraint`、`Outline`、`Spec` 位于 `shared/entity`。HTML 使用 `String`。`FileType`、`OutlineNodeType`、`SlidePurpose`、`SlideElementType` 位于 `shared/enumeration`。
-- `Outline.slideIds()` 按页序返回页面 ID。`nodeIds()` 收集章、节和页的全部 ID，供 `EditOutline` 识别原大纲和审批提案中已分配的节点 ID。
+- `Outline.slideIds()` 按页序返回页面 ID。`nodeIds()` 收集章、节和页的全部 ID，供 `EditOutline` 判断模型引用的已有 ID 是否属于当前大纲。
 - `Outline` 的 `chapterTitlesBySlideId()`、`sectionTitlesBySlideId()` 和 `pageTitlesBySlideId()` 分别按页面 ID 返回章、节和页标题。每次调用都按大纲页序生成一张包含全部页面的 `LinkedHashMap`。没有所属章或节时，对应标题为 `null`。渲染使用章标题，导出同时使用页标题和章标题。
 
 ## 文稿读写
@@ -38,9 +38,15 @@
 | 页面规格 | `readSpec` | `writeSpec` | `validateSpec` |
 | HTML | `readHtml` | `writeHtml` | `validateHtml` |
 
-单文件读取返回 `Document<T>`。写入接收项目 ID、基准哈希和最终内容，单页读写额外接收页面 ID。每次写入都原子替换文件并返回实际文件哈希。校验方法只处理传入的内容，可在审批前调用。
+单文件读取返回 `Document<T>`。单页读写额外接收页面 ID。保存时由 `ProjectService` 显式调用 `DeckService` 的以下方法。
 
-`project/service/ProjectService` 协调人工与工具保存，负责加锁、检查删除暂存与活动占用、更新时间和通知。导出、缩略图和评分按需读取文件。改名、更新项目时间和保存外观都根据更新结果判断项目是否存在，不单独查询。
+- `checkBaseHash(projectId, fileType, slideId, baseHash)` 重新读取目标文件，比较原始字节的哈希与提交基准。非页面文件的 `slideId` 传 `null`，文件缺失时哈希为 `null`。
+- `validateXxx` 只校验传入的内容，工具也可在审批前用它校验提案。`validateOutline` 先按 Schema 校验大纲结构和 ID 前缀，再遍历所有章、节和页，检查整份大纲内的 ID 唯一性。人工保存、模型提案和审批修订稿共用这套规则。
+- `checkSlideExist(projectId, slideId)` 检查当前大纲是否引用目标页，仅用于保存规格和 HTML。
+- `writeXxx` 接收项目 ID、单页文件所需的页面 ID 和定稿，负责序列化、原子替换单个文件并返回实际写入字节的哈希。
+- `cleanOrphanSlides(projectId, outline)` 在大纲成功落盘后清理未引用的页面文件。
+
+`project/service/ProjectService` 协调人工与工具保存，持项目锁检查删除暂存与活动占用，依次执行上述检查、写入和必要的清理，再更新项目时间。成功后释放锁并通知会话。导出、缩略图和评分按需读取文件。改名、更新项目时间和保存外观都根据更新结果判断项目是否存在，不单独查询。
 
 `ProjectController`、`ReviewPpt`、`HandoffAction` 和 `SuggestAction` 直接调用 `DeckService.readDeck`。该方法持项目锁读取文件，项目目录缺失时返回空文稿。接口响应沿用内容与哈希分列的结构。读取附件也直接访问项目目录，按文件是否存在返回结果。
 

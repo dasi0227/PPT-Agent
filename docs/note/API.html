@@ -333,7 +333,7 @@
                 <ul class="fields">
                   <li><code>project_id</code>：项目 ID，仅允许字母、数字、下划线和短横线</li>
                   <li><code>base_hash</code>：打开编辑器时的内容哈希，可为 null，仅在预期文件尚不存在时创建</li>
-                  <li><code>outline</code>：完整大纲，必填 <code>pages</code> 和 <code>chapters</code>，最多一个数组非空。空大纲为 <code>{"pages":[],"chapters":[]}</code>。先保存大纲，再清理项目根目录中未被根、章、节引用的页面规格和 HTML。清理失败不撤销大纲，下次保存会重试，即使大纲内容相同</li>
+                  <li><code>outline</code>：完整大纲，必填 <code>pages</code> 和 <code>chapters</code>，最多一个数组非空。空大纲为 <code>{"pages":[],"chapters":[]}</code>。章、节、页须使用前缀分别为 <code>cha_</code>、<code>sec_</code>、<code>sli_</code> 的正式 ID，整份大纲内不得重复。新增节点由前端生成 ID。先保存大纲，再清理项目根目录中未被根、章、节引用的页面规格和 HTML。清理失败不撤销大纲，下次保存会重试，即使大纲内容相同</li>
                 </ul>
               </td>
               <td>
@@ -1159,7 +1159,7 @@
                   <li><code>arguments</code>：对象，必返；可向用户展示的调用参数，无参数为 {}</li>
                   <li><code>result</code>：必返，值为已保存的工具结果对象，尚无记录时为 null。各工具按其结果类型返回公开字段，字段值为 null 时保留该键</li>
                   <li><code>result.status</code>：字符串，result 非 null 时必返；completed / blocked / failed</li>
-                  <li><code>result.content</code>：三种资料编辑工具（edit_meta、edit_constraint、edit_outline）成功保存的完整定稿对象，其中 edit_outline 含正式节点 ID（cha_* / sec_* / sli_*）。受阻或失败时为 null</li>
+                  <li><code>result.content</code>：三种资料编辑工具（edit_meta、edit_constraint、edit_outline）成功保存的完整定稿对象，其中 <code>edit_outline</code> 返回实际保存的节点 ID。模型新增节点用 <code>new</code> 占位，后端在组装提案时为每个占位符生成独立的正式 ID。受阻或失败时为 null</li>
                   <li><code>result.reason</code>：字符串或 null，说明工具受阻或失败的原因</li>
                   <li><code>result.targets</code>：文稿编辑工具的变更目标数组或 null。每项含 part、path、diff，可选 slide_id。发生变更的目标必返 status（added / modified / deleted）。diff 复用「读取变更差异」每项的 type 与对应差异字段</li>
                   <li><code>result.image</code>：对象或 null。图片对象含 url 与 slide_id，定位调用当时的页面截图</li>
@@ -1343,7 +1343,7 @@
                       <li>plan：interaction_decision（approve / refuse），可选 feedback</li>
                       <li>permission：interaction_decision（approve / refuse），可选 feedback</li>
                       <li>scope：interaction_decision（approve / refuse），可选 feedback</li>
-                      <li><code>edit</code> 必填 <code>interaction_decision</code>（approve / refuse），可选 <code>feedback</code>。批准时可提交完整的 <code>draft</code>（meta / constraint / outline），省略时采用原提案。大纲修订稿须保留已有节点和提案节点的 ID。新增节点使用符合类型前缀且互不重复的临时 ID，后端签发正式 ID。定稿只能删除当前 Run 授权范围内的原有页面。</li>
+                      <li><code>edit</code> 必填 <code>interaction_decision</code>（approve / refuse），可选 <code>feedback</code>。批准时可提交完整的 <code>draft</code>（meta / constraint / outline），省略时采用原提案。大纲修订稿须保留原大纲和提案中沿用节点的 ID。用户新增节点由前端生成符合类型前缀的正式 ID，后端原样保存。修订稿中出现 <code>new</code> 或重复 ID 时校验失败。工具仅在提交定稿前检查一次删页权限。修订稿可以恢复提案中删除的页面。批准后若定稿仍删除当前 Run 授权范围外的原有页面，工具返回 <code>OUT_OF_SCOPE</code>，保留审批决定和反馈，不保存大纲。</li>
                     </ul>
                   </li>
                 </ul>
