@@ -71,11 +71,7 @@ public class FileGateway implements IFileGateway {
                 // 3. 用硬链接发布完整文件，目标已存在时创建失败
                 Files.createLink(filePath, temp);
             } catch (IOException | RuntimeException ex) {
-                try {
-                    Files.deleteIfExists(temp);
-                } catch (IOException | RuntimeException cleanupFailure) {
-                    ex.addSuppressed(cleanupFailure);
-                }
+                deleteTempOnFailure(temp, ex);
                 throw ex;
             }
 
@@ -116,8 +112,9 @@ public class FileGateway implements IFileGateway {
 
                 // 3. 原子替换目标文件
                 Files.move(temp, filePath, ATOMIC_MOVE, REPLACE_EXISTING);
-            } finally {
-                Files.deleteIfExists(temp);
+            } catch (IOException | RuntimeException ex) {
+                deleteTempOnFailure(temp, ex);
+                throw ex;
             }
 
             // 4. 同步目录，持久化目录项变更
@@ -130,12 +127,21 @@ public class FileGateway implements IFileGateway {
     @Override
     public void deleteFile(Path filePath) {
         try {
-            Files.deleteIfExists(filePath);
-            syncDirectory(filePath.toAbsolutePath().getParent());
+            if (Files.deleteIfExists(filePath)) {
+                syncDirectory(filePath.toAbsolutePath().getParent());
+            }
         } catch (NoSuchFileException ignored) {
             // 父目录已缺失时，文件也已删除。
         } catch (IOException ex) {
             throw new UncheckedIOException(ex);
+        }
+    }
+
+    private void deleteTempOnFailure(Path temp, Exception failure) {
+        try {
+            Files.deleteIfExists(temp);
+        } catch (IOException | RuntimeException cleanupFailure) {
+            failure.addSuppressed(cleanupFailure);
         }
     }
 

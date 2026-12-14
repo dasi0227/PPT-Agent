@@ -28,6 +28,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.util.List;
 
@@ -46,11 +47,15 @@ public class ProjectRepository implements IProjectRepository {
     private final PathService pathService;
 
     public void recoverProjectDeletions() {
-        Path projectsRoot = pathService.projectsRoot();
-        if (Files.notExists(projectsRoot)) {
+        DirectoryStream<Path> entries;
+        try {
+            entries = Files.newDirectoryStream(pathService.projectsRoot());
+        } catch (NoSuchFileException ex) {
             return;
+        } catch (IOException ex) {
+            throw new UncheckedIOException(ex);
         }
-        try (DirectoryStream<Path> entries = Files.newDirectoryStream(projectsRoot)) {
+        try (entries) {
             for (Path deletingDirectory : entries) {
                 String projectId = pathService.projectIdFromDeletingDirectory(deletingDirectory.getFileName().toString());
                 if (projectId == null) continue;
@@ -113,19 +118,17 @@ public class ProjectRepository implements IProjectRepository {
     public int deleteProject(String projectId) {
         int deleted = projectMapper.deleteProject(projectId);
         if (deleted > 0) {
-            // 1. 拿到两个路径
+            // 1. 将已有项目目录原子重命名为暂存目录
             Path projectDirectory = pathService.projectDirectory(projectId);
             Path deletingDirectory = pathService.deletingDirectory(projectId);
-            if (Files.notExists(projectDirectory, NOFOLLOW_LINKS)) {
-                return deleted;
-            }
-            // 2. 将项目目录原子重命名为暂存目录
             try {
                 Files.move(projectDirectory, deletingDirectory, ATOMIC_MOVE);
+            } catch (NoSuchFileException ex) {
+                return deleted;
             } catch (IOException ex) {
                 throw new UncheckedIOException(ex);
             }
-            // 3. 给事务注册一个回调方法
+            // 2. 事务回滚时恢复目录，提交时清理暂存目录
             TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
                 @Override
                 public void afterCompletion(int transactionStatus) {
