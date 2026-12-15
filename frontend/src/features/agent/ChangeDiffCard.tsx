@@ -111,11 +111,10 @@ export function ChangeDiffCard({ target, previewEnabled = true, footer, variant 
     {!inline && <TimelineCardHeader action={previewEnabled && <ChangePreviewButton target={target} />}>
       <div className="flex min-w-0 flex-1 items-center gap-2.5 pt-1.5">
         <span className="min-w-0 truncate font-mono text-[11px] text-text-500">{diff?.filename}{target.part === 'spec' && target.display_name ? ` · ${target.display_name}` : ''}</span>
-        {(diff?.kind === 'outline' || diff?.kind === 'fields' || diff?.kind === 'text') && <ChangeStats insertions={target.insertions} deletions={target.deletions} />}
+        {diff && <ChangeStats insertions={target.insertions} deletions={target.deletions} />}
       </div>
     </TimelineCardHeader>}
-    {!diff || diff.kind === 'unavailable' ? <p role="status" className="px-3.5 py-3 text-xs text-text-600">{diff?.error ?? '变更差异不可用。'}</p>
-      : diff.kind === 'binary' ? <p className="px-3.5 py-3 text-xs text-text-600">{diff.status === 'added' ? '已新增文件' : diff.status === 'deleted' ? '已删除文件' : '已修改文件'}</p>
+    {!diff ? <p role="status" className="px-3.5 py-3 text-xs text-text-600">变更差异不可用。</p>
       : <LongContent horizontalScroll hideScrollbar maxHeight={210}
         className={inline ? 'py-2' : undefined}
         contentClassName={cn('w-max min-w-full', !inline && 'pt-2.5 pb-3.5')}

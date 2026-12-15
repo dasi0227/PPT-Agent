@@ -511,13 +511,12 @@ export interface OutlineDiffGroup {
   rows: OutlineDiffRow[];
 }
 export interface ArtifactDiff {
-  kind: 'outline' | 'fields' | 'text' | 'binary' | 'unavailable';
+  kind: 'outline' | 'fields' | 'text';
   status: 'added' | 'modified' | 'deleted';
   filename: string;
   fields?: FieldDiff[] | null;
   hunks?: DiffHunk[];
   groups?: OutlineDiffGroup[] | null;
-  error?: string;
 }
 
 export interface PublicTarget {
