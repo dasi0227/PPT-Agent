@@ -1091,14 +1091,13 @@
                   <li><code>updated_at</code>：最近状态更新时间，毫秒时间戳</li>
                   <li><code>failure</code>：Run 失败原因 {code, message}，没有为 null</li>
                   <li><code>activity</code>：字符串或 null，无活动或 Run 结束为 null。取值为 <code>run.preparing、run.analyzing、run.retrying、run.canceling、model.fallback、plan.preparing、presentation.meta.reading/updating、presentation.structure.reading/updating、presentation.constraint.reading/updating、slide.content.reading、reference.inspecting、slide.updating、slide.layout.checking、resource.preparing、command.executing、presentation.reviewing</code>，斜线两侧是独立后缀</li>
-                  <li><code>commentary</code>：字符串或 null，当前进度说明；无说明或 Run 结束为 null</li>
                   <li><code>pending</code>：待答工具调用 ID（<code>tool_call_id</code>）字符串数组；按 ID 读取表单，无待答项或 Run 结束为 []</li>
                   <li><code>messages</code>：完整过程消息数组，按 seq 升序；无记录为 []，不分页</li>
                   <li><code>messages[].id</code>：消息 ID</li>
                   <li><code>messages[].seq</code>：会话内创建顺序，十进制字符串</li>
-                  <li><code>messages[].type</code>：thinking / commentary / tool_call / tool_result</li>
+                  <li><code>messages[].type</code>：thinking / tool_call / tool_result</li>
                   <li><code>messages[].created_at</code>：创建时间，毫秒时间戳</li>
-                  <li><code>messages[].text</code>：字符串，仅 thinking / commentary 返回完整正文，不截断</li>
+                  <li><code>messages[].text</code>：字符串，仅 thinking 返回完整正文，不截断</li>
                   <li><code>messages[].name</code>：字符串，仅工具消息返回工具名称</li>
                   <li><code>messages[].target</code>：对象，可选，仅 tool_call。工具的主要目标，结构同 run.changes[].target</li>
                   <li><code>messages[].tool_call_id</code>：仅 <code>tool_call / tool_result</code> 必返，用于同 Run 配对</li>
@@ -1179,7 +1178,7 @@
                 <ul class="fields">
                   <li><code>project_changed</code>：广播至项目在线会话，<code>data={areas}</code>（<code>content / appearance / sessions</code>，同值保存亦发送）</li>
                   <li><code>session_changed</code>：发至会话在线窗口，<code>data={revision, areas}</code>（<code>history / run / commands / plan / suggestions / context / checkpoints</code>）</li>
-                  <li><code>progress</code>：<code>data={run_id, activity, commentary}</code>（后两项可为 null）</li>
+                  <li><code>progress</code>：<code>data={run_id, activity}</code>（activity 可为 null）</li>
                   <li><code>interaction</code>：<code>data={run_id}</code>，提示重读待答项</li>
                   <li><code>command_progress</code>：<code>data={id, phase}</code>（操作执行 ID 与阶段序号）</li>
                   <li><code>reset</code>：<code>data={}</code>，历史切换、删除或同步中断时重同步</li>

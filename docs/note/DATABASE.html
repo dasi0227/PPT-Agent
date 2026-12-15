@@ -572,7 +572,7 @@
               <td class="nullable">否</td>
               <td>无</td>
               <td>消息的业务用途。</td>
-              <td class="decision"><code>instruction / response / thinking / commentary / tool_call / tool_result / summary</code>；每个 Run 最多一条 <code>response</code>。</td>
+              <td class="decision"><code>instruction / response / thinking / tool_call / tool_result / summary</code>；每个 Run 最多一条 <code>response</code>。</td>
             </tr>
             <tr id="messages-content">
               <th scope="row"><code>content</code></th>
@@ -580,7 +580,7 @@
               <td class="nullable">否</td>
               <td>无</td>
               <td>正文、引用及工具内容。</td>
-              <td class="decision">合法 JSON。<code>instruction</code> 存 <code>text</code>、有序 <code>references</code> 及可选 <code>scope</code>（DOM 含 <code>slide_id / html / comment</code> 与定位，图片存 <code>attachment_id</code>）；<code>response / thinking / commentary / summary</code> 存 JSON 字符串；<code>tool_call</code> 存 <code>{name, arguments}</code>（原文保留）；<code>tool_result</code> 存图文有序结果。</td>
+              <td class="decision">合法 JSON。<code>instruction</code> 存 <code>text</code>、有序 <code>references</code> 及可选 <code>scope</code>（DOM 含 <code>slide_id / html / comment</code> 与定位，图片存 <code>attachment_id</code>）；<code>response / thinking / summary</code> 存 JSON 字符串；<code>tool_call</code> 存 <code>{name, arguments}</code>（原文保留）；<code>tool_result</code> 存图文有序结果。</td>
             </tr>
             <tr id="messages-raw">
               <th scope="row"><code>raw</code></th>

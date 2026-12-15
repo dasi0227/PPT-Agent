@@ -78,7 +78,7 @@ public abstract class PromptAssembler<I, O> {
         return payload.toString();
     }
 
-    // 组装：已接受的用户指令，进度说明，工具调用及对应结果，最终回复
+    // 组装已接受的用户指令、工具调用及对应结果、最终回复
     protected String formatSession(List<SessionMessage> history) {
         // 1. 按 Run 和调用 ID 匹配工具调用与结果
         Set<Map.Entry<String, String>> calls = new HashSet<>();

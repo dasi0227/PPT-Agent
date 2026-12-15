@@ -12,7 +12,6 @@ public enum MessageType {
     INSTRUCTION("instruction"),
     RESPONSE("response"),
     THINKING("thinking"),
-    COMMENTARY("commentary"),
     TOOL_CALL("tool_call"),
     TOOL_RESULT("tool_result"),
     SUMMARY("summary");

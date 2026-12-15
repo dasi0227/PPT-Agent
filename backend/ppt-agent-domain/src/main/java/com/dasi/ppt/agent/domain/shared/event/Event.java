@@ -48,7 +48,6 @@ public interface Event {
     class RunProgress implements Event {
         private String runId;
         private RunActivity activity;
-        private String commentary;
 
         @Override
         public String eventName() {

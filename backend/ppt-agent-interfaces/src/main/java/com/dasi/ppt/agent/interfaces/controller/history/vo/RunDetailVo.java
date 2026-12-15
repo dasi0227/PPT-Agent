@@ -30,7 +30,6 @@ public class RunDetailVo {
     private long updatedAt;
     private ExecutionFailureVo failure;
     private RunActivity activity;
-    private String commentary;
     private List<PendingInteractionVo> pending;
     private List<RunMessageVo> messages;
 

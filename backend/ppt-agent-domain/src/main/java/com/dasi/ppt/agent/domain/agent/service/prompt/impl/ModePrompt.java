@@ -49,7 +49,6 @@ public class ModePrompt extends PromptAssembler<ModePrompt.Input, List<Message>>
 
     private final String RULE_AUTHORING = loadFileContent("dasi/rule/authoring.md");
     private final String RULE_STYLING = loadFileContent("dasi/rule/styling.md");
-    private final String RULE_COMMENTATING = loadFileContent("dasi/rule/commentating.md");
 
     private final Map<RunMode, String> MODES = Map.of(
             RunMode.CHAT, loadFileContent("dasi/mode/chat.md"),
@@ -96,7 +95,6 @@ public class ModePrompt extends PromptAssembler<ModePrompt.Input, List<Message>>
                 wrap("playbook_html", PLAYBOOK_HTML),
                 wrap("rule_authoring", RULE_AUTHORING),
                 wrap("rule_styling", RULE_STYLING),
-                wrap("rule_commentating", RULE_COMMENTATING),
                 wrap("mode_" + mode.getValue(), MODES.get(mode)),
                 "</system_prompt>",
                 "<reminder>",
