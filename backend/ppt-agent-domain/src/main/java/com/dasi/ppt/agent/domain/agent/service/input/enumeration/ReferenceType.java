@@ -8,10 +8,7 @@ import lombok.Getter;
 
 @Getter
 @AllArgsConstructor
-public enum InputReferenceType {
-    SKILL("skill"),
-    COMPONENT("component"),
-    SLIDE("slide"),
+public enum ReferenceType {
     IMAGE("image"),
     DOM("dom");
 
@@ -19,12 +16,12 @@ public enum InputReferenceType {
     private final String value;
 
     @JsonCreator
-    public static InputReferenceType fromValue(String value) {
-        for (InputReferenceType candidate : values()) {
+    public static ReferenceType fromValue(String value) {
+        for (ReferenceType candidate : values()) {
             if (candidate.value.equals(value)) {
                 return candidate;
             }
         }
-        throw BusinessException.invalid(InputReferenceType.class, value);
+        throw BusinessException.invalid(ReferenceType.class, value);
     }
 }

@@ -41,8 +41,8 @@ public class SuggestAction implements Action<SuggestAction.Request> {
         // 1. 结合当前文稿与受理时的计划和会话历史
         ActionContext context = request.getActionContext();
         SuggestPrompt.Input input = SuggestPrompt.Input.builder()
-                .projectContext(deckService.readDeck(context.getProjectId()))
-                .currentPlan(context.getCurrentPlan())
+                .deck(deckService.readDeck(context.getProjectId()))
+                .plan(context.getCurrentPlan())
                 .history(context.getHistory())
                 .build();
 

@@ -17,7 +17,7 @@ import java.util.List;
 @Component
 public class SuggestPrompt extends PromptAssembler<SuggestPrompt.Input, List<Message>> {
 
-    private final String ACTION_SUGGEST = loadFileContent("action/suggest.md");
+    private final String ACTION_SUGGEST = load("action/suggest.md");
 
     public SuggestPrompt(ObjectMapper objectMapper) {
         super(objectMapper);
@@ -28,16 +28,16 @@ public class SuggestPrompt extends PromptAssembler<SuggestPrompt.Input, List<Mes
     @AllArgsConstructor
     @NoArgsConstructor
     public static class Input {
-        private Deck projectContext;
-        private Plan currentPlan;
-        private List<SessionMessage> history;
+        private Deck deck;                          // 文稿文件
+        private Plan plan;                          // 执行计划
+        private List<SessionMessage> history;       // 对话历史
     }
 
     @Override
     public List<Message> assemble(Input input) {
         return buildMessages(ACTION_SUGGEST,
-                wrap("project_context", formatDeck(input.getProjectContext())),
-                wrap("current_plan", objectMapper.writeValueAsString(input.getCurrentPlan())),
+                wrap("current_deck", formatDeck(input.getDeck())),
+                wrap("current_plan", objectMapper.writeValueAsString(input.getPlan())),
                 wrap("conversation_history", formatDialogue(input.getHistory())));
     }
 }

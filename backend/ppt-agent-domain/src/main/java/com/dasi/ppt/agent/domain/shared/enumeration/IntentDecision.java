@@ -1,4 +1,4 @@
-package com.dasi.ppt.agent.domain.agent.service.input.enumeration;
+package com.dasi.ppt.agent.domain.shared.enumeration;
 
 import com.dasi.ppt.agent.domain.shared.exception.BusinessException;
 import com.fasterxml.jackson.annotation.JsonCreator;
@@ -8,7 +8,7 @@ import lombok.Getter;
 
 @Getter
 @AllArgsConstructor
-public enum InstructionDecision {
+public enum IntentDecision {
     TASK("task"),
     GOSSIP("gossip"),
     DISCLOSURE("disclosure"),
@@ -23,12 +23,12 @@ public enum InstructionDecision {
     }
 
     @JsonCreator
-    public static InstructionDecision fromValue(String value) {
-        for (InstructionDecision candidate : values()) {
+    public static IntentDecision fromValue(String value) {
+        for (IntentDecision candidate : values()) {
             if (candidate.value.equals(value)) {
                 return candidate;
             }
         }
-        throw BusinessException.invalid(InstructionDecision.class, value);
+        throw BusinessException.invalid(IntentDecision.class, value);
     }
 }

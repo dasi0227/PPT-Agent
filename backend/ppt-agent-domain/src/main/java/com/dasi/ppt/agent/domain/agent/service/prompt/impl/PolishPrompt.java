@@ -14,7 +14,7 @@ import java.util.List;
 @Component
 public class PolishPrompt extends PromptAssembler<PolishPrompt.Input, List<Message>> {
 
-    private final String ACTION_POLISH = loadFileContent("action/polish.md");
+    private final String ACTION_POLISH = load("action/polish.md");
 
     public PolishPrompt(ObjectMapper objectMapper) {
         super(objectMapper);
@@ -25,17 +25,17 @@ public class PolishPrompt extends PromptAssembler<PolishPrompt.Input, List<Messa
     @AllArgsConstructor
     @NoArgsConstructor
     public static class Input {
-        private String userDraft;
-        private String lastRevision;
-        private String revisionFeedback;
+        private String originalDraft;               // 用户原稿
+        private String previousDraft;               // 上版草稿
+        private String revisionInstruction;         // 修订指令
     }
 
     @Override
     public List<Message> assemble(Input input) {
         return buildMessages(
                 ACTION_POLISH,
-                wrap("user_draft", input.getUserDraft()),
-                wrap("last_revision", input.getLastRevision()),
-                wrap("revision_feedback", input.getRevisionFeedback()));
+                wrap("original_draft", input.getOriginalDraft()),
+                wrap("previous_draft", input.getPreviousDraft()),
+                wrap("revision_instruction", input.getRevisionInstruction()));
     }
 }

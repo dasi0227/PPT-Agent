@@ -1,6 +1,6 @@
 package com.dasi.ppt.agent.domain.agent.service.hook.entity;
 
-import com.dasi.ppt.agent.domain.agent.service.input.enumeration.InstructionDecision;
+import com.dasi.ppt.agent.domain.shared.enumeration.IntentDecision;
 import com.dasi.ppt.agent.domain.agent.service.run.entity.RunScope;
 import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunMode;
 import com.dasi.ppt.agent.domain.agent.service.change.entity.Change;
@@ -18,7 +18,7 @@ import java.util.List;
 @NoArgsConstructor
 public class BeforeRunCompletedEvent {
     private RunMode runMode;
-    private InstructionDecision intent;
+    private IntentDecision intent;
     private String candidateReply;
     private Plan plan;
     private RunScope runScope;

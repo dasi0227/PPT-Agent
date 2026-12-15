@@ -46,12 +46,12 @@ public class HandoffAction implements Action<HandoffAction.Request> {
     public Response execute(Request request) {
         // 1. 校验修订基准，结合当前文稿和会话材料生成完整交接稿
         ActionContext context = request.getActionContext();
-        String lastRevision = context.revisionContent(request.getBaseActionId(), request.getFeedback());
+        String previousDraft = context.revisionContent(request.getBaseActionId(), request.getFeedback());
         HandoffPrompt.Input input = HandoffPrompt.Input.builder()
-                .projectContext(deckService.readDeck(context.getProjectId()))
+                .deck(deckService.readDeck(context.getProjectId()))
                 .history(context.getHistory())
-                .lastRevision(lastRevision)
-                .revisionFeedback(request.getFeedback())
+                .previousDraft(previousDraft)
+                .revisionInstruction(request.getFeedback())
                 .build();
 
         // 2. 校验约定的五段结构，标题允许使用用户的语言

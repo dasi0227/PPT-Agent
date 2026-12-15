@@ -16,7 +16,7 @@ import java.util.List;
 @Component
 public class HandoffPrompt extends PromptAssembler<HandoffPrompt.Input, List<Message>> {
 
-    private final String ACTION_HANDOFF = loadFileContent("action/handoff.md");
+    private final String ACTION_HANDOFF = load("action/handoff.md");
 
     public HandoffPrompt(ObjectMapper objectMapper) {
         super(objectMapper);
@@ -27,18 +27,18 @@ public class HandoffPrompt extends PromptAssembler<HandoffPrompt.Input, List<Mes
     @AllArgsConstructor
     @NoArgsConstructor
     public static class Input {
-        private Deck projectContext;
-        private List<SessionMessage> history;
-        private String lastRevision;
-        private String revisionFeedback;
+        private Deck deck;                          // 文稿文件
+        private List<SessionMessage> history;       // 对话历史
+        private String previousDraft;               // 上版草稿
+        private String revisionInstruction;         // 修订指令
     }
 
     @Override
     public List<Message> assemble(Input input) {
         return buildMessages(ACTION_HANDOFF,
-                wrap("project_context", formatDeck(input.getProjectContext())),
+                wrap("current_deck", formatDeck(input.getDeck())),
                 wrap("conversation_history", formatDialogue(input.getHistory())),
-                wrap("last_revision", input.getLastRevision()),
-                wrap("revision_feedback", input.getRevisionFeedback()));
+                wrap("previous_draft", input.getPreviousDraft()),
+                wrap("revision_instruction", input.getRevisionInstruction()));
     }
 }

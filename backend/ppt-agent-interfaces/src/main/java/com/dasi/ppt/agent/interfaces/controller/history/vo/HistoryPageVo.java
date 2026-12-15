@@ -2,8 +2,8 @@ package com.dasi.ppt.agent.interfaces.controller.history.vo;
 
 import com.dasi.ppt.agent.domain.agent.service.action.enumeration.ActionStatus;
 import com.dasi.ppt.agent.domain.agent.service.action.enumeration.ActionType;
-import com.dasi.ppt.agent.domain.agent.service.input.enumeration.InstructionDecision;
-import com.dasi.ppt.agent.domain.agent.service.input.enumeration.InputReferenceType;
+import com.dasi.ppt.agent.domain.shared.enumeration.IntentDecision;
+import com.dasi.ppt.agent.domain.agent.service.input.enumeration.ReferenceType;
 import com.dasi.ppt.agent.domain.agent.service.input.enumeration.InstructionStatus;
 import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunStatus;
 import com.dasi.ppt.agent.domain.agent.service.change.enumeration.ChangeType;
@@ -76,7 +76,7 @@ public class HistoryPageVo {
         private String text;
         private long createdAt;
         private InstructionStatus instructionStatus;
-        private InstructionDecision instructionDecision;
+        private IntentDecision intentDecision;
         private List<PublicReferenceVo> references;
     }
 
@@ -95,8 +95,8 @@ public class HistoryPageVo {
     @AllArgsConstructor
     @NoArgsConstructor
     public static class PublicReferenceVo {
-        private InputReferenceType referenceType;
-        private String assetId;
+        @JsonProperty("type")
+        private ReferenceType referenceType;
         private String slideId;
         private String attachmentId;
         private String originalName;

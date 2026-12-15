@@ -16,7 +16,7 @@ import java.util.List;
 @Component
 public class CommitPrompt extends PromptAssembler<CommitPrompt.Input, List<Message>> {
 
-    private final String ACTION_COMMIT = loadFileContent("action/commit.md");
+    private final String ACTION_COMMIT = load("action/commit.md");
 
     public CommitPrompt(ObjectMapper objectMapper) {
         super(objectMapper);
@@ -27,7 +27,7 @@ public class CommitPrompt extends PromptAssembler<CommitPrompt.Input, List<Messa
     @AllArgsConstructor
     @NoArgsConstructor
     public static class Input {
-        private IGitGateway.StageResult changes;
+        private IGitGateway.StageResult changes;    // 暂存区变更
     }
 
     @Override

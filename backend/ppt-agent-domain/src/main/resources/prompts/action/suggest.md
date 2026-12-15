@@ -15,7 +15,7 @@ desc: Suggest useful next requests from the conversation context.
 
 ## Input
 
-- `<project_context>` contains `<meta>`, `<constraint>`, and `<outline>` as JSON, followed by one `<slide>` per page in outline order. Each slide contains `<slide_id>`, the full JSON design in `<spec>`, and the complete HTML source in `<html>`. Missing files appear as `null`. File existence does not establish completion or quality.
+- `<current_deck>` contains `<meta>`, `<constraint>`, and `<outline>` as JSON, followed by one `<slide>` per page in outline order. Each slide contains `<slide_id>`, the full JSON design in `<spec>`, and the complete HTML source in `<html>`. Missing files appear as `null`. File existence does not establish completion or quality.
 - `<current_plan>`: The current checklist's step titles and statuses, when available.
 - `<conversation_history>`: Chronological user requests, additional inputs, and assistant final replies, distinguished by `<user>` and `<assistant>` tags.
 

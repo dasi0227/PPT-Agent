@@ -25,7 +25,8 @@ desc: Specify the significances of the references.
 
 ## User's Material
 
-- Interpret the original `user_instruction` and accepted `user_addition` messages using `compact_summary` and `conversation_history`. Apply later corrections to earlier requests.
+- Only the current Run's user instructions carry `initial_instruction` or `supplementary_instruction` tags. The first identifies the original request. Each supplement can add requirements or correct earlier ones. Apply later corrections in order.
+- Use earlier untagged user messages and `compact_summary` as background. The summary may contain the original request when only supplements remain.
 - Follow each `runtime_instruction` from the execution loop within the current mode and authorization.
 - Match explicit `skill_id`, `component_id` and `slide_id` references to the supplied catalogs and project state.
 - `attachment`: Images attached directly to user messages with their original filenames, used to extract content and guide slide design.

@@ -14,7 +14,7 @@ import java.util.List;
 @Component
 public class GossipPrompt extends PromptAssembler<GossipPrompt.Input, List<Message>> {
 
-    private final String REPLIER_SYSTEM = loadFileContent("subagent/replier.md");
+    private final String REPLIER_SYSTEM = load("subagent/replier.md");
 
     public GossipPrompt(ObjectMapper objectMapper) {
         super(objectMapper);
@@ -25,12 +25,11 @@ public class GossipPrompt extends PromptAssembler<GossipPrompt.Input, List<Messa
     @AllArgsConstructor
     @NoArgsConstructor
     public static class Input {
-        private String userInput;
+        private String userInstruction;   // 用户指令
     }
 
     @Override
     public List<Message> assemble(Input input) {
-        return buildMessages(REPLIER_SYSTEM,
-                wrap("current_user_input", input.getUserInput()));
+        return buildMessages(REPLIER_SYSTEM, input.getUserInstruction());
     }
 }

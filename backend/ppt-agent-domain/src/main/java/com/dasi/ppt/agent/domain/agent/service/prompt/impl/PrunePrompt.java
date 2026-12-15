@@ -18,7 +18,7 @@ import java.util.Map;
 @Component
 public class PrunePrompt extends PromptAssembler<PrunePrompt.Input, JevRequest> {
 
-    private final String JEV_PRUNE = loadFileContent("jev/prune.md");
+    private final String JEV_PRUNE = load("jev/prune.md");
     private final Map<String, String> OPTIONS = Map.of(
             "needed", "Required to complete the task",
             "possible", "May be required, or the evidence is insufficient to rule it out",
@@ -38,8 +38,8 @@ public class PrunePrompt extends PromptAssembler<PrunePrompt.Input, JevRequest> 
     @AllArgsConstructor
     @NoArgsConstructor
     public static class Input {
-        private List<SessionMessage> history;
-        private String userInput;
+        private List<SessionMessage> history;       // 对话历史
+        private String userInstruction;             // 用户指令
     }
 
     @Override
@@ -47,7 +47,7 @@ public class PrunePrompt extends PromptAssembler<PrunePrompt.Input, JevRequest> 
         String text = String.join("\n\n",
                 JEV_PRUNE,
                 wrap("conversation_history", formatDialogue(input.getHistory())),
-                wrap("current_user_input", input.getUserInput()));
+                wrap("current_user_input", input.getUserInstruction()));
         return JevRequest.builder()
                 .text(text)
                 .questions(questions)

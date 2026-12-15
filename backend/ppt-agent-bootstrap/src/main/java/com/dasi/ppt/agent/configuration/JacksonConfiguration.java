@@ -32,9 +32,6 @@ public class JacksonConfiguration {
 
     @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, include = JsonTypeInfo.As.EXISTING_PROPERTY, property = "type")
     @JsonSubTypes({
-            @JsonSubTypes.Type(value = InputReference.SkillRef.class, name = "skill"),
-            @JsonSubTypes.Type(value = InputReference.ComponentRef.class, name = "component"),
-            @JsonSubTypes.Type(value = InputReference.SlideRef.class, name = "slide"),
             @JsonSubTypes.Type(value = InputReference.ImageRef.class, name = "image"),
             @JsonSubTypes.Type(value = InputReference.DomRef.class, name = "dom")
     })

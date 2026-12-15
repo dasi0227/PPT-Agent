@@ -1,21 +1,28 @@
 package com.dasi.ppt.agent.domain.agent.service.prompt;
 
-import com.dasi.ppt.agent.domain.shared.entity.SessionMessage;
-import com.dasi.ppt.agent.domain.shared.enumeration.MessageType;
+import com.dasi.ppt.agent.domain.agent.service.input.entity.InputReference;
+import com.dasi.ppt.agent.domain.agent.service.input.entity.UserInstruction;
+import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
 import com.dasi.ppt.agent.domain.shared.entity.Deck;
 import com.dasi.ppt.agent.domain.shared.entity.Deck.Slide;
+import com.dasi.ppt.agent.domain.shared.entity.SessionMessage;
+import com.dasi.ppt.agent.domain.shared.enumeration.MessageType;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.messages.SystemMessage;
+import org.springframework.ai.chat.messages.ToolResponseMessage;
 import org.springframework.ai.chat.messages.UserMessage;
+import org.springframework.ai.chat.messages.part.MediaPart;
 import org.springframework.ai.chat.messages.part.MessagePart;
+import org.springframework.ai.chat.messages.part.TextPart;
+import org.springframework.ai.chat.messages.part.ToolResultPart;
+import org.springframework.ai.content.Media;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.util.MimeTypeUtils;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
-import tools.jackson.databind.node.ArrayNode;
-import tools.jackson.databind.node.ObjectNode;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -30,7 +37,7 @@ public abstract class PromptAssembler<I, O> {
 
     public abstract O assemble(I input);
 
-    protected String loadFileContent(String filePath) {
+    protected String load(String filePath) {
         try {
             String markdown = new ClassPathResource("prompts/" + filePath).getContentAsString(StandardCharsets.UTF_8);
             // 跳过两行 --- 之间的 YAML 头部
@@ -56,7 +63,7 @@ public abstract class PromptAssembler<I, O> {
         for (SessionMessage message : history) {
             JsonNode content = message.getContent();
             if (message.isAcceptedInstruction()) {
-                payload.add(wrap("user", content.required("text").asString()));
+                payload.add(wrap("user", UserInstruction.toPromptText(content.required("text").asString())));
             } else if (message.getMessageType() == MessageType.ASSISTANT && message.isFinalResponse()) {
                 payload.add(wrap("assistant", content.asString()));
             }
@@ -80,56 +87,143 @@ public abstract class PromptAssembler<I, O> {
         return payload.toString();
     }
 
-    // 从同一次模型输出还原有序分段，保留与工具调用绑定的协议载荷
-    protected AssistantMessage restoreAssistant(SessionMessage message) {
-        if (message.getRaw() == null) {
-            return AssistantMessage.builder().content(message.getContent().asString()).build();
+    // 将单条用户指令还原为图文消息
+    protected UserMessage formatInstruction(SessionMessage sessionMessage, String tag) {
+        // 1. 转换正文中的行内引用，按场景标记指令
+        UserInstruction userInstruction = objectMapper.treeToValue(sessionMessage.getContent(), UserInstruction.class);
+        StringBuilder text = new StringBuilder();
+        if (tag == null) {
+            text.append(userInstruction.toPromptText());
+        } else {
+            text.append('<').append(tag).append(">\n").append(wrap("text", userInstruction.toPromptText()));
         }
-        MessagePart[] parts = objectMapper.treeToValue(message.getRaw(), MessagePart[].class);
-        return AssistantMessage.builder().parts(Arrays.asList(parts)).build();
+
+        // 2. 按原始引用顺序插入选区和图片
+        UserMessage.Builder userMessage = UserMessage.builder();
+        for (InputReference inputReference : userInstruction.getReferences()) {
+            if (!text.isEmpty()) text.append('\n');
+            if (inputReference instanceof InputReference.DomRef domRef) {
+                text.append(wrap("annotation", objectMapper.writeValueAsString(domRef)));
+            } else if (inputReference instanceof InputReference.ImageRef imageRef) {
+                text.append("<attachment>\n")
+                        .append(wrap("attachment_id", imageRef.getAttachmentId())).append("\n")
+                        .append(wrap("original_name", imageRef.getOriginalName())).append("\n");
+                userMessage.part(TextPart.of(text.toString()))
+                        .part(imagePart(sessionMessage.getImages(), imageRef.getAttachmentId()));
+                text.setLength(0);
+                text.append("\n</attachment>");
+            }
+        }
+        if (tag != null) text.append("\n</").append(tag).append('>');
+        return userMessage.part(TextPart.of(text.toString())).build();
     }
 
-    // 组装已接受的用户指令、模型正文和完整的工具调用与结果
-    protected String formatSession(List<SessionMessage> history) {
-        // 1. 按 Run 和调用 ID 匹配工具调用与后续结果
-        Set<Map.Entry<String, String>> calls = new HashSet<>();
-        Set<Map.Entry<String, String>> results = new HashSet<>();
-        for (SessionMessage message : history) {
-            if (message.getMessageType() == MessageType.TOOL_CALL) {
-                calls.add(Map.entry(message.getRunId(), message.getToolCallId()));
-            } else if (message.getMessageType() == MessageType.TOOL_RESULT) {
-                Map.Entry<String, String> key = Map.entry(message.getRunId(), message.getToolCallId());
-                if (calls.contains(key)) results.add(key);
-            }
-        }
+    // 按上下文位置还原会话消息，只有当前 Run 标记首条和追加指令
+    protected List<Message> formatSession(List<SessionMessage> history, String currentRunId) {
+        // 1.1 在过滤已压缩消息前确定当前 Run 的首条指令
+        int initialSeq = currentRunId == null ? -1 : history.stream()
+                .filter(message -> message.getMessageType() == MessageType.INSTRUCTION && currentRunId.equals(message.getRunId()))
+                .mapToInt(SessionMessage::getSeq)
+                .min().orElse(-1);
 
-        // 2. 同一次输出中任一工具未配对时，排除该轮工具记录，保留模型正文
-        for (SessionMessage message : history) {
-            if (message.getMessageType() == MessageType.ASSISTANT && message.getRaw() != null) {
-                List<Map.Entry<String, String>> round = restoreAssistant(message).getToolCalls().stream()
-                        .map(call -> Map.entry(message.getRunId(), call.id())).toList();
-                if (!results.containsAll(round)) results.removeAll(round);
-            }
-        }
+        // 1.2 保留有效对话，摘要由各场景单独组装
+        List<SessionMessage> active = history.stream()
+                .filter(sessionMessage -> sessionMessage.getContextPosition() != null)
+                .filter(sessionMessage -> switch (sessionMessage.getMessageType()) {
+                    case INSTRUCTION -> sessionMessage.isAcceptedInstruction();
+                    case RUNTIME -> currentRunId != null && currentRunId.equals(sessionMessage.getRunId());
+                    case ASSISTANT, TOOL_CALL, TOOL_RESULT -> true;
+                    case THINKING, SUMMARY -> false;
+                })
+                .sorted(Comparator.comparingInt(SessionMessage::getContextPosition))
+                .toList();
 
-        // 3. 按原顺序保留中间回复和最终回复，纯工具调用不生成空正文
-        ArrayNode messages = objectMapper.createArrayNode();
-        for (SessionMessage message : history) {
-            MessageType type = message.getMessageType();
-            String toolCallId = message.getToolCallId();
-            boolean include = switch (type) {
-                case INSTRUCTION -> message.isAcceptedInstruction();
-                case ASSISTANT -> !message.getContent().asString().isBlank();
-                case TOOL_CALL, TOOL_RESULT -> results.contains(Map.entry(message.getRunId(), toolCallId));
-                case RUNTIME, THINKING, SUMMARY -> false;
-            };
-            if (!include) continue;
-            ObjectNode item = messages.addObject().put("type", type.getValue());
-            if (toolCallId != null) {
-                item.put("tool_call_id", toolCallId);
+        List<Message> messages = new ArrayList<>();
+        for (int i = 0; i < active.size(); i++) {
+            SessionMessage sessionMessage = active.get(i);
+            MessageType type = sessionMessage.getMessageType();
+            JsonNode content = sessionMessage.getContent();
+
+            // 2. 仅为当前 Run 的用户指令区分首条和追加
+            if (type == MessageType.INSTRUCTION) {
+                String tag = null;
+                if (currentRunId != null && currentRunId.equals(sessionMessage.getRunId())) {
+                    tag = sessionMessage.getSeq() == initialSeq ? "initial_instruction" : "supplementary_instruction";
+                }
+                messages.add(formatInstruction(sessionMessage, tag));
+                continue;
             }
-            item.set("content", message.getContent());
+
+            // 3. 运行时指令与用户指令分开标记
+            if (type == MessageType.RUNTIME) {
+                messages.add(UserMessage.builder().text(wrap("runtime_instruction", content.asString())).build());
+                continue;
+            }
+
+            // 4. 工具记录由发起调用的模型消息统一消费
+            if (type != MessageType.ASSISTANT) continue;
+            AssistantMessage assistantMessage;
+            if (sessionMessage.getRaw() == null) {
+                if (content.asString().isBlank()) continue;
+                assistantMessage = AssistantMessage.builder().content(content.asString()).build();
+            } else {
+                MessagePart[] parts = objectMapper.treeToValue(sessionMessage.getRaw(), MessagePart[].class);
+                assistantMessage = AssistantMessage.builder().parts(Arrays.asList(parts)).build();
+            }
+            List<AssistantMessage.ToolCall> toolCalls = assistantMessage.getToolCalls();
+            if (toolCalls.isEmpty()) {
+                messages.add(assistantMessage);
+                continue;
+            }
+
+            // 4.1 只配对同一 Run 中紧随本次输出的工具调用与后续结果
+            Set<String> calls = new HashSet<>();
+            Map<String, SessionMessage> results = new HashMap<>();
+            while (i + 1 < active.size()) {
+                SessionMessage toolMessage = active.get(i + 1);
+                if (!sessionMessage.getRunId().equals(toolMessage.getRunId())) break;
+                if (toolMessage.getMessageType() == MessageType.TOOL_CALL) {
+                    calls.add(toolMessage.getToolCallId());
+                } else if (toolMessage.getMessageType() == MessageType.TOOL_RESULT) {
+                    if (calls.contains(toolMessage.getToolCallId())) results.put(toolMessage.getToolCallId(), toolMessage);
+                } else {
+                    break;
+                }
+                i++;
+            }
+
+            // 4.2 整轮工具未配齐时只保留模型正文，避免发送悬空调用
+            if (toolCalls.stream().anyMatch(toolCall -> !results.containsKey(toolCall.id()))) {
+                if (!content.asString().isBlank()) {
+                    messages.add(AssistantMessage.builder().content(content.asString()).build());
+                }
+                continue;
+            }
+
+            // 4.3 按模型声明的调用顺序组装一条工具响应，每项先放正文再放截图
+            ToolResponseMessage.Builder toolResponseMessage = ToolResponseMessage.builder();
+            for (AssistantMessage.ToolCall toolCall : toolCalls) {
+                SessionMessage toolResult = results.get(toolCall.id());
+                JsonNode output = toolResult.getContent();
+                List<MessagePart> parts = new ArrayList<>();
+                parts.add(TextPart.of(output.toString()));
+                if (output.hasNonNull("screenshot_id")) {
+                    parts.add(imagePart(toolResult.getImages(), output.required("screenshot_id").asString()));
+                }
+                boolean error = !ToolStatus.COMPLETED.getValue().equals(output.required("tool_status").asString());
+                toolResponseMessage.result(new ToolResultPart(toolCall.id(), toolCall.name(), parts, error, null, Map.of()));
+            }
+            messages.add(assistantMessage);
+            messages.add(toolResponseMessage.build());
         }
-        return messages.toString();
+        return messages;
+    }
+
+    private MediaPart imagePart(Map<String, byte[]> images, String imageId) {
+        byte[] image = images == null ? null : images.get(imageId);
+        if (image == null) {
+            throw new IllegalStateException("上下文引用的图片不存在：" + imageId);
+        }
+        return MediaPart.of(Media.builder().mimeType(MimeTypeUtils.IMAGE_PNG).data(image).build());
     }
 }

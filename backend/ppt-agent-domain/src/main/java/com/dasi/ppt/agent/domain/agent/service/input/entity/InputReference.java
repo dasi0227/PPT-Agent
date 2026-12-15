@@ -1,6 +1,6 @@
 package com.dasi.ppt.agent.domain.agent.service.input.entity;
 
-import com.dasi.ppt.agent.domain.agent.service.input.enumeration.InputReferenceType;
+import com.dasi.ppt.agent.domain.agent.service.input.enumeration.ReferenceType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -10,49 +10,7 @@ public abstract class InputReference {
 
     private InputReference() {}
 
-    public abstract InputReferenceType getType();
-
-    @Getter
-    @Builder
-    @NoArgsConstructor
-    @AllArgsConstructor
-    public static final class SkillRef extends InputReference {
-
-        private String assetId;
-
-        @Override
-        public InputReferenceType getType() {
-            return InputReferenceType.SKILL;
-        }
-    }
-
-    @Getter
-    @Builder
-    @NoArgsConstructor
-    @AllArgsConstructor
-    public static final class ComponentRef extends InputReference {
-
-        private String assetId;
-
-        @Override
-        public InputReferenceType getType() {
-            return InputReferenceType.COMPONENT;
-        }
-    }
-
-    @Getter
-    @Builder
-    @NoArgsConstructor
-    @AllArgsConstructor
-    public static final class SlideRef extends InputReference {
-
-        private String slideId;
-
-        @Override
-        public InputReferenceType getType() {
-            return InputReferenceType.SLIDE;
-        }
-    }
+    public abstract ReferenceType getType();
 
     @Getter
     @Builder
@@ -64,8 +22,8 @@ public abstract class InputReference {
         private String originalName;
 
         @Override
-        public InputReferenceType getType() {
-            return InputReferenceType.IMAGE;
+        public ReferenceType getType() {
+            return ReferenceType.IMAGE;
         }
     }
 
@@ -84,8 +42,8 @@ public abstract class InputReference {
         private DomSelection region;
 
         @Override
-        public InputReferenceType getType() {
-            return InputReferenceType.DOM;
+        public ReferenceType getType() {
+            return ReferenceType.DOM;
         }
     }
 }

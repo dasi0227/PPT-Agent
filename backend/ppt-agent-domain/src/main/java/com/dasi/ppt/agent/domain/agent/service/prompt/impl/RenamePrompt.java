@@ -15,7 +15,7 @@ import java.util.List;
 @Component
 public class RenamePrompt extends PromptAssembler<RenamePrompt.Input, List<Message>> {
 
-    private final String ACTION_RENAME = loadFileContent("action/rename.md");
+    private final String ACTION_RENAME = load("action/rename.md");
 
     public RenamePrompt(ObjectMapper objectMapper) {
         super(objectMapper);
@@ -26,8 +26,8 @@ public class RenamePrompt extends PromptAssembler<RenamePrompt.Input, List<Messa
     @AllArgsConstructor
     @NoArgsConstructor
     public static class Input {
-        private String currentTitle;
-        private List<SessionMessage> history;
+        private String currentTitle;                // 会话标题
+        private List<SessionMessage> history;       // 对话历史
     }
 
     @Override

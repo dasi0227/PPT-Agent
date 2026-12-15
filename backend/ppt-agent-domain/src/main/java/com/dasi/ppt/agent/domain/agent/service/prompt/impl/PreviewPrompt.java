@@ -19,7 +19,7 @@ import java.util.Map;
 @Component
 public class PreviewPrompt extends PromptAssembler<PreviewPrompt.Input, JevRequest> {
 
-    private final String DECISION_PREVIEW = loadFileContent("jev/preview.md");
+    private final String DECISION_PREVIEW = load("jev/preview.md");
 
     public final String CONTENT_COVERAGE = "content_coverage";
     public final String EXPRESSION_CLARITY = "expression_clarity";
@@ -54,11 +54,11 @@ public class PreviewPrompt extends PromptAssembler<PreviewPrompt.Input, JevReque
     @AllArgsConstructor
     @NoArgsConstructor
     public static class Input {
-        private Meta meta;
-        private Constraint constraint;
-        private Spec spec;
-        private String html;
-        private byte[] screenshot;
+        private Meta meta;                          // 基本信息
+        private Constraint constraint;              // 全局约束
+        private Spec spec;                          // 设计稿
+        private String html;                        // 幻灯片
+        private byte[] screenshot;                  // 渲染图
     }
 
     @Override

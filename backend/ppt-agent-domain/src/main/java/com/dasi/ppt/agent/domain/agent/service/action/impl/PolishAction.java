@@ -44,20 +44,20 @@ public class PolishAction implements Action<PolishAction.Request> {
     public Response execute(Request request) {
         // 1. 首次润色使用请求原文，修订沿用首次原文及最近成功的全文
         ActionContext context = request.getActionContext();
-        String lastRevision = context.revisionContent(request.getBaseActionId(), request.getFeedback());
-        if (lastRevision != null && request.getText() != null) {
+        String previousDraft = context.revisionContent(request.getBaseActionId(), request.getFeedback());
+        if (previousDraft != null && request.getText() != null) {
             throw invalid("润色修订不能重新提交 text");
         }
-        String userDraft = lastRevision == null ? request.getText() : context.getOriginalDraft();
-        if (userDraft == null || userDraft.isBlank()) {
+        String originalDraft = previousDraft == null ? request.getText() : context.getOriginalDraft();
+        if (originalDraft == null || originalDraft.isBlank()) {
             throw invalid("润色原文不能为空");
         }
 
-        // 2. 组装原稿、上一版和本轮反馈
+        // 2. 组装原稿、上一版润色稿和用户修订指令
         PolishPrompt.Input input = PolishPrompt.Input.builder()
-                .userDraft(userDraft)
-                .lastRevision(lastRevision)
-                .revisionFeedback(request.getFeedback())
+                .originalDraft(originalDraft)
+                .previousDraft(previousDraft)
+                .revisionInstruction(request.getFeedback())
                 .build();
 
         // 3. 保留正文原有空白，始终与首次原文比较
@@ -66,7 +66,7 @@ public class PolishAction implements Action<PolishAction.Request> {
             return Response.builder()
                     .title(ActionModel.title(arguments))
                     .content(content)
-                    .changed(!userDraft.equals(content))
+                    .changed(!originalDraft.equals(content))
                     .build();
         });
     }

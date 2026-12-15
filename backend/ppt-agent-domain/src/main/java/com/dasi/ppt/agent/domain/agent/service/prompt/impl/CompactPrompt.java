@@ -7,15 +7,18 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.springframework.ai.chat.messages.Message;
+import org.springframework.ai.chat.messages.SystemMessage;
+import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.ObjectMapper;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Component
 public class CompactPrompt extends PromptAssembler<CompactPrompt.Input, List<Message>> {
 
-    private final String ACTION_COMPACT = loadFileContent("action/compact.md");
+    private final String ACTION_COMPACT = load("action/compact.md");
 
     public CompactPrompt(ObjectMapper objectMapper) {
         super(objectMapper);
@@ -26,16 +29,25 @@ public class CompactPrompt extends PromptAssembler<CompactPrompt.Input, List<Mes
     @AllArgsConstructor
     @NoArgsConstructor
     public static class Input {
-        private String previousSummary;
-        private List<SessionMessage> compressedContext;
-        private List<SessionMessage> retainedContext;
+        private String previousSummary;                     // 上次压缩生成的摘要
+        private List<SessionMessage> compressibleContext;   // 待压缩的消息
+        private List<SessionMessage> retainedContext;       // 要保留的消息
     }
 
     @Override
     public List<Message> assemble(Input input) {
-        return buildMessages(ACTION_COMPACT,
-                wrap("previous_summary", input.getPreviousSummary()),
-                wrap("compressed_context", formatSession(input.getCompressedContext())),
-                wrap("retained_context", formatSession(input.getRetainedContext())));
+        // 1. 组装压缩任务和上次摘要
+        List<Message> messages = new ArrayList<>();
+        messages.add(SystemMessage.builder().text(ACTION_COMPACT).build());
+        String summary = wrap("previous_summary", input.getPreviousSummary());
+        String context = summary.isEmpty() ? "<compressible_context>" : summary + "\n\n<compressed_context>";
+
+        // 2. 分组回放原生消息，压缩材料不标记当前 Run
+        messages.add(UserMessage.builder().text(context).build());
+        messages.addAll(formatSession(input.getCompressibleContext(), null));
+        messages.add(UserMessage.builder().text("</compressed_context>\n\n<retained_context>").build());
+        messages.addAll(formatSession(input.getRetainedContext(), null));
+        messages.add(UserMessage.builder().text("</retained_context>").build());
+        return messages;
     }
 }

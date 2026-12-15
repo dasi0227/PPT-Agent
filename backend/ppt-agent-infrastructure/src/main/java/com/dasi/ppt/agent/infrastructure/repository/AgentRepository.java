@@ -10,7 +10,7 @@ import com.dasi.ppt.agent.domain.agent.service.run.entity.RunScope;
 import com.dasi.ppt.agent.domain.agent.service.run.entity.RunStat;
 import com.dasi.ppt.agent.domain.agent.service.run.entity.RunState;
 import com.dasi.ppt.agent.domain.shared.enumeration.MessageType;
-import com.dasi.ppt.agent.domain.agent.service.input.enumeration.InstructionDecision;
+import com.dasi.ppt.agent.domain.shared.enumeration.IntentDecision;
 import com.dasi.ppt.agent.domain.agent.service.input.enumeration.InstructionStatus;
 import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunMode;
 import com.dasi.ppt.agent.domain.agent.repository.IAgentRepository;
@@ -283,7 +283,7 @@ public class AgentRepository implements IAgentRepository {
                 .content(objectMapper.readTree(messagePo.getContent()))
                 .raw(messagePo.getRaw() == null ? null : objectMapper.readTree(messagePo.getRaw()))
                 .toolCallId(messagePo.getToolCallId())
-                .instructionDecision(messagePo.getInstructionDecision() == null ? null : InstructionDecision.fromValue(messagePo.getInstructionDecision()))
+                .intentDecision(messagePo.getInstructionDecision() == null ? null : IntentDecision.fromValue(messagePo.getInstructionDecision()))
                 .instructionStatus(messagePo.getInstructionStatus() == null ? null : InstructionStatus.fromValue(messagePo.getInstructionStatus()))
                 .contextPosition(messagePo.getContextPosition())
                 .createdAt(messagePo.getCreatedAt())

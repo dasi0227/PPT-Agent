@@ -1,7 +1,7 @@
 package com.dasi.ppt.agent.domain.agent.service.context;
 
 import com.dasi.ppt.agent.domain.agent.repository.IAgentRepository;
-import com.dasi.ppt.agent.domain.agent.service.input.enumeration.InputReferenceType;
+import com.dasi.ppt.agent.domain.agent.service.input.enumeration.ReferenceType;
 import com.dasi.ppt.agent.domain.agent.service.prompt.impl.GossipPrompt;
 import com.dasi.ppt.agent.domain.agent.service.prompt.impl.ModePrompt;
 import com.dasi.ppt.agent.domain.agent.service.run.entity.RunInfo;
@@ -54,7 +54,7 @@ public class ContextService {
             if (message.isAcceptedInstruction()) {
                 Map<String, byte[]> images = new HashMap<>();
                 for (JsonNode reference : content.path("references")) {
-                    if (InputReferenceType.IMAGE.getValue().equals(reference.path("type").asString())) {
+                    if (ReferenceType.IMAGE.getValue().equals(reference.path("type").asString())) {
                         String attachmentId = reference.required("attachment_id").asString();
                         images.computeIfAbsent(attachmentId, id -> fileGateway.readFile(pathService.attachment(projectId, id)));
                     }

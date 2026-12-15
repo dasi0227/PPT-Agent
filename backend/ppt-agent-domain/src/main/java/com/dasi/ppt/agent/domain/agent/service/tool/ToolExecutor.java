@@ -209,19 +209,19 @@ public class ToolExecutor {
         eventPublisher.publishSession(runInfo.getSessionId(), SessionChanged.event(resultRevision, areas));
         eventPublisher.publishSession(runInfo.getSessionId(), RunChanged.event(runInfo.getId()));
 
-        // 6. 先返回响应文本，再按工具类型附上图片
+        // 6. 先返回响应文本，再按工具类型附上截图
         List<MessagePart> messageParts = new ArrayList<>();
         messageParts.add(TextPart.of(resultJson));
-        byte[] image = null;
+        byte[] screenshot = null;
         if (toolResponse instanceof ViewSlide.Response viewSlideResponse) {
-            image = viewSlideResponse.getImage();
+            screenshot = viewSlideResponse.getScreenshot();
         } else if (toolResponse instanceof RenderSlide.Response renderSlideResponse) {
-            image = renderSlideResponse.getScreenshot();
+            screenshot = renderSlideResponse.getScreenshot();
         }
-        if (image != null) {
+        if (screenshot != null) {
             Media media = Media.builder()
                     .mimeType(MimeTypeUtils.IMAGE_PNG)
-                    .data(image)
+                    .data(screenshot)
                     .build();
             messageParts.add(MediaPart.of(media));
         }

@@ -39,7 +39,7 @@ public class ViewSlide implements Tool<ViewSlide.Request> {
     @NoArgsConstructor
     public static class Response extends Tool.ToolResponse {
         @JsonIgnore
-        private byte[] image;
+        private byte[] screenshot;
         private String screenshotId;
     }
 
@@ -63,8 +63,8 @@ public class ViewSlide implements Tool<ViewSlide.Request> {
 
         // 2. 读取截图文件
         Path screenshotPath = pathService.screenshot(projectId, screenshotId);
-        byte[] imageBytes = fileGateway.readFile(screenshotPath);
-        if (imageBytes == null) {
+        byte[] screenshot = fileGateway.readFile(screenshotPath);
+        if (screenshot == null) {
             return Response.builder()
                     .toolStatus(ToolStatus.FAILED)
                     .toolError(ToolError.NOT_FOUND)
@@ -73,10 +73,10 @@ public class ViewSlide implements Tool<ViewSlide.Request> {
                     .build();
         }
 
-        // 3. 返回截图 ID 与图片字节
+        // 3. 返回截图 ID 与截图字节
         return Response.builder()
                 .toolStatus(ToolStatus.COMPLETED)
-                .image(imageBytes)
+                .screenshot(screenshot)
                 .screenshotId(screenshotId)
                 .build();
     }
