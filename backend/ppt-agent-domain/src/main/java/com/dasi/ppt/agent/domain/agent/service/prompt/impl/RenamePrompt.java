@@ -2,6 +2,7 @@ package com.dasi.ppt.agent.domain.agent.service.prompt.impl;
 
 import com.dasi.ppt.agent.domain.shared.entity.SessionMessage;
 import com.dasi.ppt.agent.domain.agent.service.prompt.PromptAssembler;
+import com.dasi.ppt.agent.domain.shared.service.ImageService;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -17,8 +18,8 @@ public class RenamePrompt extends PromptAssembler<RenamePrompt.Input, List<Messa
 
     private final String ACTION_RENAME = load("action/rename.md");
 
-    public RenamePrompt(ObjectMapper objectMapper) {
-        super(objectMapper);
+    public RenamePrompt(ObjectMapper objectMapper, ImageService imageService) {
+        super(objectMapper, imageService);
     }
 
     @Builder

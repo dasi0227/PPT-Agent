@@ -4,6 +4,7 @@ import com.dasi.ppt.agent.domain.shared.entity.Plan;
 import com.dasi.ppt.agent.domain.shared.entity.SessionMessage;
 import com.dasi.ppt.agent.domain.agent.service.prompt.PromptAssembler;
 import com.dasi.ppt.agent.domain.shared.entity.Deck;
+import com.dasi.ppt.agent.domain.shared.service.ImageService;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -19,8 +20,8 @@ public class SuggestPrompt extends PromptAssembler<SuggestPrompt.Input, List<Mes
 
     private final String ACTION_SUGGEST = load("action/suggest.md");
 
-    public SuggestPrompt(ObjectMapper objectMapper) {
-        super(objectMapper);
+    public SuggestPrompt(ObjectMapper objectMapper, ImageService imageService) {
+        super(objectMapper, imageService);
     }
 
     @Builder

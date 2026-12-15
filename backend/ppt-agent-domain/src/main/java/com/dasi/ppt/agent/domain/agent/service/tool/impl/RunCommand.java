@@ -47,8 +47,8 @@ public class RunCommand implements Tool<RunCommand.Request> {
     public Response execute(Request request) {
         // 1. 读取执行上下文与命令原文
         String toolCallId = request.getToolContext().getToolCall().id();
-        String projectId = request.getToolContext().getProjectId();
         RunState runState = request.getToolContext().getRunState();
+        String projectId = runState.getRunInfo().getProjectId();
         String command = request.getCommand();
 
         // 2. 构造命令审批表单并阻塞等待用户答复

@@ -1,6 +1,7 @@
 package com.dasi.ppt.agent.domain.agent.service.prompt.impl;
 
 import com.dasi.ppt.agent.domain.agent.service.prompt.PromptAssembler;
+import com.dasi.ppt.agent.domain.shared.service.ImageService;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -16,8 +17,8 @@ public class GossipPrompt extends PromptAssembler<GossipPrompt.Input, List<Messa
 
     private final String REPLIER_SYSTEM = load("subagent/replier.md");
 
-    public GossipPrompt(ObjectMapper objectMapper) {
-        super(objectMapper);
+    public GossipPrompt(ObjectMapper objectMapper, ImageService imageService) {
+        super(objectMapper, imageService);
     }
 
     @Builder

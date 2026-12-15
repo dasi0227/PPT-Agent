@@ -1,6 +1,7 @@
 package com.dasi.ppt.agent.domain.agent.service.prompt.impl;
 
 import com.dasi.ppt.agent.domain.agent.service.prompt.PromptAssembler;
+import com.dasi.ppt.agent.domain.agent.service.run.entity.RunInfo;
 import com.dasi.ppt.agent.domain.agent.service.run.entity.RunState;
 import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunMode;
 import com.dasi.ppt.agent.domain.asset.model.entity.Asset;
@@ -11,6 +12,7 @@ import com.dasi.ppt.agent.domain.shared.entity.SessionMessage;
 import com.dasi.ppt.agent.domain.shared.enumeration.BaselineState;
 import com.dasi.ppt.agent.domain.shared.enumeration.FileType;
 import com.dasi.ppt.agent.domain.shared.enumeration.MessageType;
+import com.dasi.ppt.agent.domain.shared.service.ImageService;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -51,8 +53,8 @@ public class ModePrompt extends PromptAssembler<ModePrompt.Input, List<Message>>
             RunMode.CREATE, load("dasi/mode/create.md"));
 
 
-    public ModePrompt(ObjectMapper objectMapper) {
-        super(objectMapper);
+    public ModePrompt(ObjectMapper objectMapper, ImageService imageService) {
+        super(objectMapper, imageService);
     }
 
     @Builder
@@ -134,7 +136,8 @@ public class ModePrompt extends PromptAssembler<ModePrompt.Input, List<Message>>
         messages.add(UserMessage.builder().text(context.toString()).build());
 
         // 4. 跨 Run 统一还原未压缩的会话消息
-        messages.addAll(formatSession(history, runState.getRunInfo().getId()));
+        RunInfo runInfo = runState.getRunInfo();
+        messages.addAll(formatSession(runInfo.getProjectId(), history, runInfo.getId()));
         return messages;
     }
 

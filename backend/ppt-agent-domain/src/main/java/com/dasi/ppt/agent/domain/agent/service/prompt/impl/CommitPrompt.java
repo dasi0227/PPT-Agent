@@ -2,6 +2,7 @@ package com.dasi.ppt.agent.domain.agent.service.prompt.impl;
 
 import com.dasi.ppt.agent.domain.agent.service.prompt.PromptAssembler;
 import com.dasi.ppt.agent.domain.shared.gateway.IGitGateway;
+import com.dasi.ppt.agent.domain.shared.service.ImageService;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -18,8 +19,8 @@ public class CommitPrompt extends PromptAssembler<CommitPrompt.Input, List<Messa
 
     private final String ACTION_COMMIT = load("action/commit.md");
 
-    public CommitPrompt(ObjectMapper objectMapper) {
-        super(objectMapper);
+    public CommitPrompt(ObjectMapper objectMapper, ImageService imageService) {
+        super(objectMapper, imageService);
     }
 
     @Builder

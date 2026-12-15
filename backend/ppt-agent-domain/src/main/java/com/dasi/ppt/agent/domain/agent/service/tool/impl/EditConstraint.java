@@ -64,9 +64,9 @@ public class EditConstraint implements Tool<EditConstraint.Request> {
     public Response execute(Request request) {
         // 1. 解析路径并读取当前文件
         String toolCallId = request.getToolContext().getToolCall().id();
-        String projectId = request.getToolContext().getProjectId();
         RunState runState = request.getToolContext().getRunState();
         RunInfo runInfo = runState.getRunInfo();
+        String projectId = runInfo.getProjectId();
         String fileName = PathService.documentName(FileType.CONSTRAINT);
         Document<Constraint> before = deckService.readConstraint(projectId);
         String currentHash = before.getHash();

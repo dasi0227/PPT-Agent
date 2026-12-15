@@ -3,6 +3,7 @@ package com.dasi.ppt.agent.domain.agent.service.prompt.impl;
 import com.dasi.ppt.agent.domain.shared.entity.SessionMessage;
 import com.dasi.ppt.agent.domain.agent.service.prompt.PromptAssembler;
 import com.dasi.ppt.agent.domain.shared.entity.Deck;
+import com.dasi.ppt.agent.domain.shared.service.ImageService;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -18,8 +19,8 @@ public class HandoffPrompt extends PromptAssembler<HandoffPrompt.Input, List<Mes
 
     private final String ACTION_HANDOFF = load("action/handoff.md");
 
-    public HandoffPrompt(ObjectMapper objectMapper) {
-        super(objectMapper);
+    public HandoffPrompt(ObjectMapper objectMapper, ImageService imageService) {
+        super(objectMapper, imageService);
     }
 
     @Builder

@@ -7,7 +7,7 @@ import com.dasi.ppt.agent.domain.shared.entity.Deck;
 import com.dasi.ppt.agent.domain.shared.entity.Deck.Slide;
 import com.dasi.ppt.agent.domain.shared.entity.SessionMessage;
 import com.dasi.ppt.agent.domain.shared.enumeration.MessageType;
-import lombok.AccessLevel;
+import com.dasi.ppt.agent.domain.shared.service.ImageService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.messages.Message;
@@ -30,13 +30,16 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.stream.Collectors;
 
-@RequiredArgsConstructor(access = AccessLevel.PROTECTED)
+@RequiredArgsConstructor
 public abstract class PromptAssembler<I, O> {
 
     protected final ObjectMapper objectMapper;
+    private final ImageService imageService;
 
+    /** 根据场景输入组装提示词。 */
     public abstract O assemble(I input);
 
+    /** 加载提示词模板正文。 */
     protected String load(String filePath) {
         try {
             String markdown = new ClassPathResource("prompts/" + filePath).getContentAsString(StandardCharsets.UTF_8);
@@ -47,17 +50,19 @@ public abstract class PromptAssembler<I, O> {
         }
     }
 
+    /** 使用指定标签包裹内容。 */
     protected String wrap(String tag, String content) {
         if (content == null) return "";
         return "<" + tag + ">\n" + content + "\n</" + tag + ">";
     }
 
+    /** 将系统提示词和用户内容块组装为系统消息与用户消息。 */
     protected List<Message> buildMessages(String system, String... blocks) {
         String user = Arrays.stream(blocks).filter(block -> !block.isEmpty()).collect(Collectors.joining("\n\n"));
         return List.of(SystemMessage.builder().text(system).build(), UserMessage.builder().text(user).build());
     }
 
-    // 组装交互历史
+    /** 组装交互历史。 */
     protected String formatDialogue(List<SessionMessage> history) {
         StringJoiner payload = new StringJoiner("\n");
         for (SessionMessage message : history) {
@@ -71,7 +76,7 @@ public abstract class PromptAssembler<I, O> {
         return payload.toString();
     }
 
-    // 组装项目文档
+    /** 组装项目文档。 */
     protected String formatDeck(Deck deck) {
         StringJoiner payload = new StringJoiner("\n");
         payload.add(wrap("meta", objectMapper.writeValueAsString(deck.getMeta().getValue())))
@@ -87,8 +92,8 @@ public abstract class PromptAssembler<I, O> {
         return payload.toString();
     }
 
-    // 将单条用户指令还原为图文消息
-    protected UserMessage formatInstruction(SessionMessage sessionMessage, String tag) {
+    /** 将单条用户指令还原为图文消息。 */
+    protected UserMessage formatInstruction(String projectId, SessionMessage sessionMessage, String tag) {
         // 1. 转换正文中的行内引用，按场景标记指令
         UserInstruction userInstruction = objectMapper.treeToValue(sessionMessage.getContent(), UserInstruction.class);
         StringBuilder text = new StringBuilder();
@@ -108,8 +113,9 @@ public abstract class PromptAssembler<I, O> {
                 text.append("<attachment>\n")
                         .append(wrap("attachment_id", imageRef.getAttachmentId())).append("\n")
                         .append(wrap("original_name", imageRef.getOriginalName())).append("\n");
+                byte[] image = imageService.readAttachment(projectId, imageRef.getAttachmentId());
                 userMessage.part(TextPart.of(text.toString()))
-                        .part(imagePart(sessionMessage.getImages(), imageRef.getAttachmentId()));
+                        .part(MediaPart.of(Media.builder().mimeType(MimeTypeUtils.IMAGE_PNG).data(image).build()));
                 text.setLength(0);
                 text.append("\n</attachment>");
             }
@@ -118,8 +124,8 @@ public abstract class PromptAssembler<I, O> {
         return userMessage.part(TextPart.of(text.toString())).build();
     }
 
-    // 按上下文位置还原会话消息，只有当前 Run 标记首条和追加指令
-    protected List<Message> formatSession(List<SessionMessage> history, String currentRunId) {
+    /** 按上下文位置还原会话消息，仅为当前 Run 标记首条和追加指令。 */
+    protected List<Message> formatSession(String projectId, List<SessionMessage> history, String currentRunId) {
         // 1.1 在过滤已压缩消息前确定当前 Run 的首条指令
         int initialSeq = currentRunId == null ? -1 : history.stream()
                 .filter(message -> message.getMessageType() == MessageType.INSTRUCTION && currentRunId.equals(message.getRunId()))
@@ -150,7 +156,7 @@ public abstract class PromptAssembler<I, O> {
                 if (currentRunId != null && currentRunId.equals(sessionMessage.getRunId())) {
                     tag = sessionMessage.getSeq() == initialSeq ? "initial_instruction" : "supplementary_instruction";
                 }
-                messages.add(formatInstruction(sessionMessage, tag));
+                messages.add(formatInstruction(projectId, sessionMessage, tag));
                 continue;
             }
 
@@ -208,7 +214,8 @@ public abstract class PromptAssembler<I, O> {
                 List<MessagePart> parts = new ArrayList<>();
                 parts.add(TextPart.of(output.toString()));
                 if (output.hasNonNull("screenshot_id")) {
-                    parts.add(imagePart(toolResult.getImages(), output.required("screenshot_id").asString()));
+                    byte[] screenshot = imageService.readScreenshot(projectId, output.required("screenshot_id").asString());
+                    parts.add(MediaPart.of(Media.builder().mimeType(MimeTypeUtils.IMAGE_PNG).data(screenshot).build()));
                 }
                 boolean error = !ToolStatus.COMPLETED.getValue().equals(output.required("tool_status").asString());
                 toolResponseMessage.result(new ToolResultPart(toolCall.id(), toolCall.name(), parts, error, null, Map.of()));
@@ -217,13 +224,5 @@ public abstract class PromptAssembler<I, O> {
             messages.add(toolResponseMessage.build());
         }
         return messages;
-    }
-
-    private MediaPart imagePart(Map<String, byte[]> images, String imageId) {
-        byte[] image = images == null ? null : images.get(imageId);
-        if (image == null) {
-            throw new IllegalStateException("上下文引用的图片不存在：" + imageId);
-        }
-        return MediaPart.of(Media.builder().mimeType(MimeTypeUtils.IMAGE_PNG).data(image).build());
     }
 }

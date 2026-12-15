@@ -1,15 +1,14 @@
 package com.dasi.ppt.agent.domain.agent.service.prompt.impl;
 
 import com.dasi.ppt.agent.domain.agent.service.change.entity.Change;
-import com.dasi.ppt.agent.domain.agent.service.input.enumeration.InstructionStatus;
 import com.dasi.ppt.agent.domain.agent.service.prompt.PromptAssembler;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolType;
 import com.dasi.ppt.agent.domain.shared.entity.Deck;
 import com.dasi.ppt.agent.domain.shared.entity.Deck.Slide;
 import com.dasi.ppt.agent.domain.shared.entity.SessionMessage;
-import com.dasi.ppt.agent.domain.shared.enumeration.IntentDecision;
 import com.dasi.ppt.agent.domain.shared.enumeration.MessageType;
+import com.dasi.ppt.agent.domain.shared.service.ImageService;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -35,8 +34,8 @@ public class ReviewPrompt extends PromptAssembler<ReviewPrompt.Input, List<Messa
 
     private final String REVIEWER_SYSTEM = load("subagent/reviewer.md");
 
-    public ReviewPrompt(ObjectMapper objectMapper) {
-        super(objectMapper);
+    public ReviewPrompt(ObjectMapper objectMapper, ImageService imageService) {
+        super(objectMapper, imageService);
     }
 
     @Builder
@@ -44,6 +43,7 @@ public class ReviewPrompt extends PromptAssembler<ReviewPrompt.Input, List<Messa
     @AllArgsConstructor
     @NoArgsConstructor
     public static class Input {
+        private String projectId;                   // 项目 ID
         private Deck deck;                          // 文稿文件
         private String demand;                      // 审查要求
         private List<SessionMessage> history;       // 对话历史
@@ -58,14 +58,6 @@ public class ReviewPrompt extends PromptAssembler<ReviewPrompt.Input, List<Messa
         private String response;                    // 审查结果
     }
 
-    /** 判断本次审查是否包含该用户指令。 */
-    public static boolean includesUserInstruction(SessionMessage sessionMessage) {
-        IntentDecision decision = sessionMessage.getIntentDecision();
-        return sessionMessage.getMessageType() == MessageType.INSTRUCTION
-                && sessionMessage.getInstructionStatus() == InstructionStatus.SENT
-                && (decision == null || decision.isAllowed());
-    }
-
     @Override
     public List<Message> assemble(Input input) {
         // 1. 从本 Run 的完整历史中提取用户指令和已完成的审查
@@ -75,8 +67,8 @@ public class ReviewPrompt extends PromptAssembler<ReviewPrompt.Input, List<Messa
         List<ReviewRecord> reviewHistory = new ArrayList<>();
         for (SessionMessage sessionMessage : input.getHistory()) {
             // 1.1 按发送顺序还原用户指令，保留已压缩的指令
-            if (includesUserInstruction(sessionMessage)) {
-                messages.add(formatInstruction(sessionMessage, "user_instruction"));
+            if (sessionMessage.isAcceptedInstruction()) {
+                messages.add(formatInstruction(input.getProjectId(), sessionMessage, "user_instruction"));
                 continue;
             }
 

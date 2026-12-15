@@ -41,7 +41,8 @@ public class ReadDeck implements Tool<ReadDeck.Request> {
     @Override
     public Response execute(Request request) {
         // 1. 确定文件名
-        String projectId = request.getToolContext().getProjectId();
+        RunState runState = request.getToolContext().getRunState();
+        String projectId = runState.getRunInfo().getProjectId();
         String slideId = request.getSlideId();
         FileType fileType = request.getFileType();
         String fileName = PathService.documentName(fileType, slideId);
@@ -64,7 +65,6 @@ public class ReadDeck implements Tool<ReadDeck.Request> {
         }
 
         // 3. 记录内容基准
-        RunState runState = request.getToolContext().getRunState();
         runState.getReadBaselines().put(fileName, document.getHash());
 
         // 4. 返回完整字符串内容

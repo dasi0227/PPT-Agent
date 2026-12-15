@@ -3,6 +3,7 @@ package com.dasi.ppt.agent.domain.agent.service.prompt.impl;
 import com.dasi.ppt.agent.domain.shared.entity.SessionMessage;
 import com.dasi.ppt.agent.domain.agent.service.prompt.PromptAssembler;
 import com.dasi.ppt.agent.domain.shared.gateway.IJevGateway.JevRequest;
+import com.dasi.ppt.agent.domain.shared.service.ImageService;
 import io.github.premocloud.typesafe.Choice;
 import io.github.premocloud.typesafe.Noul;
 import io.github.premocloud.typesafe.TypeSafeQuestion;
@@ -27,8 +28,8 @@ public class IntentPrompt extends PromptAssembler<IntentPrompt.Input, JevRequest
             "irrelevant", Noul.of("Is it a standalone request clearly outside presentation work and ordinary conversation?"),
             "intent", Choice.of("Which route should handle this input?", "task", "gossip"));
 
-    public IntentPrompt(ObjectMapper objectMapper) {
-        super(objectMapper);
+    public IntentPrompt(ObjectMapper objectMapper, ImageService imageService) {
+        super(objectMapper, imageService);
     }
 
     @Builder

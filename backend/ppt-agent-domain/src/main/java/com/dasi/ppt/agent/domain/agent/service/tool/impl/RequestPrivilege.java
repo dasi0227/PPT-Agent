@@ -52,9 +52,9 @@ public class RequestPrivilege implements Tool<RequestPrivilege.Request> {
     public Response execute(Request request) {
         // 1. 解析上下文，修剪申请理由并对目标页面去重
         String toolCallId = request.getToolContext().getToolCall().id();
-        String projectId = request.getToolContext().getProjectId();
         RunState runState = request.getToolContext().getRunState();
         RunInfo runInfo = runState.getRunInfo();
+        String projectId = runInfo.getProjectId();
         List<String> slideIds = List.copyOf(new LinkedHashSet<>(request.getSlideIds()));
         String reason = request.getReason().trim();
 

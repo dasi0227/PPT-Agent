@@ -1,7 +1,6 @@
 package com.dasi.ppt.agent.domain.agent.service.tool.impl;
 
 import com.dasi.ppt.agent.domain.agent.repository.IAgentRepository;
-import com.dasi.ppt.agent.domain.agent.service.input.enumeration.ReferenceType;
 import com.dasi.ppt.agent.domain.agent.service.prompt.impl.ReviewPrompt;
 import com.dasi.ppt.agent.domain.agent.service.run.entity.RunConfig;
 import com.dasi.ppt.agent.domain.agent.service.run.entity.RunInfo;
@@ -9,9 +8,8 @@ import com.dasi.ppt.agent.domain.agent.service.run.entity.RunState;
 import com.dasi.ppt.agent.domain.agent.service.tool.Tool;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolError;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
-import com.dasi.ppt.agent.domain.project.service.AttachmentService;
-import com.dasi.ppt.agent.domain.project.service.RenderService;
 import com.dasi.ppt.agent.domain.setting.model.entity.ModelConfigSettings;
+import com.dasi.ppt.agent.domain.shared.entity.Appearance;
 import com.dasi.ppt.agent.domain.shared.entity.Deck;
 import com.dasi.ppt.agent.domain.shared.entity.SessionMessage;
 import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
@@ -21,15 +19,16 @@ import com.dasi.ppt.agent.domain.shared.gateway.ILlmGateway;
 import com.dasi.ppt.agent.domain.shared.gateway.IRenderGateway;
 import com.dasi.ppt.agent.domain.shared.gateway.IRenderGateway.RenderRequest;
 import com.dasi.ppt.agent.domain.shared.service.DeckService;
+import com.dasi.ppt.agent.domain.shared.service.LockService;
+import com.dasi.ppt.agent.domain.shared.service.RenderService;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import org.springframework.stereotype.Component;
-import tools.jackson.databind.JsonNode;
+import org.springframework.transaction.support.TransactionTemplate;
 
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -39,7 +38,8 @@ import java.util.Map;
 public class ReviewDeck implements Tool<ReviewDeck.Request> {
 
     private final IAgentRepository agentRepository;
-    private final AttachmentService attachmentService;
+    private final LockService lockService;
+    private final TransactionTemplate transactionTemplate;
     private final DeckService deckService;
     private final RenderService renderService;
     private final IRenderGateway renderGateway;
@@ -65,9 +65,9 @@ public class ReviewDeck implements Tool<ReviewDeck.Request> {
     @Override
     public Response execute(Request request) {
         // 1. 解析上下文并校验审查要求非空白
-        String projectId = request.getToolContext().getProjectId();
         RunState runState = request.getToolContext().getRunState();
         RunInfo runInfo = runState.getRunInfo();
+        String projectId = runInfo.getProjectId();
         RunConfig runConfig = runState.getRunConfig();
         String reviewInstruction = request.getReviewInstruction();
         if (reviewInstruction.isBlank()) {
@@ -79,25 +79,19 @@ public class ReviewDeck implements Tool<ReviewDeck.Request> {
                     .build();
         }
 
-        // 2. 查询本 Run 的完整历史，仅为参与审查的指令加载图片
+        // 2. 查询本 Run 的完整历史
         List<SessionMessage> history = agentRepository.listRunMessages(runInfo.getId());
-        for (SessionMessage sessionMessage : history) {
-            if (!ReviewPrompt.includesUserInstruction(sessionMessage)) {
-                continue;
-            }
-            Map<String, byte[]> images = new HashMap<>();
-            for (JsonNode reference : sessionMessage.getContent().path("references")) {
-                if (ReferenceType.IMAGE.getValue().equals(reference.path("type").asString())) {
-                    String attachmentId = reference.required("attachment_id").asString();
-                    images.computeIfAbsent(attachmentId, id -> attachmentService.readAttachment(projectId, id));
-                }
-            }
-            sessionMessage.setImages(images);
-        }
 
-        // 3. 截图与审查提示词复用同一份文稿
-        Deck deck = deckService.readDeck(projectId);
-        List<RenderRequest> renderRequests = renderService.getRenderRequests(projectId, deck);
+        // 3. 截图与审查提示词复用同一份文稿，仅在有页面需要渲染时查询一次外观
+        Deck deck;
+        Appearance appearance = null;
+        synchronized (lockService.projectLock(projectId)) {
+            deck = deckService.readDeck(projectId);
+            if (deck.getSlides().stream().anyMatch(slide -> slide.getHtml().getValue() != null)) {
+                appearance = transactionTemplate.execute(transactionStatus -> agentRepository.findRenderAppearance(projectId));
+            }
+        }
+        List<RenderRequest> renderRequests = renderService.getRenderRequests(deck, appearance);
 
         // 4. 按大纲顺序渲染各页原生 PNG 截图
         Map<String, byte[]> screenshots = new LinkedHashMap<>(renderRequests.size());
@@ -121,6 +115,7 @@ public class ReviewDeck implements Tool<ReviewDeck.Request> {
 
         // 5. 结合本 Run 已提交的净差异，通过 ReviewPrompt 独立拼装审查消息
         ReviewPrompt.Input reviewInput = ReviewPrompt.Input.builder()
+                .projectId(projectId)
                 .deck(deck)
                 .demand(reviewInstruction)
                 .history(history)

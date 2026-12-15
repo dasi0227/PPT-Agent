@@ -63,10 +63,10 @@ public class EditHtml implements Tool<EditHtml.Request> {
     @Override
     public Response execute(Request request) {
         // 1. 解析上下文并校验当前页面是否在 Run 授权范围内
-        String projectId = request.getToolContext().getProjectId();
         String slideId = request.getSlideId();
         RunState runState = request.getToolContext().getRunState();
         RunInfo runInfo = runState.getRunInfo();
+        String projectId = runInfo.getProjectId();
         if (!runState.getRunScope().getSlideIds().contains(slideId)) {
             return Response.builder()
                     .toolStatus(ToolStatus.FAILED)

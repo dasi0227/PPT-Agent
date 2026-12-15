@@ -1,11 +1,12 @@
 package com.dasi.ppt.agent.domain.agent.service.tool.impl;
 
+import com.dasi.ppt.agent.domain.agent.repository.IAgentRepository;
 import com.dasi.ppt.agent.domain.agent.service.prompt.impl.PreviewPrompt;
 import com.dasi.ppt.agent.domain.agent.service.run.entity.RunState;
 import com.dasi.ppt.agent.domain.agent.service.tool.Tool;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolError;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
-import com.dasi.ppt.agent.domain.project.service.RenderService;
+import com.dasi.ppt.agent.domain.shared.entity.Appearance;
 import com.dasi.ppt.agent.domain.shared.entity.Constraint;
 import com.dasi.ppt.agent.domain.shared.entity.Meta;
 import com.dasi.ppt.agent.domain.shared.entity.Spec;
@@ -16,7 +17,9 @@ import com.dasi.ppt.agent.domain.shared.gateway.IFileGateway;
 import com.dasi.ppt.agent.domain.shared.gateway.IJevGateway;
 import com.dasi.ppt.agent.domain.shared.gateway.IRenderGateway;
 import com.dasi.ppt.agent.domain.shared.service.DeckService;
+import com.dasi.ppt.agent.domain.shared.service.LockService;
 import com.dasi.ppt.agent.domain.shared.service.PathService;
+import com.dasi.ppt.agent.domain.shared.service.RenderService;
 import com.dasi.ppt.agent.domain.shared.util.HashUtil;
 import com.dasi.ppt.agent.domain.shared.util.IdUtil;
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -29,6 +32,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
@@ -40,6 +44,9 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class RenderSlide implements Tool<RenderSlide.Request> {
 
+    private final IAgentRepository agentRepository;
+    private final LockService lockService;
+    private final TransactionTemplate transactionTemplate;
     private final RenderService renderService;
     private final IRenderGateway renderGateway;
     private final IJevGateway jevGateway;
@@ -82,10 +89,10 @@ public class RenderSlide implements Tool<RenderSlide.Request> {
     @Override
     public Response execute(Request request) {
         // 1. 解析上下文并校验当前页面是否在 Run 授权范围内
-        String projectId = request.getToolContext().getProjectId();
         String slideId = request.getSlideId();
         boolean needAssess = Boolean.TRUE.equals(request.getNeedAssess());
         RunState runState = request.getToolContext().getRunState();
+        String projectId = runState.getRunInfo().getProjectId();
         if (!runState.getRunScope().getSlideIds().contains(slideId)) {
             return Response.builder()
                     .toolStatus(ToolStatus.FAILED)
@@ -96,7 +103,13 @@ public class RenderSlide implements Tool<RenderSlide.Request> {
         }
 
         // 2. 读取渲染输入和评分所需的资料
-        IRenderGateway.RenderRequest renderRequest = renderService.getRenderRequest(projectId, slideId);
+        IRenderGateway.RenderRequest renderRequest;
+        synchronized (lockService.projectLock(projectId)) {
+            renderRequest = transactionTemplate.execute(transactionStatus -> {
+                Appearance appearance = agentRepository.findRenderAppearance(projectId);
+                return renderService.getRenderRequest(projectId, slideId, appearance);
+            });
+        }
         if (renderRequest == null) {
             return Response.builder()
                     .toolStatus(ToolStatus.FAILED)

@@ -9,8 +9,6 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import tools.jackson.databind.JsonNode;
 
-import java.util.Map;
-
 @Builder
 @Data
 @AllArgsConstructor
@@ -27,10 +25,8 @@ public class SessionMessage {
     private IntentDecision intentDecision;
     private InstructionStatus instructionStatus;
     private Integer contextPosition;
-    private long createdAt;
-
     private boolean finalResponse;
-    private Map<String, byte[]> images;
+    private long createdAt;
 
     public boolean isAcceptedInstruction() {
         return messageType == MessageType.INSTRUCTION

@@ -4,8 +4,7 @@ import com.dasi.ppt.agent.domain.agent.repository.IAgentRepository;
 import com.dasi.ppt.agent.domain.agent.service.tool.Tool;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolError;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
-import com.dasi.ppt.agent.domain.shared.gateway.IFileGateway;
-import com.dasi.ppt.agent.domain.shared.service.PathService;
+import com.dasi.ppt.agent.domain.shared.service.ImageService;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -14,15 +13,12 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import org.springframework.stereotype.Component;
 
-import java.nio.file.Path;
-
 @Component("view_slide")
 @RequiredArgsConstructor
 public class ViewSlide implements Tool<ViewSlide.Request> {
 
     private final IAgentRepository agentRepository;
-    private final PathService pathService;
-    private final IFileGateway fileGateway;
+    private final ImageService imageService;
 
     @Getter
     @SuperBuilder
@@ -46,7 +42,7 @@ public class ViewSlide implements Tool<ViewSlide.Request> {
     @Override
     public Response execute(Request request) {
         // 1. 确定要读取的截图，按页面查看时查询最新截图 ID
-        String projectId = request.getToolContext().getProjectId();
+        String projectId = request.getToolContext().getRunState().getRunInfo().getProjectId();
         String screenshotId = request.getScreenshotId();
         if (screenshotId == null) {
             String slideId = request.getSlideId();
@@ -62,8 +58,7 @@ public class ViewSlide implements Tool<ViewSlide.Request> {
         }
 
         // 2. 读取截图文件
-        Path screenshotPath = pathService.screenshot(projectId, screenshotId);
-        byte[] screenshot = fileGateway.readFile(screenshotPath);
+        byte[] screenshot = imageService.readScreenshot(projectId, screenshotId);
         if (screenshot == null) {
             return Response.builder()
                     .toolStatus(ToolStatus.FAILED)

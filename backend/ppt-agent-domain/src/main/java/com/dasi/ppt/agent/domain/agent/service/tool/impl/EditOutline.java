@@ -75,9 +75,9 @@ public class EditOutline implements Tool<EditOutline.Request> {
     public Response execute(Request request) {
         // 1. 解析路径并读取当前大纲
         String toolCallId = request.getToolContext().getToolCall().id();
-        String projectId = request.getToolContext().getProjectId();
         RunState runState = request.getToolContext().getRunState();
         RunInfo runInfo = runState.getRunInfo();
+        String projectId = runInfo.getProjectId();
         String fileName = PathService.documentName(FileType.OUTLINE);
         Document<Outline> before = deckService.readOutline(projectId);
         String currentHash = before.getHash();

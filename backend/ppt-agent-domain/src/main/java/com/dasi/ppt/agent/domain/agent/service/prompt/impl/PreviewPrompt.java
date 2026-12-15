@@ -5,6 +5,7 @@ import com.dasi.ppt.agent.domain.shared.gateway.IJevGateway.JevRequest;
 import com.dasi.ppt.agent.domain.shared.entity.Constraint;
 import com.dasi.ppt.agent.domain.shared.entity.Meta;
 import com.dasi.ppt.agent.domain.shared.entity.Spec;
+import com.dasi.ppt.agent.domain.shared.service.ImageService;
 import io.github.premocloud.typesafe.Score;
 import io.github.premocloud.typesafe.TypeSafeQuestion;
 import lombok.AllArgsConstructor;
@@ -45,8 +46,8 @@ public class PreviewPrompt extends PromptAssembler<PreviewPrompt.Input, JevReque
                     "Meets nearly all requirements with minor deviations",
                     "Follows all applicable explicit requirements"));
 
-    public PreviewPrompt(ObjectMapper objectMapper) {
-        super(objectMapper);
+    public PreviewPrompt(ObjectMapper objectMapper, ImageService imageService) {
+        super(objectMapper, imageService);
     }
 
     @Builder

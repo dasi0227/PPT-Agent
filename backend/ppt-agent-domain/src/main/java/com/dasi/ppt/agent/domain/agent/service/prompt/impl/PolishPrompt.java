@@ -1,6 +1,7 @@
 package com.dasi.ppt.agent.domain.agent.service.prompt.impl;
 
 import com.dasi.ppt.agent.domain.agent.service.prompt.PromptAssembler;
+import com.dasi.ppt.agent.domain.shared.service.ImageService;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -16,8 +17,8 @@ public class PolishPrompt extends PromptAssembler<PolishPrompt.Input, List<Messa
 
     private final String ACTION_POLISH = load("action/polish.md");
 
-    public PolishPrompt(ObjectMapper objectMapper) {
-        super(objectMapper);
+    public PolishPrompt(ObjectMapper objectMapper, ImageService imageService) {
+        super(objectMapper, imageService);
     }
 
     @Builder

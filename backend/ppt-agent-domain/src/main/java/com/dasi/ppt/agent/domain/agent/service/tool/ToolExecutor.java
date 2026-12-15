@@ -70,7 +70,6 @@ public class ToolExecutor {
     @NoArgsConstructor
     public static class ToolContext {
         private ToolCall toolCall;
-        private String projectId;
         private RunState runState;
         private Set<ToolType> visibleTools;
     }

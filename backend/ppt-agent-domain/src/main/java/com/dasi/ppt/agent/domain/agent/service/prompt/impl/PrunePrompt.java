@@ -3,6 +3,7 @@ package com.dasi.ppt.agent.domain.agent.service.prompt.impl;
 import com.dasi.ppt.agent.domain.shared.entity.SessionMessage;
 import com.dasi.ppt.agent.domain.agent.service.prompt.PromptAssembler;
 import com.dasi.ppt.agent.domain.shared.gateway.IJevGateway.JevRequest;
+import com.dasi.ppt.agent.domain.shared.service.ImageService;
 import io.github.premocloud.typesafe.Choice;
 import io.github.premocloud.typesafe.TypeSafeQuestion;
 import lombok.AllArgsConstructor;
@@ -29,8 +30,8 @@ public class PrunePrompt extends PromptAssembler<PrunePrompt.Input, JevRequest> 
             "constraint", Choice.of("Will the task require edit_constraint to change deck-wide text or visual rules?", OPTIONS),
             "outline", Choice.of("Will the task require edit_outline to change the deck structure, titles or page order?", OPTIONS));
 
-    public PrunePrompt(ObjectMapper objectMapper) {
-        super(objectMapper);
+    public PrunePrompt(ObjectMapper objectMapper, ImageService imageService) {
+        super(objectMapper, imageService);
     }
 
     @Builder
