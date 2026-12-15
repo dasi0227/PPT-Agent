@@ -1,4 +1,4 @@
-package com.dasi.ppt.agent.domain.agent.model.entity;
+package com.dasi.ppt.agent.domain.shared.entity;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -11,6 +11,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class Checkpoint {
     private String sessionId;
-    private String runId;
+    private String messageId;
     private CheckpointSnapshot snapshot;
 }

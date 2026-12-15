@@ -12,7 +12,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class RollbackDto {
-    private String runId;
+    private String messageId;
     @NotNull
     @PositiveOrZero
     private Integer expectedRevision;

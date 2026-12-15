@@ -1,7 +1,7 @@
 package com.dasi.ppt.agent.domain.agent.service.tool;
 
 import com.dasi.ppt.agent.domain.agent.service.run.entity.RunInfo;
-import com.dasi.ppt.agent.domain.agent.model.enumeration.MessageType;
+import com.dasi.ppt.agent.domain.shared.enumeration.MessageType;
 import com.dasi.ppt.agent.domain.agent.repository.IAgentRepository;
 import com.dasi.ppt.agent.domain.agent.service.run.entity.RunState;
 import com.dasi.ppt.agent.domain.agent.service.tool.Tool.ToolRequest;

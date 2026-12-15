@@ -1,7 +1,7 @@
 package com.dasi.ppt.agent.interfaces.controller.history.vo;
 
 import com.dasi.ppt.agent.domain.agent.service.interaction.enumeration.InteractionType;
-import com.dasi.ppt.agent.domain.agent.model.enumeration.MessageType;
+import com.dasi.ppt.agent.domain.shared.enumeration.MessageType;
 import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunMode;
 import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunStatus;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;

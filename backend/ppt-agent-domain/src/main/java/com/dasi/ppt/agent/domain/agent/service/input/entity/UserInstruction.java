@@ -7,6 +7,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.util.List;
+import java.util.Objects;
 
 @Getter
 @Builder
@@ -16,4 +17,8 @@ public class UserInstruction {
     private String text;
     private RunScope scope;
     private List<InputReference> references;
+
+    public List<InputReference> getReferences() {
+        return Objects.requireNonNullElse(references, List.of());
+    }
 }

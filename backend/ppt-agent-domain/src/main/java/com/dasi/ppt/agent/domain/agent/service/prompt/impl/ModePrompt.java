@@ -1,25 +1,32 @@
 package com.dasi.ppt.agent.domain.agent.service.prompt.impl;
 
-import com.dasi.ppt.agent.domain.agent.model.entity.Plan;
-import com.dasi.ppt.agent.domain.agent.model.entity.SessionMessage;
-import com.dasi.ppt.agent.domain.agent.model.enumeration.MessageType;
-import com.dasi.ppt.agent.domain.agent.service.input.enumeration.InputReferenceType;
+import com.dasi.ppt.agent.domain.agent.service.input.entity.InputReference;
+import com.dasi.ppt.agent.domain.agent.service.input.entity.UserInstruction;
 import com.dasi.ppt.agent.domain.agent.service.prompt.PromptAssembler;
 import com.dasi.ppt.agent.domain.agent.service.run.entity.RunState;
 import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunMode;
+import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
 import com.dasi.ppt.agent.domain.asset.model.entity.Asset;
 import com.dasi.ppt.agent.domain.shared.entity.Deck;
-import com.dasi.ppt.agent.domain.project.model.entity.DeckChange;
 import com.dasi.ppt.agent.domain.shared.entity.Deck.Slide;
+import com.dasi.ppt.agent.domain.shared.entity.Plan;
+import com.dasi.ppt.agent.domain.shared.entity.SessionMessage;
+import com.dasi.ppt.agent.domain.shared.enumeration.BaselineState;
+import com.dasi.ppt.agent.domain.shared.enumeration.FileType;
+import com.dasi.ppt.agent.domain.shared.enumeration.MessageType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.messages.SystemMessage;
+import org.springframework.ai.chat.messages.ToolResponseMessage;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.messages.part.MediaPart;
+import org.springframework.ai.chat.messages.part.MessagePart;
 import org.springframework.ai.chat.messages.part.TextPart;
+import org.springframework.ai.chat.messages.part.ToolResultPart;
 import org.springframework.ai.content.Media;
 import org.springframework.stereotype.Component;
 import org.springframework.util.MimeTypeUtils;
@@ -28,12 +35,9 @@ import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Map;
-import java.util.StringJoiner;
+import java.util.*;
+
+import static com.dasi.ppt.agent.domain.shared.service.PathService.documentName;
 
 @Component
 public class ModePrompt extends PromptAssembler<ModePrompt.Input, List<Message>> {
@@ -50,13 +54,14 @@ public class ModePrompt extends PromptAssembler<ModePrompt.Input, List<Message>>
     private final String RULE_AUTHORING = loadFileContent("dasi/rule/authoring.md");
     private final String RULE_STYLING = loadFileContent("dasi/rule/styling.md");
 
+    private final String REMINDER_BOUNDARIES = loadFileContent("dasi/reminder/boundaries.md");
+
     private final Map<RunMode, String> MODES = Map.of(
             RunMode.CHAT, loadFileContent("dasi/mode/chat.md"),
             RunMode.ASK, loadFileContent("dasi/mode/ask.md"),
             RunMode.PLAN, loadFileContent("dasi/mode/plan.md"),
             RunMode.CREATE, loadFileContent("dasi/mode/create.md"));
 
-    private final String REMINDER_BOUNDARIES = loadFileContent("dasi/reminder/boundaries.md");
 
     public ModePrompt(ObjectMapper objectMapper) {
         super(objectMapper);
@@ -67,23 +72,19 @@ public class ModePrompt extends PromptAssembler<ModePrompt.Input, List<Message>>
     @AllArgsConstructor
     @NoArgsConstructor
     public static class Input {
-        private RunState runState;                  // 运行状态
         private Deck deck;                          // 文稿文件
-        private Plan currentPlan;                   // 执行计划
-        private List<Asset> availableSkills;        // 可用技能
-        private List<Asset> availableComponents;    // 可用组件
-        private Map<String, String> renderStates;   // 渲染状态
-        private SessionMessage userInstruction;     // 首条指令
-        private List<Message> messages;             // 插入消息
+        private Plan plan;                          // 执行计划
+        private RunState runState;                  // 运行状态
         private List<SessionMessage> history;       // 对话历史
-        private Map<String, byte[]> attachments;    //
     }
 
     @Override
     public List<Message> assemble(Input input) {
-        // 1. 组装系统消息，空闲会话按 Create 估算
-        RunState run = input.getRunState();
-        RunMode mode = run == null ? RunMode.CREATE : run.getRunMode();
+        List<Message> messages = new ArrayList<>();
+        RunState runState = input.getRunState();
+
+        // 1. 组装系统提示词
+        RunMode runMode = runState.getRunMode();
         String system = String.join("\n\n",
                 "<system_prompt>",
                 wrap("core_agent", CORE_AGENT),
@@ -95,120 +96,182 @@ public class ModePrompt extends PromptAssembler<ModePrompt.Input, List<Message>>
                 wrap("playbook_html", PLAYBOOK_HTML),
                 wrap("rule_authoring", RULE_AUTHORING),
                 wrap("rule_styling", RULE_STYLING),
-                wrap("mode_" + mode.getValue(), MODES.get(mode)),
-                "</system_prompt>",
-                "<reminder>",
+                wrap("mode_" + runMode.getValue(), MODES.get(runMode)),
                 wrap("reminder_constraint_boundaries", REMINDER_BOUNDARIES),
-                "</reminder>");
-        List<Message> messages = new ArrayList<>();
+                "</system_prompt>");
         messages.add(SystemMessage.builder().text(system).build());
 
-        // 2. 组装运行状态、项目状态和本 Run 的净变更概况
-        ObjectNode runState = objectMapper.createObjectNode().put("mode", mode.getValue());
-        runState.set("slide_ids", objectMapper.valueToTree(run == null ? List.of() : run.getRunScope().getSlideIds()));
-        runState.set("status", objectMapper.valueToTree(run == null ? null : run.getRunStatus()));
+        // 2. 组装运行时信息
+        StringJoiner context = new StringJoiner("\n\n");
 
+        // 2.1 对照本轮已读基准确定全局文件状态
         Deck deck = input.getDeck();
+        Map<String, String> readBaselines = runState.getReadBaselines();
         ObjectNode projectState = objectMapper.createObjectNode()
-                .put("has_meta", deck.getMeta().getHash() != null)
-                .put("has_constraint", deck.getConstraint().getHash() != null)
-                .put("has_outline", deck.getOutline().getHash() != null);
+                .put("meta", BaselineState.resolve(deck.getMeta().getHash(), readBaselines.get(documentName(FileType.META))).getValue())
+                .put("constraint", BaselineState.resolve(deck.getConstraint().getHash(), readBaselines.get(documentName(FileType.CONSTRAINT))).getValue())
+                .put("outline", BaselineState.resolve(deck.getOutline().getHash(), readBaselines.get(documentName(FileType.OUTLINE))).getValue());
+
+        // 2.2 按大纲顺序列出页面授权、文件读取状态和 HTML 渲染状态
+        Set<String> authorizedSlideIds = Set.copyOf(runState.getRunScope().getSlideIds());
         ArrayNode slides = projectState.putArray("slides");
         for (Slide slide : deck.getSlides()) {
+            String slideId = slide.getSlideId();
             slides.addObject()
-                    .put("slide_id", slide.getSlideId())
-                    .put("has_spec", slide.getSpec().getHash() != null)
-                    .put("has_html", slide.getHtml().getHash() != null)
-                    .put("render_state", input.getRenderStates().get(slide.getSlideId()));
-        }
-        ArrayNode changes = projectState.putArray("changes");
-        if (run != null) {
-            for (DeckChange change : run.getFileChanges().values()) {
-                ObjectNode item = changes.addObject();
-                item.set("target", objectMapper.valueToTree(change.getTarget()));
-                item.put("status", change.getChangeStatus().getValue());
-            }
+                    .put("slide_id", slideId)
+                    .put("authorized", authorizedSlideIds.contains(slideId))
+                    .put("spec", BaselineState.resolve(slide.getSpec().getHash(), readBaselines.get(documentName(FileType.SPEC, slideId))).getValue())
+                    .put("html", BaselineState.resolve(slide.getHtml().getHash(), readBaselines.get(documentName(FileType.HTML, slideId))).getValue())
+                    .put("render", BaselineState.resolve(slide.getHtml().getHash(), runState.getRenderBaselines().get(slideId)).getValue());
         }
 
-        // 3. 依次拼装资产目录、激活快照、运行状态、项目状态和当前位置的计划
-        StringJoiner context = new StringJoiner("\n\n");
+        // 2.3 拼装本轮资源目录、已激活正文、项目状态与计划
         context.add("<runtime_context>")
-                .add(assets("available_skills", "skill_id", input.getAvailableSkills(), false))
-                .add(assets("available_components", "component_id", input.getAvailableComponents(), false))
-                .add(assets("active_skills", "skill_id", run == null ? List.of() : run.getActiveSkills().values(), true))
-                .add(assets("active_components", "component_id", run == null ? List.of() : run.getActiveComponents().values(), true))
-                .add(wrap("run_state", runState.toString()))
+                .add(wrap("available_skills", formatAvailableAssets("skill_id", runState.getAvailableSkills())))
+                .add(wrap("available_components", formatAvailableAssets("component_id", runState.getAvailableComponents())))
+                .add(wrap("active_skills", formatActiveAssets("skill_id", runState.getActiveSkills())))
+                .add(wrap("active_components", formatActiveAssets("component_id", runState.getActiveComponents())))
                 .add(wrap("project_state", projectState.toString()))
-                .add(wrap("current_plan", objectMapper.writeValueAsString(input.getCurrentPlan())))
+                .add(wrap("file_changes", objectMapper.writeValueAsString(runState.getFileChanges().values())))
+                .add(wrap("current_plan", objectMapper.writeValueAsString(input.getPlan())))
                 .add("</runtime_context>");
 
-        // 4. 按恢复后的上下文位置排列摘要与历史。本 Run 只取摘要，避免与下方原生消息重复。
-        List<SessionMessage> history = input.getHistory().stream()
+        // 3.1 先按受理顺序确定首条指令，再按上下文位置取出仍有效的消息
+        String runId = runState.getRunInfo().getId();
+        int firstInstructionSeq = input.getHistory().stream()
+                .filter(message -> runId.equals(message.getRunId()) && message.getMessageType() == MessageType.INSTRUCTION)
+                .mapToInt(SessionMessage::getSeq)
+                .min().orElse(-1);
+        List<SessionMessage> active = input.getHistory().stream()
                 .filter(message -> message.getContextPosition() != null)
-                .filter(message -> run == null || message.getMessageType() == MessageType.SUMMARY
-                        || !run.getRunInfo().getId().equals(message.getRunId()))
-                .sorted(Comparator.comparing(SessionMessage::getContextPosition))
+                .sorted(Comparator.comparingInt(SessionMessage::getContextPosition))
                 .toList();
-        for (SessionMessage message : history) {
+
+        // 3.2 摘要可来自手动或自动压缩，此前 Run 只保留历史文本
+        List<SessionMessage> previous = new ArrayList<>();
+        List<SessionMessage> current = new ArrayList<>();
+        Map<String, SessionMessage> calls = new HashMap<>();
+        Map<String, SessionMessage> results = new HashMap<>();
+        for (SessionMessage message : active) {
             if (message.getMessageType() == MessageType.SUMMARY) {
                 context.add(wrap("compact_summary", message.getContent().asString()));
-            }
-        }
-        context.add(wrap("conversation_history", formatSession(history)));
-        messages.add(UserMessage.builder().text(context.toString()).build());
-
-        // 5. 组装本 Run 的首条指令及其引用
-        SessionMessage instruction = input.getUserInstruction();
-        if (instruction != null && instruction.getMessageType() == MessageType.INSTRUCTION
-                && instruction.getInstructionStatus().isSent()
-                && instruction.getInstructionDecision() != null
-                && instruction.getInstructionDecision().isAllowed()) {
-            JsonNode content = instruction.getContent();
-            String text = wrap("text", content.required("text").asString());
-            UserMessage.Builder user = UserMessage.builder().part(TextPart.of("<user_instruction>\n" + text));
-            for (JsonNode reference : content.path("references")) {
-                InputReferenceType type = InputReferenceType.fromValue(reference.required("type").asString());
-                switch (type) {
-                    case SKILL -> user.part(TextPart.of("\n" + wrap("skill_id", reference.required("asset_id").asString())));
-                    case COMPONENT -> user.part(TextPart.of("\n" + wrap("component_id", reference.required("asset_id").asString())));
-                    case SLIDE -> user.part(TextPart.of("\n" + wrap("slide_id", reference.required("slide_id").asString())));
-                    case DOM -> user.part(TextPart.of("\n" + wrap("annotation", reference.toString())));
-                    case IMAGE -> {
-                        String attachmentId = reference.required("attachment_id").asString();
-                        String originalName = reference.path("original_name").asString(null);
-                        String source = String.join("\n", "\n<attachment>", wrap("attachment_id", attachmentId),
-                                wrap("original_name", originalName), "");
-                        Media image = Media.builder()
-                                .mimeType(MimeTypeUtils.IMAGE_PNG)
-                                .data(input.getAttachments().get(attachmentId))
-                                .build();
-                        user.part(TextPart.of(source))
-                                .part(MediaPart.of(image))
-                                .part(TextPart.of("\n</attachment>"));
+            } else if (!runId.equals(message.getRunId())) {
+                previous.add(message);
+            } else {
+                switch (message.getMessageType()) {
+                    case INSTRUCTION -> {
+                        if (message.isAcceptedInstruction()) current.add(message);
                     }
+                    case ASSISTANT, RUNTIME -> current.add(message);
+                    case TOOL_CALL -> calls.put(message.getToolCallId(), message);
+                    case TOOL_RESULT -> results.put(message.getToolCallId(), message);
                 }
             }
-            messages.add(user.part(TextPart.of("\n</user_instruction>")).build());
         }
+        context.add(wrap("conversation_history", formatSession(previous)));
+        messages.add(UserMessage.builder().text(context.toString()).build());
 
-        // 6. 按原顺序追加用户补充、运行时指令和已配对的模型与工具消息
-        messages.addAll(input.getMessages());
-        return List.copyOf(messages);
-    }
-
-    private String assets(String tag, String idField, Collection<Asset> assets, boolean active) {
-        ArrayNode entries = objectMapper.createArrayNode();
-        for (Asset asset : assets) {
-            if (!active && !asset.getEnabled()) {
+        // 4. 按本轮实际送入模型的顺序还原原生消息
+        for (SessionMessage message : current) {
+            if (message.getMessageType() == MessageType.INSTRUCTION) {
+                UserInstruction instruction = objectMapper.treeToValue(message.getContent(), UserInstruction.class);
+                messages.add(assembleInstruction(instruction, message.getSeq() == firstInstructionSeq, message.getImages()));
                 continue;
             }
-            ObjectNode entry = entries.addObject().put(idField, asset.getId()).put("name", asset.getName());
-            if (active) {
-                entry.put("content", asset.getContent());
-            } else {
-                entry.put("description", asset.getDescription());
+            if (message.getMessageType() == MessageType.RUNTIME) {
+                messages.add(UserMessage.builder().text(wrap("runtime_instruction", message.getContent().asString())).build());
+                continue;
+            }
+
+            // 4.1 一次模型输出只回放一次，工具轮次缺少任一调用或结果时整轮跳过
+            AssistantMessage assistant = restoreAssistant(message);
+            List<AssistantMessage.ToolCall> toolCalls = assistant.getToolCalls();
+            if (toolCalls.isEmpty()) {
+                messages.add(assistant);
+                continue;
+            }
+            if (toolCalls.stream().anyMatch(call -> !calls.containsKey(call.id()) || !results.containsKey(call.id())
+                    || calls.get(call.id()).getContextPosition() <= message.getContextPosition()
+                    || results.get(call.id()).getContextPosition() <= calls.get(call.id()).getContextPosition())) {
+                continue;
+            }
+
+            // 4.2 按模型声明的调用顺序合并结果，每个结果先放响应文本，再放截图
+            ToolResponseMessage.Builder response = ToolResponseMessage.builder();
+            for (AssistantMessage.ToolCall call : toolCalls) {
+                SessionMessage result = results.get(call.id());
+                JsonNode content = result.getContent();
+                List<MessagePart> parts = new ArrayList<>();
+                parts.add(TextPart.of(content.toString()));
+                if (content.hasNonNull("screenshot_id")) {
+                    String screenshotId = content.required("screenshot_id").asString();
+                    parts.add(imagePart(result.getImages(), screenshotId));
+                }
+                boolean error = !ToolStatus.COMPLETED.getValue().equals(content.required("tool_status").asString());
+                response.result(new ToolResultPart(call.id(), call.name(), parts, error, null, Map.of()));
+            }
+            messages.add(assistant);
+            messages.add(response.build());
+        }
+        return messages;
+    }
+
+    private UserMessage assembleInstruction(UserInstruction userInstruction, boolean firstInstruction,
+                                            Map<String, byte[]> images) {
+        // 1. 按指令身份包裹正文
+        String tag = firstInstruction ? "user_instruction" : "user_addition";
+        UserMessage.Builder userMessage = UserMessage.builder()
+                .part(TextPart.of("<" + tag + ">\n" + wrap("text", userInstruction.getText())));
+
+        // 2. 按引用顺序插入资源、页面、选区与图片
+        for (InputReference inputReference : userInstruction.getReferences()) {
+            if (inputReference instanceof InputReference.SkillRef skillRef) {
+                userMessage.part(TextPart.of("\n" + wrap("skill_id", skillRef.getAssetId())));
+            } else if (inputReference instanceof InputReference.ComponentRef componentRef) {
+                userMessage.part(TextPart.of("\n" + wrap("component_id", componentRef.getAssetId())));
+            } else if (inputReference instanceof InputReference.SlideRef slideRef) {
+                userMessage.part(TextPart.of("\n" + wrap("slide_id", slideRef.getSlideId())));
+            } else if (inputReference instanceof InputReference.DomRef domRef) {
+                userMessage.part(TextPart.of("\n" + wrap("annotation", objectMapper.writeValueAsString(domRef))));
+            } else if (inputReference instanceof InputReference.ImageRef imageRef) {
+                String source = String.join("\n", "\n<attachment>",
+                        wrap("attachment_id", imageRef.getAttachmentId()),
+                        wrap("original_name", imageRef.getOriginalName()), "");
+                userMessage.part(TextPart.of(source))
+                        .part(imagePart(images, imageRef.getAttachmentId()))
+                        .part(TextPart.of("\n</attachment>"));
             }
         }
-        return wrap(tag, entries.toString());
+        return userMessage.part(TextPart.of("\n</" + tag + ">")).build();
+    }
+
+    private MediaPart imagePart(Map<String, byte[]> images, String imageId) {
+        byte[] image = images.get(imageId);
+        if (image == null) {
+            throw new IllegalStateException("上下文引用的图片不存在：" + imageId);
+        }
+        return MediaPart.of(Media.builder().mimeType(MimeTypeUtils.IMAGE_PNG).data(image).build());
+    }
+
+    private String formatAvailableAssets(String idField, List<Asset> assets) {
+        ArrayNode entries = objectMapper.createArrayNode();
+        for (Asset asset : assets) {
+            entries.addObject()
+                    .put(idField, asset.getId())
+                    .put("name", asset.getName())
+                    .put("description", asset.getDescription());
+        }
+        return entries.toString();
+    }
+
+    private String formatActiveAssets(String idField, Map<String, Asset> assets) {
+        ArrayNode entries = objectMapper.createArrayNode();
+        for (Asset asset : assets.values()) {
+            entries.addObject()
+                    .put(idField, asset.getId())
+                    .put("name", asset.getName())
+                    .put("content", asset.getContent());
+        }
+        return entries.toString();
     }
 }

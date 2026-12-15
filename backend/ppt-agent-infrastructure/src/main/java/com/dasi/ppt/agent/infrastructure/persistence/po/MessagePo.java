@@ -25,4 +25,5 @@ public class MessagePo {
     private String instructionStatus;
     private Integer contextPosition;
     private long createdAt;
+    private boolean finalResponse;
 }

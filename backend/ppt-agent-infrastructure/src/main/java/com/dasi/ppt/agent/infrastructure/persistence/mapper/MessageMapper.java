@@ -7,8 +7,8 @@ import java.util.List;
 
 public interface MessageMapper {
 
-    /** 新增工具消息。 */
-    int insertToolMessage(MessagePo messagePo);
+    /** 追加模型、工具或运行时消息。 */
+    int insertMessage(MessagePo messagePo);
 
     /** 将已压缩的历史消息移出上下文。 */
     int removeCompressedContext(@Param("sessionId") String sessionId, @Param("actionSeq") int actionSeq,
@@ -22,6 +22,9 @@ public interface MessageMapper {
 
     /** 查询幻灯片最新的截图 ID。 */
     String findLatestScreenshotId(@Param("projectId") String projectId, @Param("slideId") String slideId);
+
+    /** 查询会话下的全部消息。 */
+    List<MessagePo> listMessages(String sessionId);
 
     /** 查询指定运行下的全部消息。 */
     List<MessagePo> listRunMessages(String runId);

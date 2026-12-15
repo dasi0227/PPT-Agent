@@ -8,6 +8,7 @@
         <result column="model" property="model"/>
         <result column="scope" property="runScope"/>
         <result column="status" property="runStatus"/>
+        <result column="response_message_id" property="responseMessageId"/>
         <result column="changes" property="changes"/>
         <result column="error" property="error"/>
         <result column="input_tokens" property="inputTokens"/>
@@ -19,6 +20,26 @@
         <result column="created_at" property="createdAt"/>
         <result column="updated_at" property="updatedAt"/>
     </resultMap>
+    <select id="findRun" resultMap="runPo">
+        SELECT * FROM runs WHERE id = #{runId}
+    </select>
+    <update id="completeRun">
+        UPDATE runs
+        SET status = 'done', response_message_id = #{responseMessageId}, changes = #{changes},
+            input_tokens = #{inputTokens}, output_tokens = #{outputTokens}, total_tokens = #{totalTokens},
+            call_count = #{callCount}, active_duration = #{activeDuration}, active_since = 0,
+            updated_at = MAX(updated_at + 1, #{updatedAt})
+        WHERE id = #{id} AND session_id = #{sessionId} AND status = 'running'
+          AND EXISTS (
+              SELECT 1 FROM messages m
+              WHERE m.id = #{responseMessageId} AND m.run_id = runs.id AND m.type = 'assistant'
+                AND length(trim(json_extract(m.content, '$'))) > 0
+                AND NOT EXISTS (SELECT 1 FROM json_each(m.raw) WHERE json_extract(value, '$.type') = 'tool_call')
+          )
+          AND NOT EXISTS (
+              SELECT 1 FROM messages WHERE run_id = runs.id AND instruction_status = 'queued'
+          )
+    </update>
     <update id="updateRunMode">
         UPDATE runs
         SET mode = #{runMode},

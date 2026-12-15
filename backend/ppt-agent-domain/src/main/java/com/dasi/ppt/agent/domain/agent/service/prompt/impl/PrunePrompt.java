@@ -1,6 +1,6 @@
 package com.dasi.ppt.agent.domain.agent.service.prompt.impl;
 
-import com.dasi.ppt.agent.domain.agent.model.entity.SessionMessage;
+import com.dasi.ppt.agent.domain.shared.entity.SessionMessage;
 import com.dasi.ppt.agent.domain.agent.service.prompt.PromptAssembler;
 import com.dasi.ppt.agent.domain.shared.gateway.IJevGateway.JevRequest;
 import io.github.premocloud.typesafe.Choice;

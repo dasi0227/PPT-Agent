@@ -9,7 +9,7 @@
         <result column="seq" property="seq"/>
         <result column="type" property="actionType"/>
         <result column="status" property="actionStatus"/>
-        <result column="renderMaterial" property="input"/>
+        <result column="input" property="input"/>
         <result column="result" property="result"/>
         <result column="error" property="error"/>
         <result column="created_at" property="createdAt"/>

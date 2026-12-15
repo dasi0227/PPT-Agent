@@ -39,7 +39,7 @@ public class CommitPrompt extends PromptAssembler<CommitPrompt.Input, List<Messa
         for (IGitGateway.FileChange file : changes.getFiles()) {
             fileStatus.addObject()
                     .put("path", file.getPath())
-                    .put("status", file.getStatus().getValue());
+                    .put("status", file.getChangeType().getValue());
             lineStatistics.addObject()
                     .put("path", file.getPath())
                     .put("insertions", file.getInsertions())

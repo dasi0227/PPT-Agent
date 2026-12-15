@@ -1,13 +1,15 @@
 package com.dasi.ppt.agent.domain.agent.repository;
 
-import com.dasi.ppt.agent.domain.agent.model.entity.Checkpoint;
-import com.dasi.ppt.agent.domain.agent.model.entity.SessionMessage;
-import com.dasi.ppt.agent.domain.agent.model.entity.Plan;
+import com.dasi.ppt.agent.domain.shared.entity.Checkpoint;
+import com.dasi.ppt.agent.domain.shared.entity.SessionMessage;
+import com.dasi.ppt.agent.domain.shared.entity.Plan;
 import com.dasi.ppt.agent.domain.agent.service.action.entity.ActionRecord;
 import com.dasi.ppt.agent.domain.agent.service.action.enumeration.ActionStatus;
 import com.dasi.ppt.agent.domain.agent.service.run.entity.RunInfo;
 import com.dasi.ppt.agent.domain.agent.service.run.entity.RunScope;
-import com.dasi.ppt.agent.domain.agent.model.enumeration.MessageType;
+import com.dasi.ppt.agent.domain.agent.service.run.entity.RunState;
+import com.dasi.ppt.agent.domain.shared.enumeration.MessageType;
+import org.springframework.ai.chat.messages.AssistantMessage;
 
 import java.util.List;
 
@@ -31,6 +33,12 @@ public interface IAgentRepository {
     /** 查询指定运行下的全部消息。 */
     List<SessionMessage> listRunMessages(String runId);
 
+    /** 追加一次模型输出并递增会话版本。 */
+    int appendAssistantMessage(RunInfo runInfo, String messageId, AssistantMessage assistantMessage);
+
+    /** 追加运行时指令并递增会话版本。 */
+    int appendRuntimeMessage(RunInfo runInfo, String instruction);
+
     /** 追加工具消息并递增会话版本。 */
     int appendToolMessage(RunInfo runInfo, String toolCallId, MessageType messageType, String contentJson);
 
@@ -42,6 +50,9 @@ public interface IAgentRepository {
 
     /** 按 ID 查询运行记录。 */
     RunInfo findRun(String runId);
+
+    /** 提交运行结果及最终回复并递增会话版本。 */
+    int completeRun(RunState runState, String responseMessageId);
 
     /** 按 ID 查询操作记录。 */
     ActionRecord findAction(String actionId);

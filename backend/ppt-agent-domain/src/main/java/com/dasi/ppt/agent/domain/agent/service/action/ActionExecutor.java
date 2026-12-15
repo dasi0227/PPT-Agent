@@ -1,7 +1,7 @@
 package com.dasi.ppt.agent.domain.agent.service.action;
 
-import com.dasi.ppt.agent.domain.agent.model.entity.Plan;
-import com.dasi.ppt.agent.domain.agent.model.entity.SessionMessage;
+import com.dasi.ppt.agent.domain.shared.entity.Plan;
+import com.dasi.ppt.agent.domain.shared.entity.SessionMessage;
 import com.dasi.ppt.agent.domain.agent.repository.IAgentRepository;
 import com.dasi.ppt.agent.domain.agent.service.action.Action.ActionRequest;
 import com.dasi.ppt.agent.domain.agent.service.action.Action.ActionResponse;

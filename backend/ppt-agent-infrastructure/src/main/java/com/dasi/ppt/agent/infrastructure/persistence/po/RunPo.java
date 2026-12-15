@@ -19,6 +19,7 @@ public class RunPo {
     private String model;
     private String runScope;
     private String runStatus;
+    private String responseMessageId;
     private String changes;
     private String error;
     private long inputTokens;

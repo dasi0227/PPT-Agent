@@ -1,14 +1,16 @@
 package com.dasi.ppt.agent.domain.agent.service.prompt;
 
-import com.dasi.ppt.agent.domain.agent.model.entity.SessionMessage;
-import com.dasi.ppt.agent.domain.agent.model.enumeration.MessageType;
+import com.dasi.ppt.agent.domain.shared.entity.SessionMessage;
+import com.dasi.ppt.agent.domain.shared.enumeration.MessageType;
 import com.dasi.ppt.agent.domain.shared.entity.Deck;
 import com.dasi.ppt.agent.domain.shared.entity.Deck.Slide;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
+import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.messages.SystemMessage;
 import org.springframework.ai.chat.messages.UserMessage;
+import org.springframework.ai.chat.messages.part.MessagePart;
 import org.springframework.core.io.ClassPathResource;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -53,9 +55,9 @@ public abstract class PromptAssembler<I, O> {
         StringJoiner payload = new StringJoiner("\n");
         for (SessionMessage message : history) {
             JsonNode content = message.getContent();
-            if (message.getMessageType() == MessageType.INSTRUCTION && message.getInstructionStatus().isSent() && message.getInstructionDecision().isAllowed()) {
+            if (message.isAcceptedInstruction()) {
                 payload.add(wrap("user", content.required("text").asString()));
-            } else if (message.getMessageType() == MessageType.RESPONSE) {
+            } else if (message.getMessageType() == MessageType.ASSISTANT && message.isFinalResponse()) {
                 payload.add(wrap("assistant", content.asString()));
             }
         }
@@ -78,35 +80,50 @@ public abstract class PromptAssembler<I, O> {
         return payload.toString();
     }
 
-    // 组装已接受的用户指令、工具调用及对应结果、最终回复
+    // 从同一次模型输出还原有序分段，保留与工具调用绑定的协议载荷
+    protected AssistantMessage restoreAssistant(SessionMessage message) {
+        if (message.getRaw() == null) {
+            return AssistantMessage.builder().content(message.getContent().asString()).build();
+        }
+        MessagePart[] parts = objectMapper.treeToValue(message.getRaw(), MessagePart[].class);
+        return AssistantMessage.builder().parts(Arrays.asList(parts)).build();
+    }
+
+    // 组装已接受的用户指令、模型正文和完整的工具调用与结果
     protected String formatSession(List<SessionMessage> history) {
-        // 1. 按 Run 和调用 ID 匹配工具调用与结果
+        // 1. 按 Run 和调用 ID 匹配工具调用与后续结果
         Set<Map.Entry<String, String>> calls = new HashSet<>();
         Set<Map.Entry<String, String>> results = new HashSet<>();
         for (SessionMessage message : history) {
             if (message.getMessageType() == MessageType.TOOL_CALL) {
                 calls.add(Map.entry(message.getRunId(), message.getToolCallId()));
             } else if (message.getMessageType() == MessageType.TOOL_RESULT) {
-                results.add(Map.entry(message.getRunId(), message.getToolCallId()));
+                Map.Entry<String, String> key = Map.entry(message.getRunId(), message.getToolCallId());
+                if (calls.contains(key)) results.add(key);
             }
         }
-        calls.retainAll(results);
 
-        // 2. 按原顺序组装消息，跳过未配对的工具调用和结果
+        // 2. 同一次输出中任一工具未配对时，排除该轮工具记录，保留模型正文
+        for (SessionMessage message : history) {
+            if (message.getMessageType() == MessageType.ASSISTANT && message.getRaw() != null) {
+                List<Map.Entry<String, String>> round = restoreAssistant(message).getToolCalls().stream()
+                        .map(call -> Map.entry(message.getRunId(), call.id())).toList();
+                if (!results.containsAll(round)) results.removeAll(round);
+            }
+        }
+
+        // 3. 按原顺序保留中间回复和最终回复，纯工具调用不生成空正文
         ArrayNode messages = objectMapper.createArrayNode();
         for (SessionMessage message : history) {
             MessageType type = message.getMessageType();
-            if (type == MessageType.THINKING || type == MessageType.SUMMARY) {
-                continue;
-            }
-            if (type == MessageType.INSTRUCTION && (!message.getInstructionStatus().isSent()
-                    || message.getInstructionDecision() == null || !message.getInstructionDecision().isAllowed())) {
-                continue;
-            }
             String toolCallId = message.getToolCallId();
-            if (toolCallId != null && !calls.contains(Map.entry(message.getRunId(), toolCallId))) {
-                continue;
-            }
+            boolean include = switch (type) {
+                case INSTRUCTION -> message.isAcceptedInstruction();
+                case ASSISTANT -> !message.getContent().asString().isBlank();
+                case TOOL_CALL, TOOL_RESULT -> results.contains(Map.entry(message.getRunId(), toolCallId));
+                case RUNTIME, THINKING, SUMMARY -> false;
+            };
+            if (!include) continue;
             ObjectNode item = messages.addObject().put("type", type.getValue());
             if (toolCallId != null) {
                 item.put("tool_call_id", toolCallId);

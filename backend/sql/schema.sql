@@ -56,6 +56,7 @@ CREATE TABLE runs (
     model TEXT NOT NULL,
     scope TEXT NOT NULL DEFAULT '[]',
     status TEXT NOT NULL DEFAULT 'pending',
+    response_message_id TEXT DEFAULT NULL,
     changes TEXT DEFAULT NULL,
     error TEXT DEFAULT NULL,
     input_tokens INTEGER NOT NULL DEFAULT 0,
@@ -73,6 +74,8 @@ CREATE TABLE runs (
     CHECK (active_duration >= 0),
     CHECK (active_since >= 0),
     UNIQUE (id, session_id),
+    FOREIGN KEY (response_message_id, id) REFERENCES messages(id, run_id) DEFERRABLE INITIALLY DEFERRED,
+    CHECK (response_message_id IS NULL OR status = 'done'),
     CHECK (json_valid(scope) AND json_type(scope) = 'array'),
     CHECK (changes IS NULL OR (json_valid(changes) AND json_type(changes) = 'array')),
     CHECK (error IS NULL OR (json_valid(error) AND json_type(error) = 'object'))
@@ -92,6 +95,8 @@ CREATE TABLE messages (
     context_position INTEGER DEFAULT NULL,
     created_at INTEGER NOT NULL,
     FOREIGN KEY (run_id, session_id) REFERENCES runs(id, session_id),
+    UNIQUE (id, run_id),
+    CHECK (type IN ('instruction', 'assistant', 'thinking', 'tool_call', 'tool_result', 'runtime', 'summary')),
     CHECK (typeof(seq) = 'integer' AND seq BETWEEN 0 AND 2147483647),
     CHECK (context_position IS NULL OR (typeof(context_position) = 'integer' AND context_position BETWEEN -2147483648 AND 2147483647)),
     CHECK (run_id IS NOT NULL OR type = 'summary'),
@@ -109,20 +114,20 @@ CREATE TABLE actions (
     seq INTEGER NOT NULL,
     type TEXT NOT NULL,
     status TEXT NOT NULL DEFAULT 'running',
-    renderMaterial TEXT NOT NULL,
+    input TEXT NOT NULL,
     result TEXT DEFAULT NULL,
     error TEXT DEFAULT NULL,
     created_at INTEGER NOT NULL,
     FOREIGN KEY (run_id, session_id) REFERENCES runs(id, session_id),
     CHECK (typeof(seq) = 'integer' AND seq BETWEEN 0 AND 2147483647),
-    CHECK (json_valid(renderMaterial) AND json_type(renderMaterial) = 'object'),
+    CHECK (json_valid(input) AND json_type(input) = 'object'),
     CHECK (result IS NULL OR (json_valid(result))),
     CHECK (error IS NULL OR (json_valid(error) AND json_type(error) = 'object'))
 );
 
 CREATE TABLE checkpoints (
     session_id TEXT NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
-    run_id TEXT DEFAULT NULL,
+    message_id TEXT DEFAULT NULL,
     snapshot TEXT NOT NULL,
     CHECK (json_valid(snapshot) AND json_type(snapshot) = 'object')
 );
@@ -230,8 +235,6 @@ CREATE UNIQUE INDEX idx_runs_active_session ON runs(session_id)
     WHERE status IN ('pending', 'running', 'waiting', 'cancelling');
 CREATE UNIQUE INDEX idx_messages_session_seq ON messages(session_id, seq);
 CREATE INDEX idx_messages_run ON messages(run_id, seq);
-CREATE UNIQUE INDEX idx_messages_response ON messages(run_id)
-    WHERE run_id IS NOT NULL AND type = 'response';
 CREATE UNIQUE INDEX idx_messages_tool ON messages(run_id, tool_call_id, type)
     WHERE type IN ('tool_call', 'tool_result');
 CREATE UNIQUE INDEX idx_messages_context ON messages(session_id, context_position)
@@ -243,8 +246,8 @@ CREATE UNIQUE INDEX idx_actions_active_operation ON actions(operation_id)
     WHERE status = 'running';
 CREATE UNIQUE INDEX idx_actions_manual_compact ON actions(session_id)
     WHERE type = 'compact' AND run_id IS NULL AND status = 'running';
-CREATE UNIQUE INDEX idx_checkpoints_run ON checkpoints(session_id, run_id)
-    WHERE run_id IS NOT NULL;
+CREATE UNIQUE INDEX idx_checkpoints_message ON checkpoints(message_id)
+    WHERE message_id IS NOT NULL;
 CREATE UNIQUE INDEX idx_checkpoints_return ON checkpoints(session_id)
-    WHERE run_id IS NULL;
+    WHERE message_id IS NULL;
 CREATE INDEX idx_asset_tags_tag ON asset_tags(tag_id);

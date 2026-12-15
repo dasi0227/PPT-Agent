@@ -1,4 +1,4 @@
-package com.dasi.ppt.agent.domain.agent.model.enumeration;
+package com.dasi.ppt.agent.domain.shared.enumeration;
 
 import com.dasi.ppt.agent.domain.shared.exception.BusinessException;
 import com.fasterxml.jackson.annotation.JsonCreator;
@@ -10,10 +10,11 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum MessageType {
     INSTRUCTION("instruction"),
-    RESPONSE("response"),
+    ASSISTANT("assistant"),
     THINKING("thinking"),
     TOOL_CALL("tool_call"),
     TOOL_RESULT("tool_result"),
+    RUNTIME("runtime"),
     SUMMARY("summary");
 
     @JsonValue

@@ -14,6 +14,6 @@ import lombok.Setter;
 public class CheckpointPo {
 
     private String sessionId;
-    private String runId;
+    private String messageId;
     private String snapshot;
 }

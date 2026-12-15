@@ -1,13 +1,15 @@
 package com.dasi.ppt.agent.infrastructure.repository;
 
-import com.dasi.ppt.agent.domain.agent.model.entity.Checkpoint;
-import com.dasi.ppt.agent.domain.agent.model.entity.SessionMessage;
-import com.dasi.ppt.agent.domain.agent.model.entity.Plan;
+import com.dasi.ppt.agent.domain.shared.entity.Checkpoint;
+import com.dasi.ppt.agent.domain.shared.entity.SessionMessage;
+import com.dasi.ppt.agent.domain.shared.entity.Plan;
 import com.dasi.ppt.agent.domain.agent.service.action.entity.ActionRecord;
 import com.dasi.ppt.agent.domain.agent.service.action.enumeration.ActionStatus;
 import com.dasi.ppt.agent.domain.agent.service.run.entity.RunInfo;
 import com.dasi.ppt.agent.domain.agent.service.run.entity.RunScope;
-import com.dasi.ppt.agent.domain.agent.model.enumeration.MessageType;
+import com.dasi.ppt.agent.domain.agent.service.run.entity.RunStat;
+import com.dasi.ppt.agent.domain.agent.service.run.entity.RunState;
+import com.dasi.ppt.agent.domain.shared.enumeration.MessageType;
 import com.dasi.ppt.agent.domain.agent.service.input.enumeration.InstructionDecision;
 import com.dasi.ppt.agent.domain.agent.service.input.enumeration.InstructionStatus;
 import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunMode;
@@ -20,9 +22,15 @@ import com.dasi.ppt.agent.infrastructure.persistence.mapper.RunMapper;
 import com.dasi.ppt.agent.infrastructure.persistence.mapper.SessionMapper;
 import com.dasi.ppt.agent.infrastructure.persistence.po.ActionPo;
 import com.dasi.ppt.agent.infrastructure.persistence.po.MessagePo;
+import com.dasi.ppt.agent.infrastructure.persistence.po.RunPo;
 import lombok.RequiredArgsConstructor;
+import org.springframework.ai.chat.messages.AssistantMessage;
+import org.springframework.ai.chat.messages.part.MessagePart;
+import org.springframework.ai.chat.messages.part.ReasoningPart;
+import org.springframework.ai.chat.messages.part.TextPart;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 import java.util.List;
@@ -69,7 +77,7 @@ public class AgentRepository implements IAgentRepository {
 
     @Override
     public List<SessionMessage> listMessages(String sessionId) {
-        throw new UnsupportedOperationException();
+        return messageMapper.listMessages(sessionId).stream().map(this::toEntity).toList();
     }
 
     @Override
@@ -82,18 +90,57 @@ public class AgentRepository implements IAgentRepository {
 
     @Override
     @Transactional
+    public int appendAssistantMessage(RunInfo runInfo, String messageId, AssistantMessage assistantMessage) {
+        // 1. 单独保存可展示的思考内容，原生消息只回放一次
+        for (ReasoningPart reasoningPart : assistantMessage.getReasoning()) {
+            String thinking = reasoningPart.text() == null ? reasoningPart.summary() : reasoningPart.text();
+            if (thinking != null && !thinking.isBlank()) {
+                messageMapper.insertMessage(newMessage(runInfo, UUID.randomUUID().toString(), MessageType.THINKING)
+                        .content(objectMapper.writeValueAsString(thinking))
+                        .build());
+            }
+        }
+
+        // 2. 纯文本直接存正文，其余输出保留原生分段、调用顺序和协议载荷
+        List<MessagePart> parts = assistantMessage.getParts();
+        boolean plainText = parts.size() == 1 && parts.get(0) instanceof TextPart textPart
+                && textPart.payload() == null && textPart.attributes().isEmpty();
+        MessagePo messagePo = newMessage(runInfo, messageId, MessageType.ASSISTANT)
+                .content(objectMapper.writeValueAsString(assistantMessage.getText() == null ? "" : assistantMessage.getText()))
+                .raw(plainText ? null : objectMapper.writeValueAsString(parts.toArray(MessagePart[]::new)))
+                .build();
+        messageMapper.insertMessage(messagePo);
+        return sessionMapper.advanceMessageRevision(runInfo.getSessionId(), messagePo.getCreatedAt());
+    }
+
+    @Override
+    @Transactional
+    public int appendRuntimeMessage(RunInfo runInfo, String instruction) {
+        MessagePo messagePo = newMessage(runInfo, UUID.randomUUID().toString(), MessageType.RUNTIME)
+                .content(objectMapper.writeValueAsString(instruction))
+                .build();
+        messageMapper.insertMessage(messagePo);
+        return sessionMapper.advanceMessageRevision(runInfo.getSessionId(), messagePo.getCreatedAt());
+    }
+
+    @Override
+    @Transactional
     public int appendToolMessage(RunInfo runInfo, String toolCallId, MessageType messageType, String contentJson) {
-        MessagePo messagePo = MessagePo.builder()
-                .id(UUID.randomUUID().toString())
+        MessagePo messagePo = newMessage(runInfo, UUID.randomUUID().toString(), messageType)
+                .toolCallId(toolCallId)
+                .content(contentJson)
+                .build();
+        messageMapper.insertMessage(messagePo);
+        return sessionMapper.advanceMessageRevision(runInfo.getSessionId(), messagePo.getCreatedAt());
+    }
+
+    private MessagePo.MessagePoBuilder newMessage(RunInfo runInfo, String messageId, MessageType messageType) {
+        return MessagePo.builder()
+                .id(messageId)
                 .sessionId(runInfo.getSessionId())
                 .runId(runInfo.getId())
-                .toolCallId(toolCallId)
                 .messageType(messageType.getValue())
-                .content(contentJson)
-                .createdAt(System.currentTimeMillis())
-                .build();
-        messageMapper.insertToolMessage(messagePo);
-        return sessionMapper.advanceMessageRevision(runInfo.getSessionId(), messagePo.getCreatedAt());
+                .createdAt(System.currentTimeMillis());
     }
 
     @Override
@@ -108,7 +155,48 @@ public class AgentRepository implements IAgentRepository {
 
     @Override
     public RunInfo findRun(String runId) {
-        throw new UnsupportedOperationException();
+        RunPo runPo = runMapper.findRun(runId);
+        if (runPo == null) {
+            throw fail(ErrorCode.RUN_NOT_FOUND);
+        }
+        JsonNode error = runPo.getError() == null ? null : objectMapper.readTree(runPo.getError());
+        return RunInfo.builder()
+                .id(runPo.getId())
+                .sessionId(runPo.getSessionId())
+                .responseMessageId(runPo.getResponseMessageId())
+                .errorCode(error == null ? null : error.required("code").asString())
+                .errorMessage(error == null ? null : error.required("message").asString())
+                .createdAt(runPo.getCreatedAt())
+                .updatedAt(runPo.getUpdatedAt())
+                .build();
+    }
+
+    @Override
+    @Transactional
+    public int completeRun(RunState runState, String responseMessageId) {
+        // 1. 在同一次更新中固定最终回复、净修改和运行用量
+        RunInfo runInfo = runState.getRunInfo();
+        RunStat runStat = runState.getRunStat();
+        long now = System.currentTimeMillis();
+        long elapsed = runStat.getActiveSince() == 0 ? 0 : Math.max(0, now - runStat.getActiveSince());
+        RunPo runPo = RunPo.builder()
+                .id(runInfo.getId())
+                .sessionId(runInfo.getSessionId())
+                .responseMessageId(responseMessageId)
+                .changes(objectMapper.writeValueAsString(runState.getFileChanges().values()))
+                .inputTokens(runStat.getInputTokens())
+                .outputTokens(runStat.getOutputTokens())
+                .totalTokens(runStat.getTotalTokens())
+                .callCount(runStat.getCallCount())
+                .activeDuration(runStat.getActiveDuration() + elapsed)
+                .updatedAt(now)
+                .build();
+        if (runMapper.completeRun(runPo) == 0) {
+            throw fail(ErrorCode.CONTENT_CONFLICT);
+        }
+
+        // 2. 将终态与会话版本一同提交
+        return sessionMapper.advanceMessageRevision(runInfo.getSessionId(), now);
     }
 
     @Override
@@ -138,7 +226,7 @@ public class AgentRepository implements IAgentRepository {
                 .error(actionRecord.getError() == null ? null : actionRecord.getError().toString())
                 .build();
         if (actionMapper.updateAction(actionPo, expectedStatus.getValue()) == 0) {
-            throw fail(ErrorCode.CONTENT_CONFLICT, "操作状态已变化，无法重复提交");
+            throw fail(ErrorCode.CONTENT_CONFLICT);
         }
 
         // 2. 改名和操作状态共用一次会话版本递增
@@ -191,6 +279,7 @@ public class AgentRepository implements IAgentRepository {
                 .runId(messagePo.getRunId())
                 .seq(messagePo.getSeq())
                 .messageType(MessageType.fromValue(messagePo.getMessageType()))
+                .finalResponse(messagePo.isFinalResponse())
                 .content(objectMapper.readTree(messagePo.getContent()))
                 .raw(messagePo.getRaw() == null ? null : objectMapper.readTree(messagePo.getRaw()))
                 .toolCallId(messagePo.getToolCallId())

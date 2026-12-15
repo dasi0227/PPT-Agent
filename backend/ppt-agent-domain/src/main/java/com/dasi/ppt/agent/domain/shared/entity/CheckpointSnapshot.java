@@ -1,11 +1,11 @@
-package com.dasi.ppt.agent.domain.agent.model.entity;
+package com.dasi.ppt.agent.domain.shared.entity;
 
 import com.dasi.ppt.agent.domain.agent.service.action.entity.ActionRecord;
 import com.dasi.ppt.agent.domain.agent.service.run.entity.RunScope;
 import com.dasi.ppt.agent.domain.agent.service.run.entity.RunStat;
 import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunMode;
 import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunStatus;
-import com.dasi.ppt.agent.domain.project.model.entity.DeckChange;
+import com.dasi.ppt.agent.domain.agent.service.change.entity.Change;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -39,8 +39,9 @@ public class CheckpointSnapshot {
         private RunMode runMode;
         private RunScope runScope;
         private RunStatus runStatus;
+        private String responseMessageId;
         private RunStat runStat;
-        private List<DeckChange> changes;
+        private List<Change> changes;
         private Map<String, String> error;
         private long createdAt;
         private long updatedAt;

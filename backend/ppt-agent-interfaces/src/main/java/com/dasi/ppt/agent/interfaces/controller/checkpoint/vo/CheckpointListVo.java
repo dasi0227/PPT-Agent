@@ -13,6 +13,6 @@ import java.util.List;
 @NoArgsConstructor
 public class CheckpointListVo {
     private int revision;
-    private List<String> runIds;
+    private List<String> messageIds;
     private boolean canReturn;
 }
