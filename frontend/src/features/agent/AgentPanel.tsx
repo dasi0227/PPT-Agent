@@ -1,4 +1,10 @@
 import React from 'react';
+import { assetsApi, type AssetInfo } from '../../api/assets';
+import { useComponentStore } from '../../stores/componentStore';
+import { useProjectStore } from '../../stores/projectStore';
+import { showGlobalError } from '../../stores/toastStore';
+import { orderedSlides } from '../deck/selectors';
+import { pageDisplayName } from './promptMatching';
 import { Bot, PanelRightClose } from 'lucide-react';
 import { IconButton } from '../../components/ui/primitives';
 import { useUIStore } from '../../stores/uiStore';
@@ -14,6 +20,39 @@ import { SuggestPanel } from './SuggestPanel';
 import { RenamePanel } from './RenamePanel';
 
 export const AgentPanel: React.FC = () => {
+  const [skills, setSkills] = React.useState<AssetInfo[]>([]);
+  const [skillsLoading, setSkillsLoading] = React.useState(true);
+  const components = useComponentStore(state => state.components);
+  const snapshot = useProjectStore(state => state.activeProjectId ? state.contentByProjectId[state.activeProjectId] : undefined);
+  const referenceLabels = React.useMemo(() => {
+    const labels = new Map<string, string>();
+    skills.forEach(skill => labels.set('skill:' + skill.id, skill.name));
+    components.forEach(component => labels.set('component:' + component.id, component.name));
+    orderedSlides(snapshot).forEach((slide, index) => {
+      labels.set('slide:' + slide.id, pageDisplayName({ ordinal: index + 1, title: slide.title }));
+    });
+    return labels;
+  }, [skills, components, snapshot]);
+
+  React.useEffect(() => {
+    let current = true;
+    setSkillsLoading(true);
+    void assetsApi.list('skill', '')
+      .then((response) => {
+        if (!current) return;
+        setSkills(response.items.filter(skill => skill.enabled));
+      })
+      .catch(() => {
+        if (!current) return;
+        setSkills([]);
+        showGlobalError('技能列表加载失败，请刷新后重试');
+      })
+      .finally(() => {
+        if (current) setSkillsLoading(false);
+      });
+    return () => { current = false; };
+  }, []);
+
   const composerRef = React.useRef<CommandComposerHandle>(null);
   const [starterAvailable, setStarterAvailable] = React.useState(false);
   const selectStarter = React.useCallback((template: StarterTemplate) => {
@@ -54,10 +93,17 @@ export const AgentPanel: React.FC = () => {
         </div>
       </header>
       <ThreadTabs />
-      <Timeline starterAvailable={starterAvailable} onStarterSelect={selectStarter} />
+      <Timeline referenceLabels={referenceLabels} starterAvailable={starterAvailable} onStarterSelect={selectStarter} />
 	  <RenamePanel />
 	  <SuggestPanel />
-	  <CommandComposer ref={composerRef} menuBoundary={panelElement} onStarterAvailabilityChange={setStarterAvailable} />
+      <CommandComposer
+        ref={composerRef}
+        skills={skills}
+        skillsLoading={skillsLoading}
+        referenceLabels={referenceLabels}
+        menuBoundary={panelElement}
+        onStarterAvailabilityChange={setStarterAvailable}
+      />
     </div>
   );
 };

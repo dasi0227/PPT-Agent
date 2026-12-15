@@ -8,7 +8,6 @@ import {
   CommandPermissionRequest,
   CreateRunRequest,
   PlanApprovalRequest,
-  Run,
   RunCancelReason,
   RunInputPayload,
   ScopeExpansionRequest,
@@ -17,15 +16,15 @@ import {
   Constraint,
   Outline,
   SteerRunRequest,
-  SteerRunResponse,
 } from './types';
 
 export const runsApi = {
-  create: (threadId: string, payload: CreateRunRequest & { scene_revision: string }) => fetchClient<Run>(`/threads/${threadId}/runs`, {
-    method: 'POST',
-    body: JSON.stringify(payload),
-    reportError: false,
-  }),
+  append: (payload: (CreateRunRequest & { session_id: string }) | (SteerRunRequest & { run_id: string })) =>
+    fetchClient<{ run_id: string }>('/runs/append', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+      reportError: false,
+    }),
   submitInput: (runId: string, payload: RunInputPayload & InteractionWrite) => fetchClient<CommitReceipt>(`/runs/${runId}/input`, {
     method: 'POST',
     body: JSON.stringify(payload),
@@ -54,11 +53,6 @@ export const runsApi = {
     fetchClient<CommitReceipt>(`/runs/${runId}/resource-edit-approvals/${interactionId}/decision`, {
       method: 'POST', body: JSON.stringify({ interaction_id: interactionId, call_id: callId, revision, decision, feedback, scene_revision: sceneRevision, request_revision: revision }), reportError: false,
     }),
-  steer: (runId: string, payload: SteerRunRequest & { scene_revision: string }) => fetchClient<SteerRunResponse>(`/runs/${runId}/steer`, {
-    method: 'POST',
-    body: JSON.stringify(payload),
-    reportError: false,
-  }),
   cancel: (runId: string, reason: RunCancelReason, version: RunAction) =>
     fetchClient<RunMutation>(`/runs/${runId}?reason=${encodeURIComponent(reason)}`, {
     method: 'DELETE', body: JSON.stringify(version),

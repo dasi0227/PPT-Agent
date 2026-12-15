@@ -18,6 +18,7 @@ import { DisplayEntry, groupTimelineItems, visibleTimelineItems } from './timeli
 import { useAgentSettingsStore } from '../../stores/agentSettingsStore';
 import { TimelineDisclosure } from './TimelineDisclosure';
 import { GitCommitEvent, GitCommitProgress } from './GitCommitActivity';
+import { displayInstruction } from './inlineReferences';
 import { useProjectStore } from '../../stores/projectStore';
 import { useThreadStore } from '../../stores/threadStore';
 import { useGitCommitStore } from '../../stores/gitCommitStore';
@@ -96,9 +97,10 @@ function RunStatusIcon({ status }: { status: 'completed' | 'failed' | 'error' | 
 }
 
 export const Timeline: React.FC<{
+  referenceLabels: ReadonlyMap<string, string>;
   starterAvailable?: boolean;
   onStarterSelect?: (template: StarterTemplate) => void;
-}> = ({ starterAvailable = false, onStarterSelect }) => {
+}> = ({ referenceLabels, starterAvailable = false, onStarterSelect }) => {
   const session = useActiveSession();
   const threadId = useActiveThreadId();
   const { activeRunId, timelineItems, status, progress } = session;
@@ -108,7 +110,7 @@ export const Timeline: React.FC<{
   const commitSession = useGitCommitStore((state) => (
     activeProjectId ? state.sessions[activeProjectId] : undefined
   ));
-	const [openDOMReference, setOpenDOMReference] = useState<{ key:string; comment:string; status:string } | null>(null);
+	const [openDOMReference, setOpenDOMReference] = useState<{ key: string; comment: string } | null>(null);
   const displayEntries = useMemo(
     () => groupTimelineItems(visibleTimelineItems(timelineItems, showToolFailures), session.groups),
     [timelineItems, session.groups, showToolFailures],
@@ -177,32 +179,46 @@ export const Timeline: React.FC<{
             <div className="flex justify-end">
               <div className="group flex max-w-[88%] flex-col items-end">
                 <div className="rounded-[10px] bg-panel-muted px-3 py-2">
-				  {item.referenceOrder && item.referenceOrder.length > 0 && (
-					<div className="scrollbar-none mb-2 flex max-w-full gap-1.5 overflow-x-auto" aria-label="消息引用">
-					  {item.referenceOrder.map((reference) => {
-						if (reference.kind === 'image') {
+                  {item.references && item.references.length > 0 && (
+                    <div className="scrollbar-none mb-2 flex max-w-full gap-1.5 overflow-x-auto" aria-label="消息引用">
+	                  {item.references.map((reference) => {
+                        if (reference.type === 'image') {
                           const projectId = session.projectId ?? activeProjectId;
                           if (!projectId) return null;
                           return (
                             <ImagePreview
-                              key={`${projectId}:${threadId}:image:${reference.ref_id}`}
-                              name="图片"
-                              src={attachmentsApi.contentUrl(projectId, reference.ref_id)}
+                              key={`${projectId}:${threadId}:image:${reference.attachment_id}`}
+                              name={reference.original_name}
+                              src={attachmentsApi.contentUrl(projectId, reference.attachment_id)}
                               className={messageReferenceClassName}
                             >
                               <FileImage className="h-3.5 w-3.5 text-accent" aria-hidden="true" />图片
                             </ImagePreview>
                           );
                         }
-						const selection = item.domSelections?.find((candidate) => candidate.selection_id === reference.ref_id);
-						if (!selection) return null;
-						const key = `${item.id}:${selection.selection_id}`;
-						return <button key={key} type="button" onClick={() => setOpenDOMReference(openDOMReference?.key === key ? null : { key, comment:selection.comment, status:selection.status })} className={messageReferenceClassName}><Code2 className="h-3.5 w-3.5 text-accent" />标记 {selection.marker_no}</button>;
-					  })}
-					</div>
-				  )}
-				  {openDOMReference?.key.startsWith(`${item.id}:`) && <div className="mb-2 rounded-md border border-border bg-surface p-2 text-xs text-text-600"><div className="whitespace-pre-wrap">{openDOMReference.comment || '未填写注释'}</div>{openDOMReference.status !== 'active' && <div className="mt-1 text-warning">{openDOMReference.status === 'page_deleted' ? '页面已删除' : '内容已删除'}</div>}</div>}
-                  <MarkdownMessage content={item.text} className="agent-user-markdown [&>:first-child]:mt-0 [&>:last-child]:mb-0" />
+                        const key = item.id + ':' + reference.selection_id;
+                        const marker = <><Code2 className="h-3.5 w-3.5 text-accent" />标记 {reference.marker_no}</>;
+                        const comment = reference.comment;
+                        if (comment === undefined) return <span key={key} className={messageReferenceClassName}>{marker}</span>;
+                        return (
+                          <button
+                            key={key}
+                            type="button"
+                            onClick={() => setOpenDOMReference(openDOMReference?.key === key ? null : { key, comment })}
+                            className={messageReferenceClassName}
+                          >
+                            {marker}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                  {openDOMReference?.key.startsWith(item.id + ':') && (
+                    <div className="mb-2 whitespace-pre-wrap rounded-md border border-border bg-surface p-2 text-xs text-text-600">
+                      {openDOMReference.comment || '未填写注释'}
+                    </div>
+                  )}
+                  <MarkdownMessage content={displayInstruction(item.text, referenceLabels, true)} className="agent-user-markdown [&>:first-child]:mt-0 [&>:last-child]:mb-0" />
                   {item.deliveryStatus && item.deliveryStatus !== 'accepted' && (
                     <div className={`mt-1 text-[10px] ${
                       item.deliveryStatus === 'rejected' ? 'text-danger' : 'text-text-400'
@@ -214,7 +230,7 @@ export const Timeline: React.FC<{
                   )}
                 </div>
                 <MessageMetaActions
-                  text={item.text}
+                  text={displayInstruction(item.text, referenceLabels)}
                   timestamp={item.timestamp}
                   label="复制用户消息"
                   scopeLabel={item.scope !== undefined ? targetLabel(item.scope) : undefined}
@@ -234,7 +250,7 @@ export const Timeline: React.FC<{
         {item.type === 'input_reply' && <FinalMessage item={{ ...item, type: 'final' }} />}
         {item.type === 'terminal_notice' && <TerminalNotice item={item} />}
         {item.type === 'git_commit' && !(item.status === 'loading' && commitActive && commitSession?.operationId === item.operationId) && <GitCommitEvent item={item} />}
-        {item.type === 'command' && (item.commandSource === 'automatic' && (item.kind === 'rename' || item.kind === 'compact') ? <AgentCommandRow item={item} /> : <TextCommandActivity item={item} />)}
+        {item.type === 'command' && (item.commandSource === 'automatic' && (item.kind === 'rename' || item.kind === 'compact') ? <AgentCommandRow item={item} /> : <TextCommandActivity item={item} referenceLabels={referenceLabels} />)}
         {item.type === 'briefing' && <BriefingActivity item={item} />}
         {item.type === 'context_compaction' && (item.trigger === 'auto' ? <AgentCommandRow item={item} /> : <ContextCompactionActivity item={item} />)}
         {item.detailRef && item.type !== 'final' && item.type !== 'input_reply' && threadId && <TimelineDetail threadId={threadId} item={item} />}

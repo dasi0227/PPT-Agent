@@ -1,34 +1,34 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { HistoryState } from '../api/projectHistory';
 import { applyHistoryScene } from './projectHistoryStore';
-import { loadProjectComposer, useComposerStore } from './composerStore';
+import { toInputReference, loadProjectComposer, useComposerStore } from './composerStore';
 
 beforeEach(() => { loadProjectComposer(null); localStorage.clear(); useComposerStore.getState().resetForProject(); });
 describe('project checkpoint composer scene', () => {
   it('restores full input and keeps subsequent text edits across refresh', () => {
+    const rect = { x: 10, y: 10, width: 100, height: 100 };
+    const text = '用「skill:skill」把「component:chart」放在「slide:s2」';
     const selection = {
-      selection_id: 'sel_one', marker_no: 3, kind: 'element' as const, comment: '缩小标题', slide_id: 's1',
-      html_hash: 'hash', canvas: { width: 1920 as const, height: 1080 as const },
-      rect: { x: 10, y: 10, width: 100, height: 100 }, status: 'active' as const,
-      targets: [],
+      type: 'dom' as const, selection_id: 'sel_one', marker_no: 3, comment: '缩小标题', slide_id: 's1',
+      html_hash: 'hash', html: '<h1>标题</h1>',
+      region: { rect, targets: [{ target_id: 'title', tag: 'h1', rect, fingerprint: { tag: 'h1', sibling_index: 0 } }] },
     };
     const state: HistoryState = { revision: '9', scene_revision: '9', checkpoints: [], latest: 'latest', scene: { thread_id: 't', input: {
-      command: { instruction: '用中文制作 9 至 15 页演示文稿', mode: 'ask', attachments: [{ id: 'img', original_name: 'reference.png', media_type: 'image/png', size_bytes: 42 }] },
-      scope_input: { slide_ids: ['s1', 's2'] },
-      model: 'model', skill_ids: ['skill'], component_names: ['chart'], mentioned_slide_ids: ['s2'], dom_selections: [selection], reference_order: [{ kind: 'dom', ref_id: 'sel_one' }, { kind: 'image', ref_id: 'img' }],
+      text, mode: 'ask', model: 'model', scope: { slide_ids: ['s1', 's2'] },
+      references: [selection, { type: 'image', attachment_id: 'img', original_name: 'reference.png' }],
     } } };
     applyHistoryScene('p', state);
     const composer = useComposerStore.getState();
-    expect(composer.threadDrafts.t).toBe('用中文制作 9 至 15 页演示文稿');
-    expect(composer.threadReferences.t).toEqual([{ kind: 'dom', selection }, { kind: 'image', attachment: { attachmentId: 'img', name: 'reference.png', size: 42 } }]);
+    expect(composer.threadDrafts.t).toBe(text);
+    expect(composer.threadReferences.t.map(toInputReference)).toEqual(state.scene!.input!.references);
     expect(composer.nextMarkerByThread.t).toBe(4);
     expect(composer.customSlideIds).toEqual(['s1', 's2']);
     expect(composer.mode).toBe('ask'); expect(composer.modelProfileName).toBe('model');
-    expect(composer.restoredInputs.t).toEqual({ scope: state.scene!.input!.scope_input, component_names: ['chart'], mentioned_slide_ids: ['s2'] });
+    expect(composer.restoredInputs.t).toEqual({ scope: state.scene!.input!.scope });
     composer.setThreadDraft('t', 'edited draft');
     loadProjectComposer(null); loadProjectComposer('p'); applyHistoryScene('p', state);
     expect(useComposerStore.getState().threadDrafts.t).toBe('edited draft');
-    expect(useComposerStore.getState().restoredInputs.t.scope).toEqual(state.scene!.input!.scope_input);
+    expect(useComposerStore.getState().restoredInputs.t.scope).toEqual(state.scene!.input!.scope);
     useComposerStore.getState().setScopeSelection('all_pages');
     expect(useComposerStore.getState().restoredInputs.t.scope).toBeUndefined();
   });

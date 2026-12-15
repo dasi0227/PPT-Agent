@@ -5,8 +5,7 @@ import type { CreateRunRequest, RunCancelReason, ScopeExpansionRequest, SteerRun
 import { newClientIdentity } from '../lib/clientIdentity';
 import { presentSession, UNLOADED_SESSION, type RunSession } from '../features/agent/sessionPresentation';
 import { sessionCanWrite, useSessionStore, type SessionState } from './sessionStore';
-import { useComposerStore } from './composerStore';
-import { showGlobalError, showGlobalWarning } from './toastStore';
+import { showGlobalError } from './toastStore';
 import { isProjectDeleted, isThreadDeleted } from './deletedTargets';
 
 export type { PlanState } from '../api/types';
@@ -64,30 +63,24 @@ const actions = {
     const project = projectId ?? store.sessions[threadId]?.projectId;
     if (!project || isProjectDeleted(project)) return 'canceled';
     await store.ensure(threadId, project);
-    const clientMessageId = request.client_request_id ?? newClientIdentity('req');
-    const payload = { ...request, client_request_id: clientMessageId };
-    const createdAt = Date.now();
+    const input = {
+      clientMessageId: request.message_id, text: request.text, createdAt: Date.now(),
+      scope: request.scope, mode: request.mode, references: request.references,
+    };
     let scene: string | undefined;
     try {
       const state = current(threadId);
       scene = state.sceneRevision;
-      store.putOptimisticInput(threadId, project, { clientMessageId, text: payload.instruction, request: payload,
-        createdAt, status: 'sending', sceneRevision: scene });
-      const run = await runsApi.create(threadId, { ...payload, scene_revision: scene });
+      store.putOptimisticInput(threadId, project, { ...input, status: 'sending', sceneRevision: scene });
+      const run = await runsApi.append({ ...request, session_id: threadId });
       if (isThreadDeleted(threadId) || isProjectDeleted(project)) return 'canceled';
       if (useSessionStore.getState().sessions[threadId]?.sceneRevision !== scene) return 'canceled';
-      store.putOptimisticInput(threadId, project, { clientMessageId, text: payload.instruction, request: payload,
-        createdAt, status: 'accepted', runId: run.id, sceneRevision: scene });
-      if (run.dropped_mentioned_slide_ids?.length) showGlobalWarning(
-        run.dropped_mentioned_slide_ids.length === payload.mentioned_slide_ids?.length
-          ? '所点页面均不存在，已按未点名页面继续执行'
-          : `已忽略 ${run.dropped_mentioned_slide_ids.length} 个不存在的页面，其余页面继续执行`);
-      if (run.model) useComposerStore.getState().setModelProfileName(run.model);
+      store.putOptimisticInput(threadId, project, { ...input, status: 'accepted', runId: run.run_id, sceneRevision: scene });
       await store.reconnect(threadId);
       return 'created';
     } catch (error) {
       if (scene && !isThreadDeleted(threadId)) store.putOptimisticInput(threadId, project, {
-        clientMessageId, text: payload.instruction, request: payload, createdAt, status: 'error',
+        ...input, status: 'error',
         sceneRevision: scene, error: error instanceof Error ? error : new Error(String(error)),
       });
       report(error);
@@ -138,18 +131,19 @@ const actions = {
     });
     return accepted && (reason !== 'superseded' || ended);
   },
-  async steerRun(threadId: string, runId: string, request: Omit<SteerRunRequest, 'expected_run_id'>): Promise<boolean> {
+  async steerRun(threadId: string, runId: string, request: SteerRunRequest): Promise<boolean> {
     let state: SessionState & { sceneRevision: string };
     try {
       state = current(threadId);
       if (state.thread?.active_run_id !== runId) return false;
     } catch (error) { report(error); return false; }
     const store = useSessionStore.getState();
-    const input = { clientMessageId: request.client_message_id, text: request.content, createdAt: Date.now(), runId, sceneRevision: state.sceneRevision };
+    const input = {
+      clientMessageId: request.message_id, text: request.text, createdAt: Date.now(),
+      scope: request.scope, references: request.references, runId, sceneRevision: state.sceneRevision,
+    };
     store.putOptimisticInput(threadId, state.projectId, { ...input, status: 'sending' });
-    const accepted = await submit(threadId, () => runsApi.steer(runId, {
-      ...request, scene_revision: state.sceneRevision, expected_run_id: runId,
-    }));
+    const accepted = await submit(threadId, () => runsApi.append({ ...request, run_id: runId }));
     store.putOptimisticInput(threadId, state.projectId, { ...input, status: accepted ? 'accepted' : 'error' });
     return accepted;
   },

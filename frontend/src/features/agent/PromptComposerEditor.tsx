@@ -8,7 +8,6 @@ import {
   useEffect,
   useImperativeHandle,
   useLayoutEffect,
-  useMemo,
   useRef,
   useState,
   type ClipboardEvent,
@@ -73,15 +72,16 @@ import {
   type ResolvedSlashCommand,
   type SlashCommandId,
 } from './promptMatching';
+import { escapeInstructionText, parseInstruction, type InlineReference } from './inlineReferences';
+import { showGlobalWarning } from '../../stores/toastStore';
 import './promptComposer.css';
 import { pendingStarterSlots } from './starterTemplates';
 
 export interface PromptComposerEditorHandle {
   getPlainText: () => string;
   getSubmitText: () => string;
-  getComponentNames: () => string[];
-  getMentionedSlideIds: () => string[];
-  setPlainText: (value: string) => void;
+  toggleSkill: (id: string) => void;
+  setInstruction: (value: string) => void;
   insertSuggestion: (value: string) => void;
   selectTemplatePlaceholder: (tokens: readonly string[], direction?: 'first' | 'next' | 'previous') => boolean;
   focusEnd: () => void;
@@ -131,7 +131,8 @@ interface PromptComposerEditorProps {
   onModeOption?: (id: string) => void;
   onModelOption?: (id: string) => void;
   onTargetOption?: (id: string) => void;
-  onSkillOption?: (id: string) => void;
+  referenceLabels: ReadonlyMap<string, string>;
+  allowInlineReferences: boolean;
   onThemeMenuOpen?: () => void;
   onThemeOption?: (id: string) => void;
 	onFocusChange?: (focused: boolean) => void;
@@ -141,46 +142,54 @@ interface PromptComposerEditorProps {
 	onPasteFiles?: (files: File[]) => void;
 }
 
-function nodePlainText(node: Node): string {
-  if (node.nodeType === Node.TEXT_NODE) return node.textContent ?? '';
-  if (node instanceof HTMLBRElement) return '\n';
-  let result = '';
-  node.childNodes.forEach((child) => {
-    const block = child instanceof HTMLDivElement || child instanceof HTMLParagraphElement;
-    if (block && result && !result.endsWith('\n')) result += '\n';
-    result += nodePlainText(child);
-  });
-  return result;
-}
-
-function serializeComposerText(root: HTMLElement): string {
-  if (root.childNodes.length === 1 && root.firstChild instanceof HTMLBRElement) return '';
-  return nodePlainText(root);
-}
-
-function nodeSubmitText(node: Node): string {
-  if (node instanceof HTMLElement && node.dataset.slideId) {
-    return `${node.textContent ?? ''}⟨${node.dataset.slideId}⟩`;
+function nodePlainText(node: Node, submit = false): string {
+  if (submit && node instanceof HTMLElement && node.dataset.referenceType) {
+    return '「' + node.dataset.referenceType + ':' + node.dataset.referenceId + '」';
   }
-  if (node.nodeType === Node.TEXT_NODE) return node.textContent ?? '';
+  if (node.nodeType === Node.TEXT_NODE) {
+    const text = node.textContent ?? '';
+    return submit ? escapeInstructionText(text) : text;
+  }
   if (node instanceof HTMLBRElement) return '\n';
   let result = '';
   node.childNodes.forEach((child) => {
     const block = child instanceof HTMLDivElement || child instanceof HTMLParagraphElement;
     if (block && result && !result.endsWith('\n')) result += '\n';
-    result += nodeSubmitText(child);
+    result += nodePlainText(child, submit);
   });
   return result;
+}
+
+function serializeComposerText(root: HTMLElement, submit = false): string {
+  if (root.childNodes.length === 1 && root.firstChild instanceof HTMLBRElement) return '';
+  return nodePlainText(root, submit);
 }
 
 function serializeSubmitText(root: HTMLElement): string {
-  if (root.childNodes.length === 1 && root.firstChild instanceof HTMLBRElement) return '';
-  return nodeSubmitText(root);
+  return serializeComposerText(root, true);
 }
 
-function setPlainTextContent(root: HTMLElement, value: string) {
-  root.replaceChildren();
-  if (value) root.append(document.createTextNode(value));
+function updateReferenceLabel(fragment: HTMLElement, labels: ReadonlyMap<string, string>) {
+  const { referenceType, referenceId } = fragment.dataset;
+  const label = labels.get(referenceType + ':' + referenceId);
+  fragment.classList.toggle('composer-reference-fragment-invalid', !label);
+  const text = label ?? referenceId ?? '';
+  if (fragment.textContent !== text) fragment.textContent = text;
+}
+
+function referenceNode(reference: InlineReference, labels: ReadonlyMap<string, string>) {
+  const fragment = document.createElement('span');
+  fragment.contentEditable = 'false';
+  fragment.className = 'composer-reference-fragment';
+  fragment.dataset.referenceType = reference.type;
+  fragment.dataset.referenceId = reference.id;
+  updateReferenceLabel(fragment, labels);
+  return fragment;
+}
+
+function setInstructionContent(root: HTMLElement, value: string, labels: ReadonlyMap<string, string>) {
+  root.replaceChildren(...parseInstruction(value).map(part => typeof part === 'string' ? part : referenceNode(part, labels)));
+  root.dataset.empty = String(value.length === 0);
 }
 
 function pointAtOffset(root: HTMLElement, target: number): { node: Node; offset: number } {
@@ -201,6 +210,9 @@ function pointAtOffset(root: HTMLElement, target: number): { node: Node; offset:
       } else if (node instanceof HTMLBRElement) {
         if (remaining === 0) return { node: parent, offset: index };
         remaining -= 1;
+      } else if (node instanceof HTMLElement && node.dataset.referenceType) {
+        if (remaining <= childText.length) return { node: parent, offset: remaining === 0 ? index : index + 1 };
+        remaining -= childText.length;
       } else if (remaining <= childText.length) {
         const point = visit(node);
         if (point) return point;
@@ -315,7 +327,8 @@ export const PromptComposerEditor = forwardRef<PromptComposerEditorHandle, Promp
     onModeOption,
     onModelOption,
     onTargetOption,
-    onSkillOption,
+    referenceLabels,
+    allowInlineReferences,
     onThemeMenuOpen,
     onThemeOption,
 		onFocusChange,
@@ -348,13 +361,11 @@ export const PromptComposerEditor = forwardRef<PromptComposerEditorHandle, Promp
     const components = useComponentStore((state) => state.components);
     const componentVersion = useComponentStore((state) => state.version);
     const loadComponents = useComponentStore((state) => state.load);
-    const pagesById = useMemo(() => new Map(pages.map((page) => [page.slideId, page])), [pages]);
-    const pageSignature = pages.map((page) => (
-      `${page.slideId}:${page.ordinal}:${page.title}:${page.specState}:${page.htmlState}`
-    )).join('|');
+    useEffect(() => { void loadComponents().catch(() => undefined); }, [loadComponents]);
+    const savedRange = useRef<Range | null>(null);
     const isSummary = trigger?.kind === 'summary';
     const snippetCandidates = trigger && (trigger.kind === 'snippet' || isSummary) ? matchSnippets(snippets, trigger.query, snippetTagLabels) : [];
-    const componentCandidates = trigger && (trigger.kind === 'component' || isSummary) ? matchComponents(components, trigger.query, componentTagLabels) : [];
+    const componentCandidates = allowInlineReferences && trigger && (trigger.kind === 'component' || isSummary) ? matchComponents(components, trigger.query, componentTagLabels) : [];
     const pageCandidates = trigger && (trigger.kind === 'page' || isSummary) ? matchPages(pages, trigger.query) : [];
     const commandCandidates = trigger?.kind === 'command' ? matchSlashCommands(slashCommands, trigger.query) : [];
     const submenuOptions = { mode: modeOptions, model: modelOptions, target: targetOptions, skill: skillOptions, theme: themeOptions };
@@ -408,8 +419,8 @@ export const PromptComposerEditor = forwardRef<PromptComposerEditorHandle, Promp
       }
       const text = serializeComposerText(editor);
       const snippetTrigger = findSnippetTrigger(text, offset, shortcutBindings['trigger.snippet'].trigger);
-      const componentTrigger = findComponentTrigger(text, offset, shortcutBindings['trigger.component'].trigger);
-      const pageTrigger = findPageTrigger(text, offset, shortcutBindings['trigger.page'].trigger);
+      const componentTrigger = allowInlineReferences && findComponentTrigger(text, offset, shortcutBindings['trigger.component'].trigger);
+      const pageTrigger = allowInlineReferences && findPageTrigger(text, offset, shortcutBindings['trigger.page'].trigger);
       const summaryTrigger = findSummaryTrigger(text, offset, shortcutBindings['trigger.summary'].trigger);
       const commandTrigger = findCommandTrigger(text, offset, shortcutBindings['trigger.command'].trigger);
       const next: ComposerTrigger | null = commandTrigger
@@ -443,7 +454,7 @@ export const PromptComposerEditor = forwardRef<PromptComposerEditorHandle, Promp
       if (next.kind === 'summary' && current?.kind !== 'summary') {
         const cols = [
           matchPages(pages, next.query).length,
-          matchComponents(components, next.query, componentTagLabels).length,
+          allowInlineReferences ? matchComponents(components, next.query, componentTagLabels).length : 0,
           matchSnippets(snippets, next.query, snippetTagLabels).length,
         ];
         const firstNonEmpty = cols.findIndex((length) => length > 0);
@@ -452,48 +463,85 @@ export const PromptComposerEditor = forwardRef<PromptComposerEditorHandle, Promp
       }
       triggerRef.current = next;
       setTrigger(next);
-    }, [components, componentTagLabels, disabled, pages, snippets, snippetTagLabels, readOnly, shortcutBindings]);
+    }, [allowInlineReferences, components, componentTagLabels, disabled, pages, snippets, snippetTagLabels, readOnly, shortcutBindings]);
 
     useEffect(() => {
       triggerRef.current = trigger;
     }, [trigger]);
 
+    const syncValue = useCallback(() => {
+      const editor = editorRef.current;
+      if (!editor) return;
+      const next = serializeSubmitText(editor);
+      editor.dataset.empty = String(next.length === 0);
+      onChange(next);
+    }, [onChange]);
+
+    const applyReference = useCallback((reference: InlineReference, trigger: ComposerTrigger | null) => {
+      const editor = editorRef.current;
+      if (!editor || disabled || readOnly || !allowInlineReferences || composingRef.current) return;
+      const limit = reference.type === 'component' ? MAX_COMPONENT_MENTIONS
+        : reference.type === 'slide' ? MAX_PAGE_MENTIONS : skillSelectionLimit;
+      const fragments = Array.from(editor.querySelectorAll<HTMLElement>('[data-reference-type="' + reference.type + '"]'));
+      const ids = new Set(fragments.map(node => node.dataset.referenceId));
+      if (limit && ids.size >= limit && !ids.has(reference.id)) {
+        showGlobalWarning('该类型最多引用 ' + limit + ' 项');
+        return;
+      }
+      const selection = window.getSelection();
+      const current = selection?.rangeCount ? selection.getRangeAt(0) : null;
+      const previous = current && editor.contains(current.commonAncestorContainer) ? current : savedRange.current;
+      const range = document.createRange();
+      if (trigger) {
+        const start = pointAtOffset(editor, trigger.start);
+        const end = pointAtOffset(editor, trigger.end);
+        range.setStart(start.node, start.offset);
+        range.setEnd(end.node, end.offset);
+      } else if (previous && editor.contains(previous.commonAncestorContainer)) {
+        range.setStart(previous.startContainer, previous.startOffset);
+        range.collapse(true);
+      } else {
+        range.selectNodeContents(editor);
+        range.collapse(false);
+      }
+      // 技能菜单允许连续多选，保留命令和光标，完成选择时再删除命令。
+      const keepCommand = trigger?.kind === 'command';
+      const caret = range.cloneRange();
+      if (reference.type === 'skill' && ids.has(reference.id)) {
+        fragments.filter(node => node.dataset.referenceId === reference.id).forEach(node => {
+          const space = node.nextSibling;
+          if (space instanceof Text && space.data.startsWith(' ')) space.deleteData(0, 1);
+          node.remove();
+        });
+      } else {
+        if (keepCommand) range.collapse(true);
+        else range.deleteContents();
+        const space = document.createTextNode(' ');
+        range.insertNode(space);
+        range.insertNode(referenceNode(reference, referenceLabels));
+        if (!keepCommand) caret.setStartAfter(space);
+      }
+      caret.collapse(!keepCommand);
+      editor.normalize();
+      editor.focus({ preventScroll: true });
+      selection?.removeAllRanges();
+      selection?.addRange(caret);
+      savedRange.current = caret.cloneRange();
+      dismissedRef.current = '';
+      if (keepCommand) updateTrigger();
+      else setTrigger(null);
+      syncValue();
+    }, [allowInlineReferences, disabled, readOnly, referenceLabels, skillSelectionLimit, syncValue, updateTrigger]);
+
     useImperativeHandle(forwardedRef, () => ({
       getPlainText: () => editorRef.current ? serializeComposerText(editorRef.current) : '',
       getSubmitText: () => editorRef.current ? serializeSubmitText(editorRef.current) : '',
-      getComponentNames: () => {
-        const editor = editorRef.current;
-        if (!editor) return [];
-        const seen = new Set<string>();
-        const names: string[] = [];
-        editor.querySelectorAll<HTMLElement>('[data-component-name]').forEach((fragment) => {
-          const name = fragment.dataset.componentName?.trim() ?? '';
-          if (name && !seen.has(name) && names.length < MAX_COMPONENT_MENTIONS) {
-            seen.add(name);
-            names.push(name);
-          }
-        });
-        return names;
-      },
-      getMentionedSlideIds: () => {
-        const editor = editorRef.current;
-        if (!editor) return [];
-        const seen = new Set<string>();
-        const ids: string[] = [];
-        editor.querySelectorAll<HTMLElement>('[data-slide-id]').forEach((fragment) => {
-          const id = fragment.dataset.slideId?.trim() ?? '';
-          if (id && !seen.has(id) && ids.length < MAX_PAGE_MENTIONS) {
-            seen.add(id);
-            ids.push(id);
-          }
-        });
-        return ids;
-      },
-      setPlainText: (nextValue) => {
+      toggleSkill: id => applyReference({ type: 'skill', id }, null),
+      setInstruction: (nextValue) => {
         const editor = editorRef.current;
         if (!editor) return;
-        setPlainTextContent(editor, nextValue);
-        editor.dataset.empty = String(nextValue.length === 0);
+        savedRange.current = null;
+        setInstructionContent(editor, nextValue, referenceLabels);
         setTrigger(null);
       },
       insertSuggestion: (nextValue) => {
@@ -508,11 +556,9 @@ export const PromptComposerEditor = forwardRef<PromptComposerEditorHandle, Promp
         selection.addRange(range);
         // Use a native editing transaction so Undo/Redo includes the suggestion.
         document.execCommand('insertText', false, nextValue);
-        const plainText = serializeComposerText(editor);
-        editor.dataset.empty = String(plainText.length === 0);
         dismissedRef.current = '';
         setTrigger(null);
-        onChange(plainText);
+        syncValue();
       },
       selectTemplatePlaceholder: (tokens, direction = 'first') => {
         const editor = editorRef.current;
@@ -525,15 +571,15 @@ export const PromptComposerEditor = forwardRef<PromptComposerEditorHandle, Promp
         editor.focus();
         placeCaret(editor, serializeComposerText(editor).length);
       },
-    }), [disabled, readOnly, onChange]);
+    }), [disabled, readOnly, applyReference, referenceLabels, syncValue]);
 
     useEffect(() => {
       const editor = editorRef.current;
-      if (!editor || serializeComposerText(editor) === value) return;
-      setPlainTextContent(editor, value);
-      editor.dataset.empty = String(value.length === 0);
+      if (!editor || serializeSubmitText(editor) === value) return;
+      savedRange.current = null;
+      setInstructionContent(editor, value, referenceLabels);
       setTrigger(null);
-    }, [value]);
+    }, [value, referenceLabels]);
 
     useEffect(() => {
       const selectionChanged = () => updateTrigger();
@@ -548,19 +594,10 @@ export const PromptComposerEditor = forwardRef<PromptComposerEditorHandle, Promp
     useEffect(() => {
       const editor = editorRef.current;
       if (!editor) return;
-      let changed = false;
-      editor.querySelectorAll<HTMLElement>('[data-slide-id]').forEach((fragment) => {
-        const page = pagesById.get(fragment.dataset.slideId ?? '');
-        fragment.classList.toggle('composer-page-fragment-invalid', !page);
-        if (!page) return;
-        const displayName = pageDisplayName(page);
-        if (fragment.textContent !== displayName) {
-          fragment.textContent = displayName;
-          changed = true;
-        }
+      editor.querySelectorAll<HTMLElement>('[data-reference-type]').forEach(fragment => {
+        updateReferenceLabel(fragment, referenceLabels);
       });
-      if (changed) onChange(serializeComposerText(editor));
-    }, [onChange, pageSignature, pagesById]);
+    }, [referenceLabels]);
 
     useLayoutEffect(() => {
       if (isSummary) {
@@ -581,14 +618,6 @@ export const PromptComposerEditor = forwardRef<PromptComposerEditorHandle, Promp
         ? heading : candidate;
       scrollTarget?.scrollIntoView({ block: 'nearest' });
     }, [activeIndex, activeSummaryRow, commandLevel, isSummary, summaryCol, trigger?.kind]);
-
-    const syncValue = () => {
-      const editor = editorRef.current;
-      if (!editor) return;
-      const plainText = serializeComposerText(editor);
-      editor.dataset.empty = String(plainText.length === 0);
-      onChange(plainText);
-    };
 
     const applySnippet = (snippet: AssetDetail) => {
       const editor = editorRef.current;
@@ -619,64 +648,8 @@ export const PromptComposerEditor = forwardRef<PromptComposerEditorHandle, Promp
       editor.focus();
     };
 
-    const applyComponent = (component: AssetInfo) => {
-      const editor = editorRef.current;
-      if (!editor || !trigger || (trigger.kind !== 'component' && trigger.kind !== 'summary')) return;
-      const start = pointAtOffset(editor, trigger.start);
-      const end = pointAtOffset(editor, trigger.end);
-      const range = document.createRange();
-      range.setStart(start.node, start.offset);
-      range.setEnd(end.node, end.offset);
-      range.deleteContents();
-      const componentFragment = document.createElement('span');
-      componentFragment.className = 'composer-component-fragment';
-      componentFragment.dataset.componentName = component.name;
-      componentFragment.textContent = component.name;
-      const space = document.createTextNode(' ');
-      range.insertNode(space);
-      range.insertNode(componentFragment);
-      editor.normalize();
-      const selection = window.getSelection();
-      const next = document.createRange();
-      next.setStartAfter(space);
-      next.collapse(true);
-      selection?.removeAllRanges();
-      selection?.addRange(next);
-      dismissedRef.current = '';
-      setTrigger(null);
-      syncValue();
-      editor.focus();
-    };
-
-    const applyPage = (page: PageMentionCandidate) => {
-      const editor = editorRef.current;
-      if (!editor || !trigger || (trigger.kind !== 'page' && trigger.kind !== 'summary')) return;
-      const start = pointAtOffset(editor, trigger.start);
-      const end = pointAtOffset(editor, trigger.end);
-      const range = document.createRange();
-      range.setStart(start.node, start.offset);
-      range.setEnd(end.node, end.offset);
-      range.deleteContents();
-      const pageFragment = document.createElement('span');
-      pageFragment.className = 'composer-page-fragment';
-      pageFragment.dataset.slideId = page.slideId;
-      pageFragment.contentEditable = 'false';
-      pageFragment.textContent = pageDisplayName(page);
-      const space = document.createTextNode(' ');
-      range.insertNode(space);
-      range.insertNode(pageFragment);
-      editor.normalize();
-      const selection = window.getSelection();
-      const next = document.createRange();
-      next.setStartAfter(space);
-      next.collapse(true);
-      selection?.removeAllRanges();
-      selection?.addRange(next);
-      dismissedRef.current = '';
-      setTrigger(null);
-      syncValue();
-      editor.focus();
-    };
+    const applyComponent = (component: AssetInfo) => applyReference({ type: 'component', id: component.id }, trigger);
+    const applyPage = (page: PageMentionCandidate) => applyReference({ type: 'slide', id: page.slideId }, trigger);
 
     const clearCommandTrigger = () => {
       const editor = editorRef.current;
@@ -725,7 +698,7 @@ export const PromptComposerEditor = forwardRef<PromptComposerEditorHandle, Promp
     const applyCommandOption = (option: SlashMenuOption) => {
       if (option.disabled) return;
       if (commandLevel === 'skill') {
-        onSkillOption?.(option.id);
+        applyReference({ type: 'skill', id: option.id }, trigger);
         return;
       }
       if (!clearCommandTrigger()) return;
@@ -1217,7 +1190,7 @@ export const PromptComposerEditor = forwardRef<PromptComposerEditorHandle, Promp
                   </span>
                   <span className="flex min-w-0 flex-col gap-0.5">
                     <span className="flex min-w-0 items-baseline">
-                      <span className="shrink-0 text-xs font-medium text-accent">Page {page.ordinal}</span>
+                      <span className="shrink-0 text-xs font-medium text-accent">第 {page.ordinal} 页</span>
                       {page.title.trim() && (
                         <>
                           <span className="mx-1 shrink-0 text-text-400">·</span>
@@ -1291,15 +1264,19 @@ export const PromptComposerEditor = forwardRef<PromptComposerEditorHandle, Promp
           data-empty={String(value.length === 0)}
           spellCheck={false}
           onFocus={() => {
-				onFocusChange?.(true);
+            onFocusChange?.(true);
             void loadSnippets(true).catch(() => undefined);
             void loadComponents(true).catch(() => undefined);
             updateTrigger();
           }}
-			onBlur={() => {
-				setTrigger(null);
-				onFocusChange?.(false);
-			}}
+          onBlur={(event) => {
+            const selection = window.getSelection();
+            if (selection?.rangeCount && event.currentTarget.contains(selection.getRangeAt(0).commonAncestorContainer)) {
+              savedRange.current = selection.getRangeAt(0).cloneRange();
+            }
+            setTrigger(null);
+            onFocusChange?.(false);
+          }}
           onInput={handleInput}
           onKeyDown={handleEditorKeyDown}
           onBeforeInput={(event) => {

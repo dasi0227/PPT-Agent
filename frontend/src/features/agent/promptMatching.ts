@@ -263,7 +263,7 @@ export function matchComponents(components: AssetInfo[], query: string, tagLabel
 
 export function pageDisplayName(page: Pick<PageMentionCandidate, 'ordinal' | 'title'>): string {
   const title = page.title.trim();
-  return title ? `Page ${page.ordinal} · ${title}` : `Page ${page.ordinal}`;
+  return title ? `第 ${page.ordinal} 页 · ${title}` : `第 ${page.ordinal} 页`;
 }
 
 export function matchPages(pages: PageMentionCandidate[], query: string): PageMentionCandidate[] {

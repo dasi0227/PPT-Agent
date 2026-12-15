@@ -7,7 +7,7 @@ import {
   type SessionContextWindow, type SessionView, type ThreadView, type TimelineGroup, type TimelinePage, type TimelineRecord,
 } from '../api/session';
 import { isProjectDeleted, isThreadDeleted } from './deletedTargets';
-import type { CreateRunRequest } from '../api/types';
+import type { PublicReference, RunMode, RunScopeInput } from '../api/types';
 
 export type SessionLoadStatus = 'uninitialized' | 'loading' | 'ready' | 'refreshing' | 'error' | 'unavailable';
 export type SessionConnectionStatus = 'closed' | 'connecting' | 'open' | 'reconnecting';
@@ -32,7 +32,9 @@ export interface OptimisticInput {
   status: 'sending' | 'accepted' | 'error';
   sceneRevision?: Revision | null;
   runId?: string;
-  request?: CreateRunRequest;
+  scope?: RunScopeInput;
+  mode?: RunMode;
+  references?: PublicReference[];
   error?: Error;
 }
 
@@ -140,8 +142,8 @@ function putItem(state: SessionState, item: TimelineRecord): void {
     }
     delete state.detailStates[item.id];
   }
-  if (item.kind === 'user_turn' && typeof item.summary.clientMessageId === 'string') {
-    delete state.optimisticInputs[item.summary.clientMessageId];
+  if (item.kind === 'user_turn' && item.message_id) {
+    delete state.optimisticInputs[item.message_id];
   }
   if (item.kind === 'command') {
     const command = parseSessionEntity(item.summary, 'command', state.threadId);
@@ -768,7 +770,7 @@ export const useSessionStore = create<SessionStore>((set, get) => {
     putOptimisticInput: (threadId, projectId, input) => {
       if (isThreadDeleted(threadId) || isProjectDeleted(projectId)) return;
       const c = controller(threadId, projectId);
-      update(c, state => Object.values(state.itemsById).some(item => item.kind === 'user_turn' && item.summary.clientMessageId === input.clientMessageId)
+      update(c, state => Object.values(state.itemsById).some(item => item.kind === 'user_turn' && item.message_id === input.clientMessageId)
         ? state : { ...state, optimisticInputs: { ...state.optimisticInputs, [input.clientMessageId]: {
           ...input, sceneRevision: state.optimisticInputs[input.clientMessageId]?.sceneRevision ?? input.sceneRevision ?? state.sceneRevision,
         } } });

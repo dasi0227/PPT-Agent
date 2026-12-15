@@ -1,3 +1,4 @@
+import { escapeInstructionText } from './inlineReferences';
 import { useRunStore } from '../../stores/runStore';
 import { useGitCommitStore } from '../../stores/gitCommitStore';
 import { useBriefingStore } from '../../stores/briefingStore';
@@ -49,7 +50,7 @@ export function BriefingActivity({ item }: { item: BriefingTimelineItem }) {
       onPrimary={async () => {
         if (!projectId) return;
         const threadId = await useThreadStore.getState().createThread(projectId);
-        useComposerStore.getState().setThreadDraft(threadId, content);
+        useComposerStore.getState().setThreadDraft(threadId, escapeInstructionText(content));
       }}
       primaryLabel="新建会话"
     />

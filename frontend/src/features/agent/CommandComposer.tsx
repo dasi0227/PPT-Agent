@@ -1,5 +1,5 @@
-import { loadProjectComposer, restoreDraftMentions } from '../../stores/composerStore';
-import { HistoryBanner, RestoredInputResources } from './ProjectHistoryControls';
+import { parseInstruction } from './inlineReferences';
+import { HistoryBanner } from './ProjectHistoryControls';
 import React, { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { Paperclip, Send, StopCircle, X } from 'lucide-react';
 import { attachmentsApi } from '../../api/attachments';
@@ -7,9 +7,9 @@ import { ImagePreview } from '../../components/ui/ImagePreview';
 import { settingsApi, type ModelConfig } from '../../api/settings';
 import { polishCommand } from '../../stores/textCommandStore';
 import { showGlobalError, showGlobalSuccess, showGlobalWarning } from '../../stores/toastStore';
-import { assetsApi, type AssetInfo } from '../../api/assets';
+import type { AssetInfo } from '../../api/assets';
 import type { CreateRunRequest, RunScopeInput, Slide } from '../../api/types';
-import { MAX_MESSAGE_ATTACHMENTS, MAX_SELECTED_SKILLS, type ComposerAttachment, useComposerStore } from '../../stores/composerStore';
+import { loadProjectComposer, toInputReference, MAX_MESSAGE_ATTACHMENTS, MAX_SELECTED_SKILLS, type ComposerAttachment, useComposerStore } from '../../stores/composerStore';
 import { useDeckStore } from '../../stores/deckStore';
 import { useProjectStore } from '../../stores/projectStore';
 import { useThemePickerStore } from '../../stores/themePickerStore';
@@ -76,11 +76,14 @@ export interface CommandComposerHandle {
   applyStarterTemplate: (template: StarterTemplate) => Promise<void>;
 }
 interface CommandComposerProps {
+  skills: AssetInfo[];
+  skillsLoading: boolean;
+  referenceLabels: ReadonlyMap<string, string>;
   menuBoundary?: HTMLElement | null;
   onStarterAvailabilityChange?: (available: boolean) => void;
 }
 
-export const CommandComposer = React.forwardRef<CommandComposerHandle, CommandComposerProps>(function CommandComposer({ menuBoundary, onStarterAvailabilityChange }, ref) {
+export const CommandComposer = React.forwardRef<CommandComposerHandle, CommandComposerProps>(function CommandComposer({ skills, skillsLoading, referenceLabels, menuBoundary, onStarterAvailabilityChange }, ref) {
   const [menuContainer, setMenuContainer] = useState<HTMLDivElement | null>(null);
   const [pendingStarter, setPendingStarter] = useState<{ projectId: string; threadId: string; template: StarterTemplate } | null>(null);
   const [startingTemplate, setStartingTemplate] = useState(false);
@@ -91,8 +94,6 @@ export const CommandComposer = React.forwardRef<CommandComposerHandle, CommandCo
   const [profiles, setProfiles] = useState<ModelConfig[]>([]);
   const [profilesLoading, setProfilesLoading] = useState(true);
   const [profilesError, setProfilesError] = useState('');
-  const [skills, setSkills] = useState<AssetInfo[]>([]);
-  const [skillsLoading, setSkillsLoading] = useState(true);
   const [suggestionsDismissed, setSuggestionsDismissed] = useState(false);
   const [composerFocused, setComposerFocused] = useState(false);
   const [composerMenuOpen, setComposerMenuOpen] = useState(false);
@@ -142,14 +143,11 @@ export const CommandComposer = React.forwardRef<CommandComposerHandle, CommandCo
 	const hasDOMIntent = activeDOMSelections.some((selection) => selection.comment.trim() !== '');
 	const hasSendableContent = text.trim() !== '' || (hasDOMSelections ? hasDOMIntent : hasAttachments);
 	const hasPendingUploads = uploadingCount > 0;
-	const activeResourceMentions = activeThreadId ? composer.threadResourceMentions[activeThreadId] : undefined;
 	const hasRestoredInput = Boolean(activeThreadId && composer.restoredInputs[activeThreadId]);
 	const draftPristine = text.length === 0
 		&& activeReferences.length === 0
 		&& !hasPendingUploads
-		&& !hasRestoredInput
-		&& (activeResourceMentions?.component_names?.length ?? 0) === 0
-		&& (activeResourceMentions?.mentioned_slide_ids?.length ?? 0) === 0;
+		&& !hasRestoredInput;
 	const suggestionKey = nextInputSuggestions
 		? `${activeProjectId ?? ''}:${activeThreadId ?? ''}:${nextInputSuggestions.runId}:${nextInputSuggestions.attemptId}`
 		: null;
@@ -208,10 +206,6 @@ export const CommandComposer = React.forwardRef<CommandComposerHandle, CommandCo
   const setComposerText = useCallback((nextText: string) => {
     setText(nextText);
     if (activeThreadId) {
-      useComposerStore.setState((state) => ({ threadResourceMentions: { ...state.threadResourceMentions, [activeThreadId]: {
-        component_names: editorRef.current?.getComponentNames() ?? [],
-        mentioned_slide_ids: editorRef.current?.getMentionedSlideIds() ?? [],
-      } } }));
       composer.setThreadDraft(activeThreadId, nextText);
     }
   }, [activeThreadId, composer]);
@@ -279,6 +273,9 @@ export const CommandComposer = React.forwardRef<CommandComposerHandle, CommandCo
       const disabledReason = !themePicker ? '当前无法选择主题' : themePicker.applying ? '正在应用主题' : undefined;
       return { ...command, disabled: Boolean(disabledReason), disabledReason };
     }
+    if (command.id === 'skill' && steering) {
+      return { ...command, disabled: true, disabledReason: '追加指令沿用当前任务的技能' };
+    }
     if (command.id === 'skill' && skillsLoading) {
       return { ...command, disabled: true, disabledReason: '正在加载技能' };
     }
@@ -286,7 +283,7 @@ export const CommandComposer = React.forwardRef<CommandComposerHandle, CommandCo
     const action = workspaceActions[command.id];
     const disabledReason = action ? action.disabledReason : '当前操作不可用';
     return { ...command, disabled: Boolean(disabledReason), disabledReason };
-  }), [activeThreadId, briefingActive, colorMode, commitActive, contextSession, isEmptyProject, polishing, runActive, skillsLoading, text, themePicker, workspaceActions]);
+  }), [activeThreadId, briefingActive, colorMode, commitActive, contextSession, isEmptyProject, polishing, runActive, skillsLoading, steering, text, themePicker, workspaceActions]);
   const modeOptions = useMemo<SlashMenuOption[]>(() => MODE_ORDER.map((mode) => ({
     id: mode,
     label: MODE_META[mode].label,
@@ -305,13 +302,15 @@ export const CommandComposer = React.forwardRef<CommandComposerHandle, CommandCo
     { id: 'current_page', label: '当前页', selected: composer.scopeSelection === 'current_page', disabled: isEmptyProject },
     { id: 'all_pages', label: '全部页', selected: composer.scopeSelection === 'all_pages' },
   ], [composer.scopeSelection, isEmptyProject]);
+  const selectedSkillIds = useMemo(() => [...new Set(parseInstruction(text).flatMap(part =>
+    typeof part !== 'string' && part.type === 'skill' ? [part.id] : []))], [text]);
   const skillOptions = useMemo<SlashMenuOption[]>(() => skills.map((skill) => ({
     id: skill.id,
     label: skill.name,
     description: skill.description,
-    selected: composer.selectedSkillIds.includes(skill.id),
-    disabled: !composer.selectedSkillIds.includes(skill.id) && composer.selectedSkillIds.length >= MAX_SELECTED_SKILLS,
-  })), [skills, composer.selectedSkillIds]);
+    selected: selectedSkillIds.includes(skill.id),
+    disabled: !selectedSkillIds.includes(skill.id) && selectedSkillIds.length >= MAX_SELECTED_SKILLS,
+  })), [skills, selectedSkillIds]);
   const openFilePicker = () => {
     if (!disabled) fileInputRef.current?.click();
   };
@@ -335,7 +334,7 @@ export const CommandComposer = React.forwardRef<CommandComposerHandle, CommandCo
     if (previousProjectId.current === activeProjectId) return;
     previousProjectId.current = activeProjectId;
     setText('');
-    editorRef.current?.setPlainText('');
+    editorRef.current?.setInstruction('');
     loadProjectComposer(activeProjectId);
   }, [activeProjectId, resetForProject]);
   useEffect(() => {
@@ -350,9 +349,8 @@ export const CommandComposer = React.forwardRef<CommandComposerHandle, CommandCo
   useEffect(() => {
     const draft = activeThreadDraft ?? '';
     setText(draft);
-    if (loadedDraftThread.current !== activeThreadId || editorRef.current?.getPlainText() !== draft) {
-      if (activeThreadId) restoreDraftMentions(activeThreadId);
-      editorRef.current?.setPlainText(draft);
+    if (loadedDraftThread.current !== activeThreadId || editorRef.current?.getSubmitText() !== draft) {
+      editorRef.current?.setInstruction(draft);
     }
     loadedDraftThread.current = activeThreadId;
   }, [activeThreadId, activeThreadDraft]);
@@ -398,27 +396,6 @@ export const CommandComposer = React.forwardRef<CommandComposerHandle, CommandCo
     return () => { current = false; window.removeEventListener('focus', loadModels); window.removeEventListener('model-settings-saved', loadModels); };
   }, []);
 
-  useEffect(() => {
-    let current = true;
-    setSkillsLoading(true);
-    void assetsApi.list('skill', '')
-      .then((response) => {
-        if (!current) return;
-        const enabledSkills = response.items.filter((skill) => skill.enabled);
-        setSkills(enabledSkills);
-        useComposerStore.getState().reconcileSkills(enabledSkills.map((skill) => skill.id));
-      })
-      .catch(() => {
-        if (!current) return;
-        setSkills([]);
-        showGlobalError('技能列表加载失败，请刷新后重试');
-        useComposerStore.getState().reconcileSkills([]);
-      })
-      .finally(() => {
-        if (current) setSkillsLoading(false);
-      });
-    return () => { current = false; };
-  }, []);
 
 
 	const uploadFiles = async (files: File[]) => {
@@ -485,12 +462,21 @@ export const CommandComposer = React.forwardRef<CommandComposerHandle, CommandCo
       return;
     }
     const commandText = raw.trim().toLowerCase();
-    const componentNames = editor?.getComponentNames() ?? [];
-    const mentionedSlideIds = editor?.getMentionedSlideIds() ?? [];
-    if (mentionedSlideIds.some((id) => !slides.some((slide) => slide.id === id)) || activeDOMSelections.some((selection) => !slides.some((slide) => slide.id === selection.slide_id))) {
-      showGlobalWarning('引用的页面已删除，请移除失效引用后重新发送'); return;
+    const inline = parseInstruction(raw).filter(part => typeof part !== 'string');
+    if (steering && inline.length > 0) {
+      showGlobalWarning('追加指令仅支持图片和 DOM 选区，请移除行内引用后重新发送');
+      return;
     }
-	const apiDOMSelections = activeDOMSelections.map(({ dedupe_key: _dedupeKey, ...selection }) => selection);
+    if (inline.some(part => part.type === 'slide' && !referenceLabels.has('slide:' + part.id))
+      || activeDOMSelections.some(selection => !slides.some(slide => slide.id === selection.slide_id))) {
+      showGlobalWarning('引用的页面已删除，请移除失效引用后重新发送');
+      return;
+    }
+    if (inline.some(part => !referenceLabels.has(part.type + ':' + part.id))) {
+      showGlobalWarning('引用的技能或组件不可用，请移除失效引用后重新发送');
+      return;
+    }
+    const references = activeReferences.map(toInputReference);
 	for (const kind of ['rename', 'suggest'] as const) {
 		const trigger = `${useShortcutStore.getState().bindings['trigger.command'].trigger}${kind}`;
 		if (commandText !== trigger && !commandText.startsWith(`${trigger} `)) continue;
@@ -499,7 +485,7 @@ export const CommandComposer = React.forwardRef<CommandComposerHandle, CommandCo
 			showGlobalWarning(kind === 'rename' ? `${trigger} 不支持参数，请直接使用 ${trigger} 打开命名面板` : `${trigger} 不支持参数，请直接使用 ${trigger} 打开建议面板`);
 			return;
 		}
-		if (await openActiveCommandPanel(kind)) { setComposerText(''); editorRef.current?.setPlainText(''); }
+		if (await openActiveCommandPanel(kind)) { setComposerText(''); editorRef.current?.setInstruction(''); }
 		return;
 	}
 	if (!canSend || disabled || commitActive || polishing || briefingActive || !activeProjectId || hasPendingUploads || (!commandText && (hasDOMSelections ? !hasDOMIntent : !hasAttachments))) return;
@@ -517,19 +503,17 @@ export const CommandComposer = React.forwardRef<CommandComposerHandle, CommandCo
     }
     if (steering && activeRunId) {
       const accepted = await steerRun(threadId, activeRunId, {
-        content: raw,
-        client_message_id: newClientIdentity('msg'),
+        message_id: newClientIdentity('msg'),
+        text: raw,
         scope: submitScope ? composerScopeInput(composer, slides, currentSlideId) : undefined,
-        attachment_ids: activeAttachments.map((attachment) => attachment.attachmentId),
-        dom_selections: apiDOMSelections,
-        reference_order: activeReferences.map((item) => ({ kind: item.kind, ref_id: item.kind === 'image' ? item.attachment.attachmentId : item.selection.selection_id })),
+        references,
       });
       if (accepted) {
         if (submitScope && useComposerStore.getState().pendingScopeEdit === composer.pendingScopeEdit) {
           useComposerStore.setState({ pendingScopeEdit: null });
         }
         setText('');
-        editorRef.current?.setPlainText('');
+        editorRef.current?.setInstruction('');
 		composer.clearThreadDraft(threadId);
       }
       else showGlobalError('追加要求未能加入当前任务；文本已保留，可在任务结束后作为新请求发送');
@@ -540,26 +524,19 @@ export const CommandComposer = React.forwardRef<CommandComposerHandle, CommandCo
       else showGlobalWarning('模型列表仍在加载，请稍候重试');
       return;
     }
-    const restored = composer.restoredInputs[threadId];
-    const request: CreateRunRequest = {
-      ...(restored ? { restored_checkpoint: true } : {}),
-      client_request_id: newClientIdentity('req'),
-      model: composer.modelSelectionExplicit ? composer.modelProfileName ?? undefined : undefined,
-      scope: composerScopeInput(composer, slides, currentSlideId, restoredScope),
-      mode: composer.mode,
-      instruction: raw,
-		...(hasAttachments ? { attachment_ids: activeAttachments.map((attachment) => attachment.attachmentId) } : {}),
-		...(hasDOMSelections ? { dom_selections: apiDOMSelections } : {}),
-		...(activeReferences.length > 0 ? { reference_order: activeReferences.map((item) => ({ kind: item.kind, ref_id: item.kind === 'image' ? item.attachment.attachmentId : item.selection.selection_id })) } : {}),
-      ...(composer.selectedSkillIds.length > 0 ? { skill_ids: composer.selectedSkillIds } : {}),
-      ...((componentNames.length > 0 || restored?.component_names?.length) ? { component_names: [...new Set([...(restored?.component_names ?? []), ...componentNames])] } : {}),
-      ...((mentionedSlideIds.length > 0 || restored?.mentioned_slide_ids?.length) ? { mentioned_slide_ids: [...new Set([...(restored?.mentioned_slide_ids ?? []), ...mentionedSlideIds])] } : {}),
-    };
-    // Default routing omits request.model; validate the effective composer selection.
     if (!selectedProfile) {
       showGlobalWarning('所选模型已不可用，请重新选择');
       return;
     }
+
+    const request: CreateRunRequest = {
+      message_id: newClientIdentity('msg'),
+      text: raw,
+      model: selectedProfile.name,
+      scope: composerScopeInput(composer, slides, currentSlideId, restoredScope),
+      mode: composer.mode,
+      references,
+    };
 
     try {
       if (runStatus === 'paused' && activeRunId) {
@@ -572,7 +549,7 @@ export const CommandComposer = React.forwardRef<CommandComposerHandle, CommandCo
       const result = await createRun(threadId, request, projectId);
       if (result === 'created') {
         setText('');
-        editorRef.current?.setPlainText('');
+        editorRef.current?.setInstruction('');
 		composer.clearThreadDraft(threadId);
       }
       else if (result === 'failed') editorRef.current?.focusEnd();
@@ -587,7 +564,7 @@ export const CommandComposer = React.forwardRef<CommandComposerHandle, CommandCo
   };
 
   const polishText = async () => {
-    const instruction = editorRef.current?.getPlainText().trim() ?? '';
+    const instruction = editorRef.current?.getSubmitText().trim() ?? '';
     if (disabled || commitActive || polishing || briefingActive || !activeProjectId || !instruction) return;
     try {
       const threadId = await ensureActiveThread(activeProjectId);
@@ -705,7 +682,6 @@ export const CommandComposer = React.forwardRef<CommandComposerHandle, CommandCo
   return (
     <div className="bg-panel px-3 pb-3 pt-1">
       <HistoryBanner />
-      <RestoredInputResources />
 
       <div ref={setMenuContainer} data-steering={steering} className="composer-shell relative">
         <div className="composer-context-bar" role="group" aria-label="模式与范围">
@@ -758,7 +734,7 @@ export const CommandComposer = React.forwardRef<CommandComposerHandle, CommandCo
 							)}
 							<span className="min-w-0 flex-1">
 								<span className="block truncate text-[11px] font-semibold leading-4 text-text-900">{reference.attachment.name}</span>
-								<span className="mt-0.5 block text-[11px] leading-3 text-text-600">{formatFileSize(reference.attachment.size)}</span>
+								{reference.attachment.size !== undefined && <span className="mt-0.5 block text-[11px] leading-3 text-text-600">{formatFileSize(reference.attachment.size)}</span>}
 							</span>
 							<button
 								type="button"
@@ -825,7 +801,8 @@ export const CommandComposer = React.forwardRef<CommandComposerHandle, CommandCo
             }}
             onModelOption={composer.setModelProfileName}
             onTargetOption={selectTargetOption}
-            onSkillOption={composer.toggleSkill}
+            referenceLabels={referenceLabels}
+            allowInlineReferences={!steering}
             onThemeMenuOpen={() => { void themePicker?.load(); }}
             onThemeOption={selectThemeOption}
 			onPasteFiles={(files) => { void uploadFiles(files); }}
@@ -850,10 +827,10 @@ export const CommandComposer = React.forwardRef<CommandComposerHandle, CommandCo
 			</button>
             <SkillSelector
               skills={skills}
-              selectedIds={composer.selectedSkillIds}
+              selectedIds={selectedSkillIds}
               loading={skillsLoading}
-              disabled={disabled}
-              onToggle={composer.toggleSkill}
+              disabled={disabled || steering || polishing}
+              onToggle={id => editorRef.current?.toggleSkill(id)}
             />
           </div>
           <div data-composer-control-group="end" className="ml-auto flex min-w-0 max-w-full flex-1 items-center justify-end gap-0.5">

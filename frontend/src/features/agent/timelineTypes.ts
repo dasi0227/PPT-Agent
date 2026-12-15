@@ -10,7 +10,7 @@ import {
   PublicTarget,
   QuestionAnswer,
   QuestionField,
-  PublicSkill,
+  PublicReference,
   ToolPreview,
   ToolViewImage,
   ReviewResult,
@@ -58,13 +58,9 @@ export interface UserTurnItem extends BaseTimelineItem {
   text: string;
   scope?: RunScope | RunScopeInput;
   mode?: string;
-  skills?: PublicSkill[];
-  components?: PublicLoadedResource[];
   deliveryStatus?: 'sending' | 'accepted' | 'rejected';
-  clientMessageId?: string;
   steering?: boolean;
-  domSelections?: import('../../api/types').PublicDOMSelection[];
-  referenceOrder?: import('../../api/types').ReferenceOrderItem[];
+  references?: PublicReference[];
 }
 
 export interface ThinkingItem extends BaseTimelineItem {

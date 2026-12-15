@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { CreateRunRequest, DOMSelection, RunMode, ScopeSelectionKind } from '../api/types';
+import type { DOMSelection, InputReference, RunMode, RunScopeInput, ScopeSelectionKind } from '../api/types';
 
 const RECENT_MODEL_KEY = 'ppt-agent-recent-model-profile-v2';
 export const MAX_SELECTED_SKILLS = 3;
@@ -8,11 +8,43 @@ export const MAX_MESSAGE_ATTACHMENTS = 8;
 export interface ComposerAttachment {
   attachmentId: string;
   name: string;
-  size: number;
+  size?: number;
 }
 export type ComposerReference =
   | { kind: 'image'; attachment: ComposerAttachment }
   | { kind: 'dom'; selection: DOMSelection };
+
+export function toInputReference(item: ComposerReference): InputReference {
+  if (item.kind === 'image') {
+    return { type: 'image', attachment_id: item.attachment.attachmentId, original_name: item.attachment.name };
+  }
+  const { selection_id, marker_no, slide_id, comment, html_hash, html, rect, targets } = item.selection;
+  return {
+    type: 'dom', selection_id, marker_no, slide_id, comment, html_hash,
+    html: targets.some(target => target.outer_html) ? targets.map(target => target.outer_html).join('\n') : html ?? '',
+    region: {
+      rect,
+      targets: targets.map(({ target_id, tag, rect, fingerprint }) => {
+        const { tag: targetTag, sibling_index, stable_id, classes, ancestors } = fingerprint;
+        return { target_id, tag, rect, fingerprint: { tag: targetTag, sibling_index, stable_id, classes, ancestors } };
+      }),
+    },
+  };
+}
+
+export function fromInputReference(reference: InputReference): ComposerReference {
+  if (reference.type === 'image') {
+    return { kind: 'image', attachment: { attachmentId: reference.attachment_id, name: reference.original_name } };
+  }
+  const { type: _type, region, ...selection } = reference;
+  return {
+    kind: 'dom',
+    selection: {
+      ...selection, ...region, kind: region.targets.length === 1 ? 'element' : 'region',
+      canvas: { width: 1920, height: 1080 }, status: 'active',
+    },
+  };
+}
 
 function initialModelProfile(): string | null {
   if (typeof localStorage === 'undefined') return null;
@@ -20,8 +52,7 @@ function initialModelProfile(): string | null {
 }
 
 export interface ComposerState {
-  restoredInputs: Record<string, Partial<Pick<CreateRunRequest, 'scope' | 'component_names' | 'mentioned_slide_ids'>>>;
-  threadResourceMentions: Record<string, Pick<CreateRunRequest, 'component_names' | 'mentioned_slide_ids'>>;
+  restoredInputs: Record<string, { scope?: RunScopeInput }>;
   scopeSelection: ScopeSelectionKind;
   pendingScopeEdit: { runId: string } | null;
   customSlideIds: string[];
@@ -34,7 +65,6 @@ export interface ComposerState {
   modelSelectionExplicit: boolean;
   reconcileModels: (names: string[], defaultName: string) => void;
   polishing: boolean;
-  selectedSkillIds: string[];
   threadDrafts: Record<string, string>;
   threadTemplateTokens: Record<string, string[]>;
   threadReferences: Record<string, ComposerReference[]>;
@@ -56,8 +86,7 @@ export interface ComposerState {
   updateThreadDOMSelection: (threadId: string, selectionId: string, update: Partial<Pick<DOMSelection, 'comment' | 'status' | 'rect' | 'targets'>>) => void;
   removeThreadDOMSelection: (threadId: string, selectionId: string) => void;
   setEditingDOMSelection: (threadId: string, selectionId?: string) => void;
-  toggleSkill: (id: string) => void;
-  reconcileSkills: (validIds: string[]) => void;
+
   reconcileScopeIds: (slideIds: string[], chapterIds: string[], sectionIds: string[]) => void;
   resetForProject: () => void;
 }
@@ -74,7 +103,6 @@ const toggleId = (ids: string[], id: string) => (
 
 export const useComposerStore = create<ComposerState>((set) => ({
   restoredInputs: {},
-  threadResourceMentions: {},
   scopeSelection: 'all_pages',
   pendingScopeEdit: null,
   customSlideIds: [],
@@ -92,7 +120,6 @@ export const useComposerStore = create<ComposerState>((set) => ({
   modelProfileName: initialModelProfile(),
   modelSelectionExplicit: !!initialModelProfile(),
   polishing: false,
-  selectedSkillIds: [],
   threadDrafts: {},
   threadTemplateTokens: {},
   threadReferences: {},
@@ -124,18 +151,19 @@ export const useComposerStore = create<ComposerState>((set) => ({
     threadTemplateTokens: { ...state.threadTemplateTokens, [threadId]: tokens },
   })),
   clearThreadDraft: (threadId) => set((state) => {
-	const threadDrafts = { ...state.threadDrafts };
- const threadTemplateTokens = { ...state.threadTemplateTokens }; delete threadTemplateTokens[threadId];
- const threadResourceMentions = { ...state.threadResourceMentions }; delete threadResourceMentions[threadId];
- const restoredInputs = { ...state.restoredInputs }; delete restoredInputs[threadId];
-	const threadReferences = { ...state.threadReferences };
-	const nextMarkerByThread = { ...state.nextMarkerByThread };
-	const editingSelectionIdByThread = { ...state.editingSelectionIdByThread };
-	delete threadDrafts[threadId];
-	delete threadReferences[threadId];
-	delete nextMarkerByThread[threadId];
-	delete editingSelectionIdByThread[threadId];
-	return { restoredInputs, threadResourceMentions, threadDrafts, threadTemplateTokens, threadReferences, nextMarkerByThread, editingSelectionIdByThread };
+    const threadDrafts = { ...state.threadDrafts };
+    const threadTemplateTokens = { ...state.threadTemplateTokens };
+    const restoredInputs = { ...state.restoredInputs };
+    const threadReferences = { ...state.threadReferences };
+    const nextMarkerByThread = { ...state.nextMarkerByThread };
+    const editingSelectionIdByThread = { ...state.editingSelectionIdByThread };
+    delete threadDrafts[threadId];
+    delete threadTemplateTokens[threadId];
+    delete restoredInputs[threadId];
+    delete threadReferences[threadId];
+    delete nextMarkerByThread[threadId];
+    delete editingSelectionIdByThread[threadId];
+    return { restoredInputs, threadDrafts, threadTemplateTokens, threadReferences, nextMarkerByThread, editingSelectionIdByThread };
   }),
 	addThreadAttachment: (threadId, attachment) => set((state) => {
 		const existing = state.threadReferences[threadId] ?? [];
@@ -171,18 +199,6 @@ export const useComposerStore = create<ComposerState>((set) => ({
     return { threadReferences, editingSelectionIdByThread };
   }),
   setEditingDOMSelection: (threadId, selectionId) => set((state) => ({ editingSelectionIdByThread: { ...state.editingSelectionIdByThread, [threadId]: selectionId } })),
-  toggleSkill: (id) => set((state) => {
-    if (state.selectedSkillIds.includes(id)) return { selectedSkillIds: state.selectedSkillIds.filter((selected) => selected !== id) };
-    if (state.selectedSkillIds.length >= MAX_SELECTED_SKILLS) return state;
-    return { selectedSkillIds: [...state.selectedSkillIds, id] };
-  }),
-  reconcileSkills: (validIds) => set((state) => {
-    if (Object.keys(state.restoredInputs).length > 0) return state;
-    const valid = new Set(validIds);
-    const selectedSkillIds = state.selectedSkillIds.filter((id) => valid.has(id)).slice(0, MAX_SELECTED_SKILLS);
-    return selectedSkillIds.length === state.selectedSkillIds.length && selectedSkillIds.every((id, index) => id === state.selectedSkillIds[index])
-      ? state : { selectedSkillIds };
-  }),
   reconcileScopeIds: (slideIds, chapterIds, sectionIds) => set((state) => {
     const slides = new Set(slideIds);
     const chapters = new Set(chapterIds);
@@ -197,17 +213,16 @@ export const useComposerStore = create<ComposerState>((set) => ({
   }),
   resetForProject: () => set({
     restoredInputs: {},
-    threadResourceMentions: {},
     pendingScopeEdit: null,
     scopeSelection: 'all_pages', customSlideIds: [], customChapterIds: [], customSectionIds: [],
-    mode: 'create', appliedApprovalByThread: {}, polishing: false, selectedSkillIds: [], threadDrafts: {}, threadTemplateTokens: {}, threadReferences: {}, nextMarkerByThread: {}, editingSelectionIdByThread: {},
+    mode: 'create', appliedApprovalByThread: {}, polishing: false, threadDrafts: {}, threadTemplateTokens: {}, threadReferences: {}, nextMarkerByThread: {}, editingSelectionIdByThread: {},
   }),
 }));
 
 // Pure composer edits persist per project without entering model history or
 // invalidating the server's restore point.
 let draftProject: string | null = null;
-const draftKey = (id: string) => `ppt-agent-composer-pages-v2-${id}`;
+const draftKey = (id: string) => `ppt-agent-composer-pages-v3-${id}`;
 export function composerScene(): Partial<ComposerState> {
   const s = useComposerStore.getState();
   return {
@@ -215,10 +230,9 @@ export function composerScene(): Partial<ComposerState> {
     pendingScopeEdit: s.pendingScopeEdit,
     customSlideIds:s.customSlideIds, customChapterIds:s.customChapterIds, customSectionIds:s.customSectionIds, mode:s.mode,
     appliedApprovalByThread:s.appliedApprovalByThread,
-    modelProfileName:s.modelProfileName, modelSelectionExplicit:s.modelSelectionExplicit, selectedSkillIds:s.selectedSkillIds,
+    modelProfileName:s.modelProfileName, modelSelectionExplicit:s.modelSelectionExplicit,
     threadDrafts:s.threadDrafts, threadTemplateTokens:s.threadTemplateTokens, threadReferences:s.threadReferences, nextMarkerByThread:s.nextMarkerByThread,
     editingSelectionIdByThread:s.editingSelectionIdByThread, restoredInputs:s.restoredInputs,
-    threadResourceMentions:s.threadResourceMentions,
   };
 }
 export function loadProjectComposer(projectId: string | null) {
@@ -228,22 +242,6 @@ export function loadProjectComposer(projectId: string | null) {
   useComposerStore.getState().resetForProject();
   if (saved) { try { useComposerStore.setState(JSON.parse(saved) as Partial<ComposerState>); } catch { /* An invalid local draft is ignored. */ } }
   draftProject = projectId;
-  for (const threadId of Object.keys(useComposerStore.getState().threadResourceMentions)) restoreDraftMentions(threadId);
-}
-// Inline editor chips become explicit removable references after rehydration;
-// the persisted draft contains data, never executable editor HTML.
-export function restoreDraftMentions(threadId: string) {
-  const state = useComposerStore.getState();
-  const refs = state.threadResourceMentions[threadId];
-  if (!refs?.component_names?.length && !refs?.mentioned_slide_ids?.length) return;
-  const previous = state.restoredInputs[threadId];
-  useComposerStore.setState({
-    restoredInputs: { ...state.restoredInputs, [threadId]: { ...previous,
-      component_names: [...new Set([...(previous?.component_names ?? []), ...(refs.component_names ?? [])])],
-      mentioned_slide_ids: [...new Set([...(previous?.mentioned_slide_ids ?? []), ...(refs.mentioned_slide_ids ?? [])])],
-    } },
-    threadResourceMentions: { ...state.threadResourceMentions, [threadId]: {} },
-  });
 }
 export function saveProjectComposer(projectId: string) {
   localStorage.setItem(draftKey(projectId), JSON.stringify(composerScene()));

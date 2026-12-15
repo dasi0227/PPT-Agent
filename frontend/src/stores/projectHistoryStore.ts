@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { projectHistoryApi, type HistoryPreview, type HistoryState } from '../api/projectHistory';
 import { invalidateHistoryRequests } from '../api/client';
-import { composerScene, loadProjectComposer, restoreDraftMentions, saveProjectComposer, useComposerStore, type ComposerReference, type ComposerState } from './composerStore';
+import { composerScene, loadProjectComposer, fromInputReference, saveProjectComposer, useComposerStore, type ComposerState } from './composerStore';
 import { projectWorkspaceRoute } from '../features/workspace/routes';
 import { useThreadStore } from './threadStore';
 import { useDeckStore } from './deckStore';
@@ -82,33 +82,22 @@ export function applyHistoryScene(projectId: string, state: HistoryState) {
   const input = scene.input;
   if (input && scene.thread_id) {
     const threadId = scene.thread_id;
-    const images = input.command.attachments ?? [];
-    const selections = input.dom_selections ?? [];
-    const refs: ComposerReference[] = [];
-    for (const ref of input.reference_order ?? []) {
-      const image = images.find((value) => value.id === ref.ref_id);
-      const selection = selections.find((value) => value.selection_id === ref.ref_id);
-      if (ref.kind === 'image' && image) refs.push({ kind: 'image', attachment: { attachmentId: image.id, name: image.original_name, size: image.size_bytes } });
-      if (ref.kind === 'dom' && selection) refs.push({ kind: 'dom', selection });
-    }
-    // Images-only requests may omit reference_order.
-    for (const image of images) if (!refs.some((r) => r.kind === 'image' && r.attachment.attachmentId === image.id)) refs.push({ kind: 'image', attachment: { attachmentId: image.id, name: image.original_name, size: image.size_bytes } });
-    for (const selection of selections) if (!refs.some((r) => r.kind === 'dom' && r.selection.selection_id === selection.selection_id)) refs.push({ kind: 'dom', selection });
-    const scope = input.scope_input;
+    const refs = input.references.map(fromInputReference);
+    const markers = refs.flatMap(item => item.kind === 'dom' ? [item.selection.marker_no] : []);
+    const scope = input.scope;
     useComposerStore.getState().resetForProject();
     useComposerStore.setState({
-      threadDrafts: { [threadId]: input.command.instruction }, threadReferences: { [threadId]: refs },
-      nextMarkerByThread: { [threadId]: Math.max(0, ...selections.map((s) => s.marker_no)) + 1 },
-      mode: input.command.mode, modelProfileName: input.model, modelSelectionExplicit: !!input.model, selectedSkillIds: input.skill_ids ?? [],
+      threadDrafts: { [threadId]: input.text }, threadReferences: { [threadId]: refs },
+      nextMarkerByThread: { [threadId]: Math.max(0, ...markers) + 1 },
+      mode: input.mode, modelProfileName: input.model, modelSelectionExplicit: !!input.model,
       scopeSelection: 'custom_pages',
       customSlideIds: scope?.slide_ids ?? [],
-      restoredInputs: { [threadId]: { scope, component_names: input.component_names ?? [], mentioned_slide_ids: input.mentioned_slide_ids ?? [] } },
+      restoredInputs: { [threadId]: { scope } },
     });
     localStorage.setItem(threadKey(projectId), threadId);
   } else if (scene.composer) {
     useComposerStore.getState().resetForProject();
     useComposerStore.setState(scene.composer as Partial<ComposerState>);
-    for (const threadId of Object.keys(useComposerStore.getState().threadResourceMentions)) restoreDraftMentions(threadId);
     if (scene.active_thread_id) localStorage.setItem(threadKey(projectId), scene.active_thread_id);
   }
   saveProjectComposer(projectId);

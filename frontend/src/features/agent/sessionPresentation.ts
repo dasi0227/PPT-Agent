@@ -135,8 +135,7 @@ function displayRecord(session: SessionState, record: TimelineRecord): TimelineI
   switch (record.kind) {
     case 'user_turn': return { ...base, type: 'user_turn', text: string(data.text ?? data.excerpt),
       scope: data.scope as RunScope | RunScopeInput | undefined, mode: string(data.mode),
-      skills: array(data.skills), components: array(data.components), domSelections: array(data.domSelections), referenceOrder: array(data.referenceOrder),
-      clientMessageId: string(data.clientMessageId) || undefined,
+      references: array(data.references),
       steering: data.steering === true,
       deliveryStatus: data.deliveryStatus === 'rejected' ? 'rejected' : 'accepted' };
     case 'thinking': case 'milestone': return { ...base, type: record.kind, messageId: record.message_id ?? string(data.message_id), text: string(data.text ?? data.excerpt) };
@@ -338,10 +337,9 @@ function presentTimeline(source: SessionState, groups: TimelineGroup[]): Timelin
     else {
       const item: TimelineItem = {
         id: `pending:${input.clientMessageId}`, type: 'user_turn', text: input.text, timestamp: input.createdAt,
-        runId: input.runId, clientMessageId: input.clientMessageId, scope: input.request?.scope, mode: input.request?.mode,
-        steering: input.request === undefined,
-        domSelections: input.request?.dom_selections?.map(({ selection_id, marker_no, comment, status }) => ({ selection_id, marker_no, comment, status })),
-        referenceOrder: input.request?.reference_order, deliveryStatus: input.status === 'error' ? 'rejected' : input.status,
+        runId: input.runId, scope: input.scope, mode: input.mode,
+        steering: input.mode === undefined, references: input.references,
+        deliveryStatus: input.status === 'error' ? 'rejected' : input.status,
       };
       optimisticPresentations.set(input, { scene: source.sceneRevision, item });
       items.push(item);

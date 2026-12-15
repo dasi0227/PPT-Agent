@@ -182,7 +182,7 @@ export const MilestoneRow = React.memo(function MilestoneRow({ item }: { item: M
 // 成功=success 绿、失败=danger 红；未知工具才使用通用状态图标兜底。
 function toolStatusIcon(tool: string, failed: boolean) {
   const className = cn('h-4 w-4', failed ? 'text-danger' : 'text-success');
-  if (tool === 'review_ppt') return <Microscope className={className} strokeWidth={1.75} />;
+  if (tool === 'review_deck') return <Microscope className={className} strokeWidth={1.75} />;
   if (tool === 'read_deck' || tool === 'view_image') return <Eye className={className} strokeWidth={1.75} />;
   if (isResourceEditTool(tool)) return <Pencil className={className} strokeWidth={1.75} />;
   if (tool === 'render_slide') return <Image className={className} strokeWidth={1.75} />;
@@ -199,8 +199,8 @@ export const ToolActivityRow = React.memo(function ToolActivityRow({ item }: { i
 
 const ResourceToolActivityRow: React.FC<{ item: ToolActivityItem }> = ({ item }) => {
   const preview = item.tool === 'render_slide' && item.status === 'completed' && item.preview?.image_url ? item.preview : undefined;
-  const review = item.tool === 'review_ppt' && item.status === 'completed' ? item.review : undefined;
-  const reviewRunning = item.tool === 'review_ppt' && item.status === 'running';
+  const review = item.tool === 'review_deck' && item.status === 'completed' ? item.review : undefined;
+  const reviewRunning = item.tool === 'review_deck' && item.status === 'running';
   const interrupted = item.status === 'interrupted' || item.status === 'canceled';
   const viewImage = item.tool === 'view_image' && item.status === 'completed' && item.image?.image_url ? item.image : undefined;
   const approvalPending = Boolean(item.approval && !item.approval.answer && item.status === 'running');

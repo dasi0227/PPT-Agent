@@ -101,7 +101,6 @@ export interface Run {
   model_execution?: ModelExecution;
   skills?: PublicSkill[];
   components?: PublicLoadedResource[];
-  dropped_mentioned_slide_ids?: string[];
   pause_reason?: string;
   paused_at?: number;
   cancel_requested_at?: number;
@@ -135,7 +134,7 @@ export type DOMSelectionStatus = 'active' | 'content_deleted' | 'page_deleted';
 export interface DOMTarget {
   target_id: string; fingerprint: DOMFingerprint; candidate_selectors?: string[]; tag: string;
   attributes?: Record<string, string>; text_summary?: string; outer_html?: string; outer_html_truncated?: boolean;
-  ancestors?: DOMAncestor[]; parent_target_id?: string; rect: CanvasRect; box_model: DOMBoxModel;
+  ancestors?: DOMAncestor[]; parent_target_id?: string; rect: CanvasRect; box_model?: DOMBoxModel;
   computed_style?: Record<string, string>; status?: DOMSelectionStatus;
 }
 export interface DOMSelection {
@@ -143,23 +142,35 @@ export interface DOMSelection {
   slide_id: string; html_hash: string; canvas: { width: 1920; height: 1080 };
   rect: CanvasRect; status: DOMSelectionStatus; targets: DOMTarget[];
   dedupe_key?: string;
+  html?: string;
 }
-export interface PublicDOMSelection { selection_id: string; marker_no: number; comment: string; status: DOMSelectionStatus }
-export interface ReferenceOrderItem { kind: 'image' | 'dom'; ref_id: string }
+export type ImageReference = { type: 'image'; attachment_id: string; original_name: string };
+export type DomReference = Pick<DOMSelection, 'selection_id' | 'marker_no' | 'slide_id' | 'comment' | 'html_hash'> & {
+  type: 'dom';
+  html: string;
+  region: {
+    rect: CanvasRect;
+    targets: Array<Pick<DOMTarget, 'target_id' | 'tag' | 'rect'> & {
+      fingerprint: Pick<DOMFingerprint, 'tag' | 'sibling_index' | 'stable_id' | 'classes' | 'ancestors'>;
+    }>;
+  };
+};
+export type InputReference = ImageReference | DomReference;
+export type PublicReference = ImageReference
+  | (Pick<DomReference, 'type' | 'slide_id' | 'selection_id' | 'marker_no'> & { comment?: string });
 
-export interface CreateRunRequest {
-  restored_checkpoint?: boolean;
-  client_request_id?: string;
-  model?: string;
+export interface SteerRunRequest {
+  message_id: string;
+  text: string;
+  scope?: RunScopeInput;
+  references: InputReference[];
+}
+
+export interface CreateRunRequest extends SteerRunRequest {
+  model: string;
   scope: RunScopeInput;
   mode: RunMode;
-  instruction: string;
-  skill_ids?: string[];
-  component_names?: string[];
-  mentioned_slide_ids?: string[];
-	attachment_ids?: string[];
-  dom_selections?: DOMSelection[];
-  reference_order?: ReferenceOrderItem[];
+  branch_revision?: number;
 }
 
 export interface PublicSkill {
@@ -327,22 +338,6 @@ export interface GitCommitResult {
   insertions: number;
   deletions: number;
   committed_at: string;
-}
-
-export interface SteerRunRequest {
-  expected_run_id: string;
-  client_message_id: string;
-  content: string;
-  scope?: RunScopeInput;
-	attachment_ids?: string[];
-  dom_selections?: DOMSelection[];
-  reference_order?: ReferenceOrderItem[];
-}
-
-export interface SteerRunResponse {
-  status: 'accepted';
-  run_id: string;
-  client_message_id: string;
 }
 
 export type RunCancelReason = 'user_requested' | 'superseded' | 'input_rejected' | 'input_detection_failed';

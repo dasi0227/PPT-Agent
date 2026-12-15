@@ -78,15 +78,14 @@
 }
 
 .composer-snippet-fragment,
-.composer-component-fragment,
-.composer-page-fragment {
+.composer-reference-fragment {
   background: rgb(var(--ui-selected));
   color: rgb(var(--ui-selected-foreground));
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
 
-.composer-page-fragment-invalid {
+.composer-reference-fragment-invalid {
   background: rgb(var(--ui-danger-soft));
   color: rgb(var(--ui-danger-hover));
   text-decoration: line-through;

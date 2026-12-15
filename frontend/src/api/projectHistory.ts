@@ -2,16 +2,9 @@ import { fetchClient } from './client';
 import type { CreateRunRequest } from './types';
 import { isRevision, type Revision } from './session';
 
-export interface CheckpointInput {
-  command: Pick<CreateRunRequest, 'instruction' | 'mode'> & { attachments?: { id: string; original_name: string; size_bytes: number; media_type: 'image/png' | 'image/jpeg' }[] };
-  scope_input?: CreateRunRequest['scope'];
-  model: string;
-  skill_ids: string[];
-  component_names: string[];
-  mentioned_slide_ids: string[];
-  dom_selections: CreateRunRequest['dom_selections'];
-  reference_order: CreateRunRequest['reference_order'];
-}
+export type CheckpointInput = Pick<CreateRunRequest, 'text' | 'mode' | 'model' | 'references'> & {
+  scope?: CreateRunRequest['scope'];
+};
 export interface HistoryState {
   revision: Revision;
   scene_revision: Revision;

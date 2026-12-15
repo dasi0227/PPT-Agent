@@ -14,7 +14,7 @@ beforeEach(() => {
 afterEach(() => useSessionStore.getState().drop(['t1']));
 
 it('shows init only after an empty view succeeds, never on loading or error', () => {
-  render(<Timeline />);
+  render(<Timeline referenceLabels={new Map()} />);
   expect(screen.getByLabelText('加载中')).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Dasi PPT Agent' })).not.toBeInTheDocument();
   act(() => useSessionStore.setState({ sessions: { t1: sessionFixture({ loadStatus: 'error', isEmpty: false, error: new Error('offline') }) } }));
