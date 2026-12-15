@@ -14,7 +14,7 @@ public class ActionRecord {
     private String operationId;
     private String sessionId;
     private String runId;
-    private long seq;
+    private int seq;
     private ActionType actionType;
     private ActionStatus actionStatus;
     private JsonNode input;

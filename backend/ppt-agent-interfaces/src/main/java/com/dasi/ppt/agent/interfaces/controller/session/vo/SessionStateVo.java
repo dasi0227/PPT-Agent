@@ -44,10 +44,10 @@ public class SessionStateVo {
     @AllArgsConstructor
     @NoArgsConstructor
     public static class ContextWindowVo {
-        private long current;
-        private long total;
-        private long thresholdMin;
-        private long thresholdMax;
+        private int current;
+        private int total;
+        private int thresholdMin;
+        private int thresholdMax;
         private ContextDetailsVo details;
     }
 
@@ -69,6 +69,6 @@ public class SessionStateVo {
     @NoArgsConstructor
     public static class TokenBreakdownItemVo {
         private String name;
-        private long tokens;
+        private int tokens;
     }
 }

@@ -39,7 +39,7 @@ public class RunDetailVo {
     @NoArgsConstructor
     public static class RunMessageVo {
         private String id;
-        private String seq;
+        private int seq;
         private MessageType messageType;
         private long createdAt;
         private String text;
@@ -58,7 +58,7 @@ public class RunDetailVo {
         private long inputTokens;
         private long outputTokens;
         private long totalTokens;
-        private long callCount;
+        private int callCount;
     }
 
     @Builder

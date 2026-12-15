@@ -17,7 +17,7 @@ public class ActionPo {
     private String operationId;
     private String sessionId;
     private String runId;
-    private long seq;
+    private int seq;
     private String actionType;
     private String actionStatus;
     private String input;

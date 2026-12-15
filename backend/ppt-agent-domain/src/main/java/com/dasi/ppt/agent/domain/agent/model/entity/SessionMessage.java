@@ -17,13 +17,13 @@ public class SessionMessage {
     private String id;
     private String sessionId;
     private String runId;
-    private long seq;
+    private int seq;
     private MessageType messageType;
     private JsonNode content;
     private JsonNode raw;
     private String toolCallId;
     private InstructionDecision instructionDecision;
     private InstructionStatus instructionStatus;
-    private Long contextPosition;
+    private Integer contextPosition;
     private long createdAt;
 }

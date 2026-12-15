@@ -11,7 +11,7 @@ public interface MessageMapper {
     int insertToolMessage(MessagePo messagePo);
 
     /** 将已压缩的历史消息移出上下文。 */
-    int removeCompressedContext(@Param("sessionId") String sessionId, @Param("actionSeq") long actionSeq,
+    int removeCompressedContext(@Param("sessionId") String sessionId, @Param("actionSeq") int actionSeq,
                                 @Param("retainedMessageIds") String retainedMessageIds);
 
     /** 新增上下文摘要消息。 */

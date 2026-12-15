@@ -466,7 +466,7 @@
               <td class="nullable">否</td>
               <td><code>0</code></td>
               <td>累计主循环模型网关调用次数。</td>
-              <td class="decision">非负整数；每次调用计一次（含未报告用量）。</td>
+              <td class="decision">整数范围为 0 至 2147483647。每次调用计一次，含未报告用量的调用。</td>
             </tr>
             <tr id="runs-active-duration">
               <th scope="row"><code>active_duration</code></th>
@@ -564,7 +564,7 @@
               <td class="nullable">否</td>
               <td>无</td>
               <td>消息在会话中的固定顺序。</td>
-              <td class="decision">与 <code>actions.seq</code> 在会话内共同唯一，创建后不变。</td>
+              <td class="decision">整数范围为 0 至 2147483647。与 <code>actions.seq</code> 在会话内共同唯一，创建后不变。</td>
             </tr>
             <tr id="messages-type">
               <th scope="row"><code>type</code></th>
@@ -620,7 +620,7 @@
               <td class="nullable">是</td>
               <td><code>NULL</code></td>
               <td>消息在当前模型上下文中的位置。</td>
-              <td class="decision">非空时同会话唯一；<code>NULL</code> 表示不参与当前上下文。</td>
+              <td class="decision">整数范围为 -2147483648 至 2147483647，非空时同会话唯一。<code>NULL</code> 表示不参与当前上下文。</td>
             </tr>
             <tr id="messages-created-at">
               <th scope="row"><code>created_at</code></th>
@@ -702,7 +702,7 @@
               <td class="nullable">否</td>
               <td>无</td>
               <td>本次执行在会话中的创建顺序。</td>
-              <td class="decision">与 <code>messages.seq</code> 在会话内共同唯一，创建后不变。</td>
+              <td class="decision">整数范围为 0 至 2147483647。与 <code>messages.seq</code> 在会话内共同唯一，创建后不变。</td>
             </tr>
             <tr id="actions-type">
               <th scope="row"><code>type</code></th>
@@ -734,7 +734,7 @@
               <td class="nullable">是</td>
               <td><code>NULL</code></td>
               <td>本次执行成功后的业务结果。</td>
-              <td class="decision">合法 JSON。交接保存标题及文稿，压缩保存摘要引用、标题、压缩前后 Token 数和当时的窗口上限，Git 提交保存已确认的哈希、说明与业务结果。rename 保存 title，suggest 保存 requests。写回依据过期时执行记 cancelled，结果为 SQL NULL。压缩结果引用摘要消息。</td>
+              <td class="decision">合法 JSON。交接保存标题及文稿，压缩保存摘要消息引用、标题、压缩前后 Token 数和当时的窗口上限，三项 Token 数值均为非负 32 位整数。Git 提交保存已确认的哈希、说明与业务结果。rename 保存 title，suggest 保存 requests。写回依据过期时执行记 cancelled，结果为 SQL NULL。</td>
             </tr>
             <tr id="actions-error">
               <th scope="row"><code>error</code></th>

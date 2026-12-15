@@ -12,7 +12,7 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class ContextEstimate {
-    private long current;
+    private int current;
     private Details details;
 
     @Builder
@@ -33,6 +33,6 @@ public class ContextEstimate {
     @NoArgsConstructor
     public static class Item {
         private String name;
-        private long tokens;
+        private int tokens;
     }
 }

@@ -24,7 +24,7 @@ public class RunPo {
     private long inputTokens;
     private long outputTokens;
     private long totalTokens;
-    private long callCount;
+    private int callCount;
     private long activeDuration;
     private long activeSince;
     private long createdAt;

@@ -16,13 +16,13 @@ public class MessagePo {
     private String id;
     private String sessionId;
     private String runId;
-    private long seq;
+    private int seq;
     private String messageType;
     private String content;
     private String raw;
     private String toolCallId;
     private String instructionDecision;
     private String instructionStatus;
-    private Long contextPosition;
+    private Integer contextPosition;
     private long createdAt;
 }

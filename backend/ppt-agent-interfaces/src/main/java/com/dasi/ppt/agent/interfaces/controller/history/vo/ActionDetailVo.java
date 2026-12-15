@@ -45,9 +45,9 @@ public class ActionDetailVo {
         private String content;
         private Boolean changed;
         private List<String> requests;
-        private Long beforeTokens;
-        private Long afterTokens;
-        private Long maxTokens;
+        private Integer beforeTokens;
+        private Integer afterTokens;
+        private Integer maxTokens;
         private Boolean empty;
         private String hash;
         private String branch;

@@ -31,9 +31,9 @@ public class CompactAction implements Action<CompactAction.Request> {
     public static class Response extends ActionResponse {
         private String title;
         private String content;
-        private long beforeTokens;
-        private long afterTokens;
-        private long maxTokens;
+        private int beforeTokens;
+        private int afterTokens;
+        private int maxTokens;
 
         @JsonIgnore
         private List<String> retainedMessageIds;

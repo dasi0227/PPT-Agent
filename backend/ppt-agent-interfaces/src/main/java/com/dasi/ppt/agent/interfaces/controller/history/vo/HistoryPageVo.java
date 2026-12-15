@@ -21,7 +21,7 @@ import java.util.List;
 @NoArgsConstructor
 public class HistoryPageVo {
     private int revision;
-    private String nextBefore;
+    private Integer nextBefore;
     private List<HistoryItemVo> items;
 
     @Builder
@@ -29,7 +29,7 @@ public class HistoryPageVo {
     @AllArgsConstructor
     @NoArgsConstructor
     public static class HistoryItemVo {
-        private String seq;
+        private int seq;
         private long createdAt;
         private RunHistoryVo run;
         @JsonProperty("command")
@@ -110,9 +110,9 @@ public class HistoryPageVo {
     @NoArgsConstructor
     public static class ActionSummaryResultVo {
         private String title;
-        private Long beforeTokens;
-        private Long afterTokens;
-        private Long maxTokens;
+        private Integer beforeTokens;
+        private Integer afterTokens;
+        private Integer maxTokens;
         private Boolean empty;
         private String hash;
         private String branch;
