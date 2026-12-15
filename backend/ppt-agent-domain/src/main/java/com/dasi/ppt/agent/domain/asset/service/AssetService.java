@@ -27,10 +27,12 @@ public class AssetService {
     private final IAssetRepository assetRepository;
     private final EventPublisher eventPublisher;
 
+    /** 按类型与关键词查询资产列表。 */
     public List<Asset> listAssets(AssetType assetType, String query) {
         return assetRepository.listAssets(assetType, query == null ? "" : query);
     }
 
+    /** 查询资产详情。 */
     public Asset getAssetDetail(String assetId) {
         Asset asset = assetRepository.findAssetById(assetId);
         if (asset == null) {
@@ -39,6 +41,7 @@ public class AssetService {
         return asset;
     }
 
+    /** 查询指定类型的已启用资产。 */
     public Asset getEnabledAsset(String assetId, AssetType assetType) {
         Asset asset = getAssetDetail(assetId);
         if (asset.getAssetType() != assetType || !Boolean.TRUE.equals(asset.getEnabled())) {
@@ -47,6 +50,7 @@ public class AssetService {
         return asset;
     }
 
+    /** 创建资产并返回资产 ID。 */
     @Transactional
     public String createAsset(Asset asset) {
         if (assetRepository.existsAssetByTypeAndName(asset.getAssetType(), asset.getName(), null)) {
@@ -63,6 +67,7 @@ public class AssetService {
         return asset.getId();
     }
 
+    /** 更新资产信息。 */
     @Transactional
     public void updateAsset(Asset asset) {
         AssetType assetType = assetRepository.findAssetTypeById(asset.getId());
@@ -95,6 +100,7 @@ public class AssetService {
         }
     }
 
+    /** 删除指定资产。 */
     @Transactional
     public void deleteAsset(String assetId) {
         if (assetRepository.isUsedAsProjectTheme(assetId)) {
@@ -105,10 +111,12 @@ public class AssetService {
         }
     }
 
+    /** 查询指定资产类型下的标签列表。 */
     public List<Tag> listTags(AssetType assetType) {
         return assetRepository.listTags(assetType);
     }
 
+    /** 创建标签并返回标签 ID。 */
     @Transactional
     public String createTag(AssetType assetType, String tagName) {
         if (assetRepository.existsTagByTypeAndName(assetType, tagName)) {
@@ -123,6 +131,7 @@ public class AssetService {
         return tag.getId();
     }
 
+    /** 更新标签名称。 */
     @Transactional
     public void updateTag(String tagId, String tagName) {
         if (assetRepository.existsConflictingTagName(tagId, tagName)) {
@@ -133,6 +142,7 @@ public class AssetService {
         }
     }
 
+    /** 删除指定标签。 */
     @Transactional
     public void deleteTag(String tagId) {
         if (assetRepository.deleteTag(tagId, System.currentTimeMillis()) == 0) {

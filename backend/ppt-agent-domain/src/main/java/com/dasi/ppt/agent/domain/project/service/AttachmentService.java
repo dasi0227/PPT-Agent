@@ -27,6 +27,7 @@ public class AttachmentService {
         return imageService.readAttachment(projectId, attachmentId);
     }
 
+    /** 上传项目图片附件并返回附件 ID。 */
     public String uploadAttachment(String projectId, byte[] png) {
         synchronized (lockService.projectLock(projectId)) {
             if (projectRepository.hasPendingProjectDeletion(projectId)) {

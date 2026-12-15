@@ -38,10 +38,12 @@ public class ProjectService {
     private final LockService lockService;
     private final DeckService deckService;
 
+    /** 查询全部项目列表。 */
     public List<Project> listProjects() {
         return projectRepository.listProjects();
     }
 
+    /** 创建项目并返回项目 ID。 */
     @Transactional
     public String createProject(Project project) {
         project.setId(IdUtil.genProjectId());
@@ -50,6 +52,7 @@ public class ProjectService {
         return project.getId();
     }
 
+    /** 更新项目标题。 */
     public void updateProject(String projectId, String title) {
         if (projectRepository.hasPendingProjectDeletion(projectId)) {
             throw fail(ErrorCode.PROJECT_BUSY);
@@ -59,6 +62,7 @@ public class ProjectService {
         }
     }
 
+    /** 删除指定项目。 */
     public void deleteProject(String projectId) {
         // 1. 持项目锁完成删除事务
         synchronized (lockService.projectLock(projectId)) {
@@ -75,6 +79,7 @@ public class ProjectService {
         eventPublisher.closeProject(projectId);
     }
 
+    /** 保存项目元信息文档。 */
     public Document<Meta> saveMeta(String projectId, String baseHash, Meta meta, String runId) {
         return updateProjectContent(projectId, runId, () -> {
             deckService.checkBaseHash(projectId, FileType.META, null, baseHash);
@@ -83,6 +88,7 @@ public class ProjectService {
         });
     }
 
+    /** 保存项目约束文档。 */
     public Document<Constraint> saveConstraint(String projectId, String baseHash, Constraint constraint, String runId) {
         return updateProjectContent(projectId, runId, () -> {
             deckService.checkBaseHash(projectId, FileType.CONSTRAINT, null, baseHash);
@@ -91,6 +97,7 @@ public class ProjectService {
         });
     }
 
+    /** 保存项目大纲文档。 */
     public Document<Outline> saveOutline(String projectId, String baseHash, Outline outline, String runId) {
         return updateProjectContent(projectId, runId, () -> {
             // 1. 复核基准和定稿后保存大纲
@@ -104,6 +111,7 @@ public class ProjectService {
         });
     }
 
+    /** 保存指定幻灯片的规格文档。 */
     public Document<Spec> saveSpec(String projectId, String slideId, String baseHash, Spec spec, String runId) {
         return updateProjectContent(projectId, runId, () -> {
             deckService.checkBaseHash(projectId, FileType.SPEC, slideId, baseHash);
@@ -113,6 +121,7 @@ public class ProjectService {
         });
     }
 
+    /** 保存指定幻灯片的 HTML 文档。 */
     public Document<String> saveHtml(String projectId, String slideId, String baseHash, String html, String runId) {
         return updateProjectContent(projectId, runId, () -> {
             deckService.checkBaseHash(projectId, FileType.HTML, slideId, baseHash);
@@ -142,6 +151,7 @@ public class ProjectService {
         return document;
     }
 
+    /** 查询项目外观配置。 */
     public Project getProjectAppearance(String projectId) {
         Project project = projectRepository.findProjectAppearance(projectId);
         if (project == null) {
@@ -150,10 +160,12 @@ public class ProjectService {
         return project;
     }
 
+    /** 查询项目 Logo 图片字节。 */
     public byte[] findProjectLogo(String projectId) {
         return projectRepository.findProjectLogo(projectId);
     }
 
+    /** 保存项目主题配置。 */
     public void saveProjectTheme(Project project) {
         updateProjectAppearance(project, () -> {
             Boolean themeAvailable = projectRepository.isThemeAvailable(project.getTheme());
@@ -167,6 +179,7 @@ public class ProjectService {
         });
     }
 
+    /** 保存项目装饰位置配置。 */
     public void saveProjectPositions(Project project) {
         updateProjectAppearance(project, () -> {
             EnumSet<DecorationPosition> occupied = EnumSet.noneOf(DecorationPosition.class);
@@ -183,6 +196,7 @@ public class ProjectService {
         });
     }
 
+    /** 保存项目 Logo 配置。 */
     public void saveProjectLogo(Project project) {
         updateProjectAppearance(project, () -> projectRepository.updateProjectLogo(project));
     }

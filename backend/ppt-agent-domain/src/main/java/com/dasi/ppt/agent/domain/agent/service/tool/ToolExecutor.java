@@ -105,7 +105,7 @@ public class ToolExecutor {
         }
     }
 
-    // 拿到所需工具的 Definitions 直接传递给 Agent
+    /** 获取指定工具类型的工具定义列表。 */
     public List<ToolDefinition> getToolDefinitions(Set<ToolType> toolTypes) {
         return toolDefinitions.entrySet()
                 .stream()
@@ -114,11 +114,12 @@ public class ToolExecutor {
                 .toList();
     }
 
-    // 根据所需工具拿到 Schema 进行校验
+    /** 获取指定工具类型的参数校验 Schema。 */
     public Schema getToolSchema(ToolType toolType) {
         return toolSchemas.get(toolType);
     }
 
+    /** 校验并执行单次工具调用。 */
     public ToolResult execute(ToolContext toolContext) {
         // 1. 调用 ID 必须非空且在当前 Run 内唯一
         ToolCall toolCall = toolContext.getToolCall();

@@ -37,6 +37,7 @@ public class InteractionExecutor {
     private final ThreadService threadService;
     private final ConcurrentMap<InteractionKey, Interaction<?, ?>> pendingInteraction = new ConcurrentHashMap<>();
 
+    /** 挂起当前运行并等待用户交互答复。 */
     public <A> A await(RunState runState, String toolCallId, Interaction<?, A> interaction) {
         // 1. 登记待答交互并检查 Run 是否仍在执行
         Future<?> task = Objects.requireNonNull(threadService.current(), "等待交互前必须绑定 Run 任务");
@@ -82,6 +83,7 @@ public class InteractionExecutor {
         return answer;
     }
 
+    /** 提交用户答复并唤醒对应交互。 */
     public void answer(String runId, String toolCallId, InteractionType interactionType, JsonNode answerNode) {
         // 1. 查询待答交互
         InteractionKey interactionKey = new InteractionKey(runId, toolCallId);
@@ -118,6 +120,7 @@ public class InteractionExecutor {
         }
     }
 
+    /** 获取指定工具调用的待答交互。 */
     public Interaction<?, ?> getPendingInteraction(String runId, String toolCallId) {
         Interaction<?, ?> interaction = pendingInteraction.get(new InteractionKey(runId, toolCallId));
         if (interaction == null) {
@@ -126,6 +129,7 @@ public class InteractionExecutor {
         return interaction;
     }
 
+    /** 列出指定运行下待答交互的工具调用 ID。 */
     public List<String> listPending(String runId) {
         return pendingInteraction.keySet().stream()
                 .filter(key -> key.runId().equals(runId))
@@ -133,6 +137,7 @@ public class InteractionExecutor {
                 .toList();
     }
 
+    /** 取消指定运行下的全部待答交互。 */
     public void cancelRun(String runId) {
         pendingInteraction.forEach((key, interaction) -> {
             if (key.runId().equals(runId) && pendingInteraction.remove(key, interaction)) {

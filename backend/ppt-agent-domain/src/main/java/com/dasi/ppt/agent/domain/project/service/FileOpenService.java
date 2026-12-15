@@ -21,6 +21,7 @@ public class FileOpenService {
     private final SettingService settingService;
     private final IDesktopGateway desktopGateway;
 
+    /** 按配置的应用打开项目文稿文件。 */
     public void openFile(String projectId, String fileName) {
         // 1. 只接受文稿文件名，拒绝传入路径
         if (!PathService.isProjectFile(fileName)) {

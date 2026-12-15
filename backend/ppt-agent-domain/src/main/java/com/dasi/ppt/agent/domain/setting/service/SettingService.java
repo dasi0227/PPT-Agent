@@ -30,10 +30,12 @@ public class SettingService {
     private static final Set<String> MODIFIER_KEYS = Set.of("Primary", "Option", "Alt", "AltLeft", "AltRight", "AltGraph", "Shift", "ShiftLeft", "ShiftRight", "Ctrl", "Control", "ControlLeft", "ControlRight", "Command", "Meta", "MetaLeft", "MetaRight", "OSLeft", "OSRight", "Fn");
     private static final Set<String> RESERVED_SHORTCUTS = Set.of("Primary+KeyA", "Primary+KeyC", "Primary+KeyV", "Primary+KeyX", "Primary+KeyZ", "Primary+KeyY", "Primary+KeyF", "Primary+KeyL", "Primary+KeyQ", "Primary+KeyW", "Primary+KeyR", "Primary+KeyN");
 
+    /** 获取文件打开方式设置。 */
     public FileOpenSettings getFileOpenSettings() {
         return settingRepository.getFileOpenSettings();
     }
 
+    /** 保存文件打开方式设置。 */
     @Transactional
     public FileOpenSettings saveFileOpenSettings(FileOpenSettings fileOpenSettings) {
         Map<Path, String> apps = new LinkedHashMap<>();
@@ -69,10 +71,12 @@ public class SettingService {
         throw invalid("应用需使用以 " + APPLICATION_SUFFIX + " 结尾的绝对路径");
     }
 
+    /** 获取快捷键设置。 */
     public ShortcutSettings getShortcutSettings() {
         return settingRepository.getShortcutSettings();
     }
 
+    /** 保存快捷键设置。 */
     @Transactional
     public void saveShortcutSettings(ShortcutSettings shortcutSettings) {
         List<String> triggers = List.of(
@@ -108,6 +112,7 @@ public class SettingService {
         settingRepository.saveShortcutSettings(shortcutSettings);
     }
 
+    /** 获取模型列表与路由配置。 */
     @Transactional(readOnly = true)
     public ModelSettings getModelSettings() {
         return ModelSettings.builder()
@@ -116,6 +121,7 @@ public class SettingService {
                 .build();
     }
 
+    /** 获取指定模型配置详情。 */
     public ModelConfigSettings getModelDetail(String modelId) {
         ModelConfigSettings modelConfig = settingRepository.findModelById(modelId);
         if (modelConfig == null) {
@@ -124,6 +130,7 @@ public class SettingService {
         return modelConfig;
     }
 
+    /** 创建模型配置并返回配置 ID。 */
     @Transactional
     public String createModel(ModelConfigSettings modelConfig) {
         if (settingRepository.existsModelName(modelConfig.getName(), null)) {
@@ -134,6 +141,7 @@ public class SettingService {
         return modelConfig.getId();
     }
 
+    /** 更新模型配置。 */
     @Transactional
     public void updateModel(ModelConfigSettings modelConfig) {
         if (modelConfig.getName() != null && settingRepository.existsModelName(modelConfig.getName(), modelConfig.getId())) {
@@ -144,6 +152,7 @@ public class SettingService {
         }
     }
 
+    /** 删除指定模型配置。 */
     @Transactional
     public void deleteModel(String modelId) {
         if (settingRepository.isLastModel(modelId)) {
@@ -157,6 +166,7 @@ public class SettingService {
         }
     }
 
+    /** 保存模型路由配置。 */
     @Transactional
     public void saveModelRoute(ModelRoute modelRoute, String modelId) {
         if (modelId == null && (modelRoute == ModelRoute.MAIN_DEFAULT || modelRoute == ModelRoute.SIDE_DEFAULT)) {
@@ -168,10 +178,12 @@ public class SettingService {
         settingRepository.saveModelRoute(modelRoute, modelId);
     }
 
+    /** 获取系统行为设置。 */
     public BehaviorSettings getBehaviorSettings() {
         return settingRepository.getBehaviorSettings();
     }
 
+    /** 保存系统行为设置。 */
     @Transactional
     public void saveBehaviorSettings(BehaviorSettings behaviorSettings) {
         settingRepository.saveBehaviorSettings(behaviorSettings);

@@ -69,6 +69,7 @@ public class DeckService {
         }
     }
 
+    /** 读取项目的完整文稿。 */
     public Deck readDeck(String projectId) {
         synchronized (lockService.projectLock(projectId)) {
             // 1. 读取文稿资料和大纲
@@ -91,22 +92,27 @@ public class DeckService {
         }
     }
 
+    /** 读取项目元信息文档。 */
     public Document<Meta> readMeta(String projectId) {
         return read(pathService.meta(projectId), FileType.META, Meta.class);
     }
 
+    /** 读取项目约束文档。 */
     public Document<Constraint> readConstraint(String projectId) {
         return read(pathService.constraint(projectId), FileType.CONSTRAINT, Constraint.class);
     }
 
+    /** 读取项目大纲文档。 */
     public Document<Outline> readOutline(String projectId) {
         return read(pathService.outline(projectId), FileType.OUTLINE, Outline.class);
     }
 
+    /** 读取指定幻灯片的规格文档。 */
     public Document<Spec> readSpec(String projectId, String slideId) {
         return read(pathService.slideSpec(projectId, slideId), FileType.SPEC, Spec.class);
     }
 
+    /** 读取指定幻灯片的 HTML 文档。 */
     public Document<String> readHtml(String projectId, String slideId) {
         return read(pathService.slideHtml(projectId, slideId), FileType.HTML, String.class);
     }
@@ -135,6 +141,7 @@ public class DeckService {
         return document.build();
     }
 
+    /** 校验目标文稿的基准内容哈希。 */
     public void checkBaseHash(String projectId, FileType fileType, String slideId, String baseHash) {
         Path path = pathService.document(projectId, fileType, slideId);
         byte[] bytes = fileGateway.readFile(path);
@@ -143,6 +150,7 @@ public class DeckService {
         }
     }
 
+    /** 校验指定幻灯片是否存在于当前大纲。 */
     public void checkSlideExist(String projectId, String slideId) {
         Outline outline = readOutline(projectId).getValue();
         if (outline == null || !outline.slideIds().contains(slideId)) {
@@ -150,22 +158,27 @@ public class DeckService {
         }
     }
 
+    /** 写入项目元信息文档。 */
     public Document<Meta> writeMeta(String projectId, Meta meta) {
         return write(pathService.meta(projectId), meta);
     }
 
+    /** 写入项目约束文档。 */
     public Document<Constraint> writeConstraint(String projectId, Constraint constraint) {
         return write(pathService.constraint(projectId), constraint);
     }
 
+    /** 写入项目大纲文档。 */
     public Document<Outline> writeOutline(String projectId, Outline outline) {
         return write(pathService.outline(projectId), outline);
     }
 
+    /** 写入指定幻灯片的规格文档。 */
     public Document<Spec> writeSpec(String projectId, String slideId, Spec spec) {
         return write(pathService.slideSpec(projectId, slideId), spec);
     }
 
+    /** 写入指定幻灯片的 HTML 文档。 */
     public Document<String> writeHtml(String projectId, String slideId, String html) {
         return write(pathService.slideHtml(projectId, slideId), html);
     }
@@ -183,6 +196,7 @@ public class DeckService {
                 .build();
     }
 
+    /** 清理未被大纲引用的孤儿页面文件。 */
     public void cleanOrphanSlides(String projectId, Outline outline) {
         // 1. 大纲落盘后扫描项目目录
         Set<String> slideIds = outline.slideIds();
@@ -207,14 +221,17 @@ public class DeckService {
         }
     }
 
+    /** 校验项目元信息结构。 */
     public void validateMeta(Meta meta) {
         validateJsonSchema(FileType.META, objectMapper.valueToTree(meta));
     }
 
+    /** 校验项目约束结构。 */
     public void validateConstraint(Constraint constraint) {
         validateJsonSchema(FileType.CONSTRAINT, objectMapper.valueToTree(constraint));
     }
 
+    /** 校验项目大纲结构与节点 ID 唯一性。 */
     public void validateOutline(Outline outline) {
         // 1. 校验大纲层级、节点字段和 ID 前缀
         validateJsonSchema(FileType.OUTLINE, objectMapper.valueToTree(outline));
@@ -244,10 +261,12 @@ public class DeckService {
         }
     }
 
+    /** 校验幻灯片规格结构。 */
     public void validateSpec(Spec spec) {
         validateJsonSchema(FileType.SPEC, objectMapper.valueToTree(spec));
     }
 
+    /** 校验幻灯片 HTML 语法。 */
     public void validateHtml(String html) {
         Parser parser = Parser.htmlParser().setTrackErrors(1);
         parser.parseInput(html, "");

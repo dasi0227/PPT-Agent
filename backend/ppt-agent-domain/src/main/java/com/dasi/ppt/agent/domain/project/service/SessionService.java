@@ -23,10 +23,12 @@ public class SessionService {
     private final TransactionTemplate transaction;
     private final EventPublisher eventPublisher;
 
+    /** 查询项目下的会话列表。 */
     public List<Session> listProjectSessions(String projectId) {
         return projectRepository.listProjectSessions(projectId);
     }
 
+    /** 创建会话并返回会话 ID。 */
     public String createSession(Session session) {
         String projectId = session.getProjectId();
         transaction.executeWithoutResult(transactionStatus -> {
@@ -51,6 +53,7 @@ public class SessionService {
         return session.getId();
     }
 
+    /** 更新会话标题。 */
     public void updateSession(String sessionId, String title, Integer expectedRevision) {
         String projectId = transaction.execute(transactionStatus -> {
             // 1. 校验会话、项目写入状态和预期版本

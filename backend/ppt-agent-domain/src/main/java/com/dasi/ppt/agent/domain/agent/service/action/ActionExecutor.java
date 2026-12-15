@@ -111,6 +111,7 @@ public class ActionExecutor {
         private ActionResponse actionResponse;
     }
 
+    /** 执行操作并提交结果与终态。 */
     public ActionResult execute(ActionContext actionContext) {
         // 1. 按操作类型取得实现和对应的 Request 类型
         ActionRecord actionRecord = actionContext.getActionRecord();
