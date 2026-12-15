@@ -20,7 +20,7 @@ import com.dasi.ppt.agent.domain.shared.gateway.IRenderGateway;
 import com.dasi.ppt.agent.domain.shared.gateway.IRenderGateway.RenderRequest;
 import com.dasi.ppt.agent.domain.shared.service.DeckService;
 import com.dasi.ppt.agent.domain.shared.service.LockService;
-import com.dasi.ppt.agent.domain.shared.service.RenderService;
+import com.dasi.ppt.agent.domain.shared.service.ImageService;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -41,7 +41,7 @@ public class ReviewDeck implements Tool<ReviewDeck.Request> {
     private final LockService lockService;
     private final TransactionTemplate transactionTemplate;
     private final DeckService deckService;
-    private final RenderService renderService;
+    private final ImageService imageService;
     private final IRenderGateway renderGateway;
     private final ReviewPrompt reviewPrompt;
     private final ILlmGateway llmGateway;
@@ -91,7 +91,7 @@ public class ReviewDeck implements Tool<ReviewDeck.Request> {
                 appearance = transactionTemplate.execute(transactionStatus -> agentRepository.findRenderAppearance(projectId));
             }
         }
-        List<RenderRequest> renderRequests = renderService.getRenderRequests(deck, appearance);
+        List<RenderRequest> renderRequests = imageService.getRenderRequests(deck, appearance);
 
         // 4. 按大纲顺序渲染各页原生 PNG 截图
         Map<String, byte[]> screenshots = new LinkedHashMap<>(renderRequests.size());

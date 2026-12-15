@@ -7,7 +7,7 @@ import com.dasi.ppt.agent.domain.shared.gateway.IRenderGateway;
 import com.dasi.ppt.agent.domain.shared.gateway.IRenderGateway.RenderRequest;
 import com.dasi.ppt.agent.domain.shared.service.LockService;
 import com.dasi.ppt.agent.domain.shared.service.PathService;
-import com.dasi.ppt.agent.domain.shared.service.RenderService;
+import com.dasi.ppt.agent.domain.shared.service.ImageService;
 import com.dasi.ppt.agent.domain.shared.util.HashUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -23,7 +23,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public class ThumbnailService {
 
     private final IProjectRepository projectRepository;
-    private final RenderService renderService;
+    private final ImageService imageService;
     private final IRenderGateway renderGateway;
     private final IFileGateway fileGateway;
     private final PathService pathService;
@@ -41,7 +41,7 @@ public class ThumbnailService {
         synchronized (lockService.projectLock(projectId)) {
             renderRequest = transactionTemplate.execute(transactionStatus -> {
                 Appearance appearance = projectRepository.findRenderAppearance(projectId);
-                return renderService.getRenderRequest(projectId, slideId, appearance);
+                return imageService.getRenderRequest(projectId, slideId, appearance);
             });
         }
         if (renderRequest == null) return null;

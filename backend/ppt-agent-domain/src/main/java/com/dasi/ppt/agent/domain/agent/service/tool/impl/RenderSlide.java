@@ -19,7 +19,7 @@ import com.dasi.ppt.agent.domain.shared.gateway.IRenderGateway;
 import com.dasi.ppt.agent.domain.shared.service.DeckService;
 import com.dasi.ppt.agent.domain.shared.service.LockService;
 import com.dasi.ppt.agent.domain.shared.service.PathService;
-import com.dasi.ppt.agent.domain.shared.service.RenderService;
+import com.dasi.ppt.agent.domain.shared.service.ImageService;
 import com.dasi.ppt.agent.domain.shared.util.HashUtil;
 import com.dasi.ppt.agent.domain.shared.util.IdUtil;
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -47,7 +47,7 @@ public class RenderSlide implements Tool<RenderSlide.Request> {
     private final IAgentRepository agentRepository;
     private final LockService lockService;
     private final TransactionTemplate transactionTemplate;
-    private final RenderService renderService;
+    private final ImageService imageService;
     private final IRenderGateway renderGateway;
     private final IJevGateway jevGateway;
     private final IFileGateway fileGateway;
@@ -107,7 +107,7 @@ public class RenderSlide implements Tool<RenderSlide.Request> {
         synchronized (lockService.projectLock(projectId)) {
             renderRequest = transactionTemplate.execute(transactionStatus -> {
                 Appearance appearance = agentRepository.findRenderAppearance(projectId);
-                return renderService.getRenderRequest(projectId, slideId, appearance);
+                return imageService.getRenderRequest(projectId, slideId, appearance);
             });
         }
         if (renderRequest == null) {

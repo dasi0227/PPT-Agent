@@ -2315,7 +2315,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>幻灯片 ID 与可选开关 <code>need_assess</code></td>
 <td>截图、版面检查与可选评分</td>
-<td>实现 <code>render_slide</code>，经 <code>RenderService</code> 与 <code>IRenderGateway</code> 渲染单页并更新截图索引，结果通过 <code>screenshot_id</code> 引用。截图保存成功后，按页面 ID 记录本次渲染输入的 HTML 哈希。仅 <code>need_assess=true</code> 时调用 JEV 评分写入 <code>preview</code>，评分不可用不影响截图使用。</td>
+<td>实现 <code>render_slide</code>，经 <code>ImageService</code> 与 <code>IRenderGateway</code> 渲染单页并更新截图索引，结果通过 <code>screenshot_id</code> 引用。截图保存成功后，按页面 ID 记录本次渲染输入的 HTML 哈希。仅 <code>need_assess=true</code> 时调用 JEV 评分写入 <code>preview</code>，评分不可用不影响截图使用。</td>
 </tr>
 <tr id="class-ReviewDeck">
 <th scope="row">
@@ -2448,7 +2448,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <th scope="row"><code>ThumbnailService</code></th>
 <td>项目 ID 与页面 ID</td>
 <td>WebP 缩略图</td>
-<td>归 <code>domain/project/service</code>。通过 <code>IProjectRepository.findRenderAppearance</code> 查询外观，交给 <code>RenderService</code> 组装单页请求，按渲染输入哈希复用或重建缩略图。</td>
+<td>归 <code>domain/project/service</code>。通过 <code>IProjectRepository.findRenderAppearance</code> 查询外观，交给 <code>ImageService</code> 组装单页请求，按渲染输入哈希复用或重建缩略图。</td>
 </tr>
 <tr id="class-ExportService">
 <th scope="row"><code>ExportService</code></th>
@@ -2456,11 +2456,11 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <td>整稿文件流</td>
 <td>归 <code>domain/project/service</code>。校验项目占用与页面完整性。通过 <code>IProjectRepository.findRenderAppearance</code> 查询外观，将文稿标题单独写入 <code>ExportRequest.deckTitle</code>，调用渲染网关导出。</td>
 </tr>
-<tr id="class-RenderService">
-<th scope="row"><code>RenderService</code></th>
-<td>调用方提供的 <code>Appearance</code>，以及项目 ID 与页面 ID 或整稿 <code>Deck</code></td>
-<td>单页或按大纲页序排列的渲染请求</td>
-<td>归 <code>domain/shared/service</code>。使用调用方传入的外观组装请求，将文稿标题单独写入 <code>RenderRequest.deckTitle</code>。<code>RenderSlide</code> 与 <code>ReviewDeck</code> 通过 <code>IAgentRepository.findRenderAppearance</code> 获取外观。</td>
+<tr id="class-ImageService">
+<th scope="row"><code>ImageService</code></th>
+<td>项目 ID、附件或截图 ID，或调用方提供的 <code>Appearance</code> 与目标页/整稿 <code>Deck</code></td>
+<td>附件与截图字节，或单页/按大纲页序排列的渲染请求</td>
+<td>归 <code>domain/shared/service</code>。统一读取项目附件与页面截图，并使用调用方传入的外观组装渲染请求，将文稿标题单独写入 <code>RenderRequest.deckTitle</code>。<code>RenderSlide</code> 与 <code>ReviewDeck</code> 通过 <code>IAgentRepository.findRenderAppearance</code> 获取外观。</td>
 </tr>
 <tr id="class-DeckService">
 <th scope="row"><code>DeckService</code></th>
