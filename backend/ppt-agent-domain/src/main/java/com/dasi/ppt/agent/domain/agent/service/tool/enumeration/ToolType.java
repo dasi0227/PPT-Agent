@@ -20,7 +20,7 @@ public enum ToolType {
     EDIT_HTML("edit_html"),
     RUN_COMMAND("run_command"),
     RENDER_SLIDE("render_slide"),
-    REVIEW_PPT("review_ppt"),
+    REVIEW_DECK("review_deck"),
     ASK_USER("ask_user"),
     CREATE_PLAN("create_plan"),
     UPDATE_PLAN("update_plan"),

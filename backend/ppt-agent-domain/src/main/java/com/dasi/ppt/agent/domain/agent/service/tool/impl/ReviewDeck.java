@@ -1,10 +1,7 @@
 package com.dasi.ppt.agent.domain.agent.service.tool.impl;
 
-import com.dasi.ppt.agent.domain.shared.entity.SessionMessage;
-import com.dasi.ppt.agent.domain.shared.enumeration.MessageType;
 import com.dasi.ppt.agent.domain.agent.repository.IAgentRepository;
-import com.dasi.ppt.agent.domain.agent.service.input.enumeration.InstructionDecision;
-import com.dasi.ppt.agent.domain.agent.service.input.enumeration.InstructionStatus;
+import com.dasi.ppt.agent.domain.agent.service.input.enumeration.ReferenceType;
 import com.dasi.ppt.agent.domain.agent.service.prompt.impl.ReviewPrompt;
 import com.dasi.ppt.agent.domain.agent.service.run.entity.RunConfig;
 import com.dasi.ppt.agent.domain.agent.service.run.entity.RunInfo;
@@ -12,10 +9,11 @@ import com.dasi.ppt.agent.domain.agent.service.run.entity.RunState;
 import com.dasi.ppt.agent.domain.agent.service.tool.Tool;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolError;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
-import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolType;
+import com.dasi.ppt.agent.domain.project.service.AttachmentService;
 import com.dasi.ppt.agent.domain.project.service.RenderService;
 import com.dasi.ppt.agent.domain.setting.model.entity.ModelConfigSettings;
 import com.dasi.ppt.agent.domain.shared.entity.Deck;
+import com.dasi.ppt.agent.domain.shared.entity.SessionMessage;
 import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
 import com.dasi.ppt.agent.domain.shared.exception.BusinessException;
 import com.dasi.ppt.agent.domain.shared.exception.GatewayException;
@@ -29,34 +27,31 @@ import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import org.springframework.stereotype.Component;
-import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-@Component("review_ppt")
+@Component("review_deck")
 @RequiredArgsConstructor
-public class ReviewPpt implements Tool<ReviewPpt.Request> {
+public class ReviewDeck implements Tool<ReviewDeck.Request> {
 
     private final IAgentRepository agentRepository;
+    private final AttachmentService attachmentService;
     private final DeckService deckService;
     private final RenderService renderService;
     private final IRenderGateway renderGateway;
     private final ReviewPrompt reviewPrompt;
     private final ILlmGateway llmGateway;
-    private final ObjectMapper objectMapper;
 
     @Getter
     @SuperBuilder
     @AllArgsConstructor
     @NoArgsConstructor
     public static class Request extends Tool.ToolRequest {
-        private String demand;
+        private String reviewInstruction;
     }
 
     @Getter
@@ -74,71 +69,30 @@ public class ReviewPpt implements Tool<ReviewPpt.Request> {
         RunState runState = request.getToolContext().getRunState();
         RunInfo runInfo = runState.getRunInfo();
         RunConfig runConfig = runState.getRunConfig();
-        String demand = request.getDemand();
-        if (demand.isBlank()) {
+        String reviewInstruction = request.getReviewInstruction();
+        if (reviewInstruction.isBlank()) {
             return Response.builder()
                     .toolStatus(ToolStatus.FAILED)
                     .toolError(ToolError.TOOL_ARGUMENT_INVALID)
-                    .reason("审查要求 demand 不能为空白。")
+                    .reason("审查要求 review_instruction 不能为空白。")
                     .correction("请提供包含审查范围、用户要求、约束与验收标准的自包含审查说明后重试。")
                     .build();
         }
 
-        // 2. 查询当前 Run 消息，按时间顺序收集已接受的用户指令与历史已完成审查记录
-        List<SessionMessage> runMessages = agentRepository.listRunMessages(runInfo.getId());
-        List<String> userInstructions = new ArrayList<>();
-        Map<String, String> reviewDemands = new HashMap<>();
-        List<ReviewPrompt.ReviewRecord> reviewHistory = new ArrayList<>();
-        for (SessionMessage message : runMessages) {
-            MessageType messageType = message.getMessageType();
-            JsonNode content = message.getContent();
-
-            // 2.1 收集本 Run 的原始指令和已接受的追加指令（含 DOM 选区注释）
-            if (messageType == MessageType.INSTRUCTION) {
-                InstructionDecision decision = message.getInstructionDecision();
-                boolean accepted = message.getInstructionStatus() == InstructionStatus.SENT
-                        && (decision == null || decision == InstructionDecision.TASK || decision == InstructionDecision.GOSSIP);
-                if (!accepted) {
-                    continue;
-                }
-                List<String> parts = new ArrayList<>();
-                String text = content.path("text").asString("");
-                if (!text.isBlank()) {
-                    parts.add(text);
-                }
-                for (JsonNode reference : content.path("references")) {
-                    String comment = reference.path("comment").asString("");
-                    if (!comment.isBlank()) {
-                        String refSlideId = reference.path("slide_id").asString("");
-                        parts.add(refSlideId.isBlank() ? comment : "[" + refSlideId + "] " + comment);
-                    }
-                }
-                if (!parts.isEmpty()) {
-                    userInstructions.add(String.join("\n", parts));
-                }
+        // 2. 查询本 Run 的完整历史，仅为参与审查的指令加载图片
+        List<SessionMessage> history = agentRepository.listRunMessages(runInfo.getId());
+        for (SessionMessage sessionMessage : history) {
+            if (!ReviewPrompt.includesUserInstruction(sessionMessage)) {
                 continue;
             }
-
-            // 2.2 记录历史 review_ppt 调用的审查要求
-            if (messageType == MessageType.TOOL_CALL && ToolType.REVIEW_PPT.getValue().equals(content.path("name").asString(""))) {
-                try {
-                    String historicalDemand = objectMapper.readTree(content.path("arguments").asString("")).path("demand").asString("");
-                    reviewDemands.put(message.getToolCallId(), historicalDemand);
-                } catch (JacksonException ignored) {
-                    // 参数解析失败的调用不会有 completed 结果，直接跳过
+            Map<String, byte[]> images = new HashMap<>();
+            for (JsonNode reference : sessionMessage.getContent().path("references")) {
+                if (ReferenceType.IMAGE.getValue().equals(reference.path("type").asString())) {
+                    String attachmentId = reference.required("attachment_id").asString();
+                    images.computeIfAbsent(attachmentId, id -> attachmentService.readAttachment(projectId, id));
                 }
-                continue;
             }
-
-            // 2.3 关联历史已完成的 review_ppt 结果
-            if (messageType == MessageType.TOOL_RESULT
-                    && reviewDemands.containsKey(message.getToolCallId())
-                    && ToolStatus.COMPLETED.getValue().equals(content.path("tool_status").asString(""))) {
-                reviewHistory.add(ReviewPrompt.ReviewRecord.builder()
-                        .request(reviewDemands.get(message.getToolCallId()))
-                        .response(content.path("result").asString(""))
-                        .build());
-            }
+            sessionMessage.setImages(images);
         }
 
         // 3. 截图与审查提示词复用同一份文稿
@@ -167,12 +121,11 @@ public class ReviewPpt implements Tool<ReviewPpt.Request> {
 
         // 5. 结合本 Run 已提交的净差异，通过 ReviewPrompt 独立拼装审查消息
         ReviewPrompt.Input reviewInput = ReviewPrompt.Input.builder()
-                .userInstructions(List.copyOf(userInstructions))
-                .demand(demand)
-                .reviewHistory(List.copyOf(reviewHistory))
                 .deck(deck)
-                .screenshots(screenshots)
+                .demand(reviewInstruction)
+                .history(history)
                 .fileChanges(runState.getFileChanges())
+                .screenshots(screenshots)
                 .build();
 
         // 6. 使用本 Run 固定的主模型与主路备用配置调用 LLM（不计入主循环用量）
@@ -195,7 +148,7 @@ public class ReviewPpt implements Tool<ReviewPpt.Request> {
                     .toolStatus(ToolStatus.FAILED)
                     .toolError(ToolError.TOOL_EXECUTE_FAIL)
                     .reason("调用审查模型失败：" + ex.getMessage())
-                    .correction("审查模型调用失败，可稍后重试 review_ppt。")
+                    .correction("审查模型调用失败，可稍后重试 review_deck。")
                     .build();
         }
         String reviewResult = llmResponse.getAssistantMessage().getText();
@@ -204,7 +157,7 @@ public class ReviewPpt implements Tool<ReviewPpt.Request> {
                     .toolStatus(ToolStatus.FAILED)
                     .toolError(ToolError.TOOL_EXECUTE_FAIL)
                     .reason("审查模型未返回有效审查内容。")
-                    .correction("请稍后重试 review_ppt。")
+                    .correction("请稍后重试 review_deck。")
                     .build();
         }
 

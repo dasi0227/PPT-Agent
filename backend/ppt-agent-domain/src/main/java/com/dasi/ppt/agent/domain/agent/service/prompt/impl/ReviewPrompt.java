@@ -1,10 +1,15 @@
 package com.dasi.ppt.agent.domain.agent.service.prompt.impl;
 
-import com.dasi.ppt.agent.domain.agent.service.prompt.PromptAssembler;
 import com.dasi.ppt.agent.domain.agent.service.change.entity.Change;
-import com.dasi.ppt.agent.domain.agent.service.change.enumeration.DiffType;
+import com.dasi.ppt.agent.domain.agent.service.input.enumeration.InstructionStatus;
+import com.dasi.ppt.agent.domain.agent.service.prompt.PromptAssembler;
+import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
+import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolType;
 import com.dasi.ppt.agent.domain.shared.entity.Deck;
 import com.dasi.ppt.agent.domain.shared.entity.Deck.Slide;
+import com.dasi.ppt.agent.domain.shared.entity.SessionMessage;
+import com.dasi.ppt.agent.domain.shared.enumeration.IntentDecision;
+import com.dasi.ppt.agent.domain.shared.enumeration.MessageType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -17,17 +22,18 @@ import org.springframework.ai.chat.messages.part.TextPart;
 import org.springframework.ai.content.Media;
 import org.springframework.stereotype.Component;
 import org.springframework.util.MimeTypeUtils;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
-import tools.jackson.databind.node.ArrayNode;
-import tools.jackson.databind.node.ObjectNode;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 @Component
 public class ReviewPrompt extends PromptAssembler<ReviewPrompt.Input, List<Message>> {
 
-    private final String REVIEWER_SYSTEM = loadFileContent("subagent/reviewer.md");
+    private final String REVIEWER_SYSTEM = load("subagent/reviewer.md");
 
     public ReviewPrompt(ObjectMapper objectMapper) {
         super(objectMapper);
@@ -38,38 +44,70 @@ public class ReviewPrompt extends PromptAssembler<ReviewPrompt.Input, List<Messa
     @AllArgsConstructor
     @NoArgsConstructor
     public static class Input {
-        private Deck deck;
-        private String demand;
-        private Map<String, Change> fileChanges;
-        private List<String> userInstructions;
-        private List<ReviewRecord> reviewHistory;
-        private Map<String, byte[]> screenshots;
+        private Deck deck;                          // 文稿文件
+        private String demand;                      // 审查要求
+        private List<SessionMessage> history;       // 对话历史
+        private Map<String, Change> fileChanges;    // 净变更
+        private Map<String, byte[]> screenshots;    // 渲染截图
     }
 
     @Builder
     @Getter
-    @AllArgsConstructor
-    @NoArgsConstructor
-    public static class ReviewRecord {
-        private String request;
-        private String response;
+    private static class ReviewRecord {
+        private String request;                     // 审查要求
+        private String response;                    // 审查结果
+    }
+
+    /** 判断本次审查是否包含该用户指令。 */
+    public static boolean includesUserInstruction(SessionMessage sessionMessage) {
+        IntentDecision decision = sessionMessage.getIntentDecision();
+        return sessionMessage.getMessageType() == MessageType.INSTRUCTION
+                && sessionMessage.getInstructionStatus() == InstructionStatus.SENT
+                && (decision == null || decision.isAllowed());
     }
 
     @Override
     public List<Message> assemble(Input input) {
-        // 1. 拼装本次 Run 的指令、审查要求、审查历史和文稿资料
+        // 1. 从本 Run 的完整历史中提取用户指令和已完成的审查
+        List<Message> messages = new ArrayList<>();
+        messages.add(SystemMessage.builder().text(REVIEWER_SYSTEM).build());
+        Map<String, String> reviewArguments = new HashMap<>();
+        List<ReviewRecord> reviewHistory = new ArrayList<>();
+        for (SessionMessage sessionMessage : input.getHistory()) {
+            // 1.1 按发送顺序还原用户指令，保留已压缩的指令
+            if (includesUserInstruction(sessionMessage)) {
+                messages.add(formatInstruction(sessionMessage, "user_instruction"));
+                continue;
+            }
+
+            // 1.2 按调用 ID 配对，仅解析已完成审查的参数
+            MessageType messageType = sessionMessage.getMessageType();
+            JsonNode content = sessionMessage.getContent();
+            String toolCallId = sessionMessage.getToolCallId();
+            if (messageType == MessageType.TOOL_CALL && ToolType.REVIEW_DECK.getValue().equals(content.path("name").asString(""))) {
+                reviewArguments.put(toolCallId, content.path("arguments").asString(""));
+            } else if (messageType == MessageType.TOOL_RESULT && reviewArguments.containsKey(toolCallId)
+                    && ToolStatus.COMPLETED.getValue().equals(content.path("tool_status").asString(""))) {
+                JsonNode arguments = objectMapper.readTree(reviewArguments.get(toolCallId));
+                reviewHistory.add(ReviewRecord.builder()
+                        .request(arguments.path("review_instruction").asString(""))
+                        .response(content.path("result").asString(""))
+                        .build());
+            }
+        }
+
+        // 2. 拼装审查要求、审查历史和文稿资料
         Deck deck = input.getDeck();
         String context = String.join("\n\n",
-                wrap("user_instruction", objectMapper.writeValueAsString(input.getUserInstructions())),
-                wrap("review_demand", input.getDemand()),
-                wrap("review_history", objectMapper.writeValueAsString(input.getReviewHistory())),
+                wrap("review_instruction", input.getDemand()),
+                wrap("review_history", objectMapper.writeValueAsString(reviewHistory)),
                 "<current_sources>",
                 wrap("meta", objectMapper.writeValueAsString(deck.getMeta().getValue())),
                 wrap("constraint", objectMapper.writeValueAsString(deck.getConstraint().getValue())),
                 wrap("outline", objectMapper.writeValueAsString(deck.getOutline().getValue())));
         UserMessage.Builder userMessage = UserMessage.builder().part(TextPart.of(context));
 
-        // 2. 按大纲顺序将每页源码与对应的原生截图放在一起
+        // 3. 按大纲顺序将每页源码与对应的原生截图放在一起
         int slideNumber = 1;
         for (Slide slide : deck.getSlides()) {
             String slideId = slide.getSlideId();
@@ -94,15 +132,9 @@ public class ReviewPrompt extends PromptAssembler<ReviewPrompt.Input, List<Messa
             }
         }
 
-        // 3. 为本轮净差异补充文稿路径与差异格式
-        ArrayNode changes = objectMapper.createArrayNode();
-        input.getFileChanges().forEach((fileName, change) -> {
-            ObjectNode item = objectMapper.valueToTree(change);
-            item.put("path", fileName);
-            item.put("diff_type", DiffType.fromFileType(change.getFileType()).getValue());
-            changes.add(item);
-        });
-        userMessage.part(TextPart.of("\n</current_sources>\n\n" + wrap("diff_changes", changes.toString())));
-        return List.of(SystemMessage.builder().text(REVIEWER_SYSTEM).build(), userMessage.build());
+        // 4. 追加本轮文件净变更
+        userMessage.part(TextPart.of("\n</current_sources>\n\n" + wrap("file_changes", objectMapper.writeValueAsString(input.getFileChanges().values()))));
+        messages.add(userMessage.build());
+        return messages;
     }
 }
