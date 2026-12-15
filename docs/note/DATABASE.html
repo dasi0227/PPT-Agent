@@ -420,6 +420,14 @@
               <td>任务的执行状态与结束结果。</td>
               <td class="decision"><code>pending / running / waiting / cancelling / done / rejected / failed / interrupted / cancelled</code>。</td>
             </tr>
+            <tr id="runs-response-message-id">
+              <th scope="row"><code>response_message_id</code></th>
+              <td><code>TEXT</code></td>
+              <td class="nullable">是</td>
+              <td><code>NULL</code></td>
+              <td>通过完成检查并正式提交的最终回复。</td>
+              <td class="decision">外键指向本 Run 的 <code>messages.id</code>。仅在提交 <code>done</code> 时关联一条无工具调用的 <code>assistant</code>，其余状态为空。</td>
+            </tr>
             <tr id="runs-changes">
               <th scope="row"><code>changes</code></th>
               <td><code>TEXT</code></td>
@@ -572,7 +580,7 @@
               <td class="nullable">否</td>
               <td>无</td>
               <td>消息的业务用途。</td>
-              <td class="decision"><code>instruction / response / thinking / tool_call / tool_result / summary</code>；每个 Run 最多一条 <code>response</code>。</td>
+              <td class="decision"><code>instruction / assistant / thinking / tool_call / tool_result / runtime / summary</code>。一次模型输出对应一条 <code>assistant</code>，最终回复由 <code>runs.response_message_id</code> 指定。操作记录独立保存在 <code>actions</code>。</td>
             </tr>
             <tr id="messages-content">
               <th scope="row"><code>content</code></th>
@@ -580,7 +588,7 @@
               <td class="nullable">否</td>
               <td>无</td>
               <td>正文、引用及工具内容。</td>
-              <td class="decision">合法 JSON。<code>instruction</code> 存 <code>text</code>、有序 <code>references</code> 及可选 <code>scope</code>（DOM 含 <code>slide_id / html / comment</code> 与定位，图片存 <code>attachment_id</code>）；<code>response / thinking / summary</code> 存 JSON 字符串；<code>tool_call</code> 存 <code>{name, arguments}</code>（原文保留）；<code>tool_result</code> 存图文有序结果。</td>
+              <td class="decision">合法 JSON。<code>instruction</code> 存 <code>text</code>、有序 <code>references</code> 及可选 <code>scope</code>（DOM 含 <code>slide_id / html / comment</code> 与定位，图片存 <code>attachment_id</code>）。<code>assistant / thinking / runtime / summary</code> 存 JSON 字符串。<code>tool_call</code> 存 <code>{name, arguments}</code>，保留原始参数。<code>tool_result</code> 存工具响应对象，有图时用 <code>screenshot_id</code> 引用截图。</td>
             </tr>
             <tr id="messages-raw">
               <th scope="row"><code>raw</code></th>
@@ -588,7 +596,7 @@
               <td class="nullable">是</td>
               <td><code>NULL</code></td>
               <td>后续模型调用要求携带的原生协议数据。</td>
-              <td class="decision">合法 JSON。</td>
+              <td class="decision">纯文本以外的 <code>assistant</code> 保存有序的原生 <code>MessagePart</code> JSON 数组，保留工具调用 ID、分段顺序与协议载荷。独立的 <code>thinking</code> 记录仅供展示。</td>
             </tr>
             <tr id="messages-tool-call-id">
               <th scope="row"><code>tool_call_id</code></th>

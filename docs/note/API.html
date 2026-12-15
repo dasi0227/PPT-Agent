@@ -1041,7 +1041,7 @@
                   <li><code>items[].created_at</code>：分组开始时间，毫秒时间戳</li>
                   <li><code>items[].run</code>：仅 Run 分组返回，含 <code>id、status、scope</code>（幻灯片 ID 数组）、<code>active_duration_ms、total_tokens</code>、<code>failure</code>（<code>{code, message}</code> 或 null）</li>
                   <li><code>items[].run.instructions</code>：按 <code>seq</code> 升序，含 <code>id、text、created_at、instruction_status</code>（queued / sent）、有序 <code>references</code>；被拒输入另含 <code>instruction_decision</code>（disclosure / bypass / irrelevant）</li>
-                  <li><code>items[].run.response</code>：最终回复（最多一条），含 <code>id、text、created_at</code>；未生成为 null</li>
+                  <li><code>items[].run.response</code>：仅返回 <code>response_message_id</code> 指向的最终回复，含 <code>id、text、created_at</code>。未提交时为 null</li>
                   <li><code>items[].run.changes</code>：净差异概况，每项含 <code>target、status</code>（added / modified / deleted）及可选 <code>insertions / deletions</code>；未生成为 null，无变化为 <code>[]</code></li>
                   <li><code>items[].command</code>：对象，仅操作分组返回。含 <code>id、operation_id、type、status、phase、failure、last_success_id、result</code>。<code>type</code> 可为 polish / handoff / compact / commit，<code>status</code> 同操作详情，<code>phase</code> 为非负整数或 null，<code>failure</code> 为 <code>{code, message}</code> 或 null</li>
                   <li><code>items[].command.result</code>：<code>polish / handoff</code> 含字符串 <code>title</code>。<code>compact</code> 含 <code>title</code> 和非负 32 位整数 <code>before_tokens、after_tokens、max_tokens</code>。<code>commit</code> 为空时仅为 <code>{empty: true}</code>，否则另含字符串 <code>title、hash、branch</code> 和非负整数 <code>files_changed、insertions、deletions</code></li>
@@ -1061,11 +1061,10 @@
                   <li><code>items</code>：数组或 null，必返；一次返回该 Run 的全部变更差异，无变化为 []，清单尚未生成或不可得为 null</li>
                   <li><code>items[].target</code>：对象，必返；变更目标，含 part、可选 slide_id、path，与历史 run.changes 的目标一致</li>
                   <li><code>items[].status</code>：字符串，必返；added / modified / deleted</li>
-                  <li><code>items[].type</code>：字符串，必返；fields / outline / text / binary / unavailable</li>
+                  <li><code>items[].type</code> 取值为 fields / outline / text，必返</li>
                   <li><code>items[].fields</code>：数组，仅 fields 时必返；每项含 field、可选 label、rows；行含 type（added / removed）、value</li>
                   <li><code>items[].groups</code>：数组，仅 outline 时必返；每项含 rows；行含 type（context / added / removed）、node（chapter / section / slide）、depth、title、可选 order</li>
                   <li><code>items[].hunks</code>：数组，仅 text 时必返；每项含 old_start、old_count、new_start、new_count、rows；行含 type（context / added / removed）、text、可选 old_line、new_line</li>
-                  <li><code>items[].reason</code>：字符串，仅 unavailable 时必返；无法展示的原因；binary 只展示目标和变更类别</li>
                 </ul>
               </td>
             </tr>

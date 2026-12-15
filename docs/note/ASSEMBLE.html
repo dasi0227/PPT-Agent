@@ -124,6 +124,7 @@
       bottom: auto;
       height: 23px;
     }
+    .assembly-sequence > .sequence-group:only-child::after { display: none; }
 
     code {
       min-width: 0;
@@ -220,15 +221,8 @@
                   <li data-layer="rule"><code>rule_authoring</code></li>
                   <li data-layer="rule"><code>rule_styling</code></li>
                   <li data-layer="mode"><code>mode_create</code></li>
+                  <li data-layer="reminder"><code>reminder_constraint_boundaries</code></li>
                 </ol>
-              </div>
-            </li>
-            <li class="sequence-group" data-layer="reminder">
-              <div>
-                <code>reminder</code>
-                <ul class="nested-list">
-                  <li><code>reminder_constraint_boundaries</code></li>
-                </ul>
               </div>
             </li>
           </ol>
@@ -244,22 +238,22 @@
                   <li><code>available_components</code></li>
                   <li><code>active_skills</code></li>
                   <li><code>active_components</code></li>
-                  <li><code>run_state</code></li>
-                  <li><code>project_state</code></li>
+                  <li><div><code>project_state</code> · <code>meta / constraint / outline</code> 与按大纲排序的 <code>slides</code>。每页含 <code>slide_id / authorized / spec / html / render</code>。文件读取与 HTML 渲染分别使用 <code>missing / untracked / fresh / stale</code>。</div></li>
+                  <li><div><code>file_changes</code> · 相对本 Run 受理时的文稿净变更，含 <code>file_type</code>、可空的 <code>slide_id</code>、<code>change_type</code>（<code>added / modified / deleted</code>）与 <code>details</code>。元信息、约束和规格使用 <code>fields</code>，大纲使用 <code>groups</code>，HTML 使用 <code>hunks</code></div></li>
                   <li><code>current_plan</code></li>
                 </ol>
               </div>
             </li>
-            <li><code>compact_summary</code></li>
-            <li><code>conversation_history</code></li>
+            <li><div><code>compact_summary</code> · 当前有效的手动或自动压缩摘要，无摘要时省略</div></li>
+            <li><div><code>conversation_history</code> · 按上下文顺序保留此前 Run 已接受的指令、模型的中间回复与最终回复正文、完整的工具调用与结果</div></li>
           </ol>
         </section>
         <section class="request-section" aria-labelledby="create-current-title">
           <h4 class="request-label" id="create-current-title">本轮消息</h4>
           <ol class="assembly-sequence" role="list" aria-label="本轮消息顺序">
-            <li><code>user_instruction</code></li>
-            <li><code>Assistant / Tool</code></li>
-            <li><code>user_addition</code></li>
+            <li><div><code>user_instruction</code> · 本 Run 最早受理的指令，已压缩时省略</div></li>
+            <li><div><code>Assistant / Tool</code> · 保留一次输出的原生分段，按调用顺序回放完整结果</div></li>
+            <li><div><code>user_addition</code> · 本 Run 后续接受的指令，按上下文位置插入</div></li>
             <li><code>Assistant / Tool</code></li>
             <li><code>runtime_instruction</code></li>
             <li><code>Assistant / Tool</code></li>
@@ -308,15 +302,8 @@
                   <li data-layer="rule"><code>rule_authoring</code></li>
                   <li data-layer="rule"><code>rule_styling</code></li>
                   <li data-layer="mode"><code>mode_chat / mode_ask / mode_plan</code></li>
+                  <li data-layer="reminder"><code>reminder_constraint_boundaries</code></li>
                 </ol>
-              </div>
-            </li>
-            <li class="sequence-group" data-layer="reminder">
-              <div>
-                <code>reminder</code>
-                <ul class="nested-list">
-                  <li><code>reminder_constraint_boundaries</code></li>
-                </ul>
               </div>
             </li>
           </ol>
@@ -332,14 +319,14 @@
                   <li><code>available_components</code></li>
                   <li><code>active_skills</code></li>
                   <li><code>active_components</code></li>
-                  <li><code>run_state</code></li>
-                  <li><code>project_state</code></li>
+                  <li><div><code>project_state</code> · 同 Create，页面授权受当前模式限制</div></li>
+                  <li><div><code>file_changes</code> · 同 Create，无净变更时为 <code>[]</code></div></li>
                   <li><code>current_plan</code></li>
                 </ol>
               </div>
             </li>
-            <li><code>compact_summary</code></li>
-            <li><code>conversation_history</code></li>
+            <li><div><code>compact_summary</code> · 同 Create，无摘要时省略</div></li>
+            <li><div><code>conversation_history</code> · 同 Create，仅包含此前 Run 的历史</div></li>
           </ol>
         </section>
         <section class="request-section" aria-labelledby="other-current-title">

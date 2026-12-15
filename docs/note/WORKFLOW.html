@@ -1079,7 +1079,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <a class="class-link" href="#class-DeckService" aria-label="查看 DeckService 职责">
 <text class="node-name" x="16" y="50">DeckService</text>
 </a>
-<text class="node-caption" x="16" y="76">原子替换单文件并返回哈希</text>
+<text class="node-caption" x="16" y="76">原子替换单文件并返回文档快照</text>
 <text class="node-caption" x="16" y="96">大纲落盘后另行清理孤儿页面</text>
 </g>
 <g id="tool-result" class="node plain" transform="translate(465 1474)">
@@ -1818,11 +1818,11 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>新开、追加或取消请求；主循环用量、已提交修改与结束结果</td>
 <td>受理的 Run、状态变化与最终持久结果</td>
-<td>负责 Run 受理、固定模型配置与审查基准、后台调度及统一收尾。在 <code>RunState</code> 中累计主循环用量、有效执行时长与净修改；完成时同事务提交最终回复、检查点、净差异与终态并在提交后触发 <code>afterRunCompleted</code>；异常按 <code>HarnessErrorCode</code> 收尾，取消独立收尾并保留已确认修改与此前用量。</td>
+<td>负责 Run 受理、固定模型配置与审查基准、后台调度及统一收尾。在 <code>RunState</code> 中累计主循环用量、有效执行时长与净修改。通过完成检查后，同事务将本 Run 的最终 <code>assistant</code> 消息 ID 写入 <code>runs.response_message_id</code> 并提交检查点、净差异与终态，提交后触发 <code>afterRunCompleted</code>；异常按 <code>HarnessErrorCode</code> 收尾，取消独立收尾并保留已确认修改与此前用量。</td>
 </tr>
 <tr id="class-RunState">
 <th scope="row"><code>RunState</code><span class="type">Run 内存状态</span></th>
-<td>基本信息、生效模式、页面授权、状态、统计、固定 <code>RunConfig</code> 与审查基准</td>
+<td>基本信息、生效模式、页面授权、状态、统计、固定 <code>RunConfig</code>、读取与渲染基准、审查基准及按文件名归集的本轮净变更</td>
 <td>本次执行材料及最近一次上下文估算</td>
 <td>Run 受理时组装，供工具读取生效值及状态查询读取最近上下文估算；状态与用量按事务持久化，收尾后释放。</td>
 </tr>
@@ -1832,7 +1832,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>本次 Run 的配置、输入、上下文及取消信号</td>
 <td>待收尾的执行结果</td>
-<td>主循环核心：生成候选工具并经 <code>beforeModelCall</code> 裁剪、组装并校验请求、发模型前检查追加输入、协调工具执行/交互等待与自动压缩；尝试结束前处理剩余输入并调用 <code>beforeRunCompleted</code>，通过后交 <code>RunService</code> 提交。</td>
+<td>生成候选工具并经 <code>beforeModelCall</code> 裁剪，组装并校验请求，发模型前检查追加输入。每次模型输出保存一条 <code>assistant</code>，再协调工具执行、交互等待与自动压缩。尝试结束前处理剩余输入并调用 <code>beforeRunCompleted</code>，需要继续时用 <code>runtime</code> 记录运行时指令，通过后把候选消息 ID 交给 <code>RunService</code> 提交。</td>
 </tr>
 <tr id="class-RunGuard">
 <th scope="row">
@@ -1861,7 +1861,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>首条或追加指令；引用、当前授权与待答状态</td>
 <td>受理回执、已处理输入与授权状态</td>
-<td>校验引用与输入开关，受理首条/追加输入并保存发送前检查点；在安全边界出队消费并调用 <code>beforeInputProcessed</code> 应用判定与授权变化（追加授权取并集，引用不扩权，首条被拒即关闭入口）。</td>
+<td><code>append</code> 校验引用，统一受理首条与追加指令并保存发送前检查点。<code>extract</code> 在安全边界按受理顺序提取下一条输入，调用 <code>beforeInputProcessed</code> 应用判定与授权变化。追加授权取并集，引用不扩权，首条被拒时 Run 进入 <code>rejected</code>。</td>
 </tr>
 </tbody>
 <tbody>
@@ -1950,7 +1950,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>Run 状态、项目材料、当前分支消息与引用，或上下文统计查询</td>
 <td>最终请求材料、Token 估算与校验结果；上下文统计</td>
-<td>按 <code>context_position</code> 升序读取当前分支消息（仅纳入工具结果已配对的轮次），拼装并校验模型请求；按实际请求估算 Token 明细写入 <code>RunState</code>，空闲会话按 Create 提示词与工具估算。</td>
+<td>读取当前分支的会话消息、文稿与计划，仅为本轮有效指令和工具结果加载附件与截图。图片只在本次组装时使用。将材料交给 <code>ModePrompt.assemble</code>，校验模型请求，按实际请求估算 Token 明细写入 <code>RunState</code>，空闲会话按 Create 提示词与工具估算。</td>
 </tr>
 <tr id="class-ContextCompactor">
 <th scope="row">
@@ -1983,9 +1983,9 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <th scope="row">
 <code>ModePrompt</code>
 </th>
-<td>Run 状态、会话历史、项目文稿、首条指令及其引用、后续原生消息</td>
+<td>项目文稿、执行计划、Run 状态、当前分支的 <code>List&lt;SessionMessage&gt;</code></td>
 <td>当前模式的任务提示词与消息</td>
-<td>按 <code>ASSEMBLE</code> 顺序拼装系统消息（core/playbook/rule + 模式片段 + 边界提醒）、上下文、首条指令与后续已配对原生消息。</td>
+<td><code>assemble</code> 以本 Run 全部指令中最小的 <code>seq</code> 识别首条，再按 <code>context_position</code> 升序拆出有效摘要、此前 Run 的历史与本轮消息。按 <code>ASSEMBLE</code> 顺序拼装系统消息、运行上下文、摘要与历史文本，再追加本轮原生消息。<code>assembleInstruction</code> 按引用顺序把 <code>UserInstruction</code> 组装为 <code>user_instruction</code> 或 <code>user_addition</code>。运行时指令使用 <code>runtime_instruction</code>，多工具调用须整轮配对。<code>project_state</code> 按页给出授权，读取与渲染各自通过 <code>BaselineState</code> 对照当前文件哈希判定状态。<code>file_changes</code> 独立列出本轮净变更。</td>
 </tr>
 <tr id="class-GossipPrompt">
 <th scope="row">
@@ -2252,6 +2252,12 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <td>组件 HTML 与活动组件集合</td>
 <td>实现 <code>load_component</code>，经 <code>AssetService</code> 加载组件 HTML 并加入 <code>active_components</code>。</td>
 </tr>
+<tr id="class-ChangeService">
+<th scope="row"><code>ChangeService</code></th>
+<td>当前 Run、文件类型、可选页面 ID 与提交前后的 <code>Document&lt;T&gt;</code></td>
+<td>单次编辑差异与按文件名归集的本轮净变更</td>
+<td>五个编辑工具保存成功后调用 <code>recordChange</code>。写入哈希更新读取基准，编辑前后的差异用于工具详情。相对受理时原文的净差异写入 <code>RunState.fileChanges</code>，恢复原状则移除。页面移出大纲时清理读取与渲染基准，原有规格和 HTML 记为删除，本轮新建后移除的文件抵消，不依赖磁盘清理结果。</td>
+</tr>
 <tr id="class-EditMeta">
 <th scope="row">
 <code>EditMeta</code>
@@ -2306,7 +2312,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>幻灯片 ID 与可选开关 <code>need_assess</code></td>
 <td>截图、版面检查与可选评分</td>
-<td>实现 <code>render_slide</code>，经 <code>RenderService</code> 与 <code>IRenderGateway</code> 渲染单页并更新截图索引，结果通过 <code>screenshot_id</code> 引用；仅 <code>need_assess=true</code> 时调用 JEV 评分写入 <code>preview</code>，评分不可用不影响截图使用。</td>
+<td>实现 <code>render_slide</code>，经 <code>RenderService</code> 与 <code>IRenderGateway</code> 渲染单页并更新截图索引，结果通过 <code>screenshot_id</code> 引用。截图保存成功后，按页面 ID 记录本次渲染输入的 HTML 哈希。仅 <code>need_assess=true</code> 时调用 JEV 评分写入 <code>preview</code>，评分不可用不影响截图使用。</td>
 </tr>
 <tr id="class-ReviewPpt">
 <th scope="row">
@@ -2426,7 +2432,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <tr id="class-ProjectService">
 <th scope="row"><code>ProjectService</code></th>
 <td>项目 ID、文件基准和定稿（工具写入附带 Run ID）</td>
-<td>保存后的内容哈希</td>
+<td>文稿保存后返回包含定稿、原文和哈希的 <code>Document&lt;T&gt;</code>，人工编辑接口仅返回哈希</td>
 <td>归 <code>domain/project/service</code>。统一协调人工与工具的文稿/外观写入及项目删除：持项目锁校验删除暂存、占用、基准哈希与内容后落盘并更新时间，释放锁后广播事件（删除项目后关闭该项目在线连接）。</td>
 </tr>
 <tr id="class-FileOpenService">
@@ -2444,7 +2450,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <tr id="class-DeckService">
 <th scope="row"><code>DeckService</code></th>
 <td>项目 ID、页面 ID、基准哈希或待保存定稿</td>
-<td><code>Deck</code>、<code>Document&lt;T&gt;</code> 或内容哈希</td>
+<td>整稿 <code>Deck</code> 或单文件读写快照 <code>Document&lt;T&gt;</code></td>
 <td>归 <code>domain/shared/service</code>。持项目锁读取整稿，提供基准哈希校验、文稿结构/大纲唯一性/页面归属校验、单文件原子写入及孤儿页清理。</td>
 </tr>
 <tr id="class-AssetService">
