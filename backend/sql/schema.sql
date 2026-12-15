@@ -45,7 +45,7 @@ CREATE TABLE sessions (
     title TEXT NOT NULL DEFAULT '新会话',
     plan TEXT DEFAULT NULL,
     updated_at INTEGER NOT NULL,
-    CHECK (revision >= 0),
+    CHECK (revision BETWEEN 0 AND 2147483647),
     CHECK (plan IS NULL OR (json_valid(plan) AND json_type(plan) = 'object'))
 );
 

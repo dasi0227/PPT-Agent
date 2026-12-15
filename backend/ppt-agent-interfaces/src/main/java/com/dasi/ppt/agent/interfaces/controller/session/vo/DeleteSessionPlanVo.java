@@ -10,5 +10,5 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class DeleteSessionPlanVo {
-    private String revision;
+    private int revision;
 }

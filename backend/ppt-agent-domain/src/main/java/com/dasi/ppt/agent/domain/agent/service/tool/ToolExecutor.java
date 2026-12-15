@@ -11,10 +11,11 @@ import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolType;
 import com.dasi.ppt.agent.domain.agent.service.tool.impl.RenderSlide;
 import com.dasi.ppt.agent.domain.agent.service.tool.impl.ViewSlide;
-import com.dasi.ppt.agent.domain.shared.exception.BusinessException;
-import com.dasi.ppt.agent.domain.shared.event.Event;
+import com.dasi.ppt.agent.domain.shared.enumeration.SessionChangeArea;
 import com.dasi.ppt.agent.domain.shared.event.EventPublisher;
-import com.dasi.ppt.agent.domain.shared.event.SessionChangeArea;
+import com.dasi.ppt.agent.domain.shared.event.impl.RunChanged;
+import com.dasi.ppt.agent.domain.shared.event.impl.SessionChanged;
+import com.dasi.ppt.agent.domain.shared.exception.BusinessException;
 import com.networknt.schema.Error;
 import com.networknt.schema.Schema;
 import com.networknt.schema.SchemaRegistry;
@@ -136,12 +137,10 @@ public class ToolExecutor {
                 .put("name", toolCall.name())
                 .put("arguments", toolCall.arguments())
                 .toString();
-        long callRevision = agentRepository.appendToolMessage(runInfo, toolCallId, MessageType.TOOL_CALL, callJson);
-        List<SessionChangeArea> areas = List.of(SessionChangeArea.RUN, SessionChangeArea.HISTORY, SessionChangeArea.CONTEXT);
-        eventPublisher.publishSession(runInfo.getSessionId(), Event.SessionChanged.builder()
-                .revision(Long.toString(callRevision))
-                .areas(areas)
-                .build());
+        int callRevision = agentRepository.appendToolMessage(runInfo, toolCallId, MessageType.TOOL_CALL, callJson);
+        List<SessionChangeArea> areas = List.of(SessionChangeArea.STATE, SessionChangeArea.HISTORY);
+        eventPublisher.publishSession(runInfo.getSessionId(), SessionChanged.event(callRevision, areas));
+        eventPublisher.publishSession(runInfo.getSessionId(), RunChanged.event(runInfo.getId()));
 
         // 3.1 工具存在且可用
         ToolResponse toolResponse = null;
@@ -206,11 +205,9 @@ public class ToolExecutor {
 
         // 5. 落库并推送 TOOL_RESULT
         String resultJson = objectMapper.writeValueAsString(toolResponse);
-        long resultRevision = agentRepository.appendToolMessage(runInfo, toolCallId, MessageType.TOOL_RESULT, resultJson);
-        eventPublisher.publishSession(runInfo.getSessionId(), Event.SessionChanged.builder()
-                .revision(Long.toString(resultRevision))
-                .areas(areas)
-                .build());
+        int resultRevision = agentRepository.appendToolMessage(runInfo, toolCallId, MessageType.TOOL_RESULT, resultJson);
+        eventPublisher.publishSession(runInfo.getSessionId(), SessionChanged.event(resultRevision, areas));
+        eventPublisher.publishSession(runInfo.getSessionId(), RunChanged.event(runInfo.getId()));
 
         // 6. 先返回响应文本，再按工具类型附上图片
         List<MessagePart> messageParts = new ArrayList<>();

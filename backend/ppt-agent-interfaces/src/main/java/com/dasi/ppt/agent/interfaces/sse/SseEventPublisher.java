@@ -27,8 +27,8 @@ public class SseEventPublisher implements EventPublisher {
     @Getter
     @Builder
     private static class Subscription {
-        private final String projectId;
-        private final Set<SseEmitter> emitters = new CopyOnWriteArraySet<>();
+        private String projectId;
+        private Set<SseEmitter> emitters;
     }
 
     public SseEmitter subscribe(String projectId, String sessionId) {
@@ -41,7 +41,10 @@ public class SseEventPublisher implements EventPublisher {
         // 2. 按会话 ID 原子地登记窗口连接
         connections.compute(sessionId, (id, current) -> {
             if (current == null) {
-                current = Subscription.builder().projectId(projectId).build();
+                current = Subscription.builder()
+                        .projectId(projectId)
+                        .emitters(new CopyOnWriteArraySet<>())
+                        .build();
             }
             current.getEmitters().add(emitter);
             return current;
@@ -50,18 +53,22 @@ public class SseEventPublisher implements EventPublisher {
     }
 
     @Override
-    public void publishSession(String sessionId, Event event) {
+    public void publishSession(String sessionId, Event<?> event) {
         Subscription subscription = connections.get(sessionId);
         if (subscription != null) {
-            send(sessionId, subscription, event);
+            send(sessionId, subscription, event.getName(), objectMapper.writeValueAsString(event.getData()));
         }
     }
 
     @Override
-    public void publishProject(String projectId, Event event) {
+    public void publishProject(String projectId, Event<?> event) {
+        // 1. 一次广播只序列化一次事件数据
+        String eventJson = objectMapper.writeValueAsString(event.getData());
+
+        // 2. 向项目的所有在线会话投递
         connections.forEach((sessionId, subscription) -> {
             if (projectId.equals(subscription.getProjectId())) {
-                send(sessionId, subscription, event);
+                send(sessionId, subscription, event.getName(), eventJson);
             }
         });
     }
@@ -83,9 +90,7 @@ public class SseEventPublisher implements EventPublisher {
         });
     }
 
-    private void send(String sessionId, Subscription subscription, Event event) {
-        String eventName = event.eventName();
-        String eventJson = objectMapper.writeValueAsString(event);
+    private void send(String sessionId, Subscription subscription, String eventName, String eventJson) {
         for (SseEmitter emitter : subscription.getEmitters()) {
             try {
                 emitter.send(SseEmitter.event().name(eventName).data(eventJson));

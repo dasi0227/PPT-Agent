@@ -13,7 +13,7 @@ import lombok.NoArgsConstructor;
 public class Session {
     private String id;
     private String projectId;
-    private long revision;
+    private int revision;
     private String title;
     private Plan plan;
     private long updatedAt;

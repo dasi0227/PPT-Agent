@@ -1,4 +1,4 @@
-package com.dasi.ppt.agent.domain.shared.event;
+package com.dasi.ppt.agent.domain.shared.enumeration;
 
 import com.dasi.ppt.agent.domain.shared.exception.BusinessException;
 import com.fasterxml.jackson.annotation.JsonCreator;
@@ -9,12 +9,8 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum SessionChangeArea {
+    STATE("state"),
     HISTORY("history"),
-    RUN("run"),
-    ACTIONS("commands"),
-    PLAN("plan"),
-    SUGGESTIONS("suggestions"),
-    CONTEXT("context"),
     CHECKPOINTS("checkpoints");
 
     @JsonValue

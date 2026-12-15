@@ -20,7 +20,7 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class HistoryPageVo {
-    private String revision;
+    private int revision;
     private String nextBefore;
     private List<HistoryItemVo> items;
 

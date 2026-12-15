@@ -3,9 +3,9 @@ package com.dasi.ppt.agent.domain.project.service;
 import com.dasi.ppt.agent.domain.agent.model.entity.Session;
 import com.dasi.ppt.agent.domain.project.repository.IProjectRepository;
 import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
-import com.dasi.ppt.agent.domain.shared.event.Event;
+import com.dasi.ppt.agent.domain.shared.enumeration.ProjectChangeArea;
 import com.dasi.ppt.agent.domain.shared.event.EventPublisher;
-import com.dasi.ppt.agent.domain.shared.event.ProjectChangeArea;
+import com.dasi.ppt.agent.domain.shared.event.impl.ProjectChanged;
 import com.dasi.ppt.agent.domain.shared.util.IdUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -47,13 +47,11 @@ public class SessionService {
         });
 
         // 3. 提交后通知项目内的会话刷新列表
-        eventPublisher.publishProject(projectId, Event.ProjectChanged.builder()
-                .areas(List.of(ProjectChangeArea.SESSIONS))
-                .build());
+        eventPublisher.publishProject(projectId, ProjectChanged.event(List.of(ProjectChangeArea.SESSIONS)));
         return session.getId();
     }
 
-    public void updateSession(String sessionId, String title, Long expectedRevision) {
+    public void updateSession(String sessionId, String title, Integer expectedRevision) {
         String projectId = transaction.execute(transactionStatus -> {
             // 1. 校验会话、项目写入状态和预期版本
             Session session = projectRepository.findSession(sessionId);
@@ -73,8 +71,6 @@ public class SessionService {
         });
 
         // 3. 提交后通知项目内的会话刷新列表
-        eventPublisher.publishProject(projectId, Event.ProjectChanged.builder()
-                .areas(List.of(ProjectChangeArea.SESSIONS))
-                .build());
+        eventPublisher.publishProject(projectId, ProjectChanged.event(List.of(ProjectChangeArea.SESSIONS)));
     }
 }

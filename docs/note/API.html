@@ -939,7 +939,7 @@
               </td>
               <td>
                 <ul class="fields">
-                  <li><code>revision</code>：会话版本（十进制字符串）</li>
+                  <li><code>revision</code>：会话版本（非负 32 位整数）</li>
                   <li><code>plan</code>：生效计划或 null；<code>steps</code> 为有序步骤（<code>title / step_status</code>：pending / processing / completed，最多一步 processing）</li>
                   <li><code>context</code>：必返对象，含 <code>current</code>（明细之和）、<code>total</code>（200000）、<code>threshold_min</code>（12000）、<code>threshold_max</code>（170000）及 <code>details</code></li>
                   <li><code>context.details</code>：含 <code>system_prompt / runtime / chat_history / read_file / other</code> 五类有序 <code>{name, tokens}</code> 数组（无明细为 <code>[]</code>）</li>
@@ -971,7 +971,7 @@
                 <ul class="fields">
                   <li><code>session_id</code>：会话 ID</li>
                   <li><code>title</code>：非空白标题（成功即递增版本并广播会话列表变更）</li>
-                  <li><code>expected_revision</code>：可选，十进制字符串，提供时校验版本</li>
+                  <li><code>expected_revision</code>：可选，非负 32 位整数，提供时校验版本</li>
                 </ul>
               </td>
               <td>无</td>
@@ -992,12 +992,12 @@
               <td>
                 <ul class="fields">
                   <li><code>session_id</code>：会话 ID</li>
-                  <li><code>expected_revision</code>：操作所依据的会话版本，十进制字符串</li>
+                  <li><code>expected_revision</code>：操作所依据的会话版本，非负 32 位整数</li>
                 </ul>
               </td>
               <td>
                 <ul class="fields">
-                  <li><code>revision</code>：本次提交后的会话版本，十进制字符串</li>
+                  <li><code>revision</code>：本次提交后的会话版本，非负 32 位整数</li>
                 </ul>
               </td>
             </tr>
@@ -1034,7 +1034,7 @@
               </td>
               <td>
                 <ul class="fields">
-                  <li><code>revision</code>：本次读取的会话版本，十进制字符串</li>
+                  <li><code>revision</code>：本次读取的会话版本，非负 32 位整数</li>
                   <li><code>next_before</code>：本批最小分组 seq 的十进制字符串；没有更早记录时为 null</li>
                   <li><code>items</code>：当前批次的分组，按创建 seq 升序展示，首次取最新一批；无历史为 []</li>
                   <li><code>items[].seq</code>：分组首条记录的序号，十进制字符串</li>
@@ -1083,14 +1083,14 @@
                   <li><code>mode</code>：当前执行模式，chat / ask / plan / create</li>
                   <li><code>model</code>：启动时选定的模型配置名</li>
                   <li><code>scope</code>：当前允许的幻灯片 ID 数组；[] 表示未授权任何幻灯片</li>
-                  <li><code>revision</code>：本次读取的会话版本，十进制字符串</li>
+                  <li><code>revision</code>：本次读取的会话版本，非负 32 位整数</li>
                   <li><code>usage</code>：<code>{input_tokens, output_tokens, total_tokens, call_count}</code>（非负 64 位整数，默认 0；Token 统计主循环成功响应，<code>call_count</code> 含失败/取消）</li>
                   <li><code>active_duration_ms</code>：累计有效执行毫秒数（不含等待人工时间）</li>
                   <li><code>active_since</code>：当前计时段起始毫秒时间戳，未计时为 0</li>
                   <li><code>created_at</code>：受理时间，毫秒时间戳</li>
                   <li><code>updated_at</code>：最近状态更新时间，毫秒时间戳</li>
                   <li><code>failure</code>：Run 失败原因 {code, message}，没有为 null</li>
-                  <li><code>activity</code>：字符串或 null，无活动或 Run 结束为 null。取值为 <code>run.preparing、run.analyzing、run.retrying、run.canceling、model.fallback、plan.preparing、presentation.meta.reading/updating、presentation.structure.reading/updating、presentation.constraint.reading/updating、slide.content.reading、reference.inspecting、slide.updating、slide.layout.checking、resource.preparing、command.executing、presentation.reviewing</code>，斜线两侧是独立后缀</li>
+                  <li><code>activity</code>：当前活动，无活动或 Run 结束时为 null。取值为 <code>preparing / analyzing / planning / reading / editing / rendering / reviewing / executing / retrying</code></li>
                   <li><code>pending</code>：待答工具调用 ID（<code>tool_call_id</code>）字符串数组；按 ID 读取表单，无待答项或 Run 结束为 []</li>
                   <li><code>messages</code>：完整过程消息数组，按 seq 升序；无记录为 []，不分页</li>
                   <li><code>messages[].id</code>：消息 ID</li>
@@ -1116,7 +1116,7 @@
               </td>
               <td>
                 <ul class="fields">
-                  <li><code>revision</code>：本次读取的会话版本，十进制字符串</li>
+                  <li><code>revision</code>：本次读取的会话版本，非负 32 位整数</li>
                   <li><code>operation_id</code>：同一次操作的 ID，修订时沿用</li>
                   <li><code>run_id</code>：所依赖的 Run ID，无则 null</li>
                   <li><code>type</code>：rename / polish / handoff / compact / commit / suggest</li>
@@ -1171,17 +1171,15 @@
               <td>
                 <ul class="fields">
                   <li><code>project_id</code>：项目 ID，用于按项目广播与关闭连接</li>
-                  <li><code>session_id</code>：会话 ID，支持多窗口订阅（订阅不查库；删项目后关闭连接，单窗口断连不影响 Run）</li>
+                  <li><code>session_id</code>：会话 ID，支持多窗口订阅。订阅不查库，删除项目后关闭连接，单窗口断连不影响 Run。重连后主动查询最新状态</li>
                 </ul>
               </td>
               <td>
                 <ul class="fields">
-                  <li><code>project_changed</code>：广播至项目在线会话，<code>data={areas}</code>（<code>content / appearance / sessions</code>，同值保存亦发送）</li>
-                  <li><code>session_changed</code>：发至会话在线窗口，<code>data={revision, areas}</code>（<code>history / run / commands / plan / suggestions / context / checkpoints</code>）</li>
-                  <li><code>progress</code>：<code>data={run_id, activity}</code>（activity 可为 null）</li>
-                  <li><code>interaction</code>：<code>data={run_id}</code>，提示重读待答项</li>
-                  <li><code>command_progress</code>：<code>data={id, phase}</code>（操作执行 ID 与阶段序号）</li>
-                  <li><code>reset</code>：<code>data={}</code>，历史切换、删除或同步中断时重同步</li>
+                  <li><code>project_changed</code>：广播至项目的所有在线会话。<code>data={areas}</code>，按 <code>content / appearance / sessions</code> 刷新文稿、外观或会话列表。同值保存也发送</li>
+                  <li><code>session_changed</code>：发送至目标会话的所有窗口。<code>data={revision, areas}</code>，revision 为提交后的非负 32 位整数，areas 为 <code>state / history / checkpoints</code> 数组。state 包含计划、上下文、建议和活跃的 Run 与操作 ID。回退、返回最新或切换分支后，单次通知包含全部三个区域。收到完整区域集合时清除旧历史分页和游标，忽略切换前发出的分页请求结果，省略 <code>before</code> 重读历史，并重新查询会话状态和检查点</li>
+                  <li><code>run_changed</code>：<code>data={run_id, activity}</code>。<code>activity</code> 为 null 时重读指定 Run 的详情，按查询结果同步执行状态、当前活动、过程消息、授权范围和待答项。非 null 时只更新当前活动，无需查询，取值同 Run 详情</li>
+                  <li><code>action_changed</code>：<code>data={action_id}</code>，按单次操作执行 ID 重读操作状态与结果</li>
                 </ul>
               </td>
             </tr>
@@ -1227,7 +1225,7 @@
                   <li><code>references[].comment</code>：DOM 必填，关联注释（可为空串）</li>
                   <li><code>references[].html_hash</code>：DOM 必填，所属页源码哈希</li>
                   <li><code>references[].region</code>：DOM 定位（1920×1080 基准），含 <code>rect</code>（<code>x / y / width / height</code>）与非空 <code>targets</code>（每项含 <code>target_id / tag / fingerprint / rect</code>，<code>fingerprint</code> 含 <code>tag / sibling_index</code> 及可选 <code>stable_id / classes / ancestors</code>）</li>
-                  <li><code>branch_revision</code>：十进制字符串，可返回最新时新开 Run 必填。用户确认放弃「返回最新」时的会话版本</li>
+                  <li><code>branch_revision</code>：非负 32 位整数，可返回最新时新开 Run 必填。用户确认放弃「返回最新」时的会话版本</li>
                 </ul>
               </td>
               <td>
@@ -1372,7 +1370,7 @@
               </td>
               <td>
                 <ul class="fields">
-                  <li><code>revision</code>：本次读取的会话版本，十进制字符串</li>
+                  <li><code>revision</code>：本次读取的会话版本，非负 32 位整数</li>
                   <li><code>message_ids</code>：当前历史中有检查点的指令及最终回复 ID，按消息 seq 从新到旧，无则 []</li>
                   <li><code>can_return</code>：布尔值，是否可返回首次回退前的最新状态</li>
                 </ul>
@@ -1389,7 +1387,7 @@
               </td>
               <td>
                 <ul class="fields">
-                  <li><code>revision</code>：本次读取的会话版本，十进制字符串</li>
+                  <li><code>revision</code>：本次读取的会话版本，非负 32 位整数</li>
                   <li><code>input_preview</code>：目标指令的原文节选，回复点和返回最新时为 null</li>
                   <li><code>timestamp</code>：目标位置的毫秒时间戳</li>
                   <li><code>run_count</code>：将从当前视图移除或恢复的 Run 数，非负整数</li>
@@ -1402,12 +1400,12 @@
               <td>
                 <ul class="fields">
                   <li><code>message_id</code>：指令 ID 对应发送前，最终回复 ID 对应提交后，由消息定位会话</li>
-                  <li><code>expected_revision</code>：十进制字符串，取回退预览响应的 revision</li>
+                  <li><code>expected_revision</code>：非负 32 位整数，取回退预览响应的 revision</li>
                 </ul>
               </td>
               <td>
                 <ul class="fields">
-                  <li><code>revision</code>：本次提交后的会话版本，十进制字符串</li>
+                  <li><code>revision</code>：本次提交后的会话版本，非负 32 位整数</li>
                   <li><code>input</code>：发送点返回该条指令供编辑，回复点为 null</li>
                   <li><code>input.text</code>：目标指令正文</li>
                   <li><code>input.references</code>：目标指令的完整有序引用，含 DOM 原文及注释，结构同「发送指令」</li>
@@ -1423,7 +1421,7 @@
               <td>
                 <ul class="fields">
                   <li><code>session_id</code>：会话 ID</li>
-                  <li><code>expected_revision</code>：十进制字符串，取返回最新预览响应的 revision</li>
+                  <li><code>expected_revision</code>：非负 32 位整数，取返回最新预览响应的 revision</li>
                 </ul>
               </td>
               <td>无</td>

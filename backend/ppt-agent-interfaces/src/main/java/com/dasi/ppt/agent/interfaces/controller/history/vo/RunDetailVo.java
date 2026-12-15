@@ -22,7 +22,7 @@ public class RunDetailVo {
     private RunMode runMode;
     private String model;
     private List<String> authorizedSlideIds;
-    private String revision;
+    private int revision;
     private RunUsageVo usage;
     private long activeDurationMs;
     private long activeSince;

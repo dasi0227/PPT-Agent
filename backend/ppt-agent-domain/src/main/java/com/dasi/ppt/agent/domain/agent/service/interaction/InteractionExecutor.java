@@ -9,6 +9,7 @@ import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
 import com.dasi.ppt.agent.domain.shared.service.ThreadService;
 import com.dasi.ppt.agent.domain.shared.event.Event;
 import com.dasi.ppt.agent.domain.shared.event.EventPublisher;
+import com.dasi.ppt.agent.domain.shared.event.impl.RunChanged;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import tools.jackson.core.JacksonException;
@@ -58,7 +59,7 @@ public class InteractionExecutor {
             runStat.setActiveSince(0);
         }
         runState.setRunStatus(RunStatus.WAITING);
-        Event.InteractionChanged event = Event.InteractionChanged.builder().runId(runInfo.getId()).build();
+        Event<RunChanged> event = RunChanged.event(runInfo.getId());
         A answer;
         boolean runCancelled;
         try {

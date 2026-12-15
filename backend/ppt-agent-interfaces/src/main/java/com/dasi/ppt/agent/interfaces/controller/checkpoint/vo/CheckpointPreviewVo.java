@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class CheckpointPreviewVo {
-    private String revision;
+    private int revision;
     private String inputPreview;
     private long timestamp;
     private int runCount;

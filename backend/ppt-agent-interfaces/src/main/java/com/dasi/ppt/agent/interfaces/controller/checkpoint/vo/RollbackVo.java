@@ -17,7 +17,7 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class RollbackVo {
-    private String revision;
+    private int revision;
     private RollbackInputVo input;
 
     @Builder

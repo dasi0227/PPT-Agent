@@ -1,7 +1,7 @@
 package com.dasi.ppt.agent.interfaces.controller.session.dto;
 
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.PositiveOrZero;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -16,10 +16,6 @@ public class UpdateSessionDto {
     private String sessionId;
     @NotBlank
     private String title;
-    @Pattern(regexp = "[0-9]+", message = "expected_revision 需为非负十进制整数")
-    private String expectedRevision;
-
-    public Long readExpectedRevision() {
-        return expectedRevision == null ? null : Long.valueOf(expectedRevision);
-    }
+    @PositiveOrZero(message = "expected_revision 需为非负整数")
+    private Integer expectedRevision;
 }

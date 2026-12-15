@@ -5,6 +5,7 @@ import com.dasi.ppt.agent.domain.agent.service.run.entity.RunScope;
 import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunMode;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.validation.constraints.PositiveOrZero;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -26,5 +27,6 @@ public class AppendRunDto {
     @JsonProperty("scope")
     private RunScope runScope;
     private List<InputReference> references;
-    private String branchRevision;
+    @PositiveOrZero
+    private Integer branchRevision;
 }

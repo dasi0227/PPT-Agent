@@ -14,7 +14,7 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class ActionDetailVo {
-    private String revision;
+    private int revision;
     private String operationId;
     private String runId;
     private ActionType actionType;

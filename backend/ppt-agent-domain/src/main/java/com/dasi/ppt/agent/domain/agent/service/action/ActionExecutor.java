@@ -13,12 +13,15 @@ import com.dasi.ppt.agent.domain.agent.service.action.impl.RenameAction;
 import com.dasi.ppt.agent.domain.project.repository.IProjectRepository;
 import com.dasi.ppt.agent.domain.setting.model.entity.ModelConfigSettings;
 import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
-import com.dasi.ppt.agent.domain.shared.exception.BusinessException;
-import com.dasi.ppt.agent.domain.shared.exception.GatewayException;
+import com.dasi.ppt.agent.domain.shared.enumeration.ProjectChangeArea;
+import com.dasi.ppt.agent.domain.shared.enumeration.SessionChangeArea;
 import com.dasi.ppt.agent.domain.shared.event.Event;
 import com.dasi.ppt.agent.domain.shared.event.EventPublisher;
-import com.dasi.ppt.agent.domain.shared.event.ProjectChangeArea;
-import com.dasi.ppt.agent.domain.shared.event.SessionChangeArea;
+import com.dasi.ppt.agent.domain.shared.event.impl.ActionChanged;
+import com.dasi.ppt.agent.domain.shared.event.impl.ProjectChanged;
+import com.dasi.ppt.agent.domain.shared.event.impl.SessionChanged;
+import com.dasi.ppt.agent.domain.shared.exception.BusinessException;
+import com.dasi.ppt.agent.domain.shared.exception.GatewayException;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -119,7 +122,10 @@ public class ActionExecutor {
         Action<ActionRequest> action = (Action<ActionRequest>) actions.get(actionType.getValue());
         Class<?> requestType = GenericTypeResolver.resolveTypeArgument(action.getClass(), Action.class);
 
-        // 2. 在写入事务之外执行模型和 Git 调用
+        // 2. 通知操作开始，在写入事务之外执行模型和 Git 调用
+        Event<ActionChanged> event = ActionChanged.event(actionRecord.getId());
+        eventPublisher.publishSession(sessionId, event);
+
         ActionResponse response = null;
         try {
             actionContext.checkCancelled();
@@ -147,7 +153,7 @@ public class ActionExecutor {
         // 3. 同事务复核写回依据、保存产物和终态、推进会话版本。已确认的 Git 提交不再响应取消
         boolean committed = response instanceof CommitAction.Response commit && !commit.isEmpty();
         String newTitle = response instanceof RenameAction.Response rename && !rename.isKeep() ? rename.getTitle() : null;
-        Long revision = transaction.execute(status -> {
+        int revision = transaction.execute(status -> {
             if (actionRecord.getActionStatus() == ActionStatus.DONE) {
                 boolean stale = switch (actionType) {
                     case RENAME -> !actionContext.getOriginalTitle().equals(projectRepository.findSession(sessionId).getTitle());
@@ -166,20 +172,13 @@ public class ActionExecutor {
         // 4. 提交后通知受影响的区域，写回标题时刷新项目会话列表
         boolean done = actionRecord.getActionStatus() == ActionStatus.DONE;
         List<SessionChangeArea> areas = switch (actionType) {
-            case RENAME -> List.of(SessionChangeArea.ACTIONS);
-            case SUGGEST -> done
-                    ? List.of(SessionChangeArea.ACTIONS, SessionChangeArea.SUGGESTIONS)
-                    : List.of(SessionChangeArea.ACTIONS);
-            default -> List.of(SessionChangeArea.ACTIONS, SessionChangeArea.HISTORY);
+            case RENAME, SUGGEST -> List.of(SessionChangeArea.STATE);
+            default -> List.of(SessionChangeArea.STATE, SessionChangeArea.HISTORY);
         };
-        eventPublisher.publishSession(sessionId, Event.SessionChanged.builder()
-                .revision(Long.toString(revision))
-                .areas(areas)
-                .build());
+        eventPublisher.publishSession(sessionId, SessionChanged.event(revision, areas));
+        eventPublisher.publishSession(sessionId, event);
         if (done && newTitle != null) {
-            eventPublisher.publishProject(actionContext.getProjectId(), Event.ProjectChanged.builder()
-                    .areas(List.of(ProjectChangeArea.SESSIONS))
-                    .build());
+            eventPublisher.publishProject(actionContext.getProjectId(), ProjectChanged.event(List.of(ProjectChangeArea.SESSIONS)));
         }
         return ActionResult.builder()
                 .actionStatus(actionRecord.getActionStatus())

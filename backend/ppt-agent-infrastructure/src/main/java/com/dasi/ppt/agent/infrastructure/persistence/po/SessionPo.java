@@ -15,7 +15,7 @@ public class SessionPo {
 
     private String id;
     private String projectId;
-    private long revision;
+    private int revision;
     private String title;
     private String plan;
     private long updatedAt;

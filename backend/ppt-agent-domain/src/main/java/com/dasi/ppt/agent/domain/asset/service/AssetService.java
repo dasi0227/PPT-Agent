@@ -5,9 +5,10 @@ import com.dasi.ppt.agent.domain.asset.model.entity.Tag;
 import com.dasi.ppt.agent.domain.shared.enumeration.AssetType;
 import com.dasi.ppt.agent.domain.asset.repository.IAssetRepository;
 import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
+import com.dasi.ppt.agent.domain.shared.enumeration.ProjectChangeArea;
 import com.dasi.ppt.agent.domain.shared.event.Event;
 import com.dasi.ppt.agent.domain.shared.event.EventPublisher;
-import com.dasi.ppt.agent.domain.shared.event.ProjectChangeArea;
+import com.dasi.ppt.agent.domain.shared.event.impl.ProjectChanged;
 import com.dasi.ppt.agent.domain.shared.util.IdUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -87,9 +88,7 @@ public class AssetService {
             TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
                 @Override
                 public void afterCommit() {
-                    Event.ProjectChanged event = Event.ProjectChanged.builder()
-                            .areas(List.of(ProjectChangeArea.APPEARANCE))
-                            .build();
+                    Event<ProjectChanged> event = ProjectChanged.event(List.of(ProjectChangeArea.APPEARANCE));
                     projectIds.forEach(projectId -> eventPublisher.publishProject(projectId, event));
                 }
             });

@@ -11,9 +11,9 @@ import com.dasi.ppt.agent.domain.agent.service.run.entity.RunState;
 import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunMode;
 import com.dasi.ppt.agent.domain.agent.service.tool.Tool;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
-import com.dasi.ppt.agent.domain.shared.event.Event;
+import com.dasi.ppt.agent.domain.shared.enumeration.SessionChangeArea;
 import com.dasi.ppt.agent.domain.shared.event.EventPublisher;
-import com.dasi.ppt.agent.domain.shared.event.SessionChangeArea;
+import com.dasi.ppt.agent.domain.shared.event.impl.SessionChanged;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -84,14 +84,11 @@ public class CreatePlan implements Tool<CreatePlan.Request> {
                 .toList();
         Plan plan = Plan.builder().steps(planSteps).build();
 
-        long revision = agentRepository.approvePlan(runInfo, plan);
+        int revision = agentRepository.approvePlan(runInfo, plan);
         runState.setRunMode(RunMode.CREATE);
 
         // 5. 推送计划变更通知并返回生效计划
-        eventPublisher.publishSession(runInfo.getSessionId(), Event.SessionChanged.builder()
-                .revision(Long.toString(revision))
-                .areas(List.of(SessionChangeArea.PLAN))
-                .build());
+        eventPublisher.publishSession(runInfo.getSessionId(), SessionChanged.event(revision, List.of(SessionChangeArea.STATE)));
         return Response.builder()
                 .toolStatus(ToolStatus.COMPLETED)
                 .interactionDecision(interactionDecision)

@@ -43,7 +43,7 @@ public class AgentRepository implements IAgentRepository {
 
     @Override
     @Transactional
-    public long approvePlan(RunInfo runInfo, Plan plan) {
+    public int approvePlan(RunInfo runInfo, Plan plan) {
         long now = System.currentTimeMillis();
         String planJson = objectMapper.writeValueAsString(plan);
         runMapper.updateRunMode(runInfo.getId(), RunMode.CREATE.getValue(), now);
@@ -51,7 +51,7 @@ public class AgentRepository implements IAgentRepository {
     }
 
     @Override
-    public long updateSessionPlan(String sessionId, Plan plan) {
+    public int updateSessionPlan(String sessionId, Plan plan) {
         String planJson = plan == null ? null : objectMapper.writeValueAsString(plan);
         return sessionMapper.updateSessionPlan(sessionId, planJson, System.currentTimeMillis());
     }
@@ -63,7 +63,7 @@ public class AgentRepository implements IAgentRepository {
     }
 
     @Override
-    public int advanceSessionRevision(String sessionId, long expectedRevision) {
+    public int advanceSessionRevision(String sessionId, int expectedRevision) {
         return sessionMapper.advanceSessionRevision(sessionId, expectedRevision);
     }
 
@@ -82,7 +82,7 @@ public class AgentRepository implements IAgentRepository {
 
     @Override
     @Transactional
-    public Long appendToolMessage(RunInfo runInfo, String toolCallId, MessageType messageType, String contentJson) {
+    public int appendToolMessage(RunInfo runInfo, String toolCallId, MessageType messageType, String contentJson) {
         MessagePo messagePo = MessagePo.builder()
                 .id(UUID.randomUUID().toString())
                 .sessionId(runInfo.getSessionId())
@@ -127,7 +127,7 @@ public class AgentRepository implements IAgentRepository {
 
     @Override
     @Transactional
-    public long updateAction(ActionRecord actionRecord, ActionStatus expectedStatus, String newTitle) {
+    public int updateAction(ActionRecord actionRecord, ActionStatus expectedStatus, String newTitle) {
         // 1. 仅更新运行中的操作，避免覆盖已保存的终态
         ActionPo actionPo = ActionPo.builder()
                 .id(actionRecord.getId())

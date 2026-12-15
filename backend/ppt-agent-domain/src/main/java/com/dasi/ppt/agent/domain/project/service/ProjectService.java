@@ -9,11 +9,11 @@ import com.dasi.ppt.agent.domain.shared.entity.Spec;
 import com.dasi.ppt.agent.domain.shared.enumeration.DecorationPosition;
 import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
 import com.dasi.ppt.agent.domain.shared.enumeration.FileType;
+import com.dasi.ppt.agent.domain.shared.enumeration.ProjectChangeArea;
+import com.dasi.ppt.agent.domain.shared.event.EventPublisher;
+import com.dasi.ppt.agent.domain.shared.event.impl.ProjectChanged;
 import com.dasi.ppt.agent.domain.shared.service.DeckService;
 import com.dasi.ppt.agent.domain.shared.service.LockService;
-import com.dasi.ppt.agent.domain.shared.event.Event;
-import com.dasi.ppt.agent.domain.shared.event.EventPublisher;
-import com.dasi.ppt.agent.domain.shared.event.ProjectChangeArea;
 import com.dasi.ppt.agent.domain.shared.util.IdUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -137,9 +137,7 @@ public class ProjectService {
         }
 
         // 3. 释放项目锁后通知各会话
-        eventPublisher.publishProject(projectId, Event.ProjectChanged.builder()
-                .areas(List.of(ProjectChangeArea.CONTENT))
-                .build());
+        eventPublisher.publishProject(projectId, ProjectChanged.event(List.of(ProjectChangeArea.CONTENT)));
         return hash;
     }
 
@@ -199,8 +197,6 @@ public class ProjectService {
                 throw fail(ErrorCode.PROJECT_NOT_FOUND);
             }
         });
-        eventPublisher.publishProject(projectId, Event.ProjectChanged.builder()
-                .areas(List.of(ProjectChangeArea.APPEARANCE))
-                .build());
+        eventPublisher.publishProject(projectId, ProjectChanged.event(List.of(ProjectChangeArea.APPEARANCE)));
     }
 }

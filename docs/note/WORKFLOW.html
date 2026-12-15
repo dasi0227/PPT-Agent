@@ -1322,11 +1322,11 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </g>
 <g id="support-notify" class="node plain" transform="translate(900 510)">
 <rect width="316" height="100" rx="10"/>
-<text class="node-tag" x="16" y="25">shared/sse</text>
+<text class="node-tag" x="16" y="25">shared/event</text>
 <a class="class-link" href="#class-EventPublisher" aria-label="查看 EventPublisher 职责">
 <text class="node-name" x="16" y="50">EventPublisher</text>
 </a>
-<text class="node-caption" x="16" y="76">产物可读后通知 commands 等区域</text>
+<text class="node-caption" x="16" y="76">提交后通知操作与会话变更</text>
 </g>
 <text class="edge-label normal" x="837" y="170" text-anchor="middle">受理</text>
 <text class="lane-label" x="800" y="282" text-anchor="start">受理提交后执行</text>
@@ -1415,7 +1415,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </g>
 <g id="support-event" class="node plain" transform="translate(900 1172)">
 <rect width="316" height="100" rx="10"/>
-<text class="node-tag" x="16" y="25">shared/sse</text>
+<text class="node-tag" x="16" y="25">shared/event</text>
 <a class="class-link" href="#class-EventPublisher" aria-label="查看 EventPublisher 职责">
 <text class="node-name" x="16" y="50">EventPublisher</text>
 </a>
@@ -2095,7 +2095,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>注入的工具实现、最终工具名单与单次 <code>ToolContext</code></td>
 <td>最终工具定义与按原序返回的 ToolResult</td>
-<td>按 <code>ToolType</code> 顺序提供开放工具定义。执行时校验 <code>toolCallId</code> 唯一性、可见性与参数 JSON/Schema（可反馈错误落库并返回模型，反序列化失败直接上抛）；按名分派工具（独立只读调用可并行），持久化结果并通知；不吞系统异常或取消信号。</td>
+<td>按 <code>ToolType</code> 顺序提供开放工具定义。执行时校验 <code>toolCallId</code> 唯一性、可见性与参数 JSON/Schema（可反馈错误落库并返回模型，反序列化失败直接上抛）；按名分派工具（独立只读调用可并行），工具调用与结果分别落库后，发送 <code>session_changed</code> 刷新 state 和 history，再发送 <code>run_changed</code> 刷新执行详情。系统异常和取消信号继续向上传播。</td>
 </tr>
 <tr id="class-Tool">
 <th scope="row">
@@ -2117,7 +2117,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>待答交互实例（Interaction&lt;F, A&gt;）与用户答复</td>
 <td>有效答复、拒绝或取消信号；唤醒与待答查询</td>
-<td>协调 question、plan、permission、scope、edit 五类交互；按 <code>(run_id, tool_call_id)</code> 登记并原子认领答复，通过 <code>CompletableFuture</code> 唤醒原调用并在取消时中断等待。</td>
+<td>协调 question、plan、permission、scope、edit 五类交互；按 <code>(run_id, tool_call_id)</code> 登记并原子认领答复，通过 <code>CompletableFuture</code> 唤醒原调用并在取消时中断等待。进入等待和清理待答项后分别发送 <code>run_changed</code>。</td>
 </tr>
 </tbody>
 <tbody>
@@ -2130,7 +2130,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>手动或 Hook 发起的操作、修订与取消请求；任务上下文</td>
 <td>操作受理结果、独立执行记录与实际产物</td>
-<td>统一处理操作受理、当前状态与占用校验、修订及调度。受理时固定写回依据，创建 <code>running</code> 记录并在提交后通知，再按类型执行 Action。提交产物时在同一事务内校验并写入关联变更和终态。过期的 rename / suggest 记 <code>cancelled</code> 且 result 为空，再通知。保留每次执行及最近成功产物。自动发起条件由 AutoRenameHook / AutoSuggestHook 判断。</td>
+<td>统一处理操作受理、当前状态与占用校验、修订及调度。受理时固定写回依据，创建 <code>running</code> 记录，提交后按类型执行 Action。执行开始与终态提交后分别发送 <code>action_changed</code>，携带本次操作 ID。提交产物时在同一事务内校验并写入关联变更和终态。过期的 rename / suggest 记 <code>cancelled</code> 且 result 为空。终态提交后通过 <code>session_changed</code> 刷新 state，除 rename 和 suggest 外还刷新 history。保留每次执行及最近成功产物。自动发起条件由 AutoRenameHook / AutoSuggestHook 判断。</td>
 </tr>
 <tr id="class-Action">
 <th scope="row">
@@ -2152,7 +2152,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>命名请求、当前标题、会话历史及取消信号</td>
 <td>本次保留或生成的会话标题</td>
-<td>使用 RenamePrompt 和 ILlmGateway，由 LLM 在一次调用中通过 <code>rename_thread</code> 返回 <code>keep</code> 或 <code>rename</code> 和新标题。提交时，ActionExecutor 通过 IProjectRepository 复核当前标题与受理时的原名一致。<code>rename</code> 将标题与操作终态一并提交，即使同名也写入并通知项目会话刷新列表。<code>keep</code> 保留原标题，只通知操作状态。</td>
+<td>使用 RenamePrompt 和 ILlmGateway，由 LLM 在一次调用中通过 <code>rename_thread</code> 返回 <code>keep</code> 或 <code>rename</code> 和新标题。提交时，ActionExecutor 通过 IProjectRepository 复核当前标题与受理时的原名一致。<code>rename</code> 将标题与操作终态一并提交，即使同名也写入并通知项目会话刷新列表。<code>keep</code> 保留原标题，发送操作和会话通知，省去项目广播。</td>
 </tr>
 <tr id="class-SuggestAction">
 <th scope="row">
@@ -2213,7 +2213,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>用户指令、最终回复，或携带预览版本的回退与返回请求</td>
 <td>消息检查点、可用回退目标，或历史恢复结果</td>
-<td>在用户发送前、最终回复后采集快照。新 Run 受理时同时取得内存审查基准。回退与返回均恢复五类文稿、有效计划、有序上下文和当前分支的历史位置。标题沿用当前值。回退或返回实际改变共享文稿文件时，清理同项目其他会话的检查点及返回快照。</td>
+<td>在用户发送前、最终回复后采集快照。新 Run 受理时同时取得内存审查基准。回退与返回均恢复五类文稿、有效计划、有序上下文和当前分支的历史位置。标题沿用当前值。回退或返回实际改变共享文稿文件时，清理同项目其他会话的检查点及返回快照。<br>回退、返回最新或切换分支提交后，向当前会话发送一次 <code>session_changed</code>，携带提交后的版本和 <code>state / history / checkpoints</code> 三个区域。各窗口丢弃旧分页及游标，重新读取当前分支。共享文稿变化时，另向项目广播 <code>project_changed</code> 的 <code>content</code> 区域。</td>
 </tr>
 </tbody>
 <tbody>
@@ -2330,7 +2330,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>规划模式下的完整计划提案</td>
 <td>审批结果及生效计划</td>
-<td>实现 <code>create_plan</code>，批准后同一 Run 从 <code>plan</code> 切为 <code>create</code>，拒绝则继续规划且不覆盖已有计划。</td>
+<td>实现 <code>create_plan</code>，批准后同一 Run 从 <code>plan</code> 切为 <code>create</code>，计划提交后通知会话刷新 state。拒绝则继续规划且不覆盖已有计划。</td>
 </tr>
 <tr id="class-UpdatePlan">
 <th scope="row">
@@ -2338,7 +2338,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>执行中的计划步骤更新</td>
 <td>更新后的生效计划或 null</td>
-<td>实现 <code>update_plan</code>，以非空有序步骤替换计划（最多一步 <code>processing</code>，<code>steps=null</code> 清空，空数组无效）；计划、工具结果与会话版本同事务提交并通知。</td>
+<td>实现 <code>update_plan</code>，以非空有序步骤替换计划（最多一步 <code>processing</code>，<code>steps=null</code> 清空，空数组无效）；计划与会话版本一并写入，提交后通知会话刷新 state。工具结果由 ToolExecutor 另行写入。</td>
 </tr>
 <tr id="class-RequestPrivilege">
 <th scope="row">
@@ -2541,12 +2541,18 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <tr class="group-heading">
 <th colspan="4" scope="rowgroup">domain/shared/event · 订阅事件与发布接口</th>
 </tr>
+<tr id="class-Event">
+<th scope="row"><code>Event&lt;T&gt;</code></th>
+<td>项目、会话、Run 或操作的变更信息</td>
+<td>事件名 <code>name</code> 与类型为 T 的 <code>data</code></td>
+<td><code>domain/shared/event/impl</code> 下的 ProjectChanged、SessionChanged、RunChanged 和 ActionChanged 各自定义事件名，通过静态方法 <code>event()</code> 构建事件。刷新区域和活动枚举位于 <code>domain/shared/enumeration</code>。<br><code>RunChanged.event(runId)</code> 发送 <code>activity=null</code>，通知窗口重读 Run 详情。<code>RunChanged.event(runId, activity)</code> 传入具体活动时，窗口直接更新当前活动。两种调用均发送 <code>run_changed</code>。</td>
+</tr>
 <tr id="class-EventPublisher">
 <th scope="row">
 <code>EventPublisher</code>
 <span class="type">接口</span>
 </th>
-<td>会话或项目 ID 与 <code>Event</code></td>
+<td>会话或项目 ID 与 <code>Event&lt;?&gt;</code></td>
 <td>投递事件或关闭目标连接</td>
 <td>领域事件发布接口，支持按会话定向推送、按项目广播以及关闭会话/项目连接。</td>
 </tr>
@@ -2559,9 +2565,9 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <th scope="row">
 <code>SseEventPublisher</code>
 </th>
-<td>会话订阅、投递目标与 <code>Event</code></td>
+<td>会话订阅、投递目标与 <code>Event&lt;?&gt;</code></td>
 <td>SSE 事件名和 JSON 数据</td>
-<td>实现 <code>EventPublisher</code>，内存维护项目/会话与多窗口 SSE 连接映射，免查库完成定向投递、项目广播与连接清理；断线不影响 Run 执行，重连后通过查询同步。</td>
+<td>实现 <code>EventPublisher</code>，在内存中管理订阅、投递和连接关闭。SSE 事件名取自 <code>Event.name</code>，JSON 消息体只包含 <code>Event.data</code> 的序列化结果。每次项目广播只序列化一次。断线不影响 Run 执行，重连后通过查询同步。</td>
 </tr>
 </tbody>
 <tbody>

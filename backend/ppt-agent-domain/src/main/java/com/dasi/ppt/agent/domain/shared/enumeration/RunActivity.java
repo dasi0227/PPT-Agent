@@ -9,25 +9,15 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum RunActivity {
-    RUN_PREPARING("run.preparing"),
-    RUN_ANALYZING("run.analyzing"),
-    RUN_RETRYING("run.retrying"),
-    RUN_CANCELING("run.canceling"),
-    MODEL_FALLBACK("model.fallback"),
-    PLAN_PREPARING("plan.preparing"),
-    PRESENTATION_META_READING("presentation.meta.reading"),
-    PRESENTATION_META_UPDATING("presentation.meta.updating"),
-    PRESENTATION_STRUCTURE_READING("presentation.structure.reading"),
-    PRESENTATION_STRUCTURE_UPDATING("presentation.structure.updating"),
-    PRESENTATION_CONSTRAINT_READING("presentation.constraint.reading"),
-    PRESENTATION_CONSTRAINT_UPDATING("presentation.constraint.updating"),
-    SLIDE_CONTENT_READING("slide.content.reading"),
-    REFERENCE_INSPECTING("reference.inspecting"),
-    SLIDE_UPDATING("slide.updating"),
-    SLIDE_LAYOUT_CHECKING("slide.layout.checking"),
-    RESOURCE_PREPARING("resource.preparing"),
-    COMMAND_EXECUTING("command.executing"),
-    PRESENTATION_REVIEWING("presentation.reviewing");
+    PREPARING("preparing"),
+    ANALYZING("analyzing"),
+    PLANNING("planning"),
+    READING("reading"),
+    EDITING("editing"),
+    RENDERING("rendering"),
+    REVIEWING("reviewing"),
+    EXECUTING("executing"),
+    RETRYING("retrying");
 
     @JsonValue
     private final String value;

@@ -14,7 +14,7 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class SessionStateVo {
-    private String revision;
+    private int revision;
     private PlanVo plan;
     private ContextWindowVo contextWindow;
     private String activeRunId;

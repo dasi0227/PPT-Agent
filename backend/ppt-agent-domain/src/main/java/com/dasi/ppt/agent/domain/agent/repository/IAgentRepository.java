@@ -14,16 +14,16 @@ import java.util.List;
 public interface IAgentRepository {
 
     /** 批准方案并将运行切换为创建模式。 */
-    long approvePlan(RunInfo runInfo, Plan plan);
+    int approvePlan(RunInfo runInfo, Plan plan);
 
     /** 更新会话的方案内容。 */
-    long updateSessionPlan(String sessionId, Plan plan);
+    int updateSessionPlan(String sessionId, Plan plan);
 
     /** 更新运行的幻灯片作用域。 */
     void updateRunScope(String runId, RunScope runScope);
 
     /** 按预期版本递增会话版本号。 */
-    int advanceSessionRevision(String sessionId, long expectedRevision);
+    int advanceSessionRevision(String sessionId, int expectedRevision);
 
     /** 查询会话下的全部消息。 */
     List<SessionMessage> listMessages(String sessionId);
@@ -32,7 +32,7 @@ public interface IAgentRepository {
     List<SessionMessage> listRunMessages(String runId);
 
     /** 追加工具消息并递增会话版本。 */
-    Long appendToolMessage(RunInfo runInfo, String toolCallId, MessageType messageType, String contentJson);
+    int appendToolMessage(RunInfo runInfo, String toolCallId, MessageType messageType, String contentJson);
 
     /** 查询指定工具调用的消息内容。 */
     String findToolMessage(String runId, String toolCallId, MessageType messageType);
@@ -50,7 +50,7 @@ public interface IAgentRepository {
     ActionStatus findActionStatus(String actionId);
 
     /** 按预期状态更新操作记录并递增会话版本。 */
-    long updateAction(ActionRecord actionRecord, ActionStatus expectedStatus, String newTitle);
+    int updateAction(ActionRecord actionRecord, ActionStatus expectedStatus, String newTitle);
 
     /** 判断指定建议操作是否为当前最新建议。 */
     boolean isLatestSuggestion(String sessionId, String actionId, String lastInstructionId);

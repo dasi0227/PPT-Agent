@@ -38,6 +38,6 @@ public class SessionController {
 
     @PostMapping("/sessions/update")
     public void updateSession(@Valid @RequestBody UpdateSessionDto request) {
-        sessionService.updateSession(request.getSessionId(), request.getTitle(), request.readExpectedRevision());
+        sessionService.updateSession(request.getSessionId(), request.getTitle(), request.getExpectedRevision());
     }
 }

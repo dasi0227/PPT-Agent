@@ -12,7 +12,7 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class CheckpointListVo {
-    private String revision;
+    private int revision;
     private List<String> runIds;
     private boolean canReturn;
 }
