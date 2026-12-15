@@ -1,6 +1,7 @@
-package com.dasi.ppt.agent.domain.agent.model.entity;
+package com.dasi.ppt.agent.domain.agent.service.hook.entity;
 
 import com.dasi.ppt.agent.domain.agent.service.run.entity.RunConfig;
+import com.dasi.ppt.agent.domain.shared.entity.SessionMessage;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;

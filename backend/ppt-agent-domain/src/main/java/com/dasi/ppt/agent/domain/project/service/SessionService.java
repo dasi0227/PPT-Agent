@@ -1,6 +1,6 @@
 package com.dasi.ppt.agent.domain.project.service;
 
-import com.dasi.ppt.agent.domain.agent.model.entity.Session;
+import com.dasi.ppt.agent.domain.shared.entity.Session;
 import com.dasi.ppt.agent.domain.project.repository.IProjectRepository;
 import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
 import com.dasi.ppt.agent.domain.shared.enumeration.ProjectChangeArea;
