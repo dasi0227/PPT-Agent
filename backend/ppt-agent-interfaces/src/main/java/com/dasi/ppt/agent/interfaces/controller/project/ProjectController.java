@@ -115,35 +115,35 @@ public class ProjectController {
     @PostMapping("/projects/meta/save")
     public ContentHashVo saveMeta(@Valid @RequestBody SaveMetaDto request) {
         return ContentHashVo.builder()
-                .hash(projectService.saveMeta(request.getProjectId(), request.getBaseHash(), request.getMeta(), null))
+                .hash(projectService.saveMeta(request.getProjectId(), request.getBaseHash(), request.getMeta(), null).getHash())
                 .build();
     }
 
     @PostMapping("/projects/outline/save")
     public ContentHashVo saveOutline(@Valid @RequestBody SaveOutlineDto request) {
         return ContentHashVo.builder()
-                .hash(projectService.saveOutline(request.getProjectId(), request.getBaseHash(), request.getOutline(), null))
+                .hash(projectService.saveOutline(request.getProjectId(), request.getBaseHash(), request.getOutline(), null).getHash())
                 .build();
     }
 
     @PostMapping("/projects/constraint/save")
     public ContentHashVo saveConstraint(@Valid @RequestBody SaveConstraintDto request) {
         return ContentHashVo.builder()
-                .hash(projectService.saveConstraint(request.getProjectId(), request.getBaseHash(), request.getConstraint(), null))
+                .hash(projectService.saveConstraint(request.getProjectId(), request.getBaseHash(), request.getConstraint(), null).getHash())
                 .build();
     }
 
     @PostMapping("/slides/spec/save")
     public ContentHashVo saveSpec(@Valid @RequestBody SaveSpecDto request) {
         return ContentHashVo.builder()
-                .hash(projectService.saveSpec(request.getProjectId(), request.getSlideId(), request.getBaseHash(), request.getSpec(), null))
+                .hash(projectService.saveSpec(request.getProjectId(), request.getSlideId(), request.getBaseHash(), request.getSpec(), null).getHash())
                 .build();
     }
 
     @PostMapping("/slides/html/save")
     public ContentHashVo saveHtml(@Valid @RequestBody SaveHtmlDto request) {
         return ContentHashVo.builder()
-                .hash(projectService.saveHtml(request.getProjectId(), request.getSlideId(), request.getBaseHash(), request.getHtml(), null))
+                .hash(projectService.saveHtml(request.getProjectId(), request.getSlideId(), request.getBaseHash(), request.getHtml(), null).getHash())
                 .build();
     }
 }

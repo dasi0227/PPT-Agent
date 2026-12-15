@@ -1,14 +1,18 @@
 package com.dasi.ppt.agent.domain.agent.service.tool.impl;
 
+import com.dasi.ppt.agent.domain.agent.service.change.ChangeService;
 import com.dasi.ppt.agent.domain.agent.service.run.entity.RunInfo;
 import com.dasi.ppt.agent.domain.agent.service.run.entity.RunState;
 import com.dasi.ppt.agent.domain.agent.service.tool.Tool;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolError;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
+import com.dasi.ppt.agent.domain.agent.service.change.entity.Change;
 import com.dasi.ppt.agent.domain.project.service.ProjectService;
 import com.dasi.ppt.agent.domain.shared.entity.Document;
 import com.dasi.ppt.agent.domain.shared.entity.Spec;
+import com.dasi.ppt.agent.domain.shared.enumeration.BaselineState;
 import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
+import com.dasi.ppt.agent.domain.shared.enumeration.FileType;
 import com.dasi.ppt.agent.domain.shared.enumeration.SlidePurpose;
 import com.dasi.ppt.agent.domain.shared.exception.BusinessException;
 import com.dasi.ppt.agent.domain.shared.service.DeckService;
@@ -28,8 +32,8 @@ import java.util.Objects;
 public class EditSpec implements Tool<EditSpec.Request> {
 
     private final ProjectService projectService;
-    private final PathService pathService;
     private final DeckService deckService;
+    private final ChangeService changeService;
 
     @Getter
     @SuperBuilder
@@ -49,6 +53,7 @@ public class EditSpec implements Tool<EditSpec.Request> {
     @NoArgsConstructor
     public static class Response extends Tool.ToolResponse {
         private Spec content;
+        private Change change;
     }
 
     @Override
@@ -68,31 +73,29 @@ public class EditSpec implements Tool<EditSpec.Request> {
         }
 
         // 2. 读取当前页面规格文件并校验已有文件的已读基准
-        String fileName = pathService.slideSpec(projectId, slideId).getFileName().toString();
-        Document<Spec> document = deckService.readSpec(projectId, slideId);
-        String currentHash = document.getHash();
-        if (currentHash != null) {
-            String baselineHash = runState.getReadBaselines().get(fileName);
-            if (baselineHash == null) {
-                return Response.builder()
-                        .toolStatus(ToolStatus.FAILED)
-                        .toolError(ToolError.TOOL_EXECUTE_FAIL)
-                        .reason("修改已有页面规格前尚未读取当前文件内容：" + fileName)
-                        .correction("请先调用 read_deck 读取该页面的 spec 获取当前内容，再调用 edit_spec 修改。")
-                        .build();
-            }
-            if (!baselineHash.equals(currentHash)) {
-                return Response.builder()
-                        .toolStatus(ToolStatus.FAILED)
-                        .toolError(ToolError.TOOL_EXECUTE_FAIL)
-                        .reason("页面规格自上次读取后已发生变化：" + fileName)
-                        .correction("请先调用 read_deck 重新读取该页面的最新 spec 后，再调用 edit_spec 提交修改。")
-                        .build();
-            }
+        String fileName = PathService.documentName(FileType.SPEC, slideId);
+        Document<Spec> before = deckService.readSpec(projectId, slideId);
+        String currentHash = before.getHash();
+        BaselineState baselineState = BaselineState.resolve(currentHash, runState.getReadBaselines().get(fileName));
+        if (baselineState == BaselineState.UNTRACKED) {
+            return Response.builder()
+                    .toolStatus(ToolStatus.FAILED)
+                    .toolError(ToolError.TOOL_EXECUTE_FAIL)
+                    .reason("修改已有页面规格前尚未读取当前文件内容：" + fileName)
+                    .correction("请先调用 read_deck 读取该页面的 spec 获取当前内容，再调用 edit_spec 修改。")
+                    .build();
+        }
+        if (baselineState == BaselineState.STALE) {
+            return Response.builder()
+                    .toolStatus(ToolStatus.FAILED)
+                    .toolError(ToolError.TOOL_EXECUTE_FAIL)
+                    .reason("页面规格自上次读取后已发生变化：" + fileName)
+                    .correction("请先调用 read_deck 重新读取该页面的最新 spec 后，再调用 edit_spec 提交修改。")
+                    .build();
         }
 
         // 3. 按字段合并生成目标规格
-        Spec current = document.getValue();
+        Spec current = before.getValue();
         Spec spec;
         if (current == null) {
             if (request.getCore() == null || request.getPurpose() == null || request.getLayout() == null) {
@@ -119,9 +122,9 @@ public class EditSpec implements Tool<EditSpec.Request> {
         }
 
         // 4. 在项目锁内复核基准、校验格式与大纲并提交
-        String contentHash;
+        Document<Spec> after;
         try {
-            contentHash = projectService.saveSpec(projectId, slideId, currentHash, spec, runInfo.getId());
+            after = projectService.saveSpec(projectId, slideId, currentHash, spec, runInfo.getId());
         } catch (BusinessException ex) {
             if (ex.getErrorCode() == ErrorCode.SLIDE_NOT_FOUND) {
                 return Response.builder()
@@ -150,11 +153,12 @@ public class EditSpec implements Tool<EditSpec.Request> {
             throw ex;
         }
 
-        // 5. 更新已读基准并返回完整规格
-        runState.getReadBaselines().put(fileName, contentHash);
+        // 5. 记录本次编辑和净变更并返回完整规格
+        Change change = changeService.recordChange(runState, FileType.SPEC, slideId, before, after);
         return Response.builder()
                 .toolStatus(ToolStatus.COMPLETED)
-                .content(spec)
+                .change(change)
+                .content(after.getValue())
                 .build();
     }
 }

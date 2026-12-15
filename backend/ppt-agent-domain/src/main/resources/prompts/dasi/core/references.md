@@ -13,8 +13,10 @@ desc: Specify the significances of the references.
 
 ## Runtime Context
 
-- Use the mode, status and `slide_ids` in `run_state` to determine permitted actions. An empty list grants no slide access for editing or rendering. References and past approvals do not expand the current scope.
-- Check `project_state` for resource availability, render states and cumulative changes. Slides follow outline order. A null `render_state` means the current render status is unknown.
+- `project_state` lists `meta`, `constraint`, `outline` and the slides in outline order. Locate a slide by its position or `slide_id`. Consult the outline when you need slide titles. Editing, deleting or rendering a slide requires both a mode that allows the action and `authorized: true` on that slide. References and past approvals do not expand the current scope.
+- For `meta`, `constraint`, `outline`, `spec` and `html`, `missing` means the file does not exist. Create it directly when needed. Before editing, use `read_deck` if the file is `untracked` (no read or write this run) or `stale` (changed since the last read or write). A `fresh` file matches the last read or write. Read it again if needed source material is absent from context.
+- Each slide's `render` tracks its HTML independently. It is `missing` without HTML, `untracked` before a successful render this run, `fresh` when the rendered HTML matches the current file, and `stale` when they differ. Inspect the screenshot and diagnostics to assess quality.
+- `file_changes` lists net changes since the start of this run by `file_type`, nullable `slide_id` and `change_type` (`added`, `modified` or `deleted`). Each entry's `details` contains `fields` for metadata, constraints and specs, `groups` for the outline, or `hunks` for HTML. Removing a slide from the outline removes its spec and HTML from the deck.
 - `current_plan`: Execution steps and their progress, used to resume unfinished work and track completion.
 - `available_skills`: Skill names and descriptions, used to select suited skills to load.
 - `active_skills`: Loaded skill instructions, used to apply task-specific methods, workflows, and quality criteria.

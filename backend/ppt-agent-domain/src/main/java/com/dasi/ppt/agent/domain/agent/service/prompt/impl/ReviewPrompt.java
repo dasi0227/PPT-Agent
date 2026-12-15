@@ -1,8 +1,9 @@
 package com.dasi.ppt.agent.domain.agent.service.prompt.impl;
 
 import com.dasi.ppt.agent.domain.agent.service.prompt.PromptAssembler;
+import com.dasi.ppt.agent.domain.agent.service.change.entity.Change;
+import com.dasi.ppt.agent.domain.agent.service.change.enumeration.DiffType;
 import com.dasi.ppt.agent.domain.shared.entity.Deck;
-import com.dasi.ppt.agent.domain.project.model.entity.DeckChange;
 import com.dasi.ppt.agent.domain.shared.entity.Deck.Slide;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -17,6 +18,8 @@ import org.springframework.ai.content.Media;
 import org.springframework.stereotype.Component;
 import org.springframework.util.MimeTypeUtils;
 import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 
 import java.util.List;
 import java.util.Map;
@@ -37,7 +40,7 @@ public class ReviewPrompt extends PromptAssembler<ReviewPrompt.Input, List<Messa
     public static class Input {
         private Deck deck;
         private String demand;
-        private List<DeckChange> changes;
+        private Map<String, Change> fileChanges;
         private List<String> userInstructions;
         private List<ReviewRecord> reviewHistory;
         private Map<String, byte[]> screenshots;
@@ -91,9 +94,15 @@ public class ReviewPrompt extends PromptAssembler<ReviewPrompt.Input, List<Messa
             }
         }
 
-        // 3. 附上本次 Run 已提交的净差异
-        String changes = wrap("diff_changes", objectMapper.writeValueAsString(input.getChanges()));
-        userMessage.part(TextPart.of("\n</current_sources>\n\n" + changes));
+        // 3. 为本轮净差异补充文稿路径与差异格式
+        ArrayNode changes = objectMapper.createArrayNode();
+        input.getFileChanges().forEach((fileName, change) -> {
+            ObjectNode item = objectMapper.valueToTree(change);
+            item.put("path", fileName);
+            item.put("diff_type", DiffType.fromFileType(change.getFileType()).getValue());
+            changes.add(item);
+        });
+        userMessage.part(TextPart.of("\n</current_sources>\n\n" + wrap("diff_changes", changes.toString())));
         return List.of(SystemMessage.builder().text(REVIEWER_SYSTEM).build(), userMessage.build());
     }
 }

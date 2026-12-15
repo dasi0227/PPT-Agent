@@ -1,6 +1,6 @@
 package com.dasi.ppt.agent.infrastructure.gateway;
 
-import com.dasi.ppt.agent.domain.shared.enumeration.ChangeStatus;
+import com.dasi.ppt.agent.domain.agent.service.change.enumeration.ChangeType;
 import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
 import com.dasi.ppt.agent.domain.shared.exception.GatewayException;
 import com.dasi.ppt.agent.domain.shared.gateway.IGitGateway;
@@ -143,15 +143,15 @@ public class GitGateway implements IGitGateway {
                 // 5.3 逐文件收集状态、增删行数和补丁
                 List<FileChange> files = new ArrayList<>(diffEntries.size());
                 for (DiffEntry entry : diffEntries) {
-                    ChangeStatus status = switch (entry.getChangeType()) {
-                        case ADD -> ChangeStatus.ADDED;
-                        case MODIFY -> ChangeStatus.MODIFIED;
-                        case DELETE -> ChangeStatus.DELETED;
+                    ChangeType changeType = switch (entry.getChangeType()) {
+                        case ADD -> ChangeType.ADDED;
+                        case MODIFY -> ChangeType.MODIFIED;
+                        case DELETE -> ChangeType.DELETED;
                         case RENAME, COPY -> throw new IllegalStateException("未启用重命名检测");
                     };
                     FileChange.FileChangeBuilder file = FileChange.builder()
-                            .path(status == ChangeStatus.DELETED ? entry.getOldPath() : entry.getNewPath())
-                            .status(status);
+                            .path(changeType == ChangeType.DELETED ? entry.getOldPath() : entry.getNewPath())
+                            .changeType(changeType);
 
                     FileHeader header = formatter.toFileHeader(entry);
                     if (header.getPatchType() != FileHeader.PatchType.BINARY) {

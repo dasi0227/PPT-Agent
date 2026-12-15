@@ -1,5 +1,6 @@
 package com.dasi.ppt.agent.domain.agent.service.tool.impl;
 
+import com.dasi.ppt.agent.domain.agent.service.change.ChangeService;
 import com.dasi.ppt.agent.domain.agent.service.interaction.InteractionExecutor;
 import com.dasi.ppt.agent.domain.agent.service.interaction.enumeration.InteractionDecision;
 import com.dasi.ppt.agent.domain.agent.service.interaction.impl.EditInteraction;
@@ -8,9 +9,11 @@ import com.dasi.ppt.agent.domain.agent.service.run.entity.RunState;
 import com.dasi.ppt.agent.domain.agent.service.tool.Tool;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolError;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
+import com.dasi.ppt.agent.domain.agent.service.change.entity.Change;
 import com.dasi.ppt.agent.domain.project.service.ProjectService;
 import com.dasi.ppt.agent.domain.shared.entity.Document;
 import com.dasi.ppt.agent.domain.shared.entity.Meta;
+import com.dasi.ppt.agent.domain.shared.enumeration.BaselineState;
 import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
 import com.dasi.ppt.agent.domain.shared.enumeration.FileType;
 import com.dasi.ppt.agent.domain.shared.exception.BusinessException;
@@ -32,8 +35,8 @@ import java.util.Objects;
 public class EditMeta implements Tool<EditMeta.Request> {
 
     private final ProjectService projectService;
-    private final PathService pathService;
     private final DeckService deckService;
+    private final ChangeService changeService;
     private final InteractionExecutor interactionExecutor;
     private final ObjectMapper objectMapper;
 
@@ -55,6 +58,7 @@ public class EditMeta implements Tool<EditMeta.Request> {
     @NoArgsConstructor
     public static class Response extends Tool.ToolResponse {
         private Meta content;
+        private Change change;
     }
 
     @Override
@@ -64,33 +68,31 @@ public class EditMeta implements Tool<EditMeta.Request> {
         String projectId = request.getToolContext().getProjectId();
         RunState runState = request.getToolContext().getRunState();
         RunInfo runInfo = runState.getRunInfo();
-        String fileName = pathService.meta(projectId).getFileName().toString();
-        Document<Meta> document = deckService.readMeta(projectId);
-        String currentHash = document.getHash();
+        String fileName = PathService.documentName(FileType.META);
+        Document<Meta> before = deckService.readMeta(projectId);
+        String currentHash = before.getHash();
 
         // 2. 校验已有文件的已读基准
-        if (currentHash != null) {
-            String baselineHash = runState.getReadBaselines().get(fileName);
-            if (baselineHash == null) {
-                return Response.builder()
-                        .toolStatus(ToolStatus.FAILED)
-                        .toolError(ToolError.TOOL_EXECUTE_FAIL)
-                        .reason("修改已有基本信息前尚未读取当前文件内容：" + fileName)
-                        .correction("请先调用 read_deck 读取 meta 获取当前内容，再调用 edit_meta 修改。")
-                        .build();
-            }
-            if (!baselineHash.equals(currentHash)) {
-                return Response.builder()
-                        .toolStatus(ToolStatus.FAILED)
-                        .toolError(ToolError.TOOL_EXECUTE_FAIL)
-                        .reason("基本信息自上次读取后已发生变化：" + fileName)
-                        .correction("请先调用 read_deck 重新读取最新 meta 后，再调用 edit_meta 提交修改。")
-                        .build();
-            }
+        BaselineState baselineState = BaselineState.resolve(currentHash, runState.getReadBaselines().get(fileName));
+        if (baselineState == BaselineState.UNTRACKED) {
+            return Response.builder()
+                    .toolStatus(ToolStatus.FAILED)
+                    .toolError(ToolError.TOOL_EXECUTE_FAIL)
+                    .reason("修改已有基本信息前尚未读取当前文件内容：" + fileName)
+                    .correction("请先调用 read_deck 读取 meta 获取当前内容，再调用 edit_meta 修改。")
+                    .build();
+        }
+        if (baselineState == BaselineState.STALE) {
+            return Response.builder()
+                    .toolStatus(ToolStatus.FAILED)
+                    .toolError(ToolError.TOOL_EXECUTE_FAIL)
+                    .reason("基本信息自上次读取后已发生变化：" + fileName)
+                    .correction("请先调用 read_deck 重新读取最新 meta 后，再调用 edit_meta 提交修改。")
+                    .build();
         }
 
         // 3. 按字段合并生成候选定稿
-        Meta current = document.getValue();
+        Meta current = before.getValue();
         Meta base = current != null ? current : Meta.empty();
         Meta proposal = Meta.builder()
                 .title(Objects.requireNonNullElse(request.getTitle(), base.getTitle()))
@@ -153,9 +155,9 @@ public class EditMeta implements Tool<EditMeta.Request> {
         }
 
         // 5. 在项目锁内复核基准、校验定稿并提交
-        String contentHash;
+        Document<Meta> after;
         try {
-            contentHash = projectService.saveMeta(projectId, currentHash, meta, runInfo.getId());
+            after = projectService.saveMeta(projectId, currentHash, meta, runInfo.getId());
         } catch (BusinessException ex) {
             if (ex.getErrorCode() == ErrorCode.CONTENT_CONFLICT) {
                 return responseBuilder
@@ -176,11 +178,12 @@ public class EditMeta implements Tool<EditMeta.Request> {
             throw ex;
         }
 
-        // 6. 更新已读基准并返回完整定稿
-        runState.getReadBaselines().put(fileName, contentHash);
+        // 6. 记录本次编辑和净变更并返回完整定稿
+        Change change = changeService.recordChange(runState, FileType.META, null, before, after);
         return responseBuilder
                 .toolStatus(ToolStatus.COMPLETED)
-                .content(meta)
+                .change(change)
+                .content(after.getValue())
                 .build();
     }
 }

@@ -1,5 +1,6 @@
 package com.dasi.ppt.agent.domain.agent.service.tool.impl;
 
+import com.dasi.ppt.agent.domain.agent.service.change.ChangeService;
 import com.dasi.ppt.agent.domain.agent.service.interaction.InteractionExecutor;
 import com.dasi.ppt.agent.domain.agent.service.interaction.enumeration.InteractionDecision;
 import com.dasi.ppt.agent.domain.agent.service.interaction.impl.EditInteraction;
@@ -8,9 +9,11 @@ import com.dasi.ppt.agent.domain.agent.service.run.entity.RunState;
 import com.dasi.ppt.agent.domain.agent.service.tool.Tool;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolError;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
+import com.dasi.ppt.agent.domain.agent.service.change.entity.Change;
 import com.dasi.ppt.agent.domain.project.service.ProjectService;
 import com.dasi.ppt.agent.domain.shared.entity.Constraint;
 import com.dasi.ppt.agent.domain.shared.entity.Document;
+import com.dasi.ppt.agent.domain.shared.enumeration.BaselineState;
 import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
 import com.dasi.ppt.agent.domain.shared.enumeration.FileType;
 import com.dasi.ppt.agent.domain.shared.exception.BusinessException;
@@ -33,8 +36,8 @@ import java.util.Objects;
 public class EditConstraint implements Tool<EditConstraint.Request> {
 
     private final ProjectService projectService;
-    private final PathService pathService;
     private final DeckService deckService;
+    private final ChangeService changeService;
     private final InteractionExecutor interactionExecutor;
     private final ObjectMapper objectMapper;
 
@@ -54,6 +57,7 @@ public class EditConstraint implements Tool<EditConstraint.Request> {
     @NoArgsConstructor
     public static class Response extends Tool.ToolResponse {
         private Constraint content;
+        private Change change;
     }
 
     @Override
@@ -63,33 +67,31 @@ public class EditConstraint implements Tool<EditConstraint.Request> {
         String projectId = request.getToolContext().getProjectId();
         RunState runState = request.getToolContext().getRunState();
         RunInfo runInfo = runState.getRunInfo();
-        String fileName = pathService.constraint(projectId).getFileName().toString();
-        Document<Constraint> document = deckService.readConstraint(projectId);
-        String currentHash = document.getHash();
+        String fileName = PathService.documentName(FileType.CONSTRAINT);
+        Document<Constraint> before = deckService.readConstraint(projectId);
+        String currentHash = before.getHash();
 
         // 2. 校验已有文件的已读基准
-        if (currentHash != null) {
-            String baselineHash = runState.getReadBaselines().get(fileName);
-            if (baselineHash == null) {
-                return Response.builder()
-                        .toolStatus(ToolStatus.FAILED)
-                        .toolError(ToolError.TOOL_EXECUTE_FAIL)
-                        .reason("修改已有全局约束前尚未读取当前文件内容：" + fileName)
-                        .correction("请先调用 read_deck 读取 constraint 获取当前内容，再调用 edit_constraint 修改。")
-                        .build();
-            }
-            if (!baselineHash.equals(currentHash)) {
-                return Response.builder()
-                        .toolStatus(ToolStatus.FAILED)
-                        .toolError(ToolError.TOOL_EXECUTE_FAIL)
-                        .reason("全局约束自上次读取后已发生变化：" + fileName)
-                        .correction("请先调用 read_deck 重新读取最新 constraint 后，再调用 edit_constraint 提交修改。")
-                        .build();
-            }
+        BaselineState baselineState = BaselineState.resolve(currentHash, runState.getReadBaselines().get(fileName));
+        if (baselineState == BaselineState.UNTRACKED) {
+            return Response.builder()
+                    .toolStatus(ToolStatus.FAILED)
+                    .toolError(ToolError.TOOL_EXECUTE_FAIL)
+                    .reason("修改已有全局约束前尚未读取当前文件内容：" + fileName)
+                    .correction("请先调用 read_deck 读取 constraint 获取当前内容，再调用 edit_constraint 修改。")
+                    .build();
+        }
+        if (baselineState == BaselineState.STALE) {
+            return Response.builder()
+                    .toolStatus(ToolStatus.FAILED)
+                    .toolError(ToolError.TOOL_EXECUTE_FAIL)
+                    .reason("全局约束自上次读取后已发生变化：" + fileName)
+                    .correction("请先调用 read_deck 重新读取最新 constraint 后，再调用 edit_constraint 提交修改。")
+                    .build();
         }
 
         // 3. 解码旧值并按目标类别合并生成候选定稿
-        Constraint current = document.getValue();
+        Constraint current = before.getValue();
         Constraint base = current != null ? current : Constraint.empty();
         Constraint.Rules textualRules = base.getTextual();
         Constraint.Rules visualRules = base.getVisual();
@@ -162,9 +164,9 @@ public class EditConstraint implements Tool<EditConstraint.Request> {
         }
 
         // 5. 在项目锁内复核基准、校验定稿并提交
-        String contentHash;
+        Document<Constraint> after;
         try {
-            contentHash = projectService.saveConstraint(projectId, currentHash, constraint, runInfo.getId());
+            after = projectService.saveConstraint(projectId, currentHash, constraint, runInfo.getId());
         } catch (BusinessException ex) {
             if (ex.getErrorCode() == ErrorCode.CONTENT_CONFLICT) {
                 return responseBuilder
@@ -185,11 +187,12 @@ public class EditConstraint implements Tool<EditConstraint.Request> {
             throw ex;
         }
 
-        // 6. 更新已读基准并返回完整定稿
-        runState.getReadBaselines().put(fileName, contentHash);
+        // 6. 记录本次编辑和净变更并返回完整定稿
+        Change change = changeService.recordChange(runState, FileType.CONSTRAINT, null, before, after);
         return responseBuilder
                 .toolStatus(ToolStatus.COMPLETED)
-                .content(constraint)
+                .change(change)
+                .content(after.getValue())
                 .build();
     }
 }

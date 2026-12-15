@@ -1,6 +1,7 @@
 package com.dasi.ppt.agent.domain.agent.service.tool.impl;
 
 import com.dasi.ppt.agent.domain.agent.repository.IAgentRepository;
+import com.dasi.ppt.agent.domain.agent.service.change.ChangeService;
 import com.dasi.ppt.agent.domain.agent.service.interaction.InteractionExecutor;
 import com.dasi.ppt.agent.domain.agent.service.interaction.enumeration.InteractionDecision;
 import com.dasi.ppt.agent.domain.agent.service.interaction.impl.EditInteraction;
@@ -10,9 +11,11 @@ import com.dasi.ppt.agent.domain.agent.service.run.entity.RunState;
 import com.dasi.ppt.agent.domain.agent.service.tool.Tool;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolError;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
+import com.dasi.ppt.agent.domain.agent.service.change.entity.Change;
 import com.dasi.ppt.agent.domain.project.service.ProjectService;
 import com.dasi.ppt.agent.domain.shared.entity.Document;
 import com.dasi.ppt.agent.domain.shared.entity.Outline;
+import com.dasi.ppt.agent.domain.shared.enumeration.BaselineState;
 import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
 import com.dasi.ppt.agent.domain.shared.enumeration.FileType;
 import com.dasi.ppt.agent.domain.shared.enumeration.OutlineNodeType;
@@ -44,8 +47,8 @@ public class EditOutline implements Tool<EditOutline.Request> {
     private static final String NEW_NODE_ID = "new";
 
     private final ProjectService projectService;
-    private final PathService pathService;
     private final DeckService deckService;
+    private final ChangeService changeService;
     private final InteractionExecutor interactionExecutor;
     private final IAgentRepository agentRepository;
     private final ObjectMapper objectMapper;
@@ -65,6 +68,7 @@ public class EditOutline implements Tool<EditOutline.Request> {
     @NoArgsConstructor
     public static class Response extends Tool.ToolResponse {
         private Outline content;
+        private Change change;
     }
 
     @Override
@@ -74,33 +78,31 @@ public class EditOutline implements Tool<EditOutline.Request> {
         String projectId = request.getToolContext().getProjectId();
         RunState runState = request.getToolContext().getRunState();
         RunInfo runInfo = runState.getRunInfo();
-        String fileName = pathService.outline(projectId).getFileName().toString();
-        Document<Outline> document = deckService.readOutline(projectId);
-        String currentHash = document.getHash();
+        String fileName = PathService.documentName(FileType.OUTLINE);
+        Document<Outline> before = deckService.readOutline(projectId);
+        String currentHash = before.getHash();
 
         // 2. 校验已有文件的已读基准
-        if (currentHash != null) {
-            String baselineHash = runState.getReadBaselines().get(fileName);
-            if (baselineHash == null) {
-                return Response.builder()
-                        .toolStatus(ToolStatus.FAILED)
-                        .toolError(ToolError.TOOL_EXECUTE_FAIL)
-                        .reason("修改已有大纲前尚未读取当前文件内容：" + fileName)
-                        .correction("请先调用 read_deck 读取 outline 获取当前内容，再调用 edit_outline 修改。")
-                        .build();
-            }
-            if (!baselineHash.equals(currentHash)) {
-                return Response.builder()
-                        .toolStatus(ToolStatus.FAILED)
-                        .toolError(ToolError.TOOL_EXECUTE_FAIL)
-                        .reason("大纲自上次读取后已发生变化：" + fileName)
-                        .correction("请先调用 read_deck 重新读取最新 outline 后，再调用 edit_outline 提交修改。")
-                        .build();
-            }
+        BaselineState baselineState = BaselineState.resolve(currentHash, runState.getReadBaselines().get(fileName));
+        if (baselineState == BaselineState.UNTRACKED) {
+            return Response.builder()
+                    .toolStatus(ToolStatus.FAILED)
+                    .toolError(ToolError.TOOL_EXECUTE_FAIL)
+                    .reason("修改已有大纲前尚未读取当前文件内容：" + fileName)
+                    .correction("请先调用 read_deck 读取 outline 获取当前内容，再调用 edit_outline 修改。")
+                    .build();
+        }
+        if (baselineState == BaselineState.STALE) {
+            return Response.builder()
+                    .toolStatus(ToolStatus.FAILED)
+                    .toolError(ToolError.TOOL_EXECUTE_FAIL)
+                    .reason("大纲自上次读取后已发生变化：" + fileName)
+                    .correction("请先调用 read_deck 重新读取最新 outline 后，再调用 edit_outline 提交修改。")
+                    .build();
         }
 
         // 3. 在模型提交的节点上替换 new，已有 ID 必须来自当前大纲
-        Outline current = document.getValue();
+        Outline current = before.getValue();
         Set<String> existingIds = current == null ? Set.of() : current.nodeIds();
         boolean requireApproval = runState.getRunConfig().isRequireEditApproval();
         Outline outline;
@@ -188,9 +190,9 @@ public class EditOutline implements Tool<EditOutline.Request> {
         }
 
         // 6. 在项目锁内复核基准、校验结构并提交大纲及孤儿页面清理
-        String contentHash;
+        Document<Outline> after;
         try {
-            contentHash = projectService.saveOutline(projectId, currentHash, outline, runInfo.getId());
+            after = projectService.saveOutline(projectId, currentHash, outline, runInfo.getId());
         } catch (BusinessException ex) {
             if (ex.getErrorCode() == ErrorCode.CONTENT_CONFLICT) {
                 return responseBuilder
@@ -211,15 +213,10 @@ public class EditOutline implements Tool<EditOutline.Request> {
             throw ex;
         }
 
-        // 7. 更新已读基准、同步页面授权并清理已删页面残留基准，返回完整定稿
-        runState.getReadBaselines().put(fileName, contentHash);
+        // 7. 记录大纲变更并同步页面授权
+        Change change = changeService.recordChange(runState, FileType.OUTLINE, null, before, after);
         Set<String> updatedSlideIds = new LinkedHashSet<>(runState.getRunScope().getSlideIds());
-        for (String slideId : oldSlideIds) {
-            if (finalSlideIds.contains(slideId)) continue;
-            updatedSlideIds.remove(slideId);
-            runState.getReadBaselines().remove(pathService.slideSpec(projectId, slideId).getFileName().toString());
-            runState.getReadBaselines().remove(pathService.slideHtml(projectId, slideId).getFileName().toString());
-        }
+        updatedSlideIds.removeIf(slideId -> oldSlideIds.contains(slideId) && !finalSlideIds.contains(slideId));
         for (String slideId : finalSlideIds) {
             if (!oldSlideIds.contains(slideId)) updatedSlideIds.add(slideId);
         }
@@ -228,7 +225,8 @@ public class EditOutline implements Tool<EditOutline.Request> {
         runState.setRunScope(updatedRunScope);
         return responseBuilder
                 .toolStatus(ToolStatus.COMPLETED)
-                .content(outline)
+                .change(change)
+                .content(after.getValue())
                 .build();
     }
 

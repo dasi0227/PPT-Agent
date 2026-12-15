@@ -1,10 +1,11 @@
 package com.dasi.ppt.agent.interfaces.controller.history.vo;
 
-import com.dasi.ppt.agent.domain.shared.enumeration.FileType;
-import com.dasi.ppt.agent.domain.shared.enumeration.ChangeStatus;
 import com.dasi.ppt.agent.domain.project.model.enumeration.DiffRowType;
-import com.dasi.ppt.agent.domain.project.model.enumeration.DiffType;
+import com.dasi.ppt.agent.domain.agent.service.change.enumeration.DiffType;
+import com.dasi.ppt.agent.domain.agent.service.change.enumeration.ChangeType;
+import com.dasi.ppt.agent.domain.shared.enumeration.FileType;
 import com.dasi.ppt.agent.domain.shared.enumeration.OutlineNodeType;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -36,7 +37,8 @@ public class RunChangesVo {
     @NoArgsConstructor
     public static class RunChangeDetailVo {
         private ChangeTargetVo target;
-        private ChangeStatus changeStatus;
+        @JsonProperty("status")
+        private ChangeType changeType;
         @JsonUnwrapped
         private ChangeDiffVo diff;
     }
@@ -46,11 +48,11 @@ public class RunChangesVo {
     @AllArgsConstructor
     @NoArgsConstructor
     public static class ChangeDiffVo {
+        @JsonProperty("type")
         private DiffType diffType;
         private List<FieldDiffVo> fields;
         private List<OutlineDiffGroupVo> groups;
         private List<TextDiffHunkVo> hunks;
-        private String reason;
     }
 
     @Builder

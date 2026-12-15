@@ -1,6 +1,6 @@
 package com.dasi.ppt.agent.domain.shared.gateway;
 
-import com.dasi.ppt.agent.domain.shared.enumeration.ChangeStatus;
+import com.dasi.ppt.agent.domain.agent.service.change.enumeration.ChangeType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -71,7 +71,7 @@ public interface IGitGateway {
     @NoArgsConstructor
     class FileChange {
         private String path;
-        private ChangeStatus status;
+        private ChangeType changeType;
         private Integer insertions;
         private Integer deletions;
     }

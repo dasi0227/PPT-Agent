@@ -17,6 +17,7 @@ import com.dasi.ppt.agent.domain.shared.gateway.IJevGateway;
 import com.dasi.ppt.agent.domain.shared.gateway.IRenderGateway;
 import com.dasi.ppt.agent.domain.shared.service.DeckService;
 import com.dasi.ppt.agent.domain.shared.service.PathService;
+import com.dasi.ppt.agent.domain.shared.util.HashUtil;
 import com.dasi.ppt.agent.domain.shared.util.IdUtil;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.github.premocloud.typesafe.ScoreAnswer;
@@ -29,6 +30,7 @@ import lombok.experimental.SuperBuilder;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
@@ -131,10 +133,12 @@ public class RenderSlide implements Tool<RenderSlide.Request> {
         }
         byte[] screenshot = renderResult.getScreenshot();
 
-        // 4. 保存截图，screenshot_id 随工具结果落库，作为截图索引
+        // 4. 保存截图，以实际送渲染的 HTML 记录本轮渲染基准
         String screenshotId = IdUtil.genScreenshotId();
         Path screenshotPath = pathService.screenshot(projectId, screenshotId);
         fileGateway.createFile(screenshotPath, screenshot);
+        String htmlHash = HashUtil.contentHash(renderRequest.getHtml().getBytes(StandardCharsets.UTF_8));
+        runState.getRenderBaselines().put(slideId, htmlHash);
 
         // 5. 按需请求 JEV 评分，三项评分齐全才返回，评分失败不影响截图结果
         Response.Preview preview = null;

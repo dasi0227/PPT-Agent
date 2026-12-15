@@ -6,7 +6,7 @@ import com.dasi.ppt.agent.domain.agent.service.input.enumeration.InstructionDeci
 import com.dasi.ppt.agent.domain.agent.service.input.enumeration.InputReferenceType;
 import com.dasi.ppt.agent.domain.agent.service.input.enumeration.InstructionStatus;
 import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunStatus;
-import com.dasi.ppt.agent.domain.shared.enumeration.ChangeStatus;
+import com.dasi.ppt.agent.domain.agent.service.change.enumeration.ChangeType;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -127,7 +127,8 @@ public class HistoryPageVo {
     @NoArgsConstructor
     public static class ChangeSummaryVo {
         private RunChangesVo.ChangeTargetVo target;
-        private ChangeStatus changeStatus;
+        @JsonProperty("status")
+        private ChangeType changeType;
         private Integer insertions;
         private Integer deletions;
     }

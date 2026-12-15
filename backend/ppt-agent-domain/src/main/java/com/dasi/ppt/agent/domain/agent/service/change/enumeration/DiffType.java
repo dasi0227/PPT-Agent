@@ -1,5 +1,6 @@
-package com.dasi.ppt.agent.domain.project.model.enumeration;
+package com.dasi.ppt.agent.domain.agent.service.change.enumeration;
 
+import com.dasi.ppt.agent.domain.shared.enumeration.FileType;
 import com.dasi.ppt.agent.domain.shared.exception.BusinessException;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
@@ -11,9 +12,7 @@ import lombok.Getter;
 public enum DiffType {
     FIELDS("fields"),
     OUTLINE("outline"),
-    TEXT("text"),
-    BINARY("binary"),
-    UNAVAILABLE("unavailable");
+    TEXT("text");
 
     @JsonValue
     private final String value;
@@ -26,5 +25,13 @@ public enum DiffType {
             }
         }
         throw BusinessException.invalid(DiffType.class, value);
+    }
+
+    public static DiffType fromFileType(FileType fileType) {
+        return switch (fileType) {
+            case META, CONSTRAINT, SPEC -> FIELDS;
+            case OUTLINE -> OUTLINE;
+            case HTML -> TEXT;
+        };
     }
 }

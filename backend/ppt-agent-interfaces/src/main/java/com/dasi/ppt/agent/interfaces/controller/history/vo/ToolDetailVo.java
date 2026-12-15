@@ -5,9 +5,10 @@ import com.dasi.ppt.agent.domain.agent.service.interaction.enumeration.Interacti
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
 import com.dasi.ppt.agent.domain.agent.service.tool.impl.RenderSlide.Response.Preview;
 import com.dasi.ppt.agent.domain.shared.enumeration.AssetType;
+import com.dasi.ppt.agent.domain.agent.service.change.enumeration.ChangeType;
 import com.dasi.ppt.agent.domain.shared.enumeration.FileType;
-import com.dasi.ppt.agent.domain.shared.enumeration.ChangeStatus;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -48,7 +49,8 @@ public class ToolDetailVo {
         private FileType part;
         private String path;
         private String slideId;
-        private ChangeStatus changeStatus;
+        @JsonProperty("status")
+        private ChangeType changeType;
         private RunChangesVo.ChangeDiffVo diff;
     }
 

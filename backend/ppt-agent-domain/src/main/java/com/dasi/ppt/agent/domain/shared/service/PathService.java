@@ -1,6 +1,7 @@
 package com.dasi.ppt.agent.domain.shared.service;
 
 import com.dasi.ppt.agent.domain.shared.enumeration.FileType;
+import com.dasi.ppt.agent.domain.shared.exception.BusinessException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -46,32 +47,43 @@ public class PathService {
     }
 
     public Path meta(String projectId) {
-        return projectDirectory(projectId).resolve(META_FILE);
+        return projectDirectory(projectId).resolve(documentName(FileType.META));
     }
 
     public Path constraint(String projectId) {
-        return projectDirectory(projectId).resolve(CONSTRAINT_FILE);
+        return projectDirectory(projectId).resolve(documentName(FileType.CONSTRAINT));
     }
 
     public Path outline(String projectId) {
-        return projectDirectory(projectId).resolve(OUTLINE_FILE);
+        return projectDirectory(projectId).resolve(documentName(FileType.OUTLINE));
     }
 
     public Path slideSpec(String projectId, String slideId) {
-        return projectDirectory(projectId).resolve(slideId + SPEC_SUFFIX);
+        return document(projectId, FileType.SPEC, slideId);
     }
 
     public Path slideHtml(String projectId, String slideId) {
-        return projectDirectory(projectId).resolve(slideId + HTML_SUFFIX);
+        return document(projectId, FileType.HTML, slideId);
     }
 
     public Path document(String projectId, FileType fileType, String slideId) {
+        return projectDirectory(projectId).resolve(documentName(fileType, slideId));
+    }
+
+    public static String documentName(FileType fileType) {
         return switch (fileType) {
-            case META -> meta(projectId);
-            case CONSTRAINT -> constraint(projectId);
-            case OUTLINE -> outline(projectId);
-            case SPEC -> slideSpec(projectId, slideId);
-            case HTML -> slideHtml(projectId, slideId);
+            case META -> META_FILE;
+            case CONSTRAINT -> CONSTRAINT_FILE;
+            case OUTLINE -> OUTLINE_FILE;
+            case SPEC, HTML -> throw BusinessException.invalid("获取 " + fileType.getValue() + " 文件名需要页面 ID");
+        };
+    }
+
+    public static String documentName(FileType fileType, String slideId) {
+        return switch (fileType) {
+            case SPEC -> slideId + SPEC_SUFFIX;
+            case HTML -> slideId + HTML_SUFFIX;
+            default -> documentName(fileType);
         };
     }
 

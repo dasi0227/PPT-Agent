@@ -1,4 +1,4 @@
-package com.dasi.ppt.agent.domain.shared.enumeration;
+package com.dasi.ppt.agent.domain.agent.service.change.enumeration;
 
 import com.dasi.ppt.agent.domain.shared.exception.BusinessException;
 import com.fasterxml.jackson.annotation.JsonCreator;
@@ -8,7 +8,7 @@ import lombok.Getter;
 
 @Getter
 @AllArgsConstructor
-public enum ChangeStatus {
+public enum ChangeType {
     ADDED("added"),
     MODIFIED("modified"),
     DELETED("deleted");
@@ -17,12 +17,12 @@ public enum ChangeStatus {
     private final String value;
 
     @JsonCreator
-    public static ChangeStatus fromValue(String value) {
-        for (ChangeStatus candidate : values()) {
+    public static ChangeType fromValue(String value) {
+        for (ChangeType candidate : values()) {
             if (candidate.value.equals(value)) {
                 return candidate;
             }
         }
-        throw BusinessException.invalid(ChangeStatus.class, value);
+        throw BusinessException.invalid(ChangeType.class, value);
     }
 }

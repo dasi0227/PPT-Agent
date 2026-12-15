@@ -15,14 +15,11 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import org.springframework.stereotype.Component;
 
-import java.nio.file.Path;
-
 @Component("read_deck")
 @RequiredArgsConstructor
 public class ReadDeck implements Tool<ReadDeck.Request> {
 
     private final DeckService deckService;
-    private final PathService pathService;
 
     @Getter
     @SuperBuilder
@@ -43,12 +40,11 @@ public class ReadDeck implements Tool<ReadDeck.Request> {
 
     @Override
     public Response execute(Request request) {
-        // 1. 解析文件路径
+        // 1. 确定文件名
         String projectId = request.getToolContext().getProjectId();
         String slideId = request.getSlideId();
         FileType fileType = request.getFileType();
-        Path filePath = pathService.document(projectId, fileType, slideId);
-        String fileName = filePath.getFileName().toString();
+        String fileName = PathService.documentName(fileType, slideId);
 
         // 2. 读取文件内容
         Document<?> document = switch (fileType) {

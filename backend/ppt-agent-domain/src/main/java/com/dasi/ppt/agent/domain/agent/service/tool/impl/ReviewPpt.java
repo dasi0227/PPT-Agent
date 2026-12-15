@@ -1,7 +1,7 @@
 package com.dasi.ppt.agent.domain.agent.service.tool.impl;
 
-import com.dasi.ppt.agent.domain.agent.model.entity.SessionMessage;
-import com.dasi.ppt.agent.domain.agent.model.enumeration.MessageType;
+import com.dasi.ppt.agent.domain.shared.entity.SessionMessage;
+import com.dasi.ppt.agent.domain.shared.enumeration.MessageType;
 import com.dasi.ppt.agent.domain.agent.repository.IAgentRepository;
 import com.dasi.ppt.agent.domain.agent.service.input.enumeration.InstructionDecision;
 import com.dasi.ppt.agent.domain.agent.service.input.enumeration.InstructionStatus;
@@ -13,7 +13,6 @@ import com.dasi.ppt.agent.domain.agent.service.tool.Tool;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolError;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolType;
-import com.dasi.ppt.agent.domain.project.model.entity.DeckChange;
 import com.dasi.ppt.agent.domain.project.service.RenderService;
 import com.dasi.ppt.agent.domain.setting.model.entity.ModelConfigSettings;
 import com.dasi.ppt.agent.domain.shared.entity.Deck;
@@ -167,14 +166,13 @@ public class ReviewPpt implements Tool<ReviewPpt.Request> {
         }
 
         // 5. 结合本 Run 已提交的净差异，通过 ReviewPrompt 独立拼装审查消息
-        List<DeckChange> changes = List.copyOf(runState.getFileChanges().values());
         ReviewPrompt.Input reviewInput = ReviewPrompt.Input.builder()
                 .userInstructions(List.copyOf(userInstructions))
                 .demand(demand)
                 .reviewHistory(List.copyOf(reviewHistory))
                 .deck(deck)
                 .screenshots(screenshots)
-                .changes(changes)
+                .fileChanges(runState.getFileChanges())
                 .build();
 
         // 6. 使用本 Run 固定的主模型与主路备用配置调用 LLM（不计入主循环用量）

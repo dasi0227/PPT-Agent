@@ -3,6 +3,7 @@ package com.dasi.ppt.agent.domain.project.service;
 import com.dasi.ppt.agent.domain.project.model.entity.Project;
 import com.dasi.ppt.agent.domain.project.repository.IProjectRepository;
 import com.dasi.ppt.agent.domain.shared.entity.Constraint;
+import com.dasi.ppt.agent.domain.shared.entity.Document;
 import com.dasi.ppt.agent.domain.shared.entity.Meta;
 import com.dasi.ppt.agent.domain.shared.entity.Outline;
 import com.dasi.ppt.agent.domain.shared.entity.Spec;
@@ -74,7 +75,7 @@ public class ProjectService {
         eventPublisher.closeProject(projectId);
     }
 
-    public String saveMeta(String projectId, String baseHash, Meta meta, String runId) {
+    public Document<Meta> saveMeta(String projectId, String baseHash, Meta meta, String runId) {
         return updateProjectContent(projectId, runId, () -> {
             deckService.checkBaseHash(projectId, FileType.META, null, baseHash);
             deckService.validateMeta(meta);
@@ -82,7 +83,7 @@ public class ProjectService {
         });
     }
 
-    public String saveConstraint(String projectId, String baseHash, Constraint constraint, String runId) {
+    public Document<Constraint> saveConstraint(String projectId, String baseHash, Constraint constraint, String runId) {
         return updateProjectContent(projectId, runId, () -> {
             deckService.checkBaseHash(projectId, FileType.CONSTRAINT, null, baseHash);
             deckService.validateConstraint(constraint);
@@ -90,20 +91,20 @@ public class ProjectService {
         });
     }
 
-    public String saveOutline(String projectId, String baseHash, Outline outline, String runId) {
+    public Document<Outline> saveOutline(String projectId, String baseHash, Outline outline, String runId) {
         return updateProjectContent(projectId, runId, () -> {
             // 1. 复核基准和定稿后保存大纲
             deckService.checkBaseHash(projectId, FileType.OUTLINE, null, baseHash);
             deckService.validateOutline(outline);
-            String hash = deckService.writeOutline(projectId, outline);
+            Document<Outline> document = deckService.writeOutline(projectId, outline);
 
             // 2. 仅在大纲落盘成功后清理孤儿页面
             deckService.cleanOrphanSlides(projectId, outline);
-            return hash;
+            return document;
         });
     }
 
-    public String saveSpec(String projectId, String slideId, String baseHash, Spec spec, String runId) {
+    public Document<Spec> saveSpec(String projectId, String slideId, String baseHash, Spec spec, String runId) {
         return updateProjectContent(projectId, runId, () -> {
             deckService.checkBaseHash(projectId, FileType.SPEC, slideId, baseHash);
             deckService.validateSpec(spec);
@@ -112,7 +113,7 @@ public class ProjectService {
         });
     }
 
-    public String saveHtml(String projectId, String slideId, String baseHash, String html, String runId) {
+    public Document<String> saveHtml(String projectId, String slideId, String baseHash, String html, String runId) {
         return updateProjectContent(projectId, runId, () -> {
             deckService.checkBaseHash(projectId, FileType.HTML, slideId, baseHash);
             deckService.validateHtml(html);
@@ -121,8 +122,8 @@ public class ProjectService {
         });
     }
 
-    private String updateProjectContent(String projectId, String runId, Supplier<String> save) {
-        String hash;
+    private <T> Document<T> updateProjectContent(String projectId, String runId, Supplier<Document<T>> save) {
+        Document<T> document;
         synchronized (lockService.projectLock(projectId)) {
             // 1. 人工和工具写入共用项目锁，工具排除所属 Run
             if (projectRepository.hasPendingProjectDeletion(projectId) || projectRepository.isProjectBusy(projectId, runId)) {
@@ -130,7 +131,7 @@ public class ProjectService {
             }
 
             // 2. 在锁内完成校验和写入，再更新项目时间
-            hash = save.get();
+            document = save.get();
             if (projectRepository.updateProjectTime(projectId, System.currentTimeMillis()) == 0) {
                 throw fail(ErrorCode.PROJECT_NOT_FOUND);
             }
@@ -138,7 +139,7 @@ public class ProjectService {
 
         // 3. 释放项目锁后通知各会话
         eventPublisher.publishProject(projectId, ProjectChanged.event(List.of(ProjectChangeArea.CONTENT)));
-        return hash;
+        return document;
     }
 
     public Project getProjectAppearance(String projectId) {

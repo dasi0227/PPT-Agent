@@ -1,9 +1,10 @@
-package com.dasi.ppt.agent.domain.agent.model.entity;
+package com.dasi.ppt.agent.domain.agent.service.hook.entity;
 
 import com.dasi.ppt.agent.domain.agent.service.input.enumeration.InstructionDecision;
 import com.dasi.ppt.agent.domain.agent.service.run.entity.RunScope;
 import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunMode;
-import com.dasi.ppt.agent.domain.project.model.entity.DeckChange;
+import com.dasi.ppt.agent.domain.agent.service.change.entity.Change;
+import com.dasi.ppt.agent.domain.shared.entity.Plan;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -21,6 +22,6 @@ public class BeforeRunCompletedEvent {
     private String candidateReply;
     private Plan plan;
     private RunScope runScope;
-    private List<DeckChange> changes;
+    private List<Change> changes;
     private List<String> pendingScreenshotCheckSlideIds;
 }

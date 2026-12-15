@@ -1,12 +1,12 @@
 package com.dasi.ppt.agent.domain.agent.service.hook;
 
-import com.dasi.ppt.agent.domain.agent.model.entity.BeforeInputProcessedEvent;
-import com.dasi.ppt.agent.domain.agent.model.entity.BeforeModelCallEvent;
-import com.dasi.ppt.agent.domain.agent.model.entity.BeforeRunCompletedEvent;
-import com.dasi.ppt.agent.domain.agent.model.entity.RunCompletedEvent;
-import com.dasi.ppt.agent.domain.agent.model.entity.BeforeInputProcessedResult;
-import com.dasi.ppt.agent.domain.agent.model.entity.BeforeModelCallResult;
-import com.dasi.ppt.agent.domain.agent.model.entity.BeforeRunCompletedResult;
+import com.dasi.ppt.agent.domain.agent.service.hook.entity.BeforeInputProcessedEvent;
+import com.dasi.ppt.agent.domain.agent.service.hook.entity.BeforeModelCallEvent;
+import com.dasi.ppt.agent.domain.agent.service.hook.entity.BeforeRunCompletedEvent;
+import com.dasi.ppt.agent.domain.agent.service.hook.entity.RunCompletedEvent;
+import com.dasi.ppt.agent.domain.agent.service.hook.entity.BeforeInputProcessedResult;
+import com.dasi.ppt.agent.domain.agent.service.hook.entity.BeforeModelCallResult;
+import com.dasi.ppt.agent.domain.agent.service.hook.entity.BeforeRunCompletedResult;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.task.AsyncTaskExecutor;
 import org.springframework.stereotype.Component;

@@ -1,13 +1,17 @@
 package com.dasi.ppt.agent.domain.agent.service.tool.impl;
 
+import com.dasi.ppt.agent.domain.agent.service.change.ChangeService;
 import com.dasi.ppt.agent.domain.agent.service.run.entity.RunInfo;
 import com.dasi.ppt.agent.domain.agent.service.run.entity.RunState;
 import com.dasi.ppt.agent.domain.agent.service.tool.Tool;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolError;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
+import com.dasi.ppt.agent.domain.agent.service.change.entity.Change;
 import com.dasi.ppt.agent.domain.project.service.ProjectService;
 import com.dasi.ppt.agent.domain.shared.entity.Document;
+import com.dasi.ppt.agent.domain.shared.enumeration.BaselineState;
 import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
+import com.dasi.ppt.agent.domain.shared.enumeration.FileType;
 import com.dasi.ppt.agent.domain.shared.exception.BusinessException;
 import com.dasi.ppt.agent.domain.shared.service.DeckService;
 import com.dasi.ppt.agent.domain.shared.service.PathService;
@@ -26,8 +30,8 @@ import java.util.List;
 public class EditHtml implements Tool<EditHtml.Request> {
 
     private final ProjectService projectService;
-    private final PathService pathService;
     private final DeckService deckService;
+    private final ChangeService changeService;
 
     @Getter
     @SuperBuilder
@@ -50,8 +54,10 @@ public class EditHtml implements Tool<EditHtml.Request> {
 
     @Getter
     @SuperBuilder
+    @AllArgsConstructor
     @NoArgsConstructor
     public static class Response extends Tool.ToolResponse {
+        private Change change;
     }
 
     @Override
@@ -71,28 +77,27 @@ public class EditHtml implements Tool<EditHtml.Request> {
         }
 
         // 2. 读取当前页面 HTML 文件并校验已有文件的已读基准
-        String fileName = pathService.slideHtml(projectId, slideId).getFileName().toString();
-        Document<String> document = deckService.readHtml(projectId, slideId);
-        String currentHash = document.getHash();
-        if (currentHash != null) {
-            String baselineHash = runState.getReadBaselines().get(fileName);
-            if (baselineHash == null) {
-                return Response.builder()
-                        .toolStatus(ToolStatus.FAILED)
-                        .toolError(ToolError.TOOL_EXECUTE_FAIL)
-                        .reason("修改已有页面 HTML 前尚未读取当前文件内容：" + fileName)
-                        .correction("请先调用 read_deck 读取该页面的 html 获取当前内容，再调用 edit_html 修改。")
-                        .build();
-            }
-            if (!baselineHash.equals(currentHash)) {
-                return Response.builder()
-                        .toolStatus(ToolStatus.FAILED)
-                        .toolError(ToolError.TOOL_EXECUTE_FAIL)
-                        .reason("页面 HTML 自上次读取后已发生变化：" + fileName)
-                        .correction("请先调用 read_deck 重新读取该页面的最新 html 后，再调用 edit_html 提交修改。")
-                        .build();
-            }
-        } else if (request.getEdits() != null) {
+        String fileName = PathService.documentName(FileType.HTML, slideId);
+        Document<String> before = deckService.readHtml(projectId, slideId);
+        String currentHash = before.getHash();
+        BaselineState baselineState = BaselineState.resolve(currentHash, runState.getReadBaselines().get(fileName));
+        if (baselineState == BaselineState.UNTRACKED) {
+            return Response.builder()
+                    .toolStatus(ToolStatus.FAILED)
+                    .toolError(ToolError.TOOL_EXECUTE_FAIL)
+                    .reason("修改已有页面 HTML 前尚未读取当前文件内容：" + fileName)
+                    .correction("请先调用 read_deck 读取该页面的 html 获取当前内容，再调用 edit_html 修改。")
+                    .build();
+        }
+        if (baselineState == BaselineState.STALE) {
+            return Response.builder()
+                    .toolStatus(ToolStatus.FAILED)
+                    .toolError(ToolError.TOOL_EXECUTE_FAIL)
+                    .reason("页面 HTML 自上次读取后已发生变化：" + fileName)
+                    .correction("请先调用 read_deck 重新读取该页面的最新 html 后，再调用 edit_html 提交修改。")
+                    .build();
+        }
+        if (baselineState == BaselineState.MISSING && request.getEdits() != null) {
             return Response.builder()
                     .toolStatus(ToolStatus.FAILED)
                     .toolError(ToolError.NOT_FOUND)
@@ -106,7 +111,7 @@ public class EditHtml implements Tool<EditHtml.Request> {
         if (request.getContent() != null) {
             html = request.getContent();
         } else {
-            html = document.getValue();
+            html = before.getValue();
             List<Request.Edit> edits = request.getEdits();
             for (int index = 0; index < edits.size(); index++) {
                 Request.Edit edit = edits.get(index);
@@ -136,9 +141,9 @@ public class EditHtml implements Tool<EditHtml.Request> {
         }
 
         // 4. 在项目锁内复核基准、校验结构与大纲并提交
-        String contentHash;
+        Document<String> after;
         try {
-            contentHash = projectService.saveHtml(projectId, slideId, currentHash, html, runInfo.getId());
+            after = projectService.saveHtml(projectId, slideId, currentHash, html, runInfo.getId());
         } catch (BusinessException ex) {
             if (ex.getErrorCode() == ErrorCode.SLIDE_NOT_FOUND) {
                 return Response.builder()
@@ -167,10 +172,11 @@ public class EditHtml implements Tool<EditHtml.Request> {
             throw ex;
         }
 
-        // 5. 更新已读基准并返回完成状态
-        runState.getReadBaselines().put(fileName, contentHash);
+        // 5. 记录本次编辑和净变更并返回完成状态
+        Change change = changeService.recordChange(runState, FileType.HTML, slideId, before, after);
         return Response.builder()
                 .toolStatus(ToolStatus.COMPLETED)
+                .change(change)
                 .build();
     }
 }

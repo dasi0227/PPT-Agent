@@ -60,7 +60,7 @@ public class DeckService {
                 builder -> builder.schemaRegistryConfig(config));
         for (FileType fileType : FileType.values()) {
             if (fileType == FileType.HTML) continue;
-            ClassPathResource resource = new ClassPathResource("deck/" + fileType.getValue() + ".json");
+            ClassPathResource resource = new ClassPathResource("schemas/" + fileType.getValue() + ".json");
             try (InputStream input = resource.getInputStream()) {
                 schemas.put(fileType, registry.getSchema(input));
             } catch (IOException ex) {
@@ -150,29 +150,37 @@ public class DeckService {
         }
     }
 
-    public String writeMeta(String projectId, Meta meta) {
-        return write(pathService.meta(projectId), objectMapper.writeValueAsBytes(meta));
+    public Document<Meta> writeMeta(String projectId, Meta meta) {
+        return write(pathService.meta(projectId), meta);
     }
 
-    public String writeConstraint(String projectId, Constraint constraint) {
-        return write(pathService.constraint(projectId), objectMapper.writeValueAsBytes(constraint));
+    public Document<Constraint> writeConstraint(String projectId, Constraint constraint) {
+        return write(pathService.constraint(projectId), constraint);
     }
 
-    public String writeOutline(String projectId, Outline outline) {
-        return write(pathService.outline(projectId), objectMapper.writeValueAsBytes(outline));
+    public Document<Outline> writeOutline(String projectId, Outline outline) {
+        return write(pathService.outline(projectId), outline);
     }
 
-    public String writeSpec(String projectId, String slideId, Spec spec) {
-        return write(pathService.slideSpec(projectId, slideId), objectMapper.writeValueAsBytes(spec));
+    public Document<Spec> writeSpec(String projectId, String slideId, Spec spec) {
+        return write(pathService.slideSpec(projectId, slideId), spec);
     }
 
-    public String writeHtml(String projectId, String slideId, String html) {
-        return write(pathService.slideHtml(projectId, slideId), html.getBytes(StandardCharsets.UTF_8));
+    public Document<String> writeHtml(String projectId, String slideId, String html) {
+        return write(pathService.slideHtml(projectId, slideId), html);
     }
 
-    private String write(Path path, byte[] bytes) {
+    private <T> Document<T> write(Path path, T value) {
+        // 1. HTML 按原文写入，其余文稿序列化为 JSON
+        byte[] bytes = value instanceof String html ? html.getBytes(StandardCharsets.UTF_8) : objectMapper.writeValueAsBytes(value);
         fileGateway.replaceFile(path, bytes);
-        return HashUtil.contentHash(bytes);
+
+        // 2. 用同一份落盘字节构建文档快照
+        return Document.<T>builder()
+                .value(value)
+                .source(new String(bytes, StandardCharsets.UTF_8))
+                .hash(HashUtil.contentHash(bytes))
+                .build();
     }
 
     public void cleanOrphanSlides(String projectId, Outline outline) {
