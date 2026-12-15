@@ -1040,7 +1040,7 @@
                   <li><code>items[].seq</code>：分组首条记录的序号，非负 32 位整数</li>
                   <li><code>items[].created_at</code>：分组开始时间，毫秒时间戳</li>
                   <li><code>items[].run</code>：仅 Run 分组返回，含 <code>id、status、scope</code>（幻灯片 ID 数组）、<code>active_duration_ms、total_tokens</code>、<code>failure</code>（<code>{code, message}</code> 或 null）</li>
-                  <li><code>items[].run.instructions</code>：按 <code>seq</code> 升序，含 <code>id、text、created_at、instruction_status</code>（queued / sent）、有序 <code>references</code>；被拒输入另含 <code>instruction_decision</code>（disclosure / bypass / irrelevant）</li>
+                  <li><code>items[].run.instructions</code>：按 <code>seq</code> 升序，含 <code>id、text、created_at、instruction_status</code>（queued / sent）。<code>text</code> 保留发送时的行内标记，<code>references</code> 依次返回图片或 DOM 的公开字段；被拒输入另含 <code>instruction_decision</code>（disclosure / bypass / irrelevant）</li>
                   <li><code>items[].run.response</code>：仅返回 <code>response_message_id</code> 指向的最终回复，含 <code>id、text、created_at</code>。未提交时为 null</li>
                   <li><code>items[].run.changes</code>：净差异概况，每项含 <code>target、status</code>（added / modified / deleted）及可选 <code>insertions / deletions</code>；未生成为 null，无变化为 <code>[]</code></li>
                   <li><code>items[].command</code>：对象，仅操作分组返回。含 <code>id、operation_id、type、status、phase、failure、last_success_id、result</code>。<code>type</code> 可为 polish / handoff / compact / commit，<code>status</code> 同操作详情，<code>phase</code> 为非负整数或 null，<code>failure</code> 为 <code>{code, message}</code> 或 null</li>
@@ -1211,13 +1211,13 @@
                   <li><code>session_id</code>：字符串，新开 Run 时必填。与 run_id 二选一</li>
                   <li><code>run_id</code>：字符串，追加指令时必填。与 session_id 二选一</li>
                   <li><code>message_id</code>：字符串，必填。客户端生成的全局唯一消息 ID</li>
-                  <li><code>text</code>：字符串，必填。只发图片或带非空注释的 DOM 选区时可为空字符串</li>
+                  <li><code>text</code>：字符串，必填。首条正文按原位置保留 <code>「skill:资产ID」</code>、<code>「component:资产ID」</code>、<code>「slide:页面ID」</code>，允许重复。追加不插入行内引用。普通文本中的 <code>\</code> 和 <code>「</code> 分别编码为 <code>\\</code> 和 <code>\「</code>。只发图片或带非空注释的 DOM 选区时可为空字符串</li>
                   <li><code>mode</code>：新开 Run 时必填，chat / ask / plan / create。追加沿用该模式；gossip 仅切换当轮提示词及工具</li>
                   <li><code>model</code>：字符串，新开 Run 时必填。在受理时解析并固定模型及备用路由，整次 Run 复用</li>
                   <li><code>scope</code>：<code>{slide_ids}</code>（项目内去重页面 ID，按大纲序展开）；新开必填（无授权传 <code>[]</code>），追加省略沿用、显式提交取并集</li>
                   <li><code>references</code>：可选有序引用数组，默认 <code>[]</code></li>
-                  <li><code>references[].type</code>：<code>skill / component</code> 传 <code>asset_id</code>；<code>slide</code> 传 <code>slide_id</code>；<code>image</code> 传 <code>attachment_id / original_name</code>；<code>dom</code> 传下列选区字段（追加仅支持 <code>image / dom</code>）</li>
-                  <li><code>references[].slide_id</code>：<code>slide / dom</code> 必填</li>
+                  <li><code>references[].type</code>：仅支持 <code>image</code> 和 <code>dom</code>。图片传 <code>attachment_id / original_name</code>，DOM 传下列选区字段</li>
+                  <li><code>references[].slide_id</code>：DOM 必填</li>
                   <li><code>references[].selection_id</code>：DOM 必填，选区稳定 ID</li>
                   <li><code>references[].marker_no</code>：DOM 必填，标注序号（正整数）</li>
                   <li><code>references[].html</code>：DOM 必填，选区 HTML 原文</li>
@@ -1406,8 +1406,8 @@
                 <ul class="fields">
                   <li><code>revision</code>：本次提交后的会话版本，非负 32 位整数</li>
                   <li><code>input</code>：发送点返回该条指令供编辑，回复点为 null</li>
-                  <li><code>input.text</code>：目标指令正文</li>
-                  <li><code>input.references</code>：目标指令的完整有序引用，含 DOM 原文及注释，结构同「发送指令」</li>
+                  <li><code>input.text</code>：目标指令原文，含行内标记及转义。前端按 ID 回显技能名、组件名、当前页码与页面标题</li>
+                  <li><code>input.references</code>：目标指令的有序图片与 DOM 引用，含 DOM 原文及注释，结构同「发送指令」</li>
                   <li><code>input.mode</code>：该指令受理时使用的模式</li>
                   <li><code>input.model</code>：该指令受理时使用的模型配置名</li>
                   <li><code>input.scope</code> 按该条指令提交时的 <code>scope.slide_ids</code> 回填具体页面。追加时省略的范围仍省略。</li>

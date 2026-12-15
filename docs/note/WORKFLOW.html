@@ -972,11 +972,11 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <a class="class-link" href="#class-RenderSlide" aria-label="查看 RenderSlide 职责">
 <text class="node-name" x="16" y="73">RenderSlide</text>
 </a>
-<a class="class-link" href="#class-ReviewPpt" aria-label="查看 ReviewPpt 职责">
-<text class="node-name" x="16" y="96">ReviewPpt</text>
+<a class="class-link" href="#class-ReviewDeck" aria-label="查看 ReviewDeck 职责">
+<text class="node-name" x="16" y="96">ReviewDeck</text>
 </a>
 <text class="node-caption" x="16" y="122">run_command · render_slide</text>
-<text class="node-caption" x="16" y="142">review_ppt</text>
+<text class="node-caption" x="16" y="142">review_deck</text>
 </g>
 <g id="tool-control" class="node plain" transform="translate(942 530)">
 <rect width="274" height="182" rx="10"/>
@@ -1600,8 +1600,8 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <g id="dispatch-review" class="node plain" transform="translate(856 690)">
 <rect width="360" height="104" rx="10"/>
 <text class="node-tag" x="16" y="25">Reviewer</text>
-<a class="class-link" href="#class-ReviewPpt" aria-label="查看 ReviewPpt 职责">
-<text class="node-name" x="16" y="50">ReviewPpt</text>
+<a class="class-link" href="#class-ReviewDeck" aria-label="查看 ReviewDeck 职责">
+<text class="node-name" x="16" y="50">ReviewDeck</text>
 </a>
 <text class="node-caption" x="16" y="76">使用 ReviewPrompt</text>
 </g>
@@ -1648,7 +1648,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <text class="node-name" x="16" y="50">ReviewPrompt</text>
 </a>
 <text class="node-caption" x="16" y="76">返回审查提示词与材料</text>
-<text class="node-caption" x="16" y="96">由 ReviewPpt 调用 ILlmGateway</text>
+<text class="node-caption" x="16" y="96">由 ReviewDeck 调用 ILlmGateway</text>
 </g>
 <g id="dispatch-jev-callers" class="node plain" transform="translate(24 1160)">
 <rect width="360" height="180" rx="10"/>
@@ -1861,7 +1861,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>首条或追加指令；引用、当前授权与待答状态</td>
 <td>受理回执、已处理输入与授权状态</td>
-<td><code>append</code> 校验引用，统一受理首条与追加指令并保存发送前检查点。<code>extract</code> 在安全边界按受理顺序提取下一条输入，调用 <code>beforeInputProcessed</code> 应用判定与授权变化。追加授权取并集，引用不扩权，首条被拒时 Run 进入 <code>rejected</code>。</td>
+<td><code>append</code> 校验正文的行内资源 ID 和有序图片、DOM 引用，统一受理首条与追加指令，按原文落库并保存发送前检查点。<code>extract</code> 在安全边界按受理顺序提取下一条输入，调用 <code>beforeInputProcessed</code> 应用判定与授权变化。追加授权取并集，引用不扩权，首条被拒时 Run 进入 <code>rejected</code>。</td>
 </tr>
 </tbody>
 <tbody>
@@ -1972,7 +1972,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>子类定义的场景输入 I</td>
 <td>子类定义的拼装结果 O</td>
-<td>定义 <code>assemble(I)</code> 及模板加载、文稿/对话/会话格式化和无转义标签包装；仅负责拼装，不调模型、不持久化。</td>
+<td>定义 <code>assemble(I)</code> 及模板加载、文稿与对话格式化、无转义标签包装。<code>formatSession(history, currentRunId)</code> 按 <code>context_position</code> 升序还原有效的 Spring AI 消息。只为当前 Run 标记首条和追加指令，并保留其运行时指令。仅负责拼装，不调模型、不持久化。</td>
 </tr>
 </tbody>
 <tbody>
@@ -1985,7 +1985,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>项目文稿、执行计划、Run 状态、当前分支的 <code>List&lt;SessionMessage&gt;</code></td>
 <td>当前模式的任务提示词与消息</td>
-<td><code>assemble</code> 以本 Run 全部指令中最小的 <code>seq</code> 识别首条，再按 <code>context_position</code> 升序拆出有效摘要、此前 Run 的历史与本轮消息。按 <code>ASSEMBLE</code> 顺序拼装系统消息、运行上下文、摘要与历史文本，再追加本轮原生消息。<code>assembleInstruction</code> 按引用顺序把 <code>UserInstruction</code> 组装为 <code>user_instruction</code> 或 <code>user_addition</code>。运行时指令使用 <code>runtime_instruction</code>，多工具调用须整轮配对。<code>project_state</code> 按页给出授权，读取与渲染各自通过 <code>BaselineState</code> 对照当前文件哈希判定状态。<code>file_changes</code> 独立列出本轮净变更。</td>
+<td>按 <code>ASSEMBLE</code> 顺序拼装系统消息、运行上下文与有效摘要，再调用 <code>formatSession</code> 回放跨 Run 的原生消息。历史用户消息直接使用 <code>UserMessage</code>。当前 Run 全部指令中 <code>seq</code> 最小的一条使用 <code>initial_instruction</code>，其余使用 <code>supplementary_instruction</code>，压缩不改变身份。<code>UserInstruction.toPromptText()</code> 在正文原位置转换行内标记，按引用顺序追加 DOM 注释和图片。运行时指令使用 <code>runtime_instruction</code>，多工具调用须整轮配对。<code>project_state</code> 按页给出授权，读取与渲染各自通过 <code>BaselineState</code> 对照当前文件哈希判定状态。<code>file_changes</code> 独立列出本轮净变更。</td>
 </tr>
 <tr id="class-GossipPrompt">
 <th scope="row">
@@ -2032,8 +2032,8 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <code>CompactPrompt</code>
 </th>
 <td>原摘要、待压缩上下文与需要保留的上下文</td>
-<td>系统消息和用户消息</td>
-<td>使用 <code>action_compact</code> 作为系统消息，按顺序将原摘要、待压缩上下文和保留上下文拼入用户消息。</td>
+<td>系统消息、分组标记与原生会话消息</td>
+<td>使用 <code>action_compact</code> 作为系统消息，提供原摘要，分别调用 <code>formatSession(history, null)</code> 回放待压缩和保留的上下文。组内用户消息直接使用 <code>UserMessage</code>，不添加首条或追加标签。</td>
 </tr>
 <tr id="class-CommitPrompt">
 <th scope="row">
@@ -2057,7 +2057,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>会话历史、当前输入</td>
 <td><code>JevRequest</code>（文本、问题）</td>
-<td>将 jev_intent、会话历史和当前输入拼成文本，附上四道意图判定题。IntentHook 将请求交给 IJevGateway。</td>
+<td>IntentHook 在构建 Input 前调用 <code>UserInstruction.toPromptText()</code> 转换当前指令的行内引用，填入 <code>userInstruction</code>。IntentPrompt 将 jev_intent、会话历史和该指令拼成文本，附上四道意图判定题。IntentHook 将请求交给 IJevGateway。</td>
 </tr>
 <tr id="class-PrunePrompt">
 <th scope="row">
@@ -2065,7 +2065,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>会话历史与当前输入</td>
 <td><code>JevRequest</code>（文本、问题）</td>
-<td>将 jev_prune、会话历史和当前输入拼成文本，附上 meta、constraint 和 outline 三道工具裁剪题。ToolPruneHook 将请求交给 IJevGateway。</td>
+<td>ToolPruneHook 在构建 Input 前调用 <code>UserInstruction.toPromptText()</code> 转换当前指令的行内引用，填入 <code>userInstruction</code>。PrunePrompt 将 jev_prune、会话历史和该指令拼成文本，附上 meta、constraint 和 outline 三道工具裁剪题。ToolPruneHook 将请求交给 IJevGateway。</td>
 </tr>
 <tr id="class-PreviewPrompt">
 <th scope="row">
@@ -2314,13 +2314,13 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <td>截图、版面检查与可选评分</td>
 <td>实现 <code>render_slide</code>，经 <code>RenderService</code> 与 <code>IRenderGateway</code> 渲染单页并更新截图索引，结果通过 <code>screenshot_id</code> 引用。截图保存成功后，按页面 ID 记录本次渲染输入的 HTML 哈希。仅 <code>need_assess=true</code> 时调用 JEV 评分写入 <code>preview</code>，评分不可用不影响截图使用。</td>
 </tr>
-<tr id="class-ReviewPpt">
+<tr id="class-ReviewDeck">
 <th scope="row">
-<code>ReviewPpt</code>
+<code>ReviewDeck</code>
 </th>
 <td>当前需求、项目源码及本 Run 净修改</td>
 <td>内容审查结论与改进意见</td>
-<td>实现 <code>review_ppt</code>，读取文稿并逐页截图，用 <code>ReviewPrompt</code> 与主模型路由（<code>selectedModel</code> / <code>mainFallback</code>）调用 <code>ILlmGateway</code>，结合内存审查基准与净差异完成审查。</td>
+<td>实现 <code>review_deck</code>，读取文稿并逐页截图，用 <code>ReviewPrompt</code> 与主模型路由（<code>selectedModel</code> / <code>mainFallback</code>）调用 <code>ILlmGateway</code>，结合内存审查基准与净差异完成审查。</td>
 </tr>
 <tr id="class-AskUser">
 <th scope="row">

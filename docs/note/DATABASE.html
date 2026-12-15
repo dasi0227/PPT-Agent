@@ -588,7 +588,7 @@
               <td class="nullable">否</td>
               <td>无</td>
               <td>正文、引用及工具内容。</td>
-              <td class="decision">合法 JSON。<code>instruction</code> 存 <code>text</code>、有序 <code>references</code> 及可选 <code>scope</code>（DOM 含 <code>slide_id / html / comment</code> 与定位，图片存 <code>attachment_id</code>）。<code>assistant / thinking / runtime / summary</code> 存 JSON 字符串。<code>tool_call</code> 存 <code>{name, arguments}</code>，保留原始参数。<code>tool_result</code> 存工具响应对象，有图时用 <code>screenshot_id</code> 引用截图。</td>
+              <td class="decision">合法 JSON。<code>instruction</code> 存 <code>text</code>、有序 <code>references</code> 及可选 <code>scope</code>。正文原样保留 <code>「skill:id」</code>、<code>「component:id」</code>、<code>「slide:id」</code> 及转义，不存展示名或模型标签。引用数组仅含图片（<code>attachment_id / original_name</code>）和 DOM（<code>slide_id / html / comment</code> 与定位）。<code>assistant / thinking / runtime / summary</code> 存 JSON 字符串。<code>tool_call</code> 存 <code>{name, arguments}</code>，保留原始参数。<code>tool_result</code> 存工具响应对象，有图时用 <code>screenshot_id</code> 引用截图。</td>
             </tr>
             <tr id="messages-raw">
               <th scope="row"><code>raw</code></th>

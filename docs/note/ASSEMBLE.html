@@ -245,15 +245,15 @@
               </div>
             </li>
             <li><div><code>compact_summary</code> · 当前有效的手动或自动压缩摘要，无摘要时省略</div></li>
-            <li><div><code>conversation_history</code> · 按上下文顺序保留此前 Run 已接受的指令、模型的中间回复与最终回复正文、完整的工具调用与结果</div></li>
           </ol>
         </section>
         <section class="request-section" aria-labelledby="create-current-title">
-          <h4 class="request-label" id="create-current-title">本轮消息</h4>
-          <ol class="assembly-sequence" role="list" aria-label="本轮消息顺序">
-            <li><div><code>user_instruction</code> · 本 Run 最早受理的指令，已压缩时省略</div></li>
+          <h4 class="request-label" id="create-current-title">会话消息</h4>
+          <ol class="assembly-sequence" role="list" aria-label="会话消息顺序">
+            <li><div><code>User / Assistant / Tool</code> · 此前 Run 的有效消息按上下文位置原生回放。用户正文不加指令标签，保留行内引用、DOM 注释和图片</div></li>
+            <li><div><code>initial_instruction</code> · 当前 Run 最早受理的指令，已压缩时省略。<code>text</code> 中的技能、组件、页面标记依次在原位置转换为 <code>skill_id</code>、<code>component_id</code>、<code>slide_id</code> 标签，保留重复项。后接有序的 <code>annotation</code> 与 <code>attachment</code>，仅图片切分文本并插入媒体</div></li>
             <li><div><code>Assistant / Tool</code> · 保留一次输出的原生分段，按调用顺序回放完整结果</div></li>
-            <li><div><code>user_addition</code> · 本 Run 后续接受的指令，按上下文位置插入</div></li>
+            <li><div><code>supplementary_instruction</code> · 当前 Run 后续接受的指令，首条已压缩时仍保留追加身份</div></li>
             <li><code>Assistant / Tool</code></li>
             <li><code>runtime_instruction</code></li>
             <li><code>Assistant / Tool</code></li>
@@ -276,7 +276,7 @@
             <li><code>ask_user</code></li>
             <li><code>update_plan</code></li>
             <li><code>request_privilege</code></li>
-            <li><code>review_ppt</code></li>
+            <li><code>review_deck</code></li>
           </ul>
         </section>
       </article>
@@ -326,15 +326,15 @@
               </div>
             </li>
             <li><div><code>compact_summary</code> · 同 Create，无摘要时省略</div></li>
-            <li><div><code>conversation_history</code> · 同 Create，仅包含此前 Run 的历史</div></li>
           </ol>
         </section>
         <section class="request-section" aria-labelledby="other-current-title">
-          <h4 class="request-label" id="other-current-title">本轮消息</h4>
-          <ol class="assembly-sequence" role="list" aria-label="本轮消息顺序">
-            <li><code>user_instruction</code></li>
+          <h4 class="request-label" id="other-current-title">会话消息</h4>
+          <ol class="assembly-sequence" role="list" aria-label="会话消息顺序">
+            <li><div><code>User / Assistant / Tool</code> · 同 Create，此前 Run 的用户消息不加指令标签</div></li>
+            <li><div><code>initial_instruction</code> · 当前 Run 的首条指令，正文行内标签、DOM 注释和图片同 Create</div></li>
             <li><code>Assistant / Tool</code></li>
-            <li><code>user_addition</code></li>
+            <li><code>supplementary_instruction</code></li>
             <li><code>Assistant / Tool</code></li>
             <li><code>runtime_instruction</code></li>
             <li><code>Assistant / Tool</code></li>
@@ -367,7 +367,7 @@
         <section class="request-section" aria-labelledby="gossip-user-title">
           <h4 class="request-label" id="gossip-user-title">User</h4>
           <ol class="assembly-sequence" role="list">
-            <li><code>current_user_input</code></li>
+            <li><div><code>userInstruction</code> · 直接使用当前闲聊消息的正文，无 XML 外层标签</div></li>
           </ol>
         </section>
         <section class="request-section" aria-labelledby="gossip-tools-title">
@@ -395,11 +395,11 @@
           <section class="request-section" aria-labelledby="reviewer-user-title">
             <h4 class="request-label" id="reviewer-user-title">User</h4>
             <ol class="assembly-sequence" role="list" aria-label="Reviewer User 拼装顺序">
-              <li><div><code>user_instruction</code> · 本 Run 原始与已接受的追加指令</div></li>
-              <li><code>review_demand</code></li>
-              <li><div><code>review_history</code> · 本 Run 已完成的审查（<code>demand / response</code>）</div></li>
+              <li><div><code>user_instruction</code> · 本 Run 首条与已接受的追加指令，按发送顺序逐条组装为独立的 <code>UserMessage</code>，保留行内引用、DOM 注释和图片</div></li>
+              <li><code>review_instruction</code></li>
+              <li><div><code>review_history</code> · 本 Run 已完成的审查（<code>request / response</code>）</div></li>
               <li><div><code>current_sources</code> · <code>meta / constraint / outline</code> + 按大纲序逐页源码与原生 PNG 截图</div></li>
-              <li><div><code>diff_changes</code> · 相对 Run 受理基准的净差异</div></li>
+              <li><div><code>file_changes</code> · 相对 Run 受理基准的净差异</div></li>
             </ol>
           </section>
         </article>
@@ -447,9 +447,9 @@
           <section class="request-section" aria-labelledby="polish-user-title">
             <h4 class="request-label" id="polish-user-title">User</h4>
             <ol class="assembly-sequence" role="list" aria-label="Polish 输入拼装顺序">
-              <li><code>user_draft</code></li>
-              <li><code>last_revision</code></li>
-              <li><code>revision_feedback</code></li>
+              <li><code>original_draft</code></li>
+              <li><code>previous_draft</code></li>
+              <li><code>revision_instruction</code></li>
             </ol>
           </section>
           <section class="request-section" aria-labelledby="polish-tools-title">
@@ -498,7 +498,7 @@
           <section class="request-section" aria-labelledby="suggest-user-title">
             <h4 class="request-label" id="suggest-user-title">User</h4>
             <ol class="assembly-sequence" role="list" aria-label="Suggest 输入拼装顺序">
-              <li><code>project_context</code></li>
+              <li><code>current_deck</code></li>
               <li><code>current_plan</code></li>
               <li><code>conversation_history</code></li>
             </ol>
@@ -524,10 +524,10 @@
           <section class="request-section" aria-labelledby="handoff-user-title">
             <h4 class="request-label" id="handoff-user-title">User</h4>
             <ol class="assembly-sequence" role="list" aria-label="Handoff 输入拼装顺序">
-              <li><code>project_context</code></li>
+              <li><code>current_deck</code></li>
               <li><code>conversation_history</code></li>
-              <li><code>last_revision</code></li>
-              <li><code>revision_feedback</code></li>
+              <li><code>previous_draft</code></li>
+              <li><code>revision_instruction</code></li>
             </ol>
           </section>
           <section class="request-section" aria-labelledby="handoff-tools-title">
@@ -549,11 +549,11 @@
             </ol>
           </section>
           <section class="request-section" aria-labelledby="compact-user-title">
-            <h4 class="request-label" id="compact-user-title">User</h4>
+            <h4 class="request-label" id="compact-user-title">会话消息</h4>
             <ol class="assembly-sequence" role="list" aria-label="Compact 输入拼装顺序">
               <li><code>previous_summary</code></li>
-              <li><code>compressed_context</code></li>
-              <li><code>retained_context</code></li>
+              <li><div><code>compressed_context</code> · 待压缩的原生消息，用户正文不加指令标签</div></li>
+              <li><div><code>retained_context</code> · 保留的原生消息，格式同上</div></li>
             </ol>
           </section>
           <section class="request-section" aria-labelledby="compact-tools-title">
