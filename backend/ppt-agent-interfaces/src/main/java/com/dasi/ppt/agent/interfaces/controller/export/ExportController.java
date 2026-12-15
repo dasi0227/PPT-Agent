@@ -1,6 +1,6 @@
 package com.dasi.ppt.agent.interfaces.controller.export;
 
-import com.dasi.ppt.agent.domain.project.service.RenderService;
+import com.dasi.ppt.agent.domain.project.service.ExportService;
 import com.dasi.ppt.agent.domain.shared.gateway.IRenderGateway.ExportResult;
 import com.dasi.ppt.agent.interfaces.controller.export.dto.CreateExportDto;
 import jakarta.validation.Valid;
@@ -21,11 +21,11 @@ import java.nio.charset.StandardCharsets;
 @RequiredArgsConstructor
 public class ExportController {
 
-    private final RenderService renderService;
+    private final ExportService exportService;
 
     @PostMapping("/exports/create")
     public ResponseEntity<InputStreamResource> exportProject(@Valid @RequestBody CreateExportDto request) {
-        ExportResult exportResult = renderService.exportProject(request.getProjectId(), request.getExportFormat());
+        ExportResult exportResult = exportService.exportProject(request.getProjectId(), request.getExportFormat());
         MediaType contentType = switch (request.getExportFormat()) {
             case HTML -> MediaType.parseMediaType("text/html;charset=UTF-8");
             case PDF -> MediaType.APPLICATION_PDF;

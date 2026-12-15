@@ -29,6 +29,7 @@ public interface IRenderGateway {
     class RenderRequest {
         private String slideId;
         private String html;
+        private String deckTitle;
         private Appearance appearance;
         private String chapterTitle;
         private int pageNumber;
@@ -51,6 +52,7 @@ public interface IRenderGateway {
     class ExportRequest {
         private ExportFormat format;
         private String projectName;
+        private String deckTitle;
         private Appearance appearance;
         private List<ExportSlide> slides;
 

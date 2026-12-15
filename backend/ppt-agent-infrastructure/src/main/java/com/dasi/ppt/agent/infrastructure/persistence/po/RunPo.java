@@ -14,6 +14,7 @@ import lombok.Setter;
 public class RunPo {
 
     private String id;
+    private String projectId;
     private String sessionId;
     private String runMode;
     private String model;

@@ -10,7 +10,6 @@ import com.dasi.ppt.agent.domain.agent.service.action.enumeration.ActionStatus;
 import com.dasi.ppt.agent.domain.agent.service.action.enumeration.ActionType;
 import com.dasi.ppt.agent.domain.agent.service.action.impl.CommitAction;
 import com.dasi.ppt.agent.domain.agent.service.action.impl.RenameAction;
-import com.dasi.ppt.agent.domain.project.repository.IProjectRepository;
 import com.dasi.ppt.agent.domain.setting.model.entity.ModelConfigSettings;
 import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
 import com.dasi.ppt.agent.domain.shared.enumeration.ProjectChangeArea;
@@ -48,7 +47,6 @@ public class ActionExecutor {
     private final Map<String, Action<?>> actions;
     private final ObjectMapper objectMapper;
     private final IAgentRepository agentRepository;
-    private final IProjectRepository projectRepository;
     private final TransactionTemplate transaction;
     private final EventPublisher eventPublisher;
 
@@ -156,7 +154,7 @@ public class ActionExecutor {
         int revision = transaction.execute(status -> {
             if (actionRecord.getActionStatus() == ActionStatus.DONE) {
                 boolean stale = switch (actionType) {
-                    case RENAME -> !actionContext.getOriginalTitle().equals(projectRepository.findSession(sessionId).getTitle());
+                    case RENAME -> !actionContext.getOriginalTitle().equals(agentRepository.findSessionTitle(sessionId));
                     case SUGGEST -> !agentRepository.isLatestSuggestion(sessionId, actionRecord.getId(), actionContext.getLastInstructionId());
                     default -> false;
                 };

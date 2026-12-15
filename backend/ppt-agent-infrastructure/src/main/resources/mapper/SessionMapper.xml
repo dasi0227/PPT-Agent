@@ -24,6 +24,10 @@
         WHERE s.id = #{sessionId}
     </select>
 
+    <select id="findSessionTitle" resultType="string">
+        SELECT title FROM sessions WHERE id = #{sessionId}
+    </select>
+
     <select id="listProjectSessions" resultMap="sessionPo">
         SELECT s.id, s.title, s.updated_at, <include refid="sessionActivity"/>
         WHERE s.project_id = #{projectId}

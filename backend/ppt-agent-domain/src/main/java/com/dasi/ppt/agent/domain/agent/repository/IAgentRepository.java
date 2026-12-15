@@ -1,5 +1,6 @@
 package com.dasi.ppt.agent.domain.agent.repository;
 
+import com.dasi.ppt.agent.domain.shared.entity.Appearance;
 import com.dasi.ppt.agent.domain.shared.entity.Checkpoint;
 import com.dasi.ppt.agent.domain.shared.entity.SessionMessage;
 import com.dasi.ppt.agent.domain.shared.entity.Plan;
@@ -17,6 +18,9 @@ public interface IAgentRepository {
 
     /** 批准方案并将运行切换为创建模式。 */
     int approvePlan(RunInfo runInfo, Plan plan);
+
+    /** 按会话 ID 查询当前标题。 */
+    String findSessionTitle(String sessionId);
 
     /** 更新会话的方案内容。 */
     int updateSessionPlan(String sessionId, Plan plan);
@@ -47,6 +51,9 @@ public interface IAgentRepository {
 
     /** 查询幻灯片最新的截图 ID。 */
     String findLatestScreenshotId(String projectId, String slideId);
+
+    /** 查询项目渲染外观。 */
+    Appearance findRenderAppearance(String projectId);
 
     /** 按 ID 查询运行记录。 */
     RunInfo findRun(String runId);

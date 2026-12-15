@@ -3,6 +3,7 @@ package com.dasi.ppt.agent.domain.project.service;
 import com.dasi.ppt.agent.domain.project.repository.IProjectRepository;
 import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
 import com.dasi.ppt.agent.domain.shared.gateway.IFileGateway;
+import com.dasi.ppt.agent.domain.shared.service.ImageService;
 import com.dasi.ppt.agent.domain.shared.service.LockService;
 import com.dasi.ppt.agent.domain.shared.service.PathService;
 import com.dasi.ppt.agent.domain.shared.util.IdUtil;
@@ -19,9 +20,11 @@ public class AttachmentService {
     private final PathService pathService;
     private final LockService lockService;
     private final IProjectRepository projectRepository;
+    private final ImageService imageService;
 
+    /** 读取项目附件。 */
     public byte[] readAttachment(String projectId, String attachmentId) {
-        return fileGateway.readFile(pathService.attachment(projectId, attachmentId));
+        return imageService.readAttachment(projectId, attachmentId);
     }
 
     public String uploadAttachment(String projectId, byte[] png) {

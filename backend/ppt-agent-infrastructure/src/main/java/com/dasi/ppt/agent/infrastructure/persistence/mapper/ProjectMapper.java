@@ -10,8 +10,14 @@ public interface ProjectMapper {
     /** 查询全部项目。 */
     List<ProjectPo> listProjects();
 
+    /** 查询项目名称。 */
+    String findProjectTitle(String projectId);
+
     /** 查询项目的外观配置。 */
     ProjectPo findProjectAppearance(String projectId);
+
+    /** 查询项目渲染外观。 */
+    ProjectPo findRenderAppearance(String projectId);
 
     /** 查询项目的 Logo 数据。 */
     ProjectPo findProjectLogo(String projectId);

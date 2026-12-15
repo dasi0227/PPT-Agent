@@ -72,7 +72,7 @@ public class RenderGateway implements IRenderGateway {
             // 2. 组装单页 HTML、样式和装饰参数，写入 worker 请求
             Appearance appearance = request.getAppearance();
             String css = styles(appearance.getThemeCss());
-            Map<String, Object> frame = commonFrame(request.getTotalPages(), appearance);
+            Map<String, Object> frame = commonFrame(request.getTotalPages(), request.getDeckTitle(), appearance);
             frame.put("slide_id", request.getSlideId());
             frame.put("ordinal", request.getPageNumber());
             frame.put("chapter", request.getChapterTitle() == null ? null : Map.of("title", request.getChapterTitle()));
@@ -177,7 +177,7 @@ public class RenderGateway implements IRenderGateway {
             page.put("html", html(slide.getHtml(), css));
             pages.add(page);
         }
-        Map<String, Object> frame = commonFrame(pages.size(), appearance);
+        Map<String, Object> frame = commonFrame(pages.size(), request.getDeckTitle(), appearance);
         Map<String, Object> exportJob = Map.of("format", request.getFormat().getValue(), "title", request.getProjectName(),
                 "frame", frame, "pages", pages,
                 "styles", css, "decorations_js", decorations);
@@ -258,11 +258,11 @@ public class RenderGateway implements IRenderGateway {
         return css.replaceAll("(?i)</style", "<\\\\/style");
     }
 
-    private Map<String, Object> commonFrame(int totalPages, Appearance appearance) {
+    private Map<String, Object> commonFrame(int totalPages, String deckTitle, Appearance appearance) {
         Map<String, Object> frame = new LinkedHashMap<>();
         frame.put("canvas", Map.of("width", 1920, "height", 1080, "aspect_ratio", "16:9"));
         frame.put("total", totalPages);
-        frame.put("deck_title", appearance.getDeckTitle());
+        frame.put("deck_title", deckTitle);
         frame.put("decorations", appearance.getPositions());
         byte[] logo = appearance.getLogo();
         frame.put("logo", logo == null ? null : Map.of("src", "data:image/png;base64," + Base64.getEncoder().encodeToString(logo)));

@@ -44,10 +44,6 @@
         ORDER BY link.tag_id
     </select>
 
-    <select id="findAssetContentById" resultType="string">
-        SELECT content FROM assets WHERE id = #{assetId}
-    </select>
-
     <select id="findAssetTypeById" resultType="string">
         SELECT type FROM assets WHERE id = #{assetId}
     </select>

@@ -1,5 +1,6 @@
 package com.dasi.ppt.agent.infrastructure.repository;
 
+import com.dasi.ppt.agent.domain.shared.entity.Appearance;
 import com.dasi.ppt.agent.domain.shared.entity.Plan;
 import com.dasi.ppt.agent.domain.shared.entity.Session;
 import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunStatus;
@@ -158,8 +159,18 @@ public class ProjectRepository implements IProjectRepository {
     }
 
     @Override
+    public String findProjectTitle(String projectId) {
+        return projectMapper.findProjectTitle(projectId);
+    }
+
+    @Override
     public Project findProjectAppearance(String projectId) {
         return toEntity(projectMapper.findProjectAppearance(projectId));
+    }
+
+    @Override
+    public Appearance findRenderAppearance(String projectId) {
+        return AppearanceConverter.toEntity(projectMapper.findRenderAppearance(projectId));
     }
 
     @Override
@@ -169,11 +180,6 @@ public class ProjectRepository implements IProjectRepository {
         return AssetType.fromValue(assetPo.getAssetType()) == AssetType.THEME
                 && assetPo.getEnabled()
                 && !assetPo.getContent().isBlank();
-    }
-
-    @Override
-    public String findThemeCss(String themeId) {
-        return assetMapper.findAssetContentById(themeId);
     }
 
     @Override

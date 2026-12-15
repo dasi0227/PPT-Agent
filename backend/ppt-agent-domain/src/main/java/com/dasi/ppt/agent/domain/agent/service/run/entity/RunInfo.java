@@ -11,6 +11,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class RunInfo {
     private String id;
+    private String projectId;
     private String sessionId;
     private String responseMessageId;
     private String errorCode;

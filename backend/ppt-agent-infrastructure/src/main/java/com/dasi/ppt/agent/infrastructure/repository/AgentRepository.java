@@ -1,5 +1,6 @@
 package com.dasi.ppt.agent.infrastructure.repository;
 
+import com.dasi.ppt.agent.domain.shared.entity.Appearance;
 import com.dasi.ppt.agent.domain.shared.entity.Checkpoint;
 import com.dasi.ppt.agent.domain.shared.entity.SessionMessage;
 import com.dasi.ppt.agent.domain.shared.entity.Plan;
@@ -18,6 +19,7 @@ import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
 import com.dasi.ppt.agent.infrastructure.persistence.mapper.ActionMapper;
 import com.dasi.ppt.agent.infrastructure.persistence.mapper.CheckpointMapper;
 import com.dasi.ppt.agent.infrastructure.persistence.mapper.MessageMapper;
+import com.dasi.ppt.agent.infrastructure.persistence.mapper.ProjectMapper;
 import com.dasi.ppt.agent.infrastructure.persistence.mapper.RunMapper;
 import com.dasi.ppt.agent.infrastructure.persistence.mapper.SessionMapper;
 import com.dasi.ppt.agent.infrastructure.persistence.po.ActionPo;
@@ -45,6 +47,7 @@ public class AgentRepository implements IAgentRepository {
     private final SessionMapper sessionMapper;
     private final RunMapper runMapper;
     private final MessageMapper messageMapper;
+    private final ProjectMapper projectMapper;
     private final ActionMapper actionMapper;
     private final CheckpointMapper checkpointMapper;
     private final ObjectMapper objectMapper;
@@ -56,6 +59,11 @@ public class AgentRepository implements IAgentRepository {
         String planJson = objectMapper.writeValueAsString(plan);
         runMapper.updateRunMode(runInfo.getId(), RunMode.CREATE.getValue(), now);
         return sessionMapper.updateSessionPlan(runInfo.getSessionId(), planJson, now);
+    }
+
+    @Override
+    public String findSessionTitle(String sessionId) {
+        return sessionMapper.findSessionTitle(sessionId);
     }
 
     @Override
@@ -154,6 +162,11 @@ public class AgentRepository implements IAgentRepository {
     }
 
     @Override
+    public Appearance findRenderAppearance(String projectId) {
+        return AppearanceConverter.toEntity(projectMapper.findRenderAppearance(projectId));
+    }
+
+    @Override
     public RunInfo findRun(String runId) {
         RunPo runPo = runMapper.findRun(runId);
         if (runPo == null) {
@@ -162,6 +175,7 @@ public class AgentRepository implements IAgentRepository {
         JsonNode error = runPo.getError() == null ? null : objectMapper.readTree(runPo.getError());
         return RunInfo.builder()
                 .id(runPo.getId())
+                .projectId(runPo.getProjectId())
                 .sessionId(runPo.getSessionId())
                 .responseMessageId(runPo.getResponseMessageId())
                 .errorCode(error == null ? null : error.required("code").asString())

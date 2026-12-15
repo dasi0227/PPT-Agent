@@ -10,7 +10,6 @@ import java.util.Map;
 @Getter
 @Builder
 public class Appearance {
-    private String deckTitle;
     private String themeCss;
     private Map<DecorationType, DecorationPosition> positions;
     private byte[] logo;

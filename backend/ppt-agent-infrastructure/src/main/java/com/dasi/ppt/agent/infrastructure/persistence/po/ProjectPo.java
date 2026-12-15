@@ -14,6 +14,7 @@ public class ProjectPo {
     private String id;
     private String title;
     private String theme;
+    private String themeCss;
     private byte[] logo;
     private boolean logoPresent;
     private String slidePaginationPosition;

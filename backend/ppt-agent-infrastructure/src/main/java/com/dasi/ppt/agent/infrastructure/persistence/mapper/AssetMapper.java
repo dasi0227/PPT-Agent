@@ -13,9 +13,6 @@ public interface AssetMapper {
     /** 按 ID 查询资产。 */
     AssetPo findAssetById(String assetId);
 
-    /** 按 ID 查询资产内容。 */
-    String findAssetContentById(String assetId);
-
     /** 按 ID 查询资产类型。 */
     String findAssetTypeById(String assetId);
 

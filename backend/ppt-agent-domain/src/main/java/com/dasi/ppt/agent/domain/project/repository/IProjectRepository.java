@@ -1,5 +1,6 @@
 package com.dasi.ppt.agent.domain.project.repository;
 
+import com.dasi.ppt.agent.domain.shared.entity.Appearance;
 import com.dasi.ppt.agent.domain.shared.entity.Session;
 import com.dasi.ppt.agent.domain.project.model.entity.Project;
 
@@ -42,14 +43,17 @@ public interface IProjectRepository {
     /** 判断项目是否存在除指定运行外进行中的文稿操作。 */
     boolean isProjectBusy(String projectId, String excludeRunId);
 
+    /** 查询项目名称。 */
+    String findProjectTitle(String projectId);
+
     /** 查询项目的外观配置。 */
     Project findProjectAppearance(String projectId);
 
+    /** 查询项目渲染外观。 */
+    Appearance findRenderAppearance(String projectId);
+
     /** 判断主题资产是否可用。 */
     Boolean isThemeAvailable(String themeId);
-
-    /** 查询主题资产的 CSS 内容。 */
-    String findThemeCss(String themeId);
 
     /** 更新项目的主题配置。 */
     int updateProjectTheme(Project project);

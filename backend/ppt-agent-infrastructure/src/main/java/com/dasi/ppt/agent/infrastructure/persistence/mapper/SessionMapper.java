@@ -11,6 +11,9 @@ public interface SessionMapper {
     /** 按 ID 查询会话。 */
     SessionPo findSession(String sessionId);
 
+    /** 按会话 ID 查询当前标题。 */
+    String findSessionTitle(String sessionId);
+
     /** 查询项目下的全部会话。 */
     List<SessionPo> listProjectSessions(String projectId);
 
