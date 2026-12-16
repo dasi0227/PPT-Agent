@@ -6,10 +6,11 @@ import com.dasi.ppt.agent.domain.agent.service.run.entity.RunState;
 import com.dasi.ppt.agent.domain.agent.service.run.enumeration.RunStatus;
 import com.dasi.ppt.agent.domain.agent.service.interaction.enumeration.InteractionType;
 import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
-import com.dasi.ppt.agent.domain.shared.service.ThreadService;
 import com.dasi.ppt.agent.domain.shared.event.Event;
 import com.dasi.ppt.agent.domain.shared.event.EventPublisher;
 import com.dasi.ppt.agent.domain.shared.event.impl.RunChanged;
+import com.dasi.ppt.agent.domain.shared.service.ThreadService;
+import com.dasi.ppt.agent.domain.shared.service.ThreadService.Task;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import tools.jackson.core.JacksonException;
@@ -21,7 +22,6 @@ import java.util.Objects;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
-import java.util.concurrent.Future;
 
 import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.fail;
 import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.invalid;
@@ -40,7 +40,7 @@ public class InteractionExecutor {
     /** 挂起当前运行并等待用户交互答复。 */
     public <A> A await(RunState runState, String toolCallId, Interaction<?, A> interaction) {
         // 1. 登记待答交互并检查 Run 是否仍在执行
-        Future<?> task = Objects.requireNonNull(threadService.current(), "等待交互前必须绑定 Run 任务");
+        Task task = Objects.requireNonNull(threadService.current(), "等待交互前必须绑定 Run 任务");
         RunInfo runInfo = runState.getRunInfo();
         RunStat runStat = runState.getRunStat();
         InteractionKey interactionKey = new InteractionKey(runInfo.getId(), toolCallId);
@@ -61,26 +61,36 @@ public class InteractionExecutor {
         }
         runState.setRunStatus(RunStatus.WAITING);
         Event<RunChanged> event = RunChanged.event(runInfo.getId());
-        A answer;
-        boolean runCancelled;
         try {
             eventPublisher.publishSession(runInfo.getSessionId(), event);
-            answer = interaction.await();
-        } finally {
-            // 3. 清理待答交互，未取消时恢复运行和计时
-            pendingInteraction.remove(interactionKey, interaction);
-            runCancelled = task.isCancelled() || interaction.getFuture().isCancelled()
-                    || runState.getRunStatus() != RunStatus.WAITING;
-            if (!runCancelled) {
-                runStat.setActiveSince(System.currentTimeMillis());
-                runState.setRunStatus(RunStatus.RUNNING);
+            A answer = interaction.await();
+
+            // 3. 答复与取消同时到达时，仅未取消的 Run 恢复执行和计时
+            if (task.isCancelled() || runState.getRunStatus() != RunStatus.WAITING) {
+                throw new CancellationException();
             }
+            runStat.setActiveSince(System.currentTimeMillis());
+            runState.setRunStatus(RunStatus.RUNNING);
+            return answer;
+        } catch (CancellationException ex) {
+            if (runState.getRunStatus() == RunStatus.WAITING) {
+                runState.setRunStatus(RunStatus.CANCELLING);
+            }
+            throw ex;
+        } finally {
+            // 4. 清理待答项后通知客户端
+            pendingInteraction.remove(interactionKey, interaction);
             eventPublisher.publishSession(runInfo.getSessionId(), event);
         }
-        if (runCancelled) {
-            throw new CancellationException();
-        }
-        return answer;
+    }
+
+    /** 取消指定运行的全部待答交互并唤醒等待线程。 */
+    public void cancelRun(String runId) {
+        pendingInteraction.forEach((key, interaction) -> {
+            if (key.runId().equals(runId) && pendingInteraction.remove(key, interaction)) {
+                interaction.cancel();
+            }
+        });
     }
 
     /** 提交用户答复并唤醒对应交互。 */
@@ -135,14 +145,5 @@ public class InteractionExecutor {
                 .filter(key -> key.runId().equals(runId))
                 .map(InteractionKey::toolCallId)
                 .toList();
-    }
-
-    /** 取消指定运行下的全部待答交互。 */
-    public void cancelRun(String runId) {
-        pendingInteraction.forEach((key, interaction) -> {
-            if (key.runId().equals(runId) && pendingInteraction.remove(key, interaction)) {
-                interaction.cancel();
-            }
-        });
     }
 }

@@ -1,7 +1,7 @@
 package com.dasi.ppt.agent.domain.agent.service.run;
 
 import com.dasi.ppt.agent.domain.shared.gateway.ILlmGateway;
-import com.dasi.ppt.agent.domain.agent.service.action.impl.CompactAction;
+import com.dasi.ppt.agent.domain.agent.service.action.impl.Compact;
 import com.dasi.ppt.agent.domain.agent.service.context.ContextService;
 import com.dasi.ppt.agent.domain.agent.service.hook.HookDispatcher;
 import com.dasi.ppt.agent.domain.agent.service.input.InputService;
@@ -18,6 +18,6 @@ public class HarnessLoop {
     private final ContextService contextService;
     private final HookDispatcher hookDispatcher;
     private final ToolExecutor toolExecutor;
-    private final CompactAction compactAction;
+    private final Compact compact;
     private final ILlmGateway llmGateway;
 }

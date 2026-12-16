@@ -11,7 +11,8 @@ import lombok.Getter;
 public enum ToolStatus {
     COMPLETED("completed"),
     BLOCKED("blocked"),
-    FAILED("failed");
+    FAILED("failed"),
+    CANCELLED("cancelled");
 
     @JsonValue
     private final String value;

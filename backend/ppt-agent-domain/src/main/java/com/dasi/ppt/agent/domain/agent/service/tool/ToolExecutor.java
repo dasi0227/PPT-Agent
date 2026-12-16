@@ -13,6 +13,7 @@ import com.dasi.ppt.agent.domain.shared.enumeration.SessionChangeArea;
 import com.dasi.ppt.agent.domain.shared.event.EventPublisher;
 import com.dasi.ppt.agent.domain.shared.event.impl.RunChanged;
 import com.dasi.ppt.agent.domain.shared.event.impl.SessionChanged;
+import com.dasi.ppt.agent.domain.shared.service.ThreadService;
 import com.networknt.schema.Error;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -34,6 +35,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.CancellationException;
 
 @Component
 @RequiredArgsConstructor
@@ -44,6 +46,7 @@ public class ToolExecutor {
     private final IAgentRepository agentRepository;
     private final ObjectMapper objectMapper;
     private final EventPublisher eventPublisher;
+    private final ThreadService threadService;
 
     @Getter
     @Builder
@@ -66,7 +69,8 @@ public class ToolExecutor {
 
     /** 校验并执行单次工具调用。 */
     public ToolResult execute(ToolContext toolContext) {
-        // 1. 调用 ID 必须非空且在当前 Run 内唯一
+        // 1. 已取消的 Run 不再登记调用，调用 ID 必须非空且在当前 Run 内唯一
+        threadService.checkCancelled();
         ToolCall toolCall = toolContext.getToolCall();
         String toolCallId = toolCall.id();
         RunInfo runInfo = toolContext.getRunState().getRunInfo();
@@ -82,10 +86,7 @@ public class ToolExecutor {
                 .put("name", toolCall.name())
                 .put("arguments", toolCall.arguments())
                 .toString();
-        int callRevision = agentRepository.appendToolMessage(runInfo, toolCallId, MessageType.TOOL_CALL, callJson);
-        List<SessionChangeArea> areas = List.of(SessionChangeArea.STATE, SessionChangeArea.HISTORY);
-        eventPublisher.publishSession(runInfo.getSessionId(), SessionChanged.event(callRevision, areas));
-        eventPublisher.publishSession(runInfo.getSessionId(), RunChanged.event(runInfo.getId()));
+        appendToolMessage(runInfo, toolCallId, MessageType.TOOL_CALL, callJson);
 
         // 3.1 仅允许调用已注册实现且本轮可见的工具
         ToolResponse toolResponse = null;
@@ -140,19 +141,26 @@ public class ToolExecutor {
             }
         }
 
-        // 4. Schema 校验通过后反序列化并执行工具，异常直接向上传递
+        // 4. 执行工具，取消时先保存配对结果再终止本轮
         if (toolResponse == null) {
             Class<?> requestType = GenericTypeResolver.resolveTypeArgument(tool.getClass(), Tool.class);
             ToolRequest toolRequest = (ToolRequest) objectMapper.treeToValue(arguments, requestType);
             toolRequest.setToolContext(toolContext);
-            toolResponse = tool.execute(toolRequest);
+            try {
+                toolResponse = tool.execute(toolRequest);
+            } catch (CancellationException ex) {
+                toolResponse = ToolResponse.builder()
+                        .toolStatus(ToolStatus.CANCELLED)
+                        .reason("工具执行已取消。")
+                        .build();
+                appendToolMessage(runInfo, toolCallId, MessageType.TOOL_RESULT, objectMapper.writeValueAsString(toolResponse));
+                throw ex;
+            }
         }
 
         // 5. 落库并推送 TOOL_RESULT
         String resultJson = objectMapper.writeValueAsString(toolResponse);
-        int resultRevision = agentRepository.appendToolMessage(runInfo, toolCallId, MessageType.TOOL_RESULT, resultJson);
-        eventPublisher.publishSession(runInfo.getSessionId(), SessionChanged.event(resultRevision, areas));
-        eventPublisher.publishSession(runInfo.getSessionId(), RunChanged.event(runInfo.getId()));
+        appendToolMessage(runInfo, toolCallId, MessageType.TOOL_RESULT, resultJson);
 
         // 6. 先返回响应文本，再按需附上媒体
         List<MessagePart> messageParts = new ArrayList<>();
@@ -166,4 +174,10 @@ public class ToolExecutor {
                 .build();
     }
 
+    private void appendToolMessage(RunInfo runInfo, String toolCallId, MessageType messageType, String contentJson) {
+        int revision = agentRepository.appendToolMessage(runInfo, toolCallId, messageType, contentJson);
+        List<SessionChangeArea> areas = List.of(SessionChangeArea.STATE, SessionChangeArea.HISTORY);
+        eventPublisher.publishSession(runInfo.getSessionId(), SessionChanged.event(revision, areas));
+        eventPublisher.publishSession(runInfo.getSessionId(), RunChanged.event(runInfo.getId()));
+    }
 }

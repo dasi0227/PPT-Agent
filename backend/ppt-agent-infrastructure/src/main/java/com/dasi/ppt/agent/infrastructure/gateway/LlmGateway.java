@@ -4,7 +4,9 @@ import com.dasi.ppt.agent.domain.setting.model.entity.ModelConfigSettings;
 import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
 import com.dasi.ppt.agent.domain.shared.exception.GatewayException;
 import com.dasi.ppt.agent.domain.shared.gateway.ILlmGateway;
+import com.dasi.ppt.agent.domain.shared.service.ThreadService;
 import lombok.RequiredArgsConstructor;
+import okhttp3.Interceptor;
 import org.springframework.ai.anthropic.AnthropicChatModel;
 import org.springframework.ai.anthropic.AnthropicChatOptions;
 import org.springframework.ai.chat.messages.AssistantMessage;
@@ -34,21 +36,30 @@ public class LlmGateway implements ILlmGateway {
 
     private final ObjectFactory<OpenAiResponsesChatModel.Builder> openaiBuilder;
     private final ObjectFactory<AnthropicChatModel.Builder> anthropicBuilder;
+    private final ThreadService threadService;
 
     @Override
     public LlmResponse call(LlmRequest llmRequest) {
         RuntimeException lastFailure = null;
 
-        // 1. 准备提示词、用量列表和工具定义
+        // 1.1 准备提示词、用量列表和工具定义
         Prompt prompt = new Prompt(llmRequest.getMessages());
         List<Usage> usages = new ArrayList<>();
         List<ToolCallback> toolCallbacks = llmRequest.getToolDefinitions().stream().map(this::toolDefinition).toList();
 
+        // 1.2 同模型重试发生在 SDK 内部，每次实际发送前同步检查任务
+        Interceptor beforeRequest = chain -> {
+            threadService.checkCancelled();
+            return chain.proceed(chain.request());
+        };
+
         // 2. 按请求中的顺序尝试模型
         for (ModelConfigSettings modelConfig : llmRequest.getModelConfigs()) {
-            // 2.1 构造请求客户端
+            // 2.1 每次尝试模型前检查取消
+            threadService.checkCancelled();
             ChatModel chatModel = switch (modelConfig.getProtocol()) {
                 case RESPONSES -> openaiBuilder.getObject()
+                        .httpClientBuilderCustomizer(builder -> builder.interceptor(beforeRequest))
                         .options(OpenAiResponsesChatOptions.builder()
                                 .baseUrl(modelConfig.getBaseUrl())
                                 .apiKey(modelConfig.getKey())
@@ -60,6 +71,7 @@ public class LlmGateway implements ILlmGateway {
                                 .build())
                         .build();
                 case ANTHROPIC -> anthropicBuilder.getObject()
+                        .httpClientBuilderCustomizer(builder -> builder.interceptor(beforeRequest))
                         .options(AnthropicChatOptions.builder()
                                 .baseUrl(modelConfig.getBaseUrl())
                                 .apiKey(modelConfig.getKey())
@@ -72,7 +84,7 @@ public class LlmGateway implements ILlmGateway {
                         .build();
             };
 
-            // 2.2 调用模型，透传 SDK 在读取响应时可能包装的取消异常
+            // 2.2 请求失败时先排除取消，再决定是否切换模型
             ChatResponse chatResponse;
             try {
                 chatResponse = chatModel.call(prompt);
@@ -82,11 +94,13 @@ public class LlmGateway implements ILlmGateway {
                         throw cancellation;
                     }
                 }
+                threadService.checkCancelled();
                 lastFailure = ex;
                 continue;
             }
 
-            // 2.3 记录已返回的用量
+            // 2.3 仅在任务仍有效时采纳响应及用量
+            threadService.checkCancelled();
             usages.add(chatResponse.getMetadata().getUsage());
 
             // 2.4 校验响应，失败时保留原因并尝试下一个模型

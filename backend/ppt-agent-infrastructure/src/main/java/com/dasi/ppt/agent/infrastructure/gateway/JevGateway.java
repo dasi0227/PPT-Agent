@@ -5,6 +5,7 @@ import com.dasi.ppt.agent.domain.shared.exception.BusinessException;
 import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
 import com.dasi.ppt.agent.domain.shared.exception.GatewayException;
 import com.dasi.ppt.agent.domain.shared.gateway.IJevGateway;
+import com.dasi.ppt.agent.domain.shared.service.ThreadService;
 import com.dasi.ppt.agent.infrastructure.properties.JevProperties;
 import io.github.premocloud.typesafe.ChoiceAnswer;
 import io.github.premocloud.typesafe.NoulAnswer;
@@ -44,6 +45,7 @@ public class JevGateway implements IJevGateway {
     private final JevProperties jevProperties;
     private final OkHttpClient httpClient;
     private final ObjectMapper objectMapper;
+    private final ThreadService threadService;
 
     @Override
     public JevResponse call(JevRequest jevRequest) {
@@ -106,11 +108,16 @@ public class JevGateway implements IJevGateway {
                 .header("TypeSafe-Danger-Zone-Images", "true")
                 .post(requestBody)
                 .build();
+
+        // 2.1 每次请求前检查取消，成功时读完响应再决定是否使用
         byte[] responseBody;
         for (int attempt = 1; ; attempt++) {
+            threadService.checkCancelled();
             try (Response response = httpClient.newCall(httpRequest).execute()) {
-                if (response.isSuccessful()) {
-                    responseBody = response.body().byteStream().readNBytes(MAX_RESPONSE_BYTES + 1);
+                responseBody = response.isSuccessful()
+                        ? response.body().byteStream().readNBytes(MAX_RESPONSE_BYTES + 1) : null;
+                threadService.checkCancelled();
+                if (responseBody != null) {
                     if (responseBody.length > MAX_RESPONSE_BYTES) {
                         throw new GatewayException(ErrorCode.JEV_CALL_FAILED, "JEV 响应体超过大小上限");
                     }
@@ -120,10 +127,13 @@ public class JevGateway implements IJevGateway {
                     throw new GatewayException(ErrorCode.JEV_CALL_FAILED, "JEV 请求失败：" + response.code());
                 }
             } catch (IOException ex) {
+                threadService.checkCancelled();
                 if (attempt == MAX_ATTEMPTS) {
                     throw new GatewayException(ErrorCode.JEV_CALL_FAILED, "JEV 请求失败", ex);
                 }
             }
+
+            // 2.2 仅对未取消的请求延迟重试
             try {
                 Thread.sleep(RETRY_DELAY.toMillis());
             } catch (InterruptedException ex) {

@@ -138,7 +138,8 @@ public abstract class PromptAssembler<I, O> {
                 .filter(sessionMessage -> switch (sessionMessage.getMessageType()) {
                     case INSTRUCTION -> sessionMessage.isAcceptedInstruction();
                     case RUNTIME -> currentRunId != null && currentRunId.equals(sessionMessage.getRunId());
-                    case ASSISTANT, TOOL_CALL, TOOL_RESULT -> true;
+                    case ASSISTANT, TOOL_CALL -> true;
+                    case TOOL_RESULT -> !ToolStatus.CANCELLED.getValue().equals(sessionMessage.getContent().required("tool_status").asString());
                     case THINKING, SUMMARY -> false;
                 })
                 .sorted(Comparator.comparingInt(SessionMessage::getContextPosition))
@@ -198,7 +199,7 @@ public abstract class PromptAssembler<I, O> {
                 i++;
             }
 
-            // 4.2 整轮工具未配齐时只保留模型正文，避免发送悬空调用
+            // 4.2 工具取消或结果未配齐时只保留模型正文，避免发送悬空调用
             if (toolCalls.stream().anyMatch(toolCall -> !results.containsKey(toolCall.id()))) {
                 if (!content.asString().isBlank()) {
                     messages.add(AssistantMessage.builder().content(content.asString()).build());
