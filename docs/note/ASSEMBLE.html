@@ -620,7 +620,7 @@
             <h4 class="request-label" id="prune-rule-title">裁剪规则</h4>
             <ul class="tool-list">
               <li>每题选 <code>needed / possible / not_needed</code>；仅 <code>not_needed</code> 且 <code>probabilities.not_needed ≥ 0.95</code>、<code>confidence ≥ 0.85</code> 时移除对应工具。</li>
-              <li>其余情况、单题缺失/无效或整次请求失败时保留原工具。</li>
+              <li>任务未取消时，其余情况、单题缺失或无效、整次请求失败均保留原工具。收到 <code>CancellationException</code> 时直接上抛，停止本轮模型调用。</li>
             </ul>
           </section>
         </article>

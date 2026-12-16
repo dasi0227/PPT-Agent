@@ -418,7 +418,7 @@
               <td class="nullable">否</td>
               <td><code>'pending'</code></td>
               <td>任务的执行状态与结束结果。</td>
-              <td class="decision"><code>pending / running / waiting / cancelling / done / rejected / failed / interrupted / cancelled</code>。</td>
+              <td class="decision"><code>pending / running / waiting / cancelling / done / rejected / failed / interrupted / cancelled</code>。活动 Run 受理取消后进入 <code>cancelling</code>，待已启动的工具收尾后写入 <code>cancelled</code>。<code>interrupted</code> 用于进程重启后无法继续的 Run。已提交的终态不再覆盖。</td>
             </tr>
             <tr id="runs-response-message-id">
               <th scope="row"><code>response_message_id</code></th>
@@ -434,7 +434,7 @@
               <td class="nullable">是</td>
               <td><code>NULL</code></td>
               <td>任务结束时冻结的自身已提交净修改差异。</td>
-              <td class="decision">JSON 数组，保存目标、变更类别与差异；<code>[]</code> 表示无净变化，<code>NULL</code> 表示尚未生成或不可用。</td>
+              <td class="decision">JSON 数组，保存目标、变更类别与差异。取消时仍保存已确认的净修改。<code>[]</code> 表示无净变化，<code>NULL</code> 表示尚未生成或不可用。</td>
             </tr>
             <tr id="runs-error">
               <th scope="row"><code>error</code></th>
@@ -442,7 +442,7 @@
               <td class="nullable">是</td>
               <td><code>NULL</code></td>
               <td>导致整个任务失败的具体错误。</td>
-              <td class="decision">JSON 对象 <code>{code, message}</code>；无对应错误时为空。</td>
+              <td class="decision">JSON 对象 <code>{code, message}</code>。取消或无对应错误时为 SQL <code>NULL</code>。</td>
             </tr>
             <tr id="runs-input-tokens">
               <th scope="row"><code>input_tokens</code></th>
@@ -466,7 +466,7 @@
               <td class="nullable">否</td>
               <td><code>0</code></td>
               <td>累计主循环对话已报告的总 Token 数。</td>
-              <td class="decision">非负整数；按供应商报告总量累计。</td>
+              <td class="decision">非负整数，按供应商报告总量累计。取消时保留此前累计的输入、输出与总用量，丢弃的响应不计入用量。</td>
             </tr>
             <tr id="runs-call-count">
               <th scope="row"><code>call_count</code></th>
@@ -474,7 +474,7 @@
               <td class="nullable">否</td>
               <td><code>0</code></td>
               <td>累计主循环模型网关调用次数。</td>
-              <td class="decision">整数范围为 0 至 2147483647。每次调用计一次，含未报告用量的调用。</td>
+              <td class="decision">整数范围为 0 至 2147483647。每次网关调用计一次，含失败、取消及未报告用量的调用。</td>
             </tr>
             <tr id="runs-active-duration">
               <th scope="row"><code>active_duration</code></th>
@@ -490,7 +490,7 @@
               <td class="nullable">否</td>
               <td><code>0</code></td>
               <td>当前有效计时段开始的毫秒时间戳。</td>
-              <td class="decision">正数表示正在计时，<code>0</code> 表示未计时。</td>
+              <td class="decision">正数表示正在计时，<code>0</code> 表示未计时。取消收尾时结算有效时长并置 <code>0</code>，取消人工等待时不重启计时。</td>
             </tr>
             <tr id="runs-created-at">
               <th scope="row"><code>created_at</code></th>
@@ -588,7 +588,7 @@
               <td class="nullable">否</td>
               <td>无</td>
               <td>正文、引用及工具内容。</td>
-              <td class="decision">合法 JSON。<code>instruction</code> 存 <code>text</code>、有序 <code>references</code> 及可选 <code>scope</code>。正文原样保留 <code>「skill:id」</code>、<code>「component:id」</code>、<code>「slide:id」</code> 及转义，不存展示名或模型标签。引用数组仅含图片（<code>attachment_id / original_name</code>）和 DOM（<code>slide_id / html / comment</code> 与定位）。<code>assistant / thinking / runtime / summary</code> 存 JSON 字符串。<code>tool_call</code> 存 <code>{name, arguments}</code>，保留原始参数。<code>tool_result</code> 存工具响应对象，有图时用 <code>screenshot_id</code> 引用截图。</td>
+              <td class="decision">合法 JSON。<code>instruction</code> 存 <code>text</code>、有序 <code>references</code> 及可选 <code>scope</code>。正文原样保留 <code>「skill:id」</code>、<code>「component:id」</code>、<code>「slide:id」</code> 及转义，不存展示名或模型标签。引用数组仅含图片（<code>attachment_id / original_name</code>）和 DOM（<code>slide_id / html / comment</code> 与定位）。<code>assistant / thinking / runtime / summary</code> 存 JSON 字符串。<code>tool_call</code> 存 <code>{name, arguments}</code>，保留原始参数。<code>tool_result</code> 存工具响应对象，有图时用 <code>screenshot_id</code> 引用截图。<code>tool_status</code> 取值为 <code>completed / blocked / failed / cancelled</code>。取消时 <code>reason</code> 记录取消原因，<code>tool_error</code> 和 <code>correction</code> 为 JSON <code>null</code>。</td>
             </tr>
             <tr id="messages-raw">
               <th scope="row"><code>raw</code></th>
@@ -604,7 +604,7 @@
               <td class="nullable">是</td>
               <td><code>NULL</code></td>
               <td>模型返回的调用 ID，关联同 Run 的工具调用与结果。</td>
-              <td class="decision">仅 <code>tool_call / tool_result</code> 必填；同 Run 同调用 ID 两种类型各最多一条。</td>
+              <td class="decision">仅 <code>tool_call / tool_result</code> 必填。同 Run 同调用 ID 两种类型各最多一条。登记前取消不生成工具消息，登记后捕获取消异常则用原 ID 保存配对结果。已有结果不重复写入或覆盖。</td>
             </tr>
             <tr id="messages-instruction-decision">
               <th scope="row"><code>instruction_decision</code></th>
@@ -726,7 +726,7 @@
               <td class="nullable">否</td>
               <td><code>'running'</code></td>
               <td>本次操作执行的状态。</td>
-              <td class="decision">受理时直接创建 <code>running</code> 记录，终态为 <code>done / failed / cancelled</code>。</td>
+              <td class="decision">受理时直接创建 <code>running</code> 记录。请求取消时仍为 <code>running</code>，由执行器从该状态一次性写入终态 <code>completed / failed / cancelled</code>。</td>
             </tr>
             <tr id="actions-input">
               <th scope="row"><code>input</code></th>
@@ -742,7 +742,7 @@
               <td class="nullable">是</td>
               <td><code>NULL</code></td>
               <td>本次执行成功后的业务结果。</td>
-              <td class="decision">合法 JSON，保留对应操作结果中值为 <code>null</code> 的字段。交接保存标题及文稿，压缩保存摘要消息引用、标题、压缩前后 Token 数和当时的窗口上限，三项 Token 数值均为非负 32 位整数。Git 无变更时保存 <code>empty=true</code>，其余字段为 JSON null。确认提交后保存 <code>empty=false</code>、哈希、说明与业务结果。rename 保存 title，suggest 保存 requests。写回依据过期时执行记 cancelled，结果为 SQL NULL。</td>
+              <td class="decision">合法 JSON，保留对应操作结果中值为 <code>null</code> 的字段。交接保存标题及文稿，压缩保存摘要消息引用、标题、压缩前后 Token 数和当时的窗口上限，三项 Token 数值均为非负 32 位整数。Git 无变更时保存 <code>empty=true</code>，其余字段为 JSON null。确认提交后保存 <code>empty=false</code>、哈希、说明与业务结果。两种回执均以 <code>completed</code> 保存，后到的取消请求不覆盖回执。rename 保存 title，suggest 保存 requests。执行取消或写回依据过期时记为 <code>cancelled</code>，本次结果为 SQL <code>NULL</code>，保留输入及同组此前的成功记录。</td>
             </tr>
             <tr id="actions-error">
               <th scope="row"><code>error</code></th>
@@ -750,7 +750,7 @@
               <td class="nullable">是</td>
               <td><code>NULL</code></td>
               <td>执行失败的原因。</td>
-              <td class="decision">JSON 对象 <code>{code, message}</code>。</td>
+              <td class="decision">仅 <code>failed</code> 保存 JSON 对象 <code>{code, message}</code>，其余状态为 SQL <code>NULL</code>。</td>
             </tr>
             <tr id="actions-created-at">
               <th scope="row"><code>created_at</code></th>

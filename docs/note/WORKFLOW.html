@@ -185,6 +185,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <a href="#tool-flow">工具执行</a>
 <a href="#support-flow">操作与历史</a>
 <a href="#handler-assembler-flow">接口与实现</a>
+<a href="#cancellation-flow">协作式取消</a>
 <a href="#class-catalog">类职责</a>
 </nav>
 </header>
@@ -274,7 +275,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <a class="class-link" href="#class-RunService" aria-label="查看 RunService 职责">
 <text class="node-name" x="16" y="50">RunService</text>
 </a>
-<text class="node-caption" x="16" y="76">检查占用、固定配置</text>
+<text class="node-caption" x="16" y="76">检查占用、固定配置，调度前登记任务</text>
 </g>
 <g id="loop-settings" class="node plain" transform="translate(24 164)">
 <rect width="330" height="120" rx="10"/>
@@ -309,7 +310,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <a class="class-link" href="#class-HarnessLoop" aria-label="查看 HarnessLoop 职责">
 <text class="node-name" x="16" y="50">HarnessLoop</text>
 </a>
-<text class="node-caption" x="16" y="76">使用受理时固定的配置与基准</text>
+<text class="node-caption" x="16" y="76">绑定任务，使用受理时固定的配置与基准</text>
 </g>
 <g id="loop-guard" class="node plain" transform="translate(465 592)">
 <rect width="310" height="94" rx="10"/>
@@ -399,8 +400,8 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <a class="class-link" href="#class-ActionService" aria-label="查看 ActionService 职责">
 <text class="node-name" x="16" y="50">ActionService</text>
 </a>
-<a class="class-link" href="#class-CompactAction" aria-label="查看 CompactAction 职责">
-<text class="node-name" x="16" y="73">CompactAction</text>
+<a class="class-link" href="#class-Compact" aria-label="查看 Compact 职责">
+<text class="node-name" x="16" y="73">Compact</text>
 </a>
 <a class="class-link" href="#class-ContextCompactor" aria-label="查看 ContextCompactor 职责">
 <text class="node-name" x="16" y="96">ContextCompactor</text>
@@ -427,7 +428,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <a class="class-link" href="#class-LlmGateway" aria-label="查看 LlmGateway 职责">
 <text class="node-name" x="16" y="73">LlmGateway</text>
 </a>
-<text class="node-caption" x="16" y="99">单次调用：文本、推理或工具请求</text>
+<text class="node-caption" x="16" y="99">请求前、成功返回后和失败后检查取消</text>
 </g>
 <g id="loop-response" class="decision">
 <path d="M620 1724.0 L712.0 1762 L620 1800.0 L528.0 1762 Z"/>
@@ -447,7 +448,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <a class="class-link" href="#class-InteractionExecutor" aria-label="查看 InteractionExecutor 职责">
 <text class="node-name" x="16" y="50">InteractionExecutor</text>
 </a>
-<text class="node-caption" x="16" y="76">等待答复后继续原工具与原 Run</text>
+<text class="node-caption" x="16" y="76">答复后继续原工具，取消时唤醒并上抛</text>
 </g>
 <g id="loop-complete-input" class="node plain" transform="translate(465 1850)">
 <rect width="310" height="120" rx="10"/>
@@ -500,7 +501,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <text class="node-name" x="16" y="73">RunRecoveryService</text>
 </a>
 <text class="node-caption" x="16" y="99">取消 / 不可恢复错误 / 进程重启</text>
-<text class="node-caption" x="16" y="119">终止本次执行，进入统一收尾</text>
+<text class="node-caption" x="16" y="119">取消时保留已确认的结果、修改和用量</text>
 </g>
 <text class="lane-label" x="24" y="52" text-anchor="start">受理与输入</text>
 <text class="lane-label" x="900" y="52" text-anchor="start">分支与回流</text>
@@ -636,10 +637,10 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <a class="class-link" href="#class-ActionService" aria-label="查看 ActionService 职责">
 <text class="node-name" x="16" y="25">ActionService</text>
 </a>
-<a class="class-link" href="#class-RenameAction" aria-label="查看 RenameAction 职责">
-<text class="node-name" x="16" y="48">RenameAction</text>
+<a class="class-link" href="#class-Rename" aria-label="查看 Rename 职责">
+<text class="node-name" x="16" y="48">Rename</text>
 </a>
-<text class="node-caption" x="16" y="74">与手动命名共用 RenameAction</text>
+<text class="node-caption" x="16" y="74">与手动命名共用 Rename</text>
 </g>
 <g id="hooks-model-event" class="node plain" transform="translate(24 480)">
 <rect width="280" height="150" rx="10"/>
@@ -770,8 +771,8 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <a class="class-link" href="#class-ActionService" aria-label="查看 ActionService 职责">
 <text class="node-name" x="16" y="25">ActionService</text>
 </a>
-<a class="class-link" href="#class-SuggestAction" aria-label="查看 SuggestAction 职责">
-<text class="node-name" x="16" y="48">SuggestAction</text>
+<a class="class-link" href="#class-Suggest" aria-label="查看 Suggest 职责">
+<text class="node-name" x="16" y="48">Suggest</text>
 </a>
 <text class="node-caption" x="16" y="74">统一受理 → 执行建议</text>
 </g>
@@ -820,7 +821,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <div class="diagram-scroll" data-scroll-id="tool-flow" tabindex="0" role="region" aria-label="工具执行、审批与提交图">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 2240" width="1240" height="2240" role="group" aria-labelledby="tool-title tool-description">
 <title id="tool-title">工具分发与修改提交</title>
-<desc id="tool-description">ToolExecutor 校验 toolCallId、可见性与参数后按名分派工具并持久化配对结果；文稿编辑由 ProjectService 加锁调用 DeckService 校验落盘并广播通知，未知异常向上传播。</desc>
+<desc id="tool-description">ToolExecutor 校验 toolCallId、可见性与参数后按名分派工具并持久化配对结果。已登记的调用遇到取消时，保存取消结果并通知后重新抛出异常。文稿编辑由 ProjectService 加锁调用 DeckService 校验落盘并广播通知，未知异常向上传播。</desc>
 <defs>
 <marker id="tool-arrow-normal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
 <path class="arrow-normal" d="M1 1 L9 5 L1 9 Z"/>
@@ -872,7 +873,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <a class="class-link" href="#class-ToolExecutor" aria-label="查看 ToolExecutor 职责">
 <text class="node-name" x="16" y="50">ToolExecutor</text>
 </a>
-<text class="node-caption" x="16" y="76">按 Run 和调用 ID 去重，登记新调用</text>
+<text class="node-caption" x="16" y="76">按 Run 和调用 ID 去重，检查取消后登记</text>
 </g>
 <g id="tool-calls" class="node plain" transform="translate(24 40)">
 <rect width="330" height="98" rx="10"/>
@@ -1070,7 +1071,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <a class="class-link" href="#class-ProjectService" aria-label="查看 ProjectService 职责">
 <text class="node-name" x="16" y="50">ProjectService</text>
 </a>
-<text class="node-caption" x="16" y="76">检查占用，复核基准和定稿</text>
+<text class="node-caption" x="16" y="76">获锁后检查取消、占用、基准和定稿</text>
 <text class="node-caption" x="16" y="96">单页写入前检查大纲归属</text>
 </g>
 <g id="tool-commit" class="node plain" transform="translate(330 1304)">
@@ -1091,7 +1092,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <a class="class-link" href="#class-ToolResult" aria-label="查看 ToolResult 职责">
 <text class="node-name" x="16" y="73">ToolResult</text>
 </a>
-<text class="node-caption" x="16" y="99">汇总成功、受阻或可反馈失败</text>
+<text class="node-caption" x="16" y="99">常规结果返回模型，取消结果仅供记录</text>
 </g>
 <g id="tool-result-write" class="node plain" transform="translate(900 1474)">
 <rect width="316" height="120" rx="10"/>
@@ -1107,7 +1108,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <a class="class-link" href="#class-HarnessLoop" aria-label="查看 HarnessLoop 职责">
 <text class="node-name" x="16" y="25">HarnessLoop</text>
 </a>
-<text class="node-caption" x="16" y="51">带工具结果进入下一轮</text>
+<text class="node-caption" x="16" y="51">未取消时带工具结果进入下一轮</text>
 </g>
 <text class="edge-label dependency" x="407" y="76" text-anchor="middle">新调用</text>
 <text class="edge-label normal" x="837" y="220" text-anchor="middle">不需执行</text>
@@ -1146,8 +1147,9 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <a class="class-link" href="#class-ToolExecutor" aria-label="查看 ToolExecutor 职责">
 <text class="node-name" x="16" y="50">ToolExecutor</text>
 </a>
-<text class="node-caption" x="16" y="76">调用 ID 异常、请求反序列化失败上抛</text>
-<text class="node-caption" x="16" y="99">未知故障和取消直接向上传递</text>
+<text class="node-caption" x="16" y="76">调用 ID 异常、反序列化失败和未知故障上抛</text>
+<text class="node-caption" x="16" y="99">已登记的调用遇到取消时保存 cancelled 结果</text>
+<text class="node-caption" x="16" y="122">结果提交并通知后，重新抛出取消异常</text>
 </g>
 <g id="tool-exception-source" class="node plain" transform="translate(856 1820)">
 <rect width="360" height="150" rx="10"/>
@@ -1262,7 +1264,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <text class="node-name" x="16" y="50">ActionService</text>
 </a>
 <text class="node-caption" x="16" y="76">受理操作、校验当前状态</text>
-<text class="node-caption" x="16" y="96">处理占用、修订和取消</text>
+<text class="node-caption" x="16" y="96">处理占用与修订，按单次执行 ID 取消</text>
 </g>
 <g id="support-accept" class="node plain" transform="translate(900 124)">
 <rect width="316" height="118" rx="10"/>
@@ -1278,12 +1280,12 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <a class="class-link" href="#class-Action" aria-label="查看 Action 职责">
 <text class="node-name" x="16" y="25">Action</text>
 </a>
-<text class="node-caption" x="16" y="51">按操作类型选择一个实现</text>
+<text class="node-caption" x="16" y="51">执行器检查取消后按类型调用实现</text>
 </g>
 <g id="support-compact" class="node plain" transform="translate(24 366)">
 <rect width="330" height="100" rx="10"/>
-<a class="class-link" href="#class-CompactAction" aria-label="查看 CompactAction 职责">
-<text class="node-name" x="16" y="25">CompactAction</text>
+<a class="class-link" href="#class-Compact" aria-label="查看 Compact 职责">
+<text class="node-name" x="16" y="25">Compact</text>
 </a>
 <a class="class-link" href="#class-ContextCompactor" aria-label="查看 ContextCompactor 职责">
 <text class="node-name" x="16" y="48">ContextCompactor</text>
@@ -1302,8 +1304,8 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </g>
 <g id="support-git" class="node plain" transform="translate(900 366)">
 <rect width="316" height="100" rx="10"/>
-<a class="class-link" href="#class-CommitAction" aria-label="查看 CommitAction 职责">
-<text class="node-name" x="16" y="25">CommitAction</text>
+<a class="class-link" href="#class-Commit" aria-label="查看 Commit 职责">
+<text class="node-name" x="16" y="25">Commit</text>
 </a>
 <a class="class-link" href="#class-IGitGateway" aria-label="查看 IGitGateway 职责">
 <text class="node-name" x="16" y="48">IGitGateway</text>
@@ -1318,7 +1320,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <a class="class-link" href="#class-IAgentRepository" aria-label="查看 IAgentRepository 职责">
 <text class="node-name" x="16" y="48">IAgentRepository</text>
 </a>
-<text class="node-caption" x="16" y="74">产物、相关会话变更与终态同事务</text>
+<text class="node-caption" x="16" y="74">复核写回条件，同事务保存产物与终态</text>
 </g>
 <g id="support-notify" class="node plain" transform="translate(900 510)">
 <rect width="316" height="100" rx="10"/>
@@ -1509,8 +1511,8 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <g id="dispatch-rename" class="node plain" transform="translate(24 230)">
 <rect width="360" height="140" rx="10"/>
 <text class="node-tag" x="16" y="25">rename</text>
-<a class="class-link" href="#class-RenameAction" aria-label="查看 RenameAction 职责">
-<text class="node-name" x="16" y="50">RenameAction</text>
+<a class="class-link" href="#class-Rename" aria-label="查看 Rename 职责">
+<text class="node-name" x="16" y="50">Rename</text>
 </a>
 <a class="class-link" href="#class-RenamePrompt" aria-label="查看 RenamePrompt 职责">
 <text class="node-name" x="16" y="73">RenamePrompt</text>
@@ -1520,8 +1522,8 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <g id="dispatch-suggest" class="node plain" transform="translate(440 230)">
 <rect width="360" height="140" rx="10"/>
 <text class="node-tag" x="16" y="25">suggest</text>
-<a class="class-link" href="#class-SuggestAction" aria-label="查看 SuggestAction 职责">
-<text class="node-name" x="16" y="50">SuggestAction</text>
+<a class="class-link" href="#class-Suggest" aria-label="查看 Suggest 职责">
+<text class="node-name" x="16" y="50">Suggest</text>
 </a>
 <a class="class-link" href="#class-SuggestPrompt" aria-label="查看 SuggestPrompt 职责">
 <text class="node-name" x="16" y="73">SuggestPrompt</text>
@@ -1531,8 +1533,8 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <g id="dispatch-polish" class="node plain" transform="translate(856 230)">
 <rect width="360" height="140" rx="10"/>
 <text class="node-tag" x="16" y="25">polish</text>
-<a class="class-link" href="#class-PolishAction" aria-label="查看 PolishAction 职责">
-<text class="node-name" x="16" y="50">PolishAction</text>
+<a class="class-link" href="#class-Polish" aria-label="查看 Polish 职责">
+<text class="node-name" x="16" y="50">Polish</text>
 </a>
 <a class="class-link" href="#class-PolishPrompt" aria-label="查看 PolishPrompt 职责">
 <text class="node-name" x="16" y="73">PolishPrompt</text>
@@ -1542,8 +1544,8 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <g id="dispatch-handoff" class="node plain" transform="translate(24 430)">
 <rect width="360" height="140" rx="10"/>
 <text class="node-tag" x="16" y="25">handoff</text>
-<a class="class-link" href="#class-HandoffAction" aria-label="查看 HandoffAction 职责">
-<text class="node-name" x="16" y="50">HandoffAction</text>
+<a class="class-link" href="#class-Handoff" aria-label="查看 Handoff 职责">
+<text class="node-name" x="16" y="50">Handoff</text>
 </a>
 <a class="class-link" href="#class-HandoffPrompt" aria-label="查看 HandoffPrompt 职责">
 <text class="node-name" x="16" y="73">HandoffPrompt</text>
@@ -1553,8 +1555,8 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <g id="dispatch-compact" class="node plain" transform="translate(440 430)">
 <rect width="360" height="140" rx="10"/>
 <text class="node-tag" x="16" y="25">compact</text>
-<a class="class-link" href="#class-CompactAction" aria-label="查看 CompactAction 职责">
-<text class="node-name" x="16" y="50">CompactAction</text>
+<a class="class-link" href="#class-Compact" aria-label="查看 Compact 职责">
+<text class="node-name" x="16" y="50">Compact</text>
 </a>
 <a class="class-link" href="#class-ContextCompactor" aria-label="查看 ContextCompactor 职责">
 <text class="node-name" x="16" y="73">ContextCompactor</text>
@@ -1567,8 +1569,8 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <g id="dispatch-commit" class="node plain" transform="translate(856 430)">
 <rect width="360" height="140" rx="10"/>
 <text class="node-tag" x="16" y="25">commit</text>
-<a class="class-link" href="#class-CommitAction" aria-label="查看 CommitAction 职责">
-<text class="node-name" x="16" y="50">CommitAction</text>
+<a class="class-link" href="#class-Commit" aria-label="查看 Commit 职责">
+<text class="node-name" x="16" y="50">Commit</text>
 </a>
 <a class="class-link" href="#class-CommitPrompt" aria-label="查看 CommitPrompt 职责">
 <text class="node-name" x="16" y="73">CommitPrompt</text>
@@ -1685,6 +1687,100 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <text class="node-caption" x="16" y="96">封装调用与结果解析</text>
 </g>
 </svg>
+</div>
+</div>
+</details>
+<details class="panel" id="cancellation-flow" open>
+<summary aria-expanded="true" aria-controls="cancellation-flow-body">
+<h2>协作式取消</h2>
+</summary>
+<div id="cancellation-flow-body">
+<p class="catalog-note">取消请求标记任务并唤醒待答交互。工作线程在下一次检查时抛出 <code>CancellationException</code>。执行器保存结果后，任务所属服务清理登记。已经生效的修改和已提交的结果予以保留。</p>
+<div class="table-scroll" data-scroll-id="cancellation-flow" tabindex="0" role="region" aria-label="任务生命周期与取消处理规则">
+<table class="class-table">
+<colgroup>
+<col style="width:15%">
+<col style="width:35%">
+<col style="width:50%">
+</colgroup>
+<thead>
+<tr>
+<th scope="col">阶段</th>
+<th scope="col">入口</th>
+<th scope="col">处理规则</th>
+</tr>
+</thead>
+<tbody>
+<tr class="group-heading">
+<th colspan="3" scope="rowgroup"><a href="#class-ThreadService">ThreadService</a> · 任务生命周期</th>
+</tr>
+<tr>
+<th scope="row">登记</th>
+<td><code>Task registerRunTask(String runId)</code><br><code>Task registerActionTask(String actionId)</code></td>
+<td><a href="#class-RunService"><code>RunService</code></a> 和 <a href="#class-ActionService"><code>ActionService</code></a> 在受理事务提交后、调度前登记任务。Run 和 Action 分开管理，同一执行 ID 在移除前重复登记返回同一个 <code>Task</code>。修订沿用的 <code>operation_id</code> 不参与登记。</td>
+</tr>
+<tr>
+<th scope="row">绑定</th>
+<td><code>void bind(Task task)</code><br><code>Task current()</code></td>
+<td>工作线程绑定任务后，由执行入口检查排队期间收到的取消请求。并行只读工具在各自线程绑定父线程传入的同一个 Run 任务。手动和 Hook 发起的 Action 各自绑定独立任务。</td>
+</tr>
+<tr>
+<th scope="row">请求取消</th>
+<td><code>boolean cancelRunTask(String runId)</code><br><code>boolean cancelActionTask(String actionId)</code></td>
+<td>首次将任务的原子取消标记从 <code>false</code> 改为 <code>true</code> 时返回 <code>true</code>。重复请求或任务不存在时返回 <code>false</code>。不调用 <code>Thread.interrupt()</code>，不注册 HTTP 取消回调。</td>
+</tr>
+<tr>
+<th scope="row">检查</th>
+<td><code>void checkCancelled()</code></td>
+<td><code>checkCancelled()</code> 读取当前线程绑定的任务。仅当 <code>Task.isCancelled()</code> 为真时抛出 <code>CancellationException</code>。未绑定任务的线程正常执行。</td>
+</tr>
+<tr>
+<th scope="row">清理</th>
+<td><code>void clear()</code><br><code>void removeRunTask(String runId)</code><br><code>void removeActionTask(String actionId)</code></td>
+<td>每个工作线程在 <code>finally</code> 中清除自己的绑定。任务所属服务等待子任务结束并完成收尾后移除登记。取消接口和工具线程均不移除任务。</td>
+</tr>
+</tbody>
+<tbody>
+<tr class="group-heading">
+<th colspan="3" scope="rowgroup">检查时机与收尾</th>
+</tr>
+<tr>
+<th scope="row">主循环</th>
+<td><a href="#class-RunService"><code>RunService</code></a>、<a href="#class-RunGuard"><code>RunGuard</code></a></td>
+<td>受理取消后，活动 Run 进入 <code>cancelling</code>。<code>RunService</code> 标记任务后调用 <code>InteractionExecutor.cancelRun(runId)</code> 唤醒待答交互。<code>RunGuard</code> 每轮开始前检查取消，已取消时停止发起新调用。</td>
+</tr>
+<tr>
+<th scope="row">模型请求</th>
+<td><a href="#class-LlmGateway"><code>LlmGateway</code></a>、<a href="#class-IJevGateway"><code>JevGateway</code></a></td>
+<td>网关在发起请求前、成功后使用响应前、失败后决定重试或降级前检查取消。已发出的 HTTP 请求可等到返回或超时。发现取消即丢弃本次响应并抛出取消异常，不再重试、切换备用模型或执行降级逻辑。</td>
+</tr>
+<tr>
+<th scope="row">人工交互</th>
+<td><a href="#class-InteractionExecutor"><code>InteractionExecutor</code></a></td>
+<td>登记待答项后、恢复执行前检查取消。按 Run 取消待答项的 <code>CompletableFuture</code>，唤醒后清理待答项。若答复与取消同时到达，已取消的 Run 不恢复运行或计时。用户拒绝审批仍按原工具规则处理。</td>
+</tr>
+<tr>
+<th scope="row">项目写入</th>
+<td><a href="#class-LockService"><code>LockService.withProjectLock</code></a></td>
+<td>等待项目锁时允许等到获锁，执行锁内操作前检查取消。已开始的文件写入和数据库事务可完成。文件网关与仓储不统一拦截写入，确保取消结果和终态仍能保存。</td>
+</tr>
+<tr>
+<th scope="row">工具结果</th>
+<td><a href="#class-ToolExecutor"><code>ToolExecutor</code></a></td>
+<td>登记 <code>tool_call</code> 前检查取消，尚未登记时直接上抛。登记后若捕获 <code>CancellationException</code>，用原 <code>tool_call_id</code> 保存一条状态为 <code>cancelled</code> 的 <code>tool_result</code>，提交并通知后重新抛出异常。正常结束的工具保留实际结果。取消结果不返回模型。</td>
+</tr>
+<tr>
+<th scope="row">Run 收尾</th>
+<td><a href="#class-RunService"><code>RunService</code></a></td>
+<td>等待已启动的工具完成或记录取消后，将 Run 记为 <code>cancelled</code>。保留已提交消息、工具结果、净修改、调用次数、已累计用量和有效时长。提交后发送 <code>session_changed</code> 和 <code>run_changed</code>，不触发 <code>afterRunCompleted</code>。</td>
+</tr>
+<tr>
+<th scope="row">Action 收尾</th>
+<td><a href="#class-ActionExecutor"><code>ActionExecutor</code></a>、<a href="#class-Action"><code>Action.tryApply</code></a></td>
+<td>执行前检查取消，仍需应用的候选产物在写回前复核。捕获 <code>CancellationException</code> 或复核未通过时，保存 <code>cancelled</code>，保留输入和此前成功产物。<code>Commit.execute</code> 正常返回的空回执和 Git 提交回执均按 <code>completed</code> 保存，写回时不再检查取消。</td>
+</tr>
+</tbody>
+</table>
 </div>
 </div>
 </details>
@@ -1815,7 +1911,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>新开、追加或取消请求；主循环用量、已提交修改与结束结果</td>
 <td>受理的 Run、状态变化与最终持久结果</td>
-<td>负责 Run 受理、固定模型配置与审查基准、后台调度及统一收尾。在 <code>RunState</code> 中累计主循环用量、有效执行时长与净修改。通过完成检查后，同事务将本 Run 的最终 <code>assistant</code> 消息 ID 写入 <code>runs.response_message_id</code> 并提交检查点、净差异与终态，提交后触发 <code>afterRunCompleted</code>；异常按 <code>HarnessErrorCode</code> 收尾，取消独立收尾并保留已确认修改与此前用量。</td>
+<td>受理 Run 时固定模型配置与审查基准，管理后台任务的登记、调度、取消和清理。在 <code>RunState</code> 中累计主循环用量、有效执行时长与净修改。通过完成检查后，同事务将本 Run 的最终 <code>assistant</code> 消息 ID 写入 <code>runs.response_message_id</code> 并提交检查点、净差异与终态，仅成功提交后触发 <code>afterRunCompleted</code>。捕获 <code>CancellationException</code> 后按 <code>cancelled</code> 收尾，其他执行错误按 <code>HarnessErrorCode</code> 处理。</td>
 </tr>
 <tr id="class-RunState">
 <th scope="row"><code>RunState</code><span class="type">Run 内存状态</span></th>
@@ -1827,9 +1923,9 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <th scope="row">
 <code>HarnessLoop</code>
 </th>
-<td>本次 Run 的配置、输入、上下文及取消信号</td>
+<td>本次 Run 的配置、输入与上下文</td>
 <td>待收尾的执行结果</td>
-<td>生成候选工具并经 <code>beforeModelCall</code> 裁剪，组装并校验请求，发模型前检查追加输入。每次模型输出保存一条 <code>assistant</code>，再协调工具执行、交互等待与自动压缩。尝试结束前处理剩余输入并调用 <code>beforeRunCompleted</code>，需要继续时用 <code>runtime</code> 记录运行时指令，通过后把候选消息 ID 交给 <code>RunService</code> 提交。</td>
+<td>生成候选工具并经 <code>beforeModelCall</code> 裁剪，组装并校验请求，发模型前检查追加输入。每次采纳模型输出时保存一条 <code>assistant</code>，再协调工具执行、交互等待与自动压缩。尝试结束前处理剩余输入并调用 <code>beforeRunCompleted</code>，需要继续时用 <code>runtime</code> 记录运行时指令，通过后把候选消息 ID 交给 <code>RunService</code> 提交。</td>
 </tr>
 <tr id="class-RunGuard">
 <th scope="row">
@@ -1837,7 +1933,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>取消状态、执行用量与最近进展</td>
 <td>继续执行或停止原因</td>
-<td>在循环与外部调用边界检查取消信号、轮次与活动时间预算、连续失败、重复读取及重复完成驳回；等待人工时不计入活动时间。</td>
+<td>每轮开始时调用 <code>ThreadService.checkCancelled()</code>，检查轮次与活动时间预算、连续失败、重复读取及重复完成驳回。等待人工时不计入活动时间。</td>
 </tr>
 <tr id="class-RunRecoveryService">
 <th scope="row">
@@ -1871,7 +1967,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>四个生命周期各自的不可变 Event</td>
 <td>前三个返回阶段 Result；afterRunCompleted 返回 void</td>
-<td>创建阶段初始 Result，按序执行同步 Hook、按规则投递异步 Hook，并统一处理阶段降级与错误隔离，不直接改业务状态。</td>
+<td>创建阶段初始 Result，按序执行同步 Hook、按规则投递异步 Hook，统一处理阶段降级与错误隔离，不直接改业务状态。同步 Hook 抛出的 <code>CancellationException</code> 直接上抛，跳过降级和后续 Hook。</td>
 </tr>
 <tr id="class-SyncHook">
 <th scope="row">
@@ -1955,7 +2051,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>原摘要、待压缩内容、保留内容及压缩模型</td>
 <td>新摘要、保留成员及前后用量</td>
-<td>由 <code>CompactAction</code> 调用，经 <code>CompactPrompt</code> 与 <code>ILlmGateway</code> 生成并校验摘要（支持有限纠错，保持工具轮次完整），校验通过后交上层持久化，不删除历史正文。</td>
+<td>由 <code>Compact</code> 调用，经 <code>CompactPrompt</code> 与 <code>ILlmGateway</code> 生成并校验摘要（支持有限纠错，保持工具轮次完整），校验通过后交上层持久化，不删除历史正文。</td>
 </tr>
 </tbody>
 <tbody>
@@ -2084,7 +2180,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>工具响应，或工具名/可见性/参数 JSON 与 Schema 校验失败</td>
 <td>成功标记与有序消息内容</td>
-<td>仅 <code>completed</code> 为 <code>success=true</code>，拒绝命令为 <code>blocked</code>，可反馈错误为 <code>failed</code>；消息含响应文本与可选截图。调用 ID 异常或反序列化失败直接上抛，不生成 <code>ToolResult</code>。</td>
+<td>仅 <code>completed</code> 为 <code>success=true</code>，拒绝命令为 <code>blocked</code>，可反馈错误为 <code>failed</code>；消息含响应文本与可选截图。调用 ID 异常、反序列化失败或取消时均不生成 <code>ToolResult</code>。</td>
 </tr>
 <tr id="class-ToolRegistry">
 <th scope="row">
@@ -2100,7 +2196,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>注入的工具实现、最终工具名单与单次 <code>ToolContext</code></td>
 <td>单次调用的 <code>ToolResult</code></td>
-<td>校验 <code>toolCallId</code> 唯一性、工具实现和可见性，解析参数并使用 <code>ToolRegistry</code> 提供的 Schema 校验。可反馈错误落库并返回模型，反序列化失败直接上抛。按名分派工具，独立只读调用可并行，结果按原序返回。工具调用与结果分别落库后，发送 <code>session_changed</code> 刷新 state 和 history，再发送 <code>run_changed</code> 刷新执行详情。系统异常和取消信号继续向上传播。</td>
+<td>校验 <code>toolCallId</code> 唯一性、工具实现和可见性，解析参数并使用 <code>ToolRegistry</code> 提供的 Schema 校验。可反馈错误落库并返回模型，反序列化失败直接上抛。按名分派工具，独立只读调用可并行，结果按原序返回。工具调用与结果分别落库后，发送 <code>session_changed</code> 刷新 state 和 history，再发送 <code>run_changed</code> 刷新执行详情。系统异常直接上抛。登记调用后捕获 <code>CancellationException</code> 时，先按上述流程保存并通知取消结果，再重新抛出异常。</td>
 </tr>
 <tr id="class-Tool">
 <th scope="row">
@@ -2122,7 +2218,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>待答交互实例（Interaction&lt;F, A&gt;）与用户答复</td>
 <td>有效答复、拒绝或取消信号；唤醒与待答查询</td>
-<td>协调 question、plan、permission、scope、edit 五类交互；按 <code>(run_id, tool_call_id)</code> 登记并原子认领答复，通过 <code>CompletableFuture</code> 唤醒原调用并在取消时中断等待。进入等待和清理待答项后分别发送 <code>run_changed</code>。</td>
+<td>协调 question、plan、permission、scope、edit 五类交互。按 <code>(run_id, tool_call_id)</code> 登记并原子认领答复，通过 <code>CompletableFuture</code> 唤醒原调用。<code>cancelRun(runId)</code> 只唤醒该 Run 的待答交互。进入等待和清理待答项后分别发送 <code>run_changed</code>。</td>
 </tr>
 </tbody>
 <tbody>
@@ -2135,13 +2231,13 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>手动或 Hook 发起的操作、修订与取消请求；任务上下文</td>
 <td>操作受理结果与独立执行记录</td>
-<td>统一处理操作受理、当前状态与占用校验、修订及调度。受理时固定写回依据，创建 <code>running</code> 记录，提交后交给 <code>ActionExecutor</code> 执行。保留每次执行及最近成功产物。自动发起条件由 AutoRenameHook / AutoSuggestHook 判断。</td>
+<td>统一处理操作受理、当前状态与占用校验及修订。受理时固定写回依据，创建 <code>running</code> 记录，提交后调度 <code>ActionExecutor</code>。按单次执行 ID 登记、取消和移除任务。保留每次执行及最近成功产物。自动发起条件由 AutoRenameHook / AutoSuggestHook 判断。</td>
 </tr>
 <tr id="class-ActionExecutor">
 <th scope="row"><code>ActionExecutor</code></th>
 <td>已受理的操作与受理时保存的写回依据</td>
 <td>操作终态、有效产物与关联会话变更</td>
-<td>按类型执行 Action。提交时通过 <code>IAgentRepository</code> 在同一事务内复核写回依据并保存终态。改名操作调用 <code>findSessionTitle(sessionId)</code> 与受理时的 <code>originalTitle</code> 比较。标题已变或建议已过期时，将对应操作标为 <code>cancelled</code>，清空结果并保留当前标题。执行开始与终态提交后分别发送携带操作 ID 的 <code>action_changed</code>。提交后通过 <code>session_changed</code> 刷新 state，除 rename 和 suggest 外还刷新 history。</td>
+<td>检查取消后按类型执行一次 Action。在同一事务内由具体 Action 的 <code>tryApply</code> 复核写回依据，再保存终态。改名操作调用 <code>findSessionTitle(sessionId)</code> 与受理时的 <code>originalTitle</code> 比较。捕获取消异常、标题已变或建议已过期时，将对应操作标为 <code>cancelled</code>，不写回候选产物。执行开始与终态提交后分别发送携带操作 ID 的 <code>action_changed</code>。提交后通过 <code>session_changed</code> 刷新 state，除 rename 和 suggest 外还刷新 history。</td>
 </tr>
 <tr id="class-ActionRegistry">
 <th scope="row"><code>ActionRegistry</code></th>
@@ -2154,62 +2250,62 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <code>Action</code>
 <span class="type">接口</span>
 </th>
-<td>已受理的操作类型、业务上下文与取消信号</td>
+<td>已受理的操作类型与业务上下文</td>
 <td>可校验的操作产物、关联变更及外部执行事实</td>
-<td>模型只返回一个 JSON 对象。解析时拒绝工具调用、媒体、重复键和额外文本。先用 <code>outputSchema</code> 校验 JSON，再读取模型产物 <code>Output</code>。Schema 已约束的必填字段、类型、枚举和文本格式无需在 Java 中重复检查。仅写在 <code>description</code> 中的要求不会自动生效。涉及多个字段、原始材料或当前状态的规则由具体 Action 复核，通过后才能应用产物。终态由 <code>ActionExecutor</code> 保存。</td>
+<td>模型只返回一个 JSON 对象。解析时拒绝工具调用、媒体和额外文本。除 <code>commit</code> 外，其他操作还需拒绝重复键。先用 <code>outputSchema</code> 校验 JSON，再读取模型产物 <code>Output</code>。Schema 已约束的必填字段、类型、枚举和文本格式无需在 Java 中重复检查。仅写在 <code>description</code> 中的要求不会自动生效。涉及多个字段、原始材料或当前状态的规则由具体 Action 复核，通过后才能应用产物。终态由 <code>ActionExecutor</code> 保存。</td>
 </tr>
 </tbody>
 <tbody>
 <tr class="group-heading">
 <th colspan="4" scope="rowgroup">agent/service/action/impl</th>
 </tr>
-<tr id="class-RenameAction">
+<tr id="class-Rename">
 <th scope="row">
-<code>RenameAction</code>
+<code>Rename</code>
 </th>
-<td>命名请求、当前标题、会话历史及取消信号</td>
+<td>命名请求、当前标题、会话历史</td>
 <td>本次保留或生成的会话标题</td>
 <td>使用 RenamePrompt 和 ILlmGateway 一次生成改名决策。<code>rename.json</code> 限定 <code>decision</code> 的取值和 <code>title</code> 的格式。两者须对应，<code>keep</code> 时标题为 <code>null</code>，<code>rename</code> 时提供新标题。写回前通过 <code>IAgentRepository.findSessionTitle(sessionId)</code> 复核原标题。复核通过后，<code>rename</code> 将标题与操作终态一并提交，即使同名也写入并通知项目刷新会话列表。<code>keep</code> 保留原标题，只发送操作和会话通知。</td>
 </tr>
-<tr id="class-SuggestAction">
+<tr id="class-Suggest">
 <th scope="row">
-<code>SuggestAction</code>
+<code>Suggest</code>
 </th>
-<td>建议请求、项目与计划上下文、会话历史及取消信号</td>
+<td>建议请求、项目与计划上下文、会话历史</td>
 <td>校验后的下一步建议</td>
 <td>调用 SuggestPrompt 与 ILlmGateway。<code>suggest.json</code> 校验 <code>requests</code> 数组及每项的文本格式。建议允许为空，最多三条，保留原顺序，去除首尾空白后不得重复。写回时比较最新用户 instruction ID，并核对本次仍为会话内 seq 最大的 suggest，均匹配才写回。</td>
 </tr>
-<tr id="class-PolishAction">
+<tr id="class-Polish">
 <th scope="row">
-<code>PolishAction</code>
+<code>Polish</code>
 </th>
-<td>润色请求、原草稿、上一修订、反馈及取消信号</td>
+<td>润色请求、原草稿、上一修订、反馈</td>
 <td>当前执行生成的润色产物</td>
 <td>调用 PolishPrompt 与 ILlmGateway。<code>polish.json</code> 约束标题和正文格式。保留正文首尾空白，对照原稿核对行内引用、转义字符及出现次数，并比较全文判断是否改动。修订记录与最近成功产物由 ActionService 管理。</td>
 </tr>
-<tr id="class-HandoffAction">
+<tr id="class-Handoff">
 <th scope="row">
-<code>HandoffAction</code>
+<code>Handoff</code>
 </th>
-<td>交接请求、项目与会话上下文、修订反馈及取消信号</td>
+<td>交接请求、项目与会话上下文、修订反馈</td>
 <td>交接产物及待应用的关联变更</td>
 <td>调用 HandoffPrompt 与 ILlmGateway。<code>handoff.json</code> 约束标题和正文格式。交接稿另须核对五个二级标题的顺序及各节正文。交接产物及关联会话变更由 ActionService 统一保存。</td>
 </tr>
-<tr id="class-CompactAction">
+<tr id="class-Compact">
 <th scope="row">
-<code>CompactAction</code>
+<code>Compact</code>
 </th>
-<td>压缩请求、当前摘要、会话上下文及取消信号</td>
+<td>压缩请求、当前摘要、会话上下文</td>
 <td>压缩产物与待调整的上下文位置</td>
 <td>委托 ContextCompactor 完成压缩；将结果交还 ActionService，保证摘要、上下文位置与操作终态同事务提交。</td>
 </tr>
-<tr id="class-CommitAction">
+<tr id="class-Commit">
 <th scope="row">
-<code>CommitAction</code>
+<code>Commit</code>
 </th>
-<td>提交请求、项目 Git 状态及取消信号</td>
-<td>已确认的 Git 提交事实或明确失败</td>
-<td>通过 IGitGateway 暂存项目变更。无差异时直接返回空回执。有差异时调用 CommitPrompt 与 ILlmGateway 生成说明。<code>commit.json</code> 限定标题为 <code>类型: 摘要</code>，冒号后恰好一个半角空格，摘要和每条明细必须以非空白字符开头。标题与明细禁止 CR、LF、VT、FF、NEL、行分隔符及段落分隔符。<code>items</code> 可为空。Java 去除首尾空白后检查明细之间及明细与标题之间的重复，保留原顺序。IGitGateway 核对原暂存快照后提交并返回回执。已确认提交不因随后取消而改记失败。</td>
+<td>提交请求、项目 Git 状态</td>
+<td>无变更的空回执或已确认的 Git 提交回执</td>
+<td>通过 <code>IGitGateway</code> 暂存项目变更。无差异时直接返回空回执。有差异时调用 <code>CommitPrompt</code> 与 <code>ILlmGateway</code> 生成说明。拒绝工具调用和媒体。直接使用 <code>ObjectMapper.readTree</code> 解析正文，沿用 Jackson 默认配置。额外文本会导致解析失败，重复键取最后一个值，空白正文由 Schema 拒绝。<code>commit.json</code> 限定标题为 <code>类型: 摘要</code>，冒号后恰好一个半角空格，摘要和每条明细必须以非空白字符开头。标题与明细禁止 CR、LF、VT、FF、NEL、行分隔符及段落分隔符。<code>items</code> 可为空。提示词要求明细互不重复且不重复标题。Java 去除标题和明细的首尾空白，保留明细原顺序。<code>IGitGateway</code> 核对原暂存快照后提交并返回回执。<code>tryApply</code> 直接返回 <code>true</code>，接受两种回执。</td>
 </tr>
 </tbody>
 <tbody>
@@ -2329,7 +2425,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>幻灯片 ID 与可选开关 <code>need_assess</code></td>
 <td>截图、版面检查与可选评分</td>
-<td>实现 <code>render_slide</code>，经 <code>ImageService</code> 与 <code>IRenderGateway</code> 渲染单页并更新截图索引，结果通过 <code>screenshot_id</code> 引用。截图保存成功后，按页面 ID 记录本次渲染输入的 HTML 哈希。仅 <code>need_assess=true</code> 时调用 JEV 评分写入 <code>preview</code>，评分不可用不影响截图使用。</td>
+<td>实现 <code>render_slide</code>，经 <code>ImageService</code> 与 <code>IRenderGateway</code> 渲染单页并更新截图索引，结果通过 <code>screenshot_id</code> 引用。截图保存成功后，按页面 ID 记录本次渲染输入的 HTML 哈希。仅 <code>need_assess=true</code> 时调用 JEV 评分写入 <code>preview</code>，评分不可用不影响截图使用。评分时收到取消异常则上抛，保留已保存的截图。</td>
 </tr>
 <tr id="class-ReviewDeck">
 <th scope="row">
@@ -2470,6 +2566,18 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <td>整稿文件流</td>
 <td>归 <code>domain/project/service</code>。校验项目占用与页面完整性。通过 <code>IProjectRepository.findRenderAppearance</code> 查询外观，将文稿标题单独写入 <code>ExportRequest.deckTitle</code>，调用渲染网关导出。</td>
 </tr>
+<tr id="class-ThreadService">
+<th scope="row"><code>ThreadService</code></th>
+<td>Run ID、单次操作执行 ID 或线程待绑定的 <code>Task</code></td>
+<td>任务、首次取消标记结果或 <code>CancellationException</code></td>
+<td>归 <code>domain/shared/service</code>。按 ID 管理进程内任务，用 <code>ThreadLocal</code> 绑定当前任务。<code>Task</code> 只保存原子取消标记。接口与调用顺序见<a href="#cancellation-flow">协作式取消</a>。</td>
+</tr>
+<tr id="class-LockService">
+<th scope="row"><code>LockService</code></th>
+<td>项目 ID 与锁内操作</td>
+<td>操作结果或 <code>CancellationException</code></td>
+<td>归 <code>domain/shared/service</code>。<code>withProjectLock</code> 获取项目分段锁后检查取消，再执行操作并在 <code>finally</code> 中解锁。等待锁时若线程本身被中断，恢复中断标记并抛出 <code>CancellationException</code>。</td>
+</tr>
 <tr id="class-ImageService">
 <th scope="row"><code>ImageService</code></th>
 <td>项目 ID、附件或截图 ID，或调用方提供的 <code>Appearance</code> 与目标页/整稿 <code>Deck</code></td>
@@ -2534,27 +2642,27 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <code>ILlmGateway</code>
 <span class="type">接口</span>
 </th>
-<td><code>LlmRequest</code>（消息、开放工具定义、有序 <code>modelConfigs</code>）及取消信号</td>
+<td><code>LlmRequest</code>（消息、开放工具定义、有序 <code>modelConfigs</code>）</td>
 <td><code>LlmResponse</code>（助手消息与各次调用用量）</td>
-<td>由 <code>LlmGateway</code> 实现，按 <code>modelConfigs</code> 顺序尝试并接受 <code>COMPLETED / TOOL_CALL</code> 响应；全部失败抛 <code>LLM_CALL_FAILED</code>，取消直抛 <code>CancellationException</code> 并丢弃本次用量。</td>
+<td>由 <code>LlmGateway</code> 实现，按 <code>modelConfigs</code> 顺序尝试并接受 <code>COMPLETED / TOOL_CALL</code> 响应。全部失败抛 <code>LLM_CALL_FAILED</code>，取消时抛 <code>CancellationException</code> 并丢弃本次响应及其用量。</td>
 </tr>
 <tr id="class-IJevGateway">
 <th scope="row">
 <code>IJevGateway</code>
 <span class="type">接口</span>
 </th>
-<td><code>JevRequest</code>（文本、可选截图与题组）及取消信号</td>
+<td><code>JevRequest</code>（文本、可选截图与题组）</td>
 <td><code>JevResponse</code>（nouls / choices / scores 答案）</td>
-<td>由 <code>JevGateway</code> 实现，调用 JEV <code>/systemone</code>（纯文本 JSON，含图 multipart PNG）；单次超时 20 秒、失败间隔 250ms 重试一次，协议异常抛 <code>JEV_CALL_FAILED</code>，单题缺失交由调用方处理。</td>
+<td>由 <code>JevGateway</code> 实现，调用 JEV <code>/systemone</code>（纯文本 JSON，含图 multipart PNG）。单次超时 20 秒，失败后间隔 250 ms 重试一次，协议异常抛 <code>JEV_CALL_FAILED</code>，单题缺失交由调用方处理。每次请求前、成功后和失败后检查取消，取消异常直接上抛。</td>
 </tr>
 <tr id="class-IShellGateway">
 <th scope="row">
 <code>IShellGateway</code>
 <span class="type">接口</span>
 </th>
-<td><code>ShellRequest</code>（工作目录、命令）与取消信号</td>
+<td><code>ShellRequest</code>（工作目录、命令）</td>
 <td><code>ShellResult</code>（退出码、stdout、stderr）</td>
-<td>由 <code>ShellGateway</code> 实现，在项目目录执行本机 Shell 命令并处理超时与取消，stdout/stderr 合计保留最多 8 MiB。</td>
+<td>由 <code>ShellGateway</code> 实现，在项目目录执行本机 Shell 命令，stdout/stderr 合计保留最多 8 MiB。Run 取消时允许已启动的命令执行至退出或超时。</td>
 </tr>
 <tr id="class-IRenderGateway">
 <th scope="row">
@@ -2618,7 +2726,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>领域模型请求及固定路由配置</td>
 <td>领域模型响应或可识别错误</td>
-<td>实现 <code>ILlmGateway</code>，基于 Spring AI 对接 <code>responses</code> 与 <code>anthropic</code>（关闭框架自动工具执行），单次超时 80 秒、同模型最多重试 1 次，按 <code>modelConfigs</code> 顺序回退并在每次调用前后检查取消。</td>
+<td>实现 <code>ILlmGateway</code>，基于 Spring AI 对接 <code>responses</code> 与 <code>anthropic</code>（关闭框架自动工具执行），单次超时 80 秒、同模型最多重试 1 次，按 <code>modelConfigs</code> 顺序回退。每次请求前、成功后和失败后检查取消，取消时停止重试和回退。</td>
 </tr>
 </tbody>
 </table>
