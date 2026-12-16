@@ -426,10 +426,11 @@
               <li><code>staged_diff</code></li>
             </ol>
           </section>
-          <section class="request-section" aria-labelledby="commit-tools-title">
-            <h4 class="request-label" id="commit-tools-title">Tools · 调用方传入</h4>
-            <ul class="tool-list" aria-label="Commit Tools">
-              <li><code>git_commit</code></li>
+          <section class="request-section" aria-labelledby="commit-output-title">
+            <h4 class="request-label" id="commit-output-title">Output · JSON Schema</h4>
+            <ul class="tool-list" aria-label="Commit 输出约束">
+              <li><code>actions/commit.json</code></li>
+              <li><div><code>title</code> 为单行提交标题，<code>items</code> 为单行明细数组，可为空。</div></li>
             </ul>
           </section>
         </article>
@@ -452,10 +453,11 @@
               <li><code>revision_instruction</code></li>
             </ol>
           </section>
-          <section class="request-section" aria-labelledby="polish-tools-title">
-            <h4 class="request-label" id="polish-tools-title">Tools · 调用方传入</h4>
-            <ul class="tool-list" aria-label="Polish Tools">
-              <li><code>polish_instruction</code></li>
+          <section class="request-section" aria-labelledby="polish-output-title">
+            <h4 class="request-label" id="polish-output-title">Output · JSON Schema</h4>
+            <ul class="tool-list" aria-label="Polish 输出约束">
+              <li><code>actions/polish.json</code></li>
+              <li><div><code>title</code> 概括修改，<code>content</code> 保留完整润色稿。</div></li>
             </ul>
           </section>
         </article>
@@ -477,10 +479,11 @@
               <li><code>conversation_history</code></li>
             </ol>
           </section>
-          <section class="request-section" aria-labelledby="rename-tools-title">
-            <h4 class="request-label" id="rename-tools-title">Tools · 调用方传入</h4>
-            <ul class="tool-list" aria-label="Rename Tools">
-              <li><code>rename_thread</code> · LLM 在一次调用中决定是否改名。保留原标题时返回 <code>action=keep</code>，改名时返回 <code>action=rename</code> 和 <code>title</code>。</li>
+          <section class="request-section" aria-labelledby="rename-output-title">
+            <h4 class="request-label" id="rename-output-title">Output · JSON Schema</h4>
+            <ul class="tool-list" aria-label="Rename 输出约束">
+              <li><code>actions/rename.json</code></li>
+              <li><div><code>decision</code> 为 <code>keep</code> 时 <code>title</code> 为 <code>null</code>，为 <code>rename</code> 时提供新标题。</div></li>
             </ul>
           </section>
         </article>
@@ -503,10 +506,11 @@
               <li><code>conversation_history</code></li>
             </ol>
           </section>
-          <section class="request-section" aria-labelledby="suggest-tools-title">
-            <h4 class="request-label" id="suggest-tools-title">Tools · 调用方传入</h4>
-            <ul class="tool-list" aria-label="Suggest Tools">
-              <li><code>suggest_request</code></li>
+          <section class="request-section" aria-labelledby="suggest-output-title">
+            <h4 class="request-label" id="suggest-output-title">Output · JSON Schema</h4>
+            <ul class="tool-list" aria-label="Suggest 输出约束">
+              <li><code>actions/suggest.json</code></li>
+              <li><div><code>requests</code> 按推荐顺序列出零至三条不同的建议。</div></li>
             </ul>
           </section>
         </article>
@@ -530,10 +534,11 @@
               <li><code>revision_instruction</code></li>
             </ol>
           </section>
-          <section class="request-section" aria-labelledby="handoff-tools-title">
-            <h4 class="request-label" id="handoff-tools-title">Tools · 调用方传入</h4>
-            <ul class="tool-list" aria-label="Handoff Tools">
-              <li><code>handoff_thread</code></li>
+          <section class="request-section" aria-labelledby="handoff-output-title">
+            <h4 class="request-label" id="handoff-output-title">Output · JSON Schema</h4>
+            <ul class="tool-list" aria-label="Handoff 输出约束">
+              <li><code>actions/handoff.json</code></li>
+              <li><div><code>title</code> 概括交接任务，<code>content</code> 包含完整的五段交接稿。</div></li>
             </ul>
           </section>
         </article>
@@ -556,10 +561,11 @@
               <li><div><code>retained_context</code> · 保留的原生消息，格式同上</div></li>
             </ol>
           </section>
-          <section class="request-section" aria-labelledby="compact-tools-title">
-            <h4 class="request-label" id="compact-tools-title">Tools · 调用方传入</h4>
-            <ul class="tool-list" aria-label="Compact Tools">
-              <li><code>compact_context</code></li>
+          <section class="request-section" aria-labelledby="compact-output-title">
+            <h4 class="request-label" id="compact-output-title">Output · JSON Schema</h4>
+            <ul class="tool-list" aria-label="Compact 输出约束">
+              <li><code>actions/compact.json</code></li>
+              <li><div><code>title</code> 标明任务或阶段，<code>content</code> 包含完整摘要。</div></li>
             </ul>
           </section>
         </article>

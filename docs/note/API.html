@@ -132,6 +132,7 @@
   <main>
     <header class="page-header">
       <h1 id="api-heading">API 设计</h1>
+      <p>JSON 响应保留当前对象定义的公开字段。无值或不适用的字段返回 <code>null</code>，空数组和空对象分别保留为 <code>[]</code> 和 <code>{}</code>。请求字段的省略规则按各接口约定执行。</p>
     </header>
 
     <article class="api-card" id="projects" aria-labelledby="projects-heading">
@@ -1039,12 +1040,12 @@
                   <li><code>items</code>：当前批次的分组，按创建 seq 升序展示，首次取最新一批；无历史为 []</li>
                   <li><code>items[].seq</code>：分组首条记录的序号，非负 32 位整数</li>
                   <li><code>items[].created_at</code>：分组开始时间，毫秒时间戳</li>
-                  <li><code>items[].run</code>：仅 Run 分组返回，含 <code>id、status、scope</code>（幻灯片 ID 数组）、<code>active_duration_ms、total_tokens</code>、<code>failure</code>（<code>{code, message}</code> 或 null）</li>
+                  <li><code>items[].run</code> 在操作分组中为 null。Run 分组含 <code>id、status、scope</code>（幻灯片 ID 数组）、<code>active_duration_ms、total_tokens</code>、<code>failure</code>（<code>{code, message}</code> 或 null）</li>
                   <li><code>items[].run.instructions</code>：按 <code>seq</code> 升序，含 <code>id、text、created_at、instruction_status</code>（queued / sent）。<code>text</code> 保留发送时的行内标记，<code>references</code> 依次返回图片或 DOM 的公开字段；被拒输入另含 <code>instruction_decision</code>（disclosure / bypass / irrelevant）</li>
                   <li><code>items[].run.response</code>：仅返回 <code>response_message_id</code> 指向的最终回复，含 <code>id、text、created_at</code>。未提交时为 null</li>
                   <li><code>items[].run.changes</code>：净差异概况，每项含 <code>target、status</code>（added / modified / deleted）及可选 <code>insertions / deletions</code>；未生成为 null，无变化为 <code>[]</code></li>
-                  <li><code>items[].command</code>：对象，仅操作分组返回。含 <code>id、operation_id、type、status、phase、failure、last_success_id、result</code>。<code>type</code> 可为 polish / handoff / compact / commit，<code>status</code> 同操作详情，<code>phase</code> 为非负整数或 null，<code>failure</code> 为 <code>{code, message}</code> 或 null</li>
-                  <li><code>items[].command.result</code>：<code>polish / handoff</code> 含字符串 <code>title</code>。<code>compact</code> 含 <code>title</code> 和非负 32 位整数 <code>before_tokens、after_tokens、max_tokens</code>。<code>commit</code> 为空时仅为 <code>{empty: true}</code>，否则另含字符串 <code>title、hash、branch</code> 和非负整数 <code>files_changed、insertions、deletions</code></li>
+                  <li><code>items[].command</code> 在 Run 分组中为 null。操作分组含 <code>id、operation_id、type、status、phase、failure、last_success_id、result</code>。<code>type</code> 可为 polish / handoff / compact / commit，<code>status</code> 同操作详情，<code>phase</code> 为非负整数或 null，<code>failure</code> 为 <code>{code, message}</code> 或 null</li>
+                  <li><code>items[].command.result</code> 按操作类型填值。<code>polish / handoff</code> 填写字符串 <code>title</code>。<code>compact</code> 填写 <code>title</code> 和非负 32 位整数 <code>before_tokens、after_tokens、max_tokens</code>。<code>commit</code> 无变更时 <code>empty=true</code>，其余字段为 null。提交成功时 <code>empty=false</code>，另填字符串 <code>title、hash、branch</code> 和非负整数 <code>files_changed、insertions、deletions</code></li>
                 </ul>
               </td>
             </tr>
@@ -1096,12 +1097,12 @@
                   <li><code>messages[].seq</code>：会话内创建顺序，非负 32 位整数</li>
                   <li><code>messages[].type</code>：thinking / tool_call / tool_result</li>
                   <li><code>messages[].created_at</code>：创建时间，毫秒时间戳</li>
-                  <li><code>messages[].text</code>：字符串，仅 thinking 返回完整正文，不截断</li>
-                  <li><code>messages[].name</code>：字符串，仅工具消息返回工具名称</li>
-                  <li><code>messages[].target</code>：对象，可选，仅 tool_call。工具的主要目标，结构同 run.changes[].target</li>
-                  <li><code>messages[].tool_call_id</code>：仅 <code>tool_call / tool_result</code> 必返，用于同 Run 配对</li>
-                  <li><code>messages[].status</code>：仅 tool_result 返回 completed / blocked / failed；其他类型省略</li>
-                  <li><code>messages[].has_detail</code>：布尔值，仅工具消息返回；同次调用有可展示的参数或结果时为 true</li>
+                  <li><code>messages[].text</code> 在 thinking 消息中为完整正文，不截断</li>
+                  <li><code>messages[].name</code> 在工具消息中为工具名称</li>
+                  <li><code>messages[].target</code> 在 tool_call 消息中表示工具的主要目标，结构同 run.changes[].target，无目标时为 null</li>
+                  <li><code>messages[].tool_call_id</code> 在 <code>tool_call / tool_result</code> 消息中必有值，用于同 Run 配对</li>
+                  <li><code>messages[].status</code> 在 tool_result 消息中为 completed / blocked / failed，其他类型为 null</li>
+                  <li><code>messages[].has_detail</code> 在工具消息中为布尔值，同次调用有可展示的参数或结果时为 true</li>
                 </ul>
               </td>
             </tr>
@@ -1122,7 +1123,7 @@
                   <li><code>status</code>：running / done / failed / cancelled</li>
                   <li><code>created_at</code>：本次执行的毫秒时间戳</li>
                   <li><code>phase</code>：运行中的阶段序号，从 0 起；无活动阶段为 null</li>
-                  <li><code>input</code>：首次润色含 text，修订含 base_action_id、feedback；无额外参数为 {}</li>
+                  <li><code>input</code> 保留 <code>text、base_action_id、feedback</code>。首次润色填写 text，修订填写 base_action_id、feedback，无额外参数时三个字段均为 null</li>
                   <li><code>last_success_id</code>：同组最近成功执行的 ID，无则 null</li>
                   <li><code>result</code>：此次已完成的产物对象，未成功为 null，按下列 type 返回</li>
                   <li><code>result.title</code> 在 rename 成功时为本次保留或生成的会话名，在 polish / handoff / compact / 非空 commit 中为产物标题。</li>
@@ -1132,7 +1133,7 @@
                   <li><code>result.before_tokens</code>：仅 compact，压缩前 Token 数，非负 32 位整数</li>
                   <li><code>result.after_tokens</code>：仅 compact，压缩后 Token 数，非负 32 位整数</li>
                   <li><code>result.max_tokens</code>：仅 compact，当时的上下文窗口上限，非负 32 位整数</li>
-                  <li><code>result.empty</code>：仅 commit，true 表示没有可提交的文件</li>
+                  <li><code>result.empty</code> 在 commit 无可提交文件时为 true，此时 result 的其余字段均为 null。提交成功时为 false，其他操作为 null</li>
                   <li><code>result.hash</code>：非空 commit 的 Git 哈希；同时返回 branch、items（说明字符串数组）、files_changed、insertions、deletions 及 committed_at（毫秒时间戳）</li>
                   <li><code>failure</code>：{code, message} 或 null</li>
                 </ul>
@@ -1157,9 +1158,10 @@
                   <li><code>result.image</code>：<code>{url, slide_id}</code> 或 null，定位调用当时的页面截图</li>
                   <li><code>result.resources</code>：已加载资产的 <code>{type, id, name}</code> 数组或 null</li>
                   <li><code>result.command</code>：<code>{text, exit_code, duration_ms, stdout_preview, stderr_preview}</code> 或 null（未知项为 null）</li>
-                  <li><code>result.interaction</code>：<code>{type, request, answer}</code> 或 null（无需交互时为 null）</li>
-                  <li><code>result.interaction.answer</code>：提问为 <code>{answers}</code>，审批为 <code>{interaction_decision, feedback}</code>（审批后若提交失败或命令超时仍保留）；无答复为 null</li>
-                  <li><code>result.interaction.applied_scope</code>：仅 scope，生效的幻灯片 ID 数组（无授权为 <code>[]</code>）</li>
+                  <li><code>result.interaction</code> 无需交互时为 null，需要交互时包含 <code>type、request、answer、applied_scope</code></li>
+                  <li><code>result.interaction.request</code> 保留 <code>questions、plan、permission、scope_form、resource、base、proposal</code>。按交互类型填写对应字段，其余字段为 null</li>
+                  <li><code>result.interaction.answer</code> 无答复时为 null。有答复时保留 <code>answers、interaction_decision、feedback</code>。提问填写 answers，审批填写 interaction_decision 和可选的 feedback，其余字段为 null。审批后即使提交失败或命令超时也保留答复</li>
+                  <li><code>result.interaction.applied_scope</code> 在 scope 交互中为生效的幻灯片 ID 数组，无授权时为 <code>[]</code>，其他交互为 null</li>
                   <li><code>result.preview</code>：<code>render_slide</code> 且 <code>need_assess=true</code> 评分齐全时返回 <code>{content_coverage, expression_clarity, requirement_adherence}</code>（0–3 有限小数），否则为 null</li>
                 </ul>
               </td>
@@ -1410,7 +1412,7 @@
                   <li><code>input.references</code>：目标指令的有序图片与 DOM 引用，含 DOM 原文及注释，结构同「发送指令」</li>
                   <li><code>input.mode</code>：该指令受理时使用的模式</li>
                   <li><code>input.model</code>：该指令受理时使用的模型配置名</li>
-                  <li><code>input.scope</code> 按该条指令提交时的 <code>scope.slide_ids</code> 回填具体页面。追加时省略的范围仍省略。</li>
+                  <li><code>input.scope</code> 按原指令的 <code>scope.slide_ids</code> 回填。追加时未指定范围则返回 <code>null</code>，显式指定空范围则返回 <code>{"slide_ids":[]}</code></li>
                 </ul>
               </td>
             </tr>

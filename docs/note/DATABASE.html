@@ -742,7 +742,7 @@
               <td class="nullable">是</td>
               <td><code>NULL</code></td>
               <td>本次执行成功后的业务结果。</td>
-              <td class="decision">合法 JSON。交接保存标题及文稿，压缩保存摘要消息引用、标题、压缩前后 Token 数和当时的窗口上限，三项 Token 数值均为非负 32 位整数。Git 提交保存已确认的哈希、说明与业务结果。rename 保存 title，suggest 保存 requests。写回依据过期时执行记 cancelled，结果为 SQL NULL。</td>
+              <td class="decision">合法 JSON，保留对应操作结果中值为 <code>null</code> 的字段。交接保存标题及文稿，压缩保存摘要消息引用、标题、压缩前后 Token 数和当时的窗口上限，三项 Token 数值均为非负 32 位整数。Git 无变更时保存 <code>empty=true</code>，其余字段为 JSON null。确认提交后保存 <code>empty=false</code>、哈希、说明与业务结果。rename 保存 title，suggest 保存 requests。写回依据过期时执行记 cancelled，结果为 SQL NULL。</td>
             </tr>
             <tr id="actions-error">
               <th scope="row"><code>error</code></th>

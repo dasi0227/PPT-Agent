@@ -371,8 +371,8 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </g>
 <g id="loop-context" class="node plain" transform="translate(465 1200)">
 <rect width="310" height="120" rx="10"/>
-<a class="class-link" href="#class-ToolExecutor" aria-label="查看 ToolExecutor 职责">
-<text class="node-name" x="16" y="25">ToolExecutor</text>
+<a class="class-link" href="#class-ToolRegistry" aria-label="查看 ToolRegistry 职责">
+<text class="node-name" x="16" y="25">ToolRegistry</text>
 </a>
 <a class="class-link" href="#class-ContextService" aria-label="查看 ContextService 职责">
 <text class="node-name" x="16" y="48">ContextService</text>
@@ -1462,7 +1462,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <div class="diagram-scroll" data-scroll-id="handler-assembler-flow" tabindex="0" role="region" aria-label="操作执行与提示词拼装多态图">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 1400" width="1240" height="1400" role="group" aria-labelledby="dispatch-title dispatch-description">
 <title id="dispatch-title">操作处理与提示词拼装的类关系</title>
-<desc id="dispatch-description">ActionExecutor 按操作类型选择六个 Action 之一。各操作的 Prompt 只拼装系统消息和用户消息，调用方将对应的输出工具定义单独传入模型接口。压缩经 ContextCompactor，提交协调 Git 与模型。PromptAssembler 还负责四种主模式、闲聊、Reviewer 和三种 JEV 判定的提示词拼装。</desc>
+<desc id="dispatch-description">ActionExecutor 按操作类型选择六个 Action 之一。各操作的 Prompt 负责拼装消息，模型返回的 JSON 由对应操作的输出 Schema 校验。压缩经 ContextCompactor，提交协调 Git 与模型。PromptAssembler 还负责四种主模式、闲聊、Reviewer 和三种 JEV 判定的提示词拼装。</desc>
 <defs>
 <marker id="dispatch-arrow-normal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
 <path class="arrow-normal" d="M1 1 L9 5 L1 9 Z"/>
@@ -2086,13 +2086,21 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <td>成功标记与有序消息内容</td>
 <td>仅 <code>completed</code> 为 <code>success=true</code>，拒绝命令为 <code>blocked</code>，可反馈错误为 <code>failed</code>；消息含响应文本与可选截图。调用 ID 异常或反序列化失败直接上抛，不生成 <code>ToolResult</code>。</td>
 </tr>
+<tr id="class-ToolRegistry">
+<th scope="row">
+<code>ToolRegistry</code>
+</th>
+<td>单个 <code>ToolType</code> 或工具类型集合</td>
+<td>工具定义、按枚举声明顺序排列的定义列表或参数校验 Schema</td>
+<td>创建时读取 <code>tools/*.json</code>，从同一份 <code>inputSchema</code> 构建工具定义与校验规则，按 <code>ToolType</code> 缓存。Action 的模型输出格式由 <a href="#class-ActionRegistry">ActionRegistry</a> 管理。</td>
+</tr>
 <tr id="class-ToolExecutor">
 <th scope="row">
 <code>ToolExecutor</code>
 </th>
 <td>注入的工具实现、最终工具名单与单次 <code>ToolContext</code></td>
-<td>最终工具定义与按原序返回的 ToolResult</td>
-<td>按 <code>ToolType</code> 顺序提供开放工具定义。执行时校验 <code>toolCallId</code> 唯一性、可见性与参数 JSON/Schema（可反馈错误落库并返回模型，反序列化失败直接上抛）；按名分派工具（独立只读调用可并行），工具调用与结果分别落库后，发送 <code>session_changed</code> 刷新 state 和 history，再发送 <code>run_changed</code> 刷新执行详情。系统异常和取消信号继续向上传播。</td>
+<td>单次调用的 <code>ToolResult</code></td>
+<td>校验 <code>toolCallId</code> 唯一性、工具实现和可见性，解析参数并使用 <code>ToolRegistry</code> 提供的 Schema 校验。可反馈错误落库并返回模型，反序列化失败直接上抛。按名分派工具，独立只读调用可并行，结果按原序返回。工具调用与结果分别落库后，发送 <code>session_changed</code> 刷新 state 和 history，再发送 <code>run_changed</code> 刷新执行详情。系统异常和取消信号继续向上传播。</td>
 </tr>
 <tr id="class-Tool">
 <th scope="row">
@@ -2135,6 +2143,12 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 <td>操作终态、有效产物与关联会话变更</td>
 <td>按类型执行 Action。提交时通过 <code>IAgentRepository</code> 在同一事务内复核写回依据并保存终态。改名操作调用 <code>findSessionTitle(sessionId)</code> 与受理时的 <code>originalTitle</code> 比较。标题已变或建议已过期时，将对应操作标为 <code>cancelled</code>，清空结果并保留当前标题。执行开始与终态提交后分别发送携带操作 ID 的 <code>action_changed</code>。提交后通过 <code>session_changed</code> 刷新 state，除 rename 和 suggest 外还刷新 history。</td>
 </tr>
+<tr id="class-ActionRegistry">
+<th scope="row"><code>ActionRegistry</code></th>
+<td>操作类型 <code>ActionType</code></td>
+<td>对应的模型输出 Schema</td>
+<td>启动时按 <code>ActionType.value</code> 加载并缓存 <code>resources/actions/{type}.json</code>。执行前应把对应的 Schema 赋给 <code>ActionRequest.outputSchema</code>，无需将 Schema 写入操作的业务输入。</td>
+</tr>
 <tr id="class-Action">
 <th scope="row">
 <code>Action</code>
@@ -2142,12 +2156,12 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>已受理的操作类型、业务上下文与取消信号</td>
 <td>可校验的操作产物、关联变更及外部执行事实</td>
-<td>业务操作的执行接口。每种操作对应一个 XxxAction，负责组装、调用及明确格式与业务约束校验。可纠正的违规反馈到该操作模型上下文，有限重试。校验通过前不应用产物，不把文案质量等主观判断作为程序校验。公共纠错步骤可复用，终态保存交给 <code>ActionExecutor</code>。</td>
+<td>模型只返回一个 JSON 对象。解析时拒绝工具调用、媒体、重复键和额外文本。先用 <code>outputSchema</code> 校验 JSON，再读取模型产物 <code>Output</code>。Schema 已约束的必填字段、类型、枚举和文本格式无需在 Java 中重复检查。仅写在 <code>description</code> 中的要求不会自动生效。涉及多个字段、原始材料或当前状态的规则由具体 Action 复核，通过后才能应用产物。终态由 <code>ActionExecutor</code> 保存。</td>
 </tr>
 </tbody>
 <tbody>
 <tr class="group-heading">
-<th colspan="4" scope="rowgroup">agent/service/action/builtin</th>
+<th colspan="4" scope="rowgroup">agent/service/action/impl</th>
 </tr>
 <tr id="class-RenameAction">
 <th scope="row">
@@ -2155,7 +2169,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>命名请求、当前标题、会话历史及取消信号</td>
 <td>本次保留或生成的会话标题</td>
-<td>使用 RenamePrompt 和 ILlmGateway，由 LLM 在一次调用中通过 <code>rename_thread</code> 返回 <code>keep</code> 或 <code>rename</code> 和新标题。两种结果都由 <code>ActionExecutor</code> 通过 <code>IAgentRepository.findSessionTitle(sessionId)</code> 复核原标题。复核通过后，<code>rename</code> 将标题与操作终态一并提交，即使同名也写入并通知项目刷新会话列表。<code>keep</code> 保留原标题，只发送操作和会话通知。</td>
+<td>使用 RenamePrompt 和 ILlmGateway 一次生成改名决策。<code>rename.json</code> 限定 <code>decision</code> 的取值和 <code>title</code> 的格式。两者须对应，<code>keep</code> 时标题为 <code>null</code>，<code>rename</code> 时提供新标题。写回前通过 <code>IAgentRepository.findSessionTitle(sessionId)</code> 复核原标题。复核通过后，<code>rename</code> 将标题与操作终态一并提交，即使同名也写入并通知项目刷新会话列表。<code>keep</code> 保留原标题，只发送操作和会话通知。</td>
 </tr>
 <tr id="class-SuggestAction">
 <th scope="row">
@@ -2163,7 +2177,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>建议请求、项目与计划上下文、会话历史及取消信号</td>
 <td>校验后的下一步建议</td>
-<td>调用 SuggestPrompt 与 ILlmGateway，解析并校验 suggest_request 结果。<code>ActionExecutor</code> 比较最新用户 instruction ID，并核对本次仍为会话内 seq 最大的 suggest，均匹配才写回。</td>
+<td>调用 SuggestPrompt 与 ILlmGateway。<code>suggest.json</code> 校验 <code>requests</code> 数组及每项的文本格式。建议允许为空，最多三条，保留原顺序，去除首尾空白后不得重复。写回时比较最新用户 instruction ID，并核对本次仍为会话内 seq 最大的 suggest，均匹配才写回。</td>
 </tr>
 <tr id="class-PolishAction">
 <th scope="row">
@@ -2171,7 +2185,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>润色请求、原草稿、上一修订、反馈及取消信号</td>
 <td>当前执行生成的润色产物</td>
-<td>调用 PolishPrompt 与 ILlmGateway，解析并校验 polish_instruction 结果；修订记录与最近成功产物由 ActionService 管理。</td>
+<td>调用 PolishPrompt 与 ILlmGateway。<code>polish.json</code> 约束标题和正文格式。保留正文首尾空白，对照原稿核对行内引用、转义字符及出现次数，并比较全文判断是否改动。修订记录与最近成功产物由 ActionService 管理。</td>
 </tr>
 <tr id="class-HandoffAction">
 <th scope="row">
@@ -2179,7 +2193,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>交接请求、项目与会话上下文、修订反馈及取消信号</td>
 <td>交接产物及待应用的关联变更</td>
-<td>调用 HandoffPrompt 与 ILlmGateway，解析并校验 handoff_thread 结果；交接产物及关联会话变更由 ActionService 统一保存。</td>
+<td>调用 HandoffPrompt 与 ILlmGateway。<code>handoff.json</code> 约束标题和正文格式。交接稿另须核对五个二级标题的顺序及各节正文。交接产物及关联会话变更由 ActionService 统一保存。</td>
 </tr>
 <tr id="class-CompactAction">
 <th scope="row">
@@ -2195,7 +2209,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>提交请求、项目 Git 状态及取消信号</td>
 <td>已确认的 Git 提交事实或明确失败</td>
-<td>通过 IGitGateway 获取状态、暂存及差异，调用 CommitPrompt 与 ILlmGateway 分析并生成提交意图，再由 IGitGateway 核对暂存快照、执行提交并返回回执。已确认提交不因随后取消而改记失败。</td>
+<td>通过 IGitGateway 暂存项目变更。无差异时直接返回空回执。有差异时调用 CommitPrompt 与 ILlmGateway 生成说明。<code>commit.json</code> 限定标题为 <code>类型: 摘要</code>，冒号后恰好一个半角空格，摘要和每条明细必须以非空白字符开头。标题与明细禁止 CR、LF、VT、FF、NEL、行分隔符及段落分隔符。<code>items</code> 可为空。Java 去除首尾空白后检查明细之间及明细与标题之间的重复，保留原顺序。IGitGateway 核对原暂存快照后提交并返回回执。已确认提交不因随后取消而改记失败。</td>
 </tr>
 </tbody>
 <tbody>
