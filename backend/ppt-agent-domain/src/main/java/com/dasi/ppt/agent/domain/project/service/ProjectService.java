@@ -65,7 +65,7 @@ public class ProjectService {
     /** 删除指定项目。 */
     public void deleteProject(String projectId) {
         // 1. 持项目锁完成删除事务
-        synchronized (lockService.projectLock(projectId)) {
+        lockService.withProjectLock(projectId, () -> {
             transaction.executeWithoutResult(transactionStatus -> {
                 if (projectRepository.hasPendingProjectDeletion(projectId)) {
                     throw fail(ErrorCode.PROJECT_BUSY);
@@ -74,7 +74,8 @@ public class ProjectService {
                     throw fail(ErrorCode.PROJECT_NOT_FOUND);
                 }
             });
-        }
+        });
+
         // 2. 提交后关闭项目下的在线连接
         eventPublisher.closeProject(projectId);
     }
@@ -132,19 +133,19 @@ public class ProjectService {
     }
 
     private <T> Document<T> updateProjectContent(String projectId, String runId, Supplier<Document<T>> save) {
-        Document<T> document;
-        synchronized (lockService.projectLock(projectId)) {
+        Document<T> document = lockService.withProjectLock(projectId, () -> {
             // 1. 人工和工具写入共用项目锁，工具排除所属 Run
             if (projectRepository.hasPendingProjectDeletion(projectId) || projectRepository.isProjectBusy(projectId, runId)) {
                 throw fail(ErrorCode.PROJECT_BUSY);
             }
 
             // 2. 在锁内完成校验和写入，再更新项目时间
-            document = save.get();
+            Document<T> savedDocument = save.get();
             if (projectRepository.updateProjectTime(projectId, System.currentTimeMillis()) == 0) {
                 throw fail(ErrorCode.PROJECT_NOT_FOUND);
             }
-        }
+            return savedDocument;
+        });
 
         // 3. 释放项目锁后通知各会话
         eventPublisher.publishProject(projectId, ProjectChanged.event(List.of(ProjectChangeArea.CONTENT)));

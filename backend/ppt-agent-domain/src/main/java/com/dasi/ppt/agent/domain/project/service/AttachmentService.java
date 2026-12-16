@@ -29,13 +29,13 @@ public class AttachmentService {
 
     /** 上传项目图片附件并返回附件 ID。 */
     public String uploadAttachment(String projectId, byte[] png) {
-        synchronized (lockService.projectLock(projectId)) {
+        return lockService.withProjectLock(projectId, () -> {
             if (projectRepository.hasPendingProjectDeletion(projectId)) {
                 throw fail(ErrorCode.PROJECT_BUSY);
             }
             String attachmentId = IdUtil.genAttachmentId();
             fileGateway.createFile(pathService.attachment(projectId, attachmentId), png);
             return attachmentId;
-        }
+        });
     }
 }

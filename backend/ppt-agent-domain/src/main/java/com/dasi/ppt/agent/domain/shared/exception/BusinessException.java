@@ -1,16 +1,11 @@
 package com.dasi.ppt.agent.domain.shared.exception;
 
 import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
-import lombok.Getter;
 
-@Getter
-public class BusinessException extends RuntimeException {
-
-    private final ErrorCode errorCode;
+public class BusinessException extends AppException {
 
     private BusinessException(ErrorCode errorCode, String message) {
-        super(message);
-        this.errorCode = errorCode;
+        super(errorCode, message, null);
     }
 
     public static BusinessException invalid(String message) {

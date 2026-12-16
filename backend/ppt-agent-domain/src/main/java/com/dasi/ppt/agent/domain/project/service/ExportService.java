@@ -34,9 +34,8 @@ public class ExportService {
 
     /** 按指定格式导出整份演示文稿。 */
     public ExportResult exportProject(String projectId, ExportFormat exportFormat) {
-        ExportRequest exportRequest;
-        synchronized (lockService.projectLock(projectId)) {
-            exportRequest = transactionTemplate.execute(transactionStatus -> {
+        ExportRequest exportRequest = lockService.withProjectLock(projectId, () -> {
+            return transactionTemplate.execute(transactionStatus -> {
                 // 1. 读取项目名称并检查占用状态
                 String projectName = projectRepository.findProjectTitle(projectId);
                 if (projectName == null) {
@@ -72,7 +71,7 @@ public class ExportService {
                         .slides(List.copyOf(slides))
                         .build();
             });
-        }
+        });
 
         // 4. 在项目锁外检查整稿完整性并导出
         if (exportRequest.getSlides().isEmpty()) {

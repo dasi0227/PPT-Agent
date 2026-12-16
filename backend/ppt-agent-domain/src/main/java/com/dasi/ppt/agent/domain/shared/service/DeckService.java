@@ -71,7 +71,7 @@ public class DeckService {
 
     /** 读取项目的完整文稿。 */
     public Deck readDeck(String projectId) {
-        synchronized (lockService.projectLock(projectId)) {
+        return lockService.withProjectLock(projectId, () -> {
             // 1. 读取文稿资料和大纲
             Document<Meta> meta = readMeta(projectId);
             Document<Constraint> constraint = readConstraint(projectId);
@@ -89,7 +89,7 @@ public class DeckService {
                 }
             }
             return Deck.builder().meta(meta).constraint(constraint).outline(outline).slides(slides).build();
-        }
+        });
     }
 
     /** 读取项目元信息文档。 */

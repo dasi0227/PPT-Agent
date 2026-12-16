@@ -37,13 +37,12 @@ public class ThumbnailService {
         // 1. 读取页面内容，按渲染哈希查找缓存
         String cacheKey = projectId + ":" + slideId;
         Path thumbnailPath = pathService.slideThumbnail(projectId, slideId);
-        RenderRequest renderRequest;
-        synchronized (lockService.projectLock(projectId)) {
-            renderRequest = transactionTemplate.execute(transactionStatus -> {
+        RenderRequest renderRequest = lockService.withProjectLock(projectId, () -> {
+            return transactionTemplate.execute(transactionStatus -> {
                 Appearance appearance = projectRepository.findRenderAppearance(projectId);
                 return imageService.getRenderRequest(projectId, slideId, appearance);
             });
-        }
+        });
         if (renderRequest == null) return null;
         String renderHash = HashUtil.contentHash(objectMapper.writeValueAsBytes(renderRequest));
         if (renderHash.equals(renderHashes.get(cacheKey))) {
@@ -56,10 +55,10 @@ public class ThumbnailService {
         byte[] thumbnail = renderGateway.compress(screenshot);
 
         // 3. 持项目锁保存缩略图并更新缓存哈希
-        synchronized (lockService.projectLock(projectId)) {
+        lockService.withProjectLock(projectId, () -> {
             fileGateway.replaceFile(thumbnailPath, thumbnail);
             renderHashes.put(cacheKey, renderHash);
-        }
+        });
         return thumbnail;
     }
 }
