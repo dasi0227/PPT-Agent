@@ -10,7 +10,7 @@ import lombok.experimental.SuperBuilder;
 import org.springframework.stereotype.Component;
 
 @Component("rename")
-public class RenameAction implements Action<RenameAction.Request, RenameAction.Response> {
+public class Rename implements Action<Rename.Request, Rename.Response> {
 
     @Getter
     @SuperBuilder

@@ -67,6 +67,11 @@ public class AgentRepository implements IAgentRepository {
     }
 
     @Override
+    public void updateSessionTitle(String sessionId, String title) {
+        sessionMapper.updateSessionTitleForAction(sessionId, title);
+    }
+
+    @Override
     public int updateSessionPlan(String sessionId, Plan plan) {
         String planJson = plan == null ? null : objectMapper.writeValueAsString(plan);
         return sessionMapper.updateSessionPlan(sessionId, planJson, System.currentTimeMillis());
@@ -118,7 +123,7 @@ public class AgentRepository implements IAgentRepository {
                 .raw(plainText ? null : objectMapper.writeValueAsString(parts.toArray(MessagePart[]::new)))
                 .build();
         messageMapper.insertMessage(messagePo);
-        return sessionMapper.advanceMessageRevision(runInfo.getSessionId(), messagePo.getCreatedAt());
+        return sessionMapper.advanceRevisionAndUpdateTime(runInfo.getSessionId(), messagePo.getCreatedAt());
     }
 
     @Override
@@ -128,7 +133,7 @@ public class AgentRepository implements IAgentRepository {
                 .content(objectMapper.writeValueAsString(instruction))
                 .build();
         messageMapper.insertMessage(messagePo);
-        return sessionMapper.advanceMessageRevision(runInfo.getSessionId(), messagePo.getCreatedAt());
+        return sessionMapper.advanceRevisionAndUpdateTime(runInfo.getSessionId(), messagePo.getCreatedAt());
     }
 
     @Override
@@ -139,7 +144,7 @@ public class AgentRepository implements IAgentRepository {
                 .content(contentJson)
                 .build();
         messageMapper.insertMessage(messagePo);
-        return sessionMapper.advanceMessageRevision(runInfo.getSessionId(), messagePo.getCreatedAt());
+        return sessionMapper.advanceRevisionAndUpdateTime(runInfo.getSessionId(), messagePo.getCreatedAt());
     }
 
     private MessagePo.MessagePoBuilder newMessage(RunInfo runInfo, String messageId, MessageType messageType) {
@@ -210,7 +215,7 @@ public class AgentRepository implements IAgentRepository {
         }
 
         // 2. 将终态与会话版本一同提交
-        return sessionMapper.advanceMessageRevision(runInfo.getSessionId(), now);
+        return sessionMapper.advanceRevisionAndUpdateTime(runInfo.getSessionId(), now);
     }
 
     @Override
@@ -229,7 +234,7 @@ public class AgentRepository implements IAgentRepository {
 
     @Override
     @Transactional
-    public int updateAction(ActionRecord actionRecord, ActionStatus expectedStatus, String newTitle) {
+    public int updateAction(ActionRecord actionRecord, ActionStatus expectedStatus) {
         // 1. 仅更新运行中的操作，避免覆盖已保存的终态
         ActionPo actionPo = ActionPo.builder()
                 .id(actionRecord.getId())
@@ -243,8 +248,8 @@ public class AgentRepository implements IAgentRepository {
             throw fail(ErrorCode.CONTENT_CONFLICT);
         }
 
-        // 2. 改名和操作状态共用一次会话版本递增
-        return sessionMapper.advanceActionRevision(actionRecord.getSessionId(), newTitle, System.currentTimeMillis());
+        // 2. 业务写回与操作终态共用一次会话版本递增
+        return sessionMapper.advanceRevisionAndUpdateTime(actionRecord.getSessionId(), System.currentTimeMillis());
     }
 
     @Override

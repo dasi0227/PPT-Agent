@@ -6,16 +6,12 @@ import com.dasi.ppt.agent.domain.agent.service.action.Action.ActionResponse;
 import com.dasi.ppt.agent.domain.agent.service.action.entity.ActionRecord;
 import com.dasi.ppt.agent.domain.agent.service.action.enumeration.ActionStatus;
 import com.dasi.ppt.agent.domain.agent.service.action.enumeration.ActionType;
-import com.dasi.ppt.agent.domain.agent.service.action.impl.RenameAction;
 import com.dasi.ppt.agent.domain.setting.model.entity.ModelConfigSettings;
 import com.dasi.ppt.agent.domain.shared.entity.Plan;
 import com.dasi.ppt.agent.domain.shared.entity.SessionMessage;
-import com.dasi.ppt.agent.domain.shared.enumeration.ProjectChangeArea;
-import com.dasi.ppt.agent.domain.shared.enumeration.SessionChangeArea;
 import com.dasi.ppt.agent.domain.shared.event.Event;
 import com.dasi.ppt.agent.domain.shared.event.EventPublisher;
 import com.dasi.ppt.agent.domain.shared.event.impl.ActionChanged;
-import com.dasi.ppt.agent.domain.shared.event.impl.ProjectChanged;
 import com.dasi.ppt.agent.domain.shared.event.impl.SessionChanged;
 import com.dasi.ppt.agent.domain.shared.exception.AppException;
 import com.dasi.ppt.agent.domain.shared.service.ThreadService;
@@ -87,11 +83,12 @@ public class ActionExecutor {
         Event<ActionChanged> event = ActionChanged.event(actionId);
         eventPublisher.publishSession(sessionId, event);
 
-        // 2. 按操作类型还原请求，在事务外执行一次
-        Action<ActionRequest, ActionResponse> action = (Action<ActionRequest, ActionResponse>) actions.get(actionType.getValue());
-        ActionResponse candidate = null;
+        // 2. 检查取消，按操作类型还原请求并在事务外执行一次
+        int revision;
+        ActionResponse actionResponse = null;
         try {
             threadService.checkCancelled();
+            Action<ActionRequest, ActionResponse> action = (Action<ActionRequest, ActionResponse>) actions.get(actionType.getValue());
 
             // 2.1 从记录中读取业务输入，再注入执行上下文和输出 Schema
             Class<?>[] types = GenericTypeResolver.resolveTypeArguments(action.getClass(), Action.class);
@@ -104,51 +101,43 @@ public class ActionExecutor {
             actionRequest.setActionContext(actionContext);
             actionRequest.setOutputSchema(actionRegistry.getOutputSchema(actionType));
 
-            // 2.2 执行操作，取消和业务失败直接进入终态
-            candidate = action.execute(actionRequest);
-        } catch (CancellationException ex) {
-            actionRecord.setActionStatus(ActionStatus.CANCELLED);
-        } catch (AppException ex) {
-            actionRecord.setActionStatus(ActionStatus.FAILED);
-            actionRecord.setError(objectMapper.createObjectNode()
-                    .put("code", ex.getErrorCode().getValue())
-                    .put("message", ex.getMessage()));
-        }
+            // 2.2 生成候选产物
+            ActionResponse candidate = action.execute(actionRequest);
 
-        // 3. 在同一事务中复核产物、保存终态并递增会话版本
-        ActionResponse actionResponse = candidate;
-        String newTitle = actionResponse instanceof RenameAction.Response rename && !rename.isKeep() ? rename.getTitle() : null;
-        int revision = transactionTemplate.execute(transactionStatus -> {
-            if (actionRecord.getActionStatus() == ActionStatus.RUNNING) {
-                if (action.tryApply(actionContext, actionResponse)) {
-                    actionRecord.setActionStatus(ActionStatus.COMPLETED);
-                    actionRecord.setResult(objectMapper.valueToTree(actionResponse));
-                } else {
-                    actionRecord.setActionStatus(ActionStatus.CANCELLED);
-                    actionRecord.setResult(null);
+            // 3. 同事务应用产物、提交终态并递增会话版本，复核未通过时回滚
+            revision = transactionTemplate.execute(transactionStatus -> {
+                if (!action.tryApply(actionContext, candidate)) {
+                    throw new CancellationException();
                 }
+                actionRecord.setResult(objectMapper.valueToTree(candidate));
+                actionRecord.setActionStatus(ActionStatus.COMPLETED);
+                return agentRepository.updateAction(actionRecord, ActionStatus.RUNNING);
+            });
+            actionResponse = candidate;
+        } catch (CancellationException | AppException ex) {
+            // 4.1 终态写入冲突直接上抛，避免再次提交
+            if (actionRecord.getActionStatus() != ActionStatus.RUNNING) {
+                throw ex;
             }
 
-            return agentRepository.updateAction(actionRecord, ActionStatus.RUNNING,
-                    actionRecord.getActionStatus() == ActionStatus.COMPLETED ? newTitle : null);
-        });
-
-        // 4. 提交后通知会话和操作变更，写回标题时刷新项目会话列表
-        boolean completed = actionRecord.getActionStatus() == ActionStatus.COMPLETED;
-        List<SessionChangeArea> areas = switch (actionType) {
-            case RENAME, SUGGEST -> List.of(SessionChangeArea.STATE);
-            default -> List.of(SessionChangeArea.STATE, SessionChangeArea.HISTORY);
-        };
-        eventPublisher.publishSession(sessionId, SessionChanged.event(revision, areas));
-        eventPublisher.publishSession(sessionId, event);
-        if (completed && newTitle != null) {
-            eventPublisher.publishProject(actionRecord.getProjectId(), ProjectChanged.event(List.of(ProjectChangeArea.SESSIONS)));
+            // 4.2 执行或复核失败时，在业务事务之外单独提交终态
+            if (ex instanceof AppException appException) {
+                actionRecord.setActionStatus(ActionStatus.FAILED);
+                actionRecord.setError(objectMapper.createObjectNode()
+                        .put("code", appException.getErrorCode().getValue())
+                        .put("message", appException.getMessage()));
+            } else {
+                actionRecord.setActionStatus(ActionStatus.CANCELLED);
+            }
+            revision = agentRepository.updateAction(actionRecord, ActionStatus.RUNNING);
         }
 
-        // 5. 仅返回已成功提交的业务产物
+        // 5. 终态提交后通知会话和操作变更，仅返回已提交的产物
+        eventPublisher.publishSession(sessionId, SessionChanged.event(revision, actionType.getSessionChangeAreas()));
+        eventPublisher.publishSession(sessionId, event);
         return ActionResult.builder()
                 .actionStatus(actionRecord.getActionStatus())
-                .actionResponse(completed ? actionResponse : null)
+                .actionResponse(actionResponse)
                 .build();
     }
 }

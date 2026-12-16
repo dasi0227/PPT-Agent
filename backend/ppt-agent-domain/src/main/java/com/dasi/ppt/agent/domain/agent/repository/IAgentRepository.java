@@ -22,6 +22,9 @@ public interface IAgentRepository {
     /** 按会话 ID 查询当前标题。 */
     String findSessionTitle(String sessionId);
 
+    /** 写入改名操作复核通过的会话标题。 */
+    void updateSessionTitle(String sessionId, String title);
+
     /** 更新会话的方案内容。 */
     int updateSessionPlan(String sessionId, Plan plan);
 
@@ -68,7 +71,7 @@ public interface IAgentRepository {
     ActionStatus findActionStatus(String actionId);
 
     /** 按预期状态更新操作记录并递增会话版本。 */
-    int updateAction(ActionRecord actionRecord, ActionStatus expectedStatus, String newTitle);
+    int updateAction(ActionRecord actionRecord, ActionStatus expectedStatus);
 
     /** 判断指定建议操作是否为当前最新建议。 */
     boolean isLatestSuggestion(String sessionId, String actionId, String lastInstructionId);

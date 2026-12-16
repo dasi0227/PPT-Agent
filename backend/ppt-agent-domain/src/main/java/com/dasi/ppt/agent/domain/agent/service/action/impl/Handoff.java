@@ -9,7 +9,7 @@ import lombok.experimental.SuperBuilder;
 import org.springframework.stereotype.Component;
 
 @Component("handoff")
-public class HandoffAction implements Action<HandoffAction.Request, HandoffAction.Response> {
+public class Handoff implements Action<Handoff.Request, Handoff.Response> {
 
     @Getter
     @SuperBuilder

@@ -7,7 +7,6 @@ import com.dasi.ppt.agent.domain.shared.gateway.IGitGateway;
 import com.dasi.ppt.agent.domain.shared.gateway.ILlmGateway;
 import com.dasi.ppt.agent.domain.shared.service.LockService;
 import com.dasi.ppt.agent.domain.shared.service.PathService;
-import com.dasi.ppt.agent.domain.shared.service.ThreadService;
 import com.networknt.schema.Error;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -17,24 +16,20 @@ import lombok.experimental.SuperBuilder;
 import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.stereotype.Component;
 import tools.jackson.core.JacksonException;
-import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 import java.nio.file.Path;
-import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.concurrent.Future;
 
 import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.invalid;
 
 @Component("commit")
 @RequiredArgsConstructor
-public class CommitAction implements Action<CommitAction.Request, CommitAction.Response> {
+public class Commit implements Action<Commit.Request, Commit.Response> {
 
     private final PathService pathService;
     private final LockService lockService;
-    private final ThreadService threadService;
     private final CommitPrompt commitPrompt;
     private final ObjectMapper objectMapper;
     private final ILlmGateway llmGateway;
@@ -44,15 +39,6 @@ public class CommitAction implements Action<CommitAction.Request, CommitAction.R
     @SuperBuilder
     @NoArgsConstructor
     public static class Request extends ActionRequest {
-    }
-
-    @Getter
-    @SuperBuilder
-    @AllArgsConstructor
-    @NoArgsConstructor
-    public static class Output extends ActionOutput {
-        private String title;
-        private List<String> items;
     }
 
     @Getter
@@ -69,6 +55,15 @@ public class CommitAction implements Action<CommitAction.Request, CommitAction.R
         private Integer insertions;
         private Integer deletions;
         private Long committedAt;
+    }
+
+    @Getter
+    @SuperBuilder
+    @AllArgsConstructor
+    @NoArgsConstructor
+    public static class Output extends ActionOutput {
+        private String title;
+        private List<String> items;
     }
 
     @Override
@@ -95,18 +90,14 @@ public class CommitAction implements Action<CommitAction.Request, CommitAction.R
         AssistantMessage assistantMessage = llmGateway.call(llmRequest).getAssistantMessage();
 
         // 3.1 只接受一份完整的 JSON 正文
-        String text = assistantMessage.getText();
-        if (text == null || text.isBlank() || assistantMessage.hasToolCalls() || !assistantMessage.getMedia().isEmpty()) {
+        if (assistantMessage.hasToolCalls() || !assistantMessage.getMedia().isEmpty()) {
             throw invalid("提交说明只允许返回 JSON 正文。");
         }
         JsonNode outputNode;
         try {
-            outputNode = objectMapper.reader()
-                    .with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
-                    .with(DeserializationFeature.FAIL_ON_READING_DUP_TREE_KEY)
-                    .readTree(text);
+            outputNode = objectMapper.readTree(assistantMessage.getText());
         } catch (JacksonException ex) {
-            throw invalid("提交说明必须是单个完整的 JSON 对象，不能包含重复字段或额外文本。");
+            throw invalid("提交说明必须是单个完整的 JSON 对象，不能包含额外文本。");
         }
 
         // 3.2 使用请求携带的输出 Schema 校验提交说明
@@ -116,15 +107,11 @@ public class CommitAction implements Action<CommitAction.Request, CommitAction.R
         }
         Output output = objectMapper.treeToValue(outputNode, Output.class);
 
-        // 3.3 去除首尾空白后，明细不能重复标题或其他明细
+        // 3.3 去除标题和明细的首尾空白，保留明细原顺序
         String title = output.getTitle().strip();
-        LinkedHashSet<String> items = new LinkedHashSet<>();
-        for (String item : output.getItems()) {
-            String line = item.strip();
-            if (line.equals(title) || !items.add(line)) {
-                throw invalid("提交说明不能重复标题或其他明细。");
-            }
-        }
+        List<String> items = output.getItems().stream()
+                .map(String::strip)
+                .toList();
 
         // 4. 由 Git 网关复核并提交模型分析过的暂存快照
         String message = items.isEmpty() ? title : title + "\n\n- " + String.join("\n- ", items);
@@ -158,11 +145,6 @@ public class CommitAction implements Action<CommitAction.Request, CommitAction.R
 
     @Override
     public boolean tryApply(ActionContext actionContext, Response response) {
-        // 1. 已确认的 Git 提交必须保留回执，空提交仍可取消
-        if (!response.isEmpty()) {
-            return true;
-        }
-        Future<?> task = threadService.current();
-        return task == null || !task.isCancelled();
+        return true;
     }
 }

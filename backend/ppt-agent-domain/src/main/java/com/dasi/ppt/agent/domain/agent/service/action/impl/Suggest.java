@@ -8,17 +8,15 @@ import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import org.springframework.stereotype.Component;
 
-@Component("polish")
-public class PolishAction implements Action<PolishAction.Request, PolishAction.Response> {
+import java.util.List;
+
+@Component("suggest")
+public class Suggest implements Action<Suggest.Request, Suggest.Response> {
 
     @Getter
     @SuperBuilder
-    @AllArgsConstructor
     @NoArgsConstructor
     public static class Request extends ActionRequest {
-        private String text;
-        private String baseActionId;
-        private String feedback;
     }
 
     @Getter
@@ -26,9 +24,7 @@ public class PolishAction implements Action<PolishAction.Request, PolishAction.R
     @AllArgsConstructor
     @NoArgsConstructor
     public static class Response extends ActionResponse {
-        private String title;
-        private String content;
-        private boolean changed;
+        private List<String> requests;
     }
 
     @Override

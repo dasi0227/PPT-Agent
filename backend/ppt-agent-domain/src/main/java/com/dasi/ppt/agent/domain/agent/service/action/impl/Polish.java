@@ -2,22 +2,23 @@ package com.dasi.ppt.agent.domain.agent.service.action.impl;
 
 import com.dasi.ppt.agent.domain.agent.service.action.Action;
 import com.dasi.ppt.agent.domain.agent.service.action.ActionExecutor.ActionContext;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import org.springframework.stereotype.Component;
 
-import java.util.List;
-
-@Component("compact")
-public class CompactAction implements Action<CompactAction.Request, CompactAction.Response> {
+@Component("polish")
+public class Polish implements Action<Polish.Request, Polish.Response> {
 
     @Getter
     @SuperBuilder
+    @AllArgsConstructor
     @NoArgsConstructor
     public static class Request extends ActionRequest {
+        private String text;
+        private String baseActionId;
+        private String feedback;
     }
 
     @Getter
@@ -27,12 +28,7 @@ public class CompactAction implements Action<CompactAction.Request, CompactActio
     public static class Response extends ActionResponse {
         private String title;
         private String content;
-        private int beforeTokens;
-        private int afterTokens;
-        private int maxTokens;
-
-        @JsonIgnore
-        private List<String> retainedMessageIds;
+        private boolean changed;
     }
 
     @Override

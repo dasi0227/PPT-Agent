@@ -28,14 +28,12 @@ public interface Action<I extends ActionRequest, O extends ActionResponse> {
 
     @Data
     @SuperBuilder
-    @AllArgsConstructor
     @NoArgsConstructor
     class ActionResponse {
     }
 
     @Data
     @SuperBuilder
-    @AllArgsConstructor
     @NoArgsConstructor
     class ActionOutput {
     }

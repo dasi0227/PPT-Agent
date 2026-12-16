@@ -42,6 +42,9 @@
         UPDATE sessions SET title = #{title}, updated_at = MAX(updated_at + 1, #{updatedAt}), revision = revision + 1
         WHERE id = #{sessionId}
     </update>
+    <update id="updateSessionTitleForAction">
+        UPDATE sessions SET title = #{title} WHERE id = #{sessionId}
+    </update>
     <select id="updateSessionPlan" resultType="int" affectData="true" flushCache="true">
         UPDATE sessions
         SET plan = #{plan,jdbcType=VARCHAR},
@@ -53,17 +56,8 @@
     <update id="advanceSessionRevision">
         UPDATE sessions SET revision = revision + 1 WHERE id = #{sessionId} AND revision = #{expectedRevision}
     </update>
-    <select id="advanceMessageRevision" resultType="int" affectData="true" flushCache="true">
+    <select id="advanceRevisionAndUpdateTime" resultType="int" affectData="true" flushCache="true">
         UPDATE sessions SET revision = revision + 1, updated_at = MAX(updated_at + 1, #{updatedAt})
-        WHERE id = #{sessionId}
-        RETURNING revision
-    </select>
-    <select id="advanceActionRevision" resultType="int" affectData="true" flushCache="true">
-        UPDATE sessions
-        SET revision = revision + 1, updated_at = MAX(updated_at + 1, #{updatedAt})
-        <if test="newTitle != null">
-            , title = #{newTitle}
-        </if>
         WHERE id = #{sessionId}
         RETURNING revision
     </select>

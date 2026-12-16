@@ -23,15 +23,14 @@ public interface SessionMapper {
     /** 更新会话标题。 */
     void updateSessionTitle(@Param("sessionId") String sessionId, @Param("title") String title, @Param("updatedAt") long updatedAt);
 
+    /** 仅写入改名操作生成的会话标题。 */
+    void updateSessionTitleForAction(@Param("sessionId") String sessionId, @Param("title") String title);
+
     /** 更新会话方案并递增版本号。 */
     int updateSessionPlan(@Param("sessionId") String sessionId, @Param("plan") String plan, @Param("updatedAt") long updatedAt);
 
-    /** 递增消息写入后的会话版本号。 */
-    int advanceMessageRevision(@Param("sessionId") String sessionId, @Param("updatedAt") long updatedAt);
-
-    /** 递增会话版本号并按需更新标题。 */
-    int advanceActionRevision(@Param("sessionId") String sessionId, @Param("newTitle") String newTitle,
-                               @Param("updatedAt") long updatedAt);
+    /** 递增会话版本号并更新会话时间。 */
+    int advanceRevisionAndUpdateTime(@Param("sessionId") String sessionId, @Param("updatedAt") long updatedAt);
 
     /** 按预期版本递增会话版本号。 */
     int advanceSessionRevision(@Param("sessionId") String sessionId, @Param("expectedRevision") int expectedRevision);

@@ -2,6 +2,7 @@ package com.dasi.ppt.agent.domain.agent.service.action.impl;
 
 import com.dasi.ppt.agent.domain.agent.service.action.Action;
 import com.dasi.ppt.agent.domain.agent.service.action.ActionExecutor.ActionContext;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -10,8 +11,8 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 
-@Component("suggest")
-public class SuggestAction implements Action<SuggestAction.Request, SuggestAction.Response> {
+@Component("compact")
+public class Compact implements Action<Compact.Request, Compact.Response> {
 
     @Getter
     @SuperBuilder
@@ -24,7 +25,14 @@ public class SuggestAction implements Action<SuggestAction.Request, SuggestActio
     @AllArgsConstructor
     @NoArgsConstructor
     public static class Response extends ActionResponse {
-        private List<String> requests;
+        private String title;
+        private String content;
+        private int beforeTokens;
+        private int afterTokens;
+        private int maxTokens;
+
+        @JsonIgnore
+        private List<String> retainedMessageIds;
     }
 
     @Override
