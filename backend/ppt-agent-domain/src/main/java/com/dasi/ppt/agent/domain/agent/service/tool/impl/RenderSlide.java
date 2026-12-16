@@ -11,7 +11,7 @@ import com.dasi.ppt.agent.domain.shared.entity.Constraint;
 import com.dasi.ppt.agent.domain.shared.entity.Meta;
 import com.dasi.ppt.agent.domain.shared.entity.Spec;
 import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
-import com.dasi.ppt.agent.domain.shared.exception.BusinessException;
+import com.dasi.ppt.agent.domain.shared.exception.AppException;
 import com.dasi.ppt.agent.domain.shared.exception.GatewayException;
 import com.dasi.ppt.agent.domain.shared.gateway.IFileGateway;
 import com.dasi.ppt.agent.domain.shared.gateway.IJevGateway;
@@ -22,7 +22,6 @@ import com.dasi.ppt.agent.domain.shared.service.PathService;
 import com.dasi.ppt.agent.domain.shared.service.ImageService;
 import com.dasi.ppt.agent.domain.shared.util.HashUtil;
 import com.dasi.ppt.agent.domain.shared.util.IdUtil;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.github.premocloud.typesafe.ScoreAnswer;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -31,8 +30,10 @@ import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.ai.content.Media;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.util.MimeTypeUtils;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
@@ -69,8 +70,6 @@ public class RenderSlide implements Tool<RenderSlide.Request> {
     @AllArgsConstructor
     @NoArgsConstructor
     public static class Response extends Tool.ToolResponse {
-        @JsonIgnore
-        private byte[] screenshot;
         private String screenshotId;
         private List<String> diagnostics;
         private Preview preview;
@@ -103,13 +102,12 @@ public class RenderSlide implements Tool<RenderSlide.Request> {
         }
 
         // 2. 读取渲染输入和评分所需的资料
-        IRenderGateway.RenderRequest renderRequest;
-        synchronized (lockService.projectLock(projectId)) {
-            renderRequest = transactionTemplate.execute(transactionStatus -> {
+        IRenderGateway.RenderRequest renderRequest = lockService.withProjectLock(projectId, () -> {
+            return transactionTemplate.execute(transactionStatus -> {
                 Appearance appearance = agentRepository.findRenderAppearance(projectId);
                 return imageService.getRenderRequest(projectId, slideId, appearance);
             });
-        }
+        });
         if (renderRequest == null) {
             return Response.builder()
                     .toolStatus(ToolStatus.FAILED)
@@ -132,9 +130,8 @@ public class RenderSlide implements Tool<RenderSlide.Request> {
         IRenderGateway.RenderResult renderResult;
         try {
             renderResult = renderGateway.render(renderRequest);
-        } catch (GatewayException | BusinessException ex) {
-            if (ex instanceof BusinessException business && business.getErrorCode() != ErrorCode.INVALID_ARGUMENT
-                    || ex instanceof GatewayException gateway && gateway.getErrorCode() != ErrorCode.RENDER_UNAVAILABLE) {
+        } catch (AppException ex) {
+            if (!ToolError.isRenderFailure(ex)) {
                 throw ex;
             }
             return Response.builder()
@@ -193,9 +190,13 @@ public class RenderSlide implements Tool<RenderSlide.Request> {
         }
 
         // 6. 返回截图、版面检查结果与可选评分
+        Media media = Media.builder()
+                .mimeType(MimeTypeUtils.IMAGE_PNG)
+                .data(screenshot)
+                .build();
         return Response.builder()
                 .toolStatus(ToolStatus.COMPLETED)
-                .screenshot(screenshot)
+                .media(media)
                 .screenshotId(screenshotId)
                 .diagnostics(renderResult.getLayoutIssues())
                 .preview(preview)

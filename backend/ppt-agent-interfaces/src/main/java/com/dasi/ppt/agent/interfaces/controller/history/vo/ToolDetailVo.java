@@ -7,7 +7,6 @@ import com.dasi.ppt.agent.domain.agent.service.tool.impl.RenderSlide.Response.Pr
 import com.dasi.ppt.agent.domain.shared.enumeration.AssetType;
 import com.dasi.ppt.agent.domain.agent.service.change.enumeration.ChangeType;
 import com.dasi.ppt.agent.domain.shared.enumeration.FileType;
-import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -147,7 +146,6 @@ public class ToolDetailVo {
     @Builder
     @AllArgsConstructor
     @NoArgsConstructor
-    @JsonInclude(JsonInclude.Include.NON_NULL)
     public static class InteractionRequestVo {
         private List<QuestionVo> questions;
         private PlanFormVo plan;

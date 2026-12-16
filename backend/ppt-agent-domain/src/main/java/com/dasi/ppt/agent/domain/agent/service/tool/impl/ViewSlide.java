@@ -5,13 +5,14 @@ import com.dasi.ppt.agent.domain.agent.service.tool.Tool;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolError;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
 import com.dasi.ppt.agent.domain.shared.service.ImageService;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.SuperBuilder;
+import org.springframework.ai.content.Media;
 import org.springframework.stereotype.Component;
+import org.springframework.util.MimeTypeUtils;
 
 @Component("view_slide")
 @RequiredArgsConstructor
@@ -34,8 +35,6 @@ public class ViewSlide implements Tool<ViewSlide.Request> {
     @AllArgsConstructor
     @NoArgsConstructor
     public static class Response extends Tool.ToolResponse {
-        @JsonIgnore
-        private byte[] screenshot;
         private String screenshotId;
     }
 
@@ -68,10 +67,14 @@ public class ViewSlide implements Tool<ViewSlide.Request> {
                     .build();
         }
 
-        // 3. 返回截图 ID 与截图字节
+        // 3. 返回截图 ID 与截图媒体
+        Media media = Media.builder()
+                .mimeType(MimeTypeUtils.IMAGE_PNG)
+                .data(screenshot)
+                .build();
         return Response.builder()
                 .toolStatus(ToolStatus.COMPLETED)
-                .screenshot(screenshot)
+                .media(media)
                 .screenshotId(screenshotId)
                 .build();
     }

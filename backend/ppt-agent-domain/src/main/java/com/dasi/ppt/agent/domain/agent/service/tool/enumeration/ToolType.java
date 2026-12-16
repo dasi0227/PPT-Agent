@@ -9,6 +9,7 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum ToolType {
+    // 主循环可执行工具
     READ_DECK("read_deck"),
     VIEW_SLIDE("view_slide"),
     LOAD_SKILL("load_skill"),
@@ -24,7 +25,15 @@ public enum ToolType {
     ASK_USER("ask_user"),
     CREATE_PLAN("create_plan"),
     UPDATE_PLAN("update_plan"),
-    REQUEST_PRIVILEGE("request_privilege");
+    REQUEST_PRIVILEGE("request_privilege"),
+
+    // 仅用于约束模型输出
+    COMPACT_CONTEXT("compact_context"),
+    GIT_COMMIT("git_commit"),
+    HANDOFF_THREAD("handoff_thread"),
+    POLISH_INSTRUCTION("polish_instruction"),
+    RENAME_THREAD("rename_thread"),
+    SUGGEST_REQUEST("suggest_request");
 
     @JsonValue
     private final String value;

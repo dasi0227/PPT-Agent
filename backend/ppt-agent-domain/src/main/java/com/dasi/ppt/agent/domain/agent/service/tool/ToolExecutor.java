@@ -1,26 +1,19 @@
 package com.dasi.ppt.agent.domain.agent.service.tool;
 
-import com.dasi.ppt.agent.domain.agent.service.run.entity.RunInfo;
-import com.dasi.ppt.agent.domain.shared.enumeration.MessageType;
 import com.dasi.ppt.agent.domain.agent.repository.IAgentRepository;
+import com.dasi.ppt.agent.domain.agent.service.run.entity.RunInfo;
 import com.dasi.ppt.agent.domain.agent.service.run.entity.RunState;
 import com.dasi.ppt.agent.domain.agent.service.tool.Tool.ToolRequest;
 import com.dasi.ppt.agent.domain.agent.service.tool.Tool.ToolResponse;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolError;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolType;
-import com.dasi.ppt.agent.domain.agent.service.tool.impl.RenderSlide;
-import com.dasi.ppt.agent.domain.agent.service.tool.impl.ViewSlide;
+import com.dasi.ppt.agent.domain.shared.enumeration.MessageType;
 import com.dasi.ppt.agent.domain.shared.enumeration.SessionChangeArea;
 import com.dasi.ppt.agent.domain.shared.event.EventPublisher;
 import com.dasi.ppt.agent.domain.shared.event.impl.RunChanged;
 import com.dasi.ppt.agent.domain.shared.event.impl.SessionChanged;
-import com.dasi.ppt.agent.domain.shared.exception.BusinessException;
 import com.networknt.schema.Error;
-import com.networknt.schema.Schema;
-import com.networknt.schema.SchemaRegistry;
-import com.networknt.schema.SchemaRegistryConfig;
-import com.networknt.schema.SpecificationVersion;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -30,23 +23,14 @@ import org.springframework.ai.chat.messages.AssistantMessage.ToolCall;
 import org.springframework.ai.chat.messages.part.MediaPart;
 import org.springframework.ai.chat.messages.part.MessagePart;
 import org.springframework.ai.chat.messages.part.TextPart;
-import org.springframework.ai.content.Media;
-import org.springframework.ai.tool.definition.ToolDefinition;
 import org.springframework.core.GenericTypeResolver;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
-import org.springframework.util.MimeTypeUtils;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
-import tools.jackson.databind.json.JsonMapper;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.UncheckedIOException;
 import java.util.ArrayList;
-import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -55,11 +39,8 @@ import java.util.Set;
 @RequiredArgsConstructor
 public class ToolExecutor {
 
-    private static final String TOOL_DEFINITION_PATH_FORMAT = "tools/%s.json";
-
     private final Map<String, Tool<?>> tools;
-    private final Map<ToolType, ToolDefinition> toolDefinitions = new EnumMap<>(ToolType.class);
-    private final Map<ToolType, Schema> toolSchemas = new EnumMap<>(ToolType.class);
+    private final ToolRegistry toolRegistry;
     private final IAgentRepository agentRepository;
     private final ObjectMapper objectMapper;
     private final EventPublisher eventPublisher;
@@ -81,42 +62,6 @@ public class ToolExecutor {
     public static class ToolResult {
         private boolean success;
         private List<MessagePart> messages;
-    }
-
-    // 静态代码块，将所有预先制定好的 tool schema 一次性加载为内存对象来处理
-    {
-        SchemaRegistryConfig config = SchemaRegistryConfig.builder().errorMessageKeyword("errorMessage").build();
-        SchemaRegistry schemaRegistry = SchemaRegistry.withDefaultDialect(SpecificationVersion.DRAFT_2020_12, builder -> builder.schemaRegistryConfig(config));
-        for (ToolType toolType : ToolType.values()) {
-            ClassPathResource toolResource = new ClassPathResource(TOOL_DEFINITION_PATH_FORMAT.formatted(toolType.getValue()));
-            try (InputStream input = toolResource.getInputStream()) {
-                JsonNode document = JsonMapper.shared().readTree(input);
-                JsonNode inputSchema = document.required("inputSchema");
-                ToolDefinition toolDefinition = ToolDefinition.builder()
-                        .name(document.required("name").asString())
-                        .description(document.required("description").asString())
-                        .inputSchema(inputSchema.toString())
-                        .build();
-                toolDefinitions.put(toolType, toolDefinition);
-                toolSchemas.put(toolType, schemaRegistry.getSchema(inputSchema));
-            } catch (IOException ex) {
-                throw new UncheckedIOException(ex);
-            }
-        }
-    }
-
-    /** 获取指定工具类型的工具定义列表。 */
-    public List<ToolDefinition> getToolDefinitions(Set<ToolType> toolTypes) {
-        return toolDefinitions.entrySet()
-                .stream()
-                .filter(entry -> toolTypes.contains(entry.getKey()))
-                .map(Map.Entry::getValue)
-                .toList();
-    }
-
-    /** 获取指定工具类型的参数校验 Schema。 */
-    public Schema getToolSchema(ToolType toolType) {
-        return toolSchemas.get(toolType);
     }
 
     /** 校验并执行单次工具调用。 */
@@ -142,26 +87,27 @@ public class ToolExecutor {
         eventPublisher.publishSession(runInfo.getSessionId(), SessionChanged.event(callRevision, areas));
         eventPublisher.publishSession(runInfo.getSessionId(), RunChanged.event(runInfo.getId()));
 
-        // 3.1 工具存在且可用
+        // 3.1 仅允许调用已注册实现且本轮可见的工具
         ToolResponse toolResponse = null;
+        Tool<ToolRequest> tool = (Tool<ToolRequest>) tools.get(toolCall.name());
         ToolType toolType = null;
-        try {
-            toolType = ToolType.fromValue(toolCall.name());
-        } catch (BusinessException ex) {
+        if (tool == null) {
             toolResponse = ToolResponse.builder()
                     .toolStatus(ToolStatus.FAILED)
                     .toolError(ToolError.TOOL_CALL_INVALID)
                     .reason("未找到名为 " + toolCall.name() + " 的工具。")
                     .correction("请核对工具名的拼写和大小写，使用本轮工具列表中的完整名称。")
                     .build();
-        }
-        if (toolResponse == null && !toolContext.getVisibleTools().contains(toolType)) {
-            toolResponse = ToolResponse.builder()
-                    .toolStatus(ToolStatus.FAILED)
-                    .toolError(ToolError.TOOL_CALL_INVALID)
-                    .reason("本轮未开放工具 " + toolCall.name() + "。")
-                    .correction("请改用本轮可用的工具，或根据已有信息继续处理。")
-                    .build();
+        } else {
+            toolType = ToolType.fromValue(toolCall.name());
+            if (!toolContext.getVisibleTools().contains(toolType)) {
+                toolResponse = ToolResponse.builder()
+                        .toolStatus(ToolStatus.FAILED)
+                        .toolError(ToolError.TOOL_CALL_INVALID)
+                        .reason("本轮未开放工具 " + toolCall.name() + "。")
+                        .correction("请改用本轮可用的工具，或根据已有信息继续处理。")
+                        .build();
+            }
         }
 
         // 3.2 参数格式正确
@@ -183,7 +129,7 @@ public class ToolExecutor {
 
         // 3.3 参数内容正确
         if (toolResponse == null) {
-            List<Error> errors = toolSchemas.get(toolType).validate(arguments);
+            List<Error> errors = toolRegistry.getToolSchema(toolType).validate(arguments);
             if (!errors.isEmpty()) {
                 toolResponse = ToolResponse.builder()
                         .toolStatus(ToolStatus.FAILED)
@@ -196,7 +142,6 @@ public class ToolExecutor {
 
         // 4. Schema 校验通过后反序列化并执行工具，异常直接向上传递
         if (toolResponse == null) {
-            Tool<ToolRequest> tool = (Tool<ToolRequest>) tools.get(toolCall.name());
             Class<?> requestType = GenericTypeResolver.resolveTypeArgument(tool.getClass(), Tool.class);
             ToolRequest toolRequest = (ToolRequest) objectMapper.treeToValue(arguments, requestType);
             toolRequest.setToolContext(toolContext);
@@ -209,21 +154,11 @@ public class ToolExecutor {
         eventPublisher.publishSession(runInfo.getSessionId(), SessionChanged.event(resultRevision, areas));
         eventPublisher.publishSession(runInfo.getSessionId(), RunChanged.event(runInfo.getId()));
 
-        // 6. 先返回响应文本，再按工具类型附上截图
+        // 6. 先返回响应文本，再按需附上媒体
         List<MessagePart> messageParts = new ArrayList<>();
         messageParts.add(TextPart.of(resultJson));
-        byte[] screenshot = null;
-        if (toolResponse instanceof ViewSlide.Response viewSlideResponse) {
-            screenshot = viewSlideResponse.getScreenshot();
-        } else if (toolResponse instanceof RenderSlide.Response renderSlideResponse) {
-            screenshot = renderSlideResponse.getScreenshot();
-        }
-        if (screenshot != null) {
-            Media media = Media.builder()
-                    .mimeType(MimeTypeUtils.IMAGE_PNG)
-                    .data(screenshot)
-                    .build();
-            messageParts.add(MediaPart.of(media));
+        if (toolResponse.getMedia() != null) {
+            messageParts.add(MediaPart.of(toolResponse.getMedia()));
         }
         return ToolResult.builder()
                 .success(toolResponse.getToolStatus() == ToolStatus.COMPLETED)

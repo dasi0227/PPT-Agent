@@ -13,7 +13,7 @@ import com.dasi.ppt.agent.domain.shared.entity.Appearance;
 import com.dasi.ppt.agent.domain.shared.entity.Deck;
 import com.dasi.ppt.agent.domain.shared.entity.SessionMessage;
 import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
-import com.dasi.ppt.agent.domain.shared.exception.BusinessException;
+import com.dasi.ppt.agent.domain.shared.exception.AppException;
 import com.dasi.ppt.agent.domain.shared.exception.GatewayException;
 import com.dasi.ppt.agent.domain.shared.gateway.ILlmGateway;
 import com.dasi.ppt.agent.domain.shared.gateway.IRenderGateway;
@@ -22,6 +22,7 @@ import com.dasi.ppt.agent.domain.shared.service.DeckService;
 import com.dasi.ppt.agent.domain.shared.service.LockService;
 import com.dasi.ppt.agent.domain.shared.service.ImageService;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
@@ -62,6 +63,13 @@ public class ReviewDeck implements Tool<ReviewDeck.Request> {
         private String result;
     }
 
+    @Getter
+    @Builder
+    private static class DeckSnapshot {
+        private Deck deck;
+        private Appearance appearance;
+    }
+
     @Override
     public Response execute(Request request) {
         // 1. 解析上下文并校验审查要求非空白
@@ -83,15 +91,15 @@ public class ReviewDeck implements Tool<ReviewDeck.Request> {
         List<SessionMessage> history = agentRepository.listRunMessages(runInfo.getId());
 
         // 3. 截图与审查提示词复用同一份文稿，仅在有页面需要渲染时查询一次外观
-        Deck deck;
-        Appearance appearance = null;
-        synchronized (lockService.projectLock(projectId)) {
-            deck = deckService.readDeck(projectId);
+        DeckSnapshot deckSnapshot = lockService.withProjectLock(projectId, () -> {
+            Deck deck = deckService.readDeck(projectId);
+            Appearance appearance = null;
             if (deck.getSlides().stream().anyMatch(slide -> slide.getHtml().getValue() != null)) {
                 appearance = transactionTemplate.execute(transactionStatus -> agentRepository.findRenderAppearance(projectId));
             }
-        }
-        List<RenderRequest> renderRequests = imageService.getRenderRequests(deck, appearance);
+            return DeckSnapshot.builder().deck(deck).appearance(appearance).build();
+        });
+        List<RenderRequest> renderRequests = imageService.getRenderRequests(deckSnapshot.getDeck(), deckSnapshot.getAppearance());
 
         // 4. 按大纲顺序渲染各页原生 PNG 截图
         Map<String, byte[]> screenshots = new LinkedHashMap<>(renderRequests.size());
@@ -99,9 +107,8 @@ public class ReviewDeck implements Tool<ReviewDeck.Request> {
             String slideId = renderRequest.getSlideId();
             try {
                 screenshots.put(slideId, renderGateway.render(renderRequest).getScreenshot());
-            } catch (GatewayException | BusinessException ex) {
-                if (ex instanceof BusinessException business && business.getErrorCode() != ErrorCode.INVALID_ARGUMENT
-                        || ex instanceof GatewayException gateway && gateway.getErrorCode() != ErrorCode.RENDER_UNAVAILABLE) {
+            } catch (AppException ex) {
+                if (!ToolError.isRenderFailure(ex)) {
                     throw ex;
                 }
                 return Response.builder()
@@ -116,7 +123,7 @@ public class ReviewDeck implements Tool<ReviewDeck.Request> {
         // 5. 结合本 Run 已提交的净差异，通过 ReviewPrompt 独立拼装审查消息
         ReviewPrompt.Input reviewInput = ReviewPrompt.Input.builder()
                 .projectId(projectId)
-                .deck(deck)
+                .deck(deckSnapshot.getDeck())
                 .demand(reviewInstruction)
                 .history(history)
                 .fileChanges(runState.getFileChanges())

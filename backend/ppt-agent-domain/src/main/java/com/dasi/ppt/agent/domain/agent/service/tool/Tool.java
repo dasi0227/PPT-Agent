@@ -5,8 +5,10 @@ import com.dasi.ppt.agent.domain.agent.service.tool.ToolExecutor.ToolContext;
 import com.dasi.ppt.agent.domain.agent.service.interaction.enumeration.InteractionDecision;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolError;
 import com.dasi.ppt.agent.domain.agent.service.tool.enumeration.ToolStatus;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
+import org.springframework.ai.content.Media;
 
 public interface Tool<R extends ToolRequest> {
 
@@ -32,6 +34,8 @@ public interface Tool<R extends ToolRequest> {
         private String reason;
         private String correction;
         private String feedback;
+        @JsonIgnore
+        private Media media;
     }
 
 }

@@ -1,6 +1,9 @@
 package com.dasi.ppt.agent.domain.agent.service.tool.enumeration;
 
+import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
+import com.dasi.ppt.agent.domain.shared.exception.AppException;
 import com.dasi.ppt.agent.domain.shared.exception.BusinessException;
+import com.dasi.ppt.agent.domain.shared.exception.GatewayException;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 import lombok.AllArgsConstructor;
@@ -27,5 +30,11 @@ public enum ToolError {
             }
         }
         throw BusinessException.invalid(ToolError.class, value);
+    }
+
+    /** 判断渲染调用的异常能否作为渲染失败反馈给模型。 */
+    public static boolean isRenderFailure(AppException ex) {
+        return (ex instanceof BusinessException && ex.getErrorCode() == ErrorCode.INVALID_ARGUMENT)
+                || (ex instanceof GatewayException && ex.getErrorCode() == ErrorCode.RENDER_UNAVAILABLE);
     }
 }
