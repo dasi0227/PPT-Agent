@@ -7,7 +7,6 @@ import com.dasi.ppt.agent.domain.shared.gateway.IGitGateway;
 import com.dasi.ppt.agent.domain.shared.gateway.ILlmGateway;
 import com.dasi.ppt.agent.domain.shared.service.LockService;
 import com.dasi.ppt.agent.domain.shared.service.PathService;
-import com.networknt.schema.Error;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -15,14 +14,10 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.stereotype.Component;
-import tools.jackson.core.JacksonException;
-import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 import java.nio.file.Path;
 import java.util.List;
-
-import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.invalid;
 
 @Component("commit")
 @RequiredArgsConstructor
@@ -89,25 +84,8 @@ public class Commit implements Action<Commit.Request, Commit.Response> {
                 .build();
         AssistantMessage assistantMessage = llmGateway.call(llmRequest).getAssistantMessage();
 
-        // 3.1 只接受一份完整的 JSON 正文
-        if (assistantMessage.hasToolCalls() || !assistantMessage.getMedia().isEmpty()) {
-            throw invalid("提交说明只允许返回 JSON 正文。");
-        }
-        JsonNode outputNode;
-        try {
-            outputNode = objectMapper.readTree(assistantMessage.getText());
-        } catch (JacksonException ex) {
-            throw invalid("提交说明必须是单个完整的 JSON 对象，不能包含额外文本。");
-        }
-
-        // 3.2 使用请求携带的输出 Schema 校验提交说明
-        List<Error> errors = request.getOutputSchema().validate(outputNode);
-        if (!errors.isEmpty()) {
-            throw invalid(errors.get(0).toString());
-        }
-        Output output = objectMapper.treeToValue(outputNode, Output.class);
-
-        // 3.3 去除标题和明细的首尾空白，保留明细原顺序
+        // 3. 校验提交说明，去除标题和明细的首尾空白并保留原顺序
+        Output output = ActionOutput.readOutput(objectMapper, assistantMessage, request.getOutputSchema(), Output.class);
         String title = output.getTitle().strip();
         List<String> items = output.getItems().stream()
                 .map(String::strip)
