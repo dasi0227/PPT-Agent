@@ -1,0 +1,30 @@
+{
+  "type": "object",
+  "properties": {
+    "decision": {
+      "type": "string",
+      "enum": [
+        "rename",
+        "keep"
+      ],
+      "description": "Choose rename when the conversation needs a new title. Choose keep when the current title fits or context is insufficient."
+    },
+    "title": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^\\S[^\\r\\n]*$"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "A new single-line conversation title for rename, or null for keep."
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "decision",
+    "title"
+  ]
+}

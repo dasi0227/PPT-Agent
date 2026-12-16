@@ -1,0 +1,17 @@
+{
+  "type": "object",
+  "properties": {
+    "requests": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^\\S[^\\r\\n]*$"
+      },
+      "description": "Up to three distinct, ready-to-send requests in the user's language, ordered by usefulness. Return an empty array when no useful next step is supported."
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "requests"
+  ]
+}

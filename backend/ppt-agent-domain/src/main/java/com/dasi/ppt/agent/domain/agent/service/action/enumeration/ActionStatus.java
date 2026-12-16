@@ -10,8 +10,8 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum ActionStatus {
     RUNNING("running"),
-    DONE("done"),
     FAILED("failed"),
+    COMPLETED("completed"),
     CANCELLED("cancelled");
 
     @JsonValue

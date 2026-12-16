@@ -1,0 +1,20 @@
+{
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "pattern": "^\\S[^\\r\\n]*$",
+      "description": "Single-line title summarizing the wording changes or indicating that no revision was needed."
+    },
+    "content": {
+      "type": "string",
+      "pattern": "\\S",
+      "description": "Complete ready-to-send draft preserving the user's intent, inline references and literal escapes."
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "title",
+    "content"
+  ]
+}

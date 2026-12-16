@@ -1,22 +1,18 @@
 package com.dasi.ppt.agent.domain.agent.service.action.impl;
 
 import com.dasi.ppt.agent.domain.agent.service.action.Action;
-import com.dasi.ppt.agent.domain.agent.service.context.ContextCompactor;
+import com.dasi.ppt.agent.domain.agent.service.action.ActionExecutor.ActionContext;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.RequiredArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
 
 @Component("compact")
-@RequiredArgsConstructor
-public class CompactAction implements Action<CompactAction.Request> {
-
-    private final ContextCompactor contextCompactor;
+public class CompactAction implements Action<CompactAction.Request, CompactAction.Response> {
 
     @Getter
     @SuperBuilder
@@ -41,6 +37,11 @@ public class CompactAction implements Action<CompactAction.Request> {
 
     @Override
     public Response execute(Request request) {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public boolean tryApply(ActionContext actionContext, Response response) {
         throw new UnsupportedOperationException();
     }
 }

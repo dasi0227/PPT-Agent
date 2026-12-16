@@ -1,0 +1,20 @@
+{
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "pattern": "^\\S[^\\r\\n]*$",
+      "description": "Single-line title identifying the work being handed over."
+    },
+    "content": {
+      "type": "string",
+      "pattern": "\\S",
+      "description": "Self-contained Markdown prompt for the next agent with reference files, requirements and rationale, execution instructions, target outcomes and output requirements."
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "title",
+    "content"
+  ]
+}

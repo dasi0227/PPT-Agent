@@ -1,17 +1,15 @@
 package com.dasi.ppt.agent.domain.agent.service.action;
 
-import com.dasi.ppt.agent.domain.shared.entity.Plan;
-import com.dasi.ppt.agent.domain.shared.entity.SessionMessage;
 import com.dasi.ppt.agent.domain.agent.repository.IAgentRepository;
 import com.dasi.ppt.agent.domain.agent.service.action.Action.ActionRequest;
 import com.dasi.ppt.agent.domain.agent.service.action.Action.ActionResponse;
 import com.dasi.ppt.agent.domain.agent.service.action.entity.ActionRecord;
 import com.dasi.ppt.agent.domain.agent.service.action.enumeration.ActionStatus;
 import com.dasi.ppt.agent.domain.agent.service.action.enumeration.ActionType;
-import com.dasi.ppt.agent.domain.agent.service.action.impl.CommitAction;
 import com.dasi.ppt.agent.domain.agent.service.action.impl.RenameAction;
 import com.dasi.ppt.agent.domain.setting.model.entity.ModelConfigSettings;
-import com.dasi.ppt.agent.domain.shared.enumeration.ErrorCode;
+import com.dasi.ppt.agent.domain.shared.entity.Plan;
+import com.dasi.ppt.agent.domain.shared.entity.SessionMessage;
 import com.dasi.ppt.agent.domain.shared.enumeration.ProjectChangeArea;
 import com.dasi.ppt.agent.domain.shared.enumeration.SessionChangeArea;
 import com.dasi.ppt.agent.domain.shared.event.Event;
@@ -19,8 +17,8 @@ import com.dasi.ppt.agent.domain.shared.event.EventPublisher;
 import com.dasi.ppt.agent.domain.shared.event.impl.ActionChanged;
 import com.dasi.ppt.agent.domain.shared.event.impl.ProjectChanged;
 import com.dasi.ppt.agent.domain.shared.event.impl.SessionChanged;
-import com.dasi.ppt.agent.domain.shared.exception.BusinessException;
-import com.dasi.ppt.agent.domain.shared.exception.GatewayException;
+import com.dasi.ppt.agent.domain.shared.exception.AppException;
+import com.dasi.ppt.agent.domain.shared.service.ThreadService;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -35,19 +33,19 @@ import tools.jackson.databind.ObjectMapper;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CancellationException;
-import java.util.concurrent.Future;
 
-import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.fail;
 import static com.dasi.ppt.agent.domain.shared.exception.BusinessException.invalid;
 
 @Service
 @RequiredArgsConstructor
 public class ActionExecutor {
 
-    private final Map<String, Action<?>> actions;
+    private final Map<String, Action<?, ?>> actions;
+    private final ActionRegistry actionRegistry;
+    private final ThreadService threadService;
     private final ObjectMapper objectMapper;
     private final IAgentRepository agentRepository;
-    private final TransactionTemplate transaction;
+    private final TransactionTemplate transactionTemplate;
     private final EventPublisher eventPublisher;
 
     @Getter
@@ -55,51 +53,19 @@ public class ActionExecutor {
     @AllArgsConstructor
     @NoArgsConstructor
     public static class ActionContext {
-        private String projectId;
+        // 受理时固定的会话材料
         private ActionRecord actionRecord;
         private List<ModelConfigSettings> modelConfigs;
-        private Future<?> task;
-
-        // 受理时固定当前分支的历史、计划和写回依据
         private List<SessionMessage> history;
-        private Plan currentPlan;
+        private Plan plan;
+
+        // 命名和建议的写回复核依据
         private String originalTitle;
-        private SessionMessage instruction;
+        private String lastInstructionId;
 
-        // 仅修订时提供同组最近的成功记录，润色还需要首次提交的原稿
-        private ActionRecord lastSuccess;
+        // 首次原稿和上次草稿
         private String originalDraft;
-
-        public String getLastInstructionId() {
-            return instruction == null ? null : instruction.getId();
-        }
-
-        public String revisionContent(String baseActionId, String feedback) {
-            if (baseActionId == null && feedback == null) {
-                return null;
-            }
-            if (baseActionId == null || baseActionId.isBlank() || feedback == null || feedback.isBlank()) {
-                throw invalid("修订时必须同时提供有效的 base_action_id 和 feedback");
-            }
-            if (lastSuccess == null || !baseActionId.equals(lastSuccess.getId())
-                    || !actionRecord.getOperationId().equals(lastSuccess.getOperationId())
-                    || !actionRecord.getSessionId().equals(lastSuccess.getSessionId())
-                    || actionRecord.getActionType() != lastSuccess.getActionType()
-                    || lastSuccess.getActionStatus() != ActionStatus.DONE) {
-                throw fail(ErrorCode.STALE_BASE);
-            }
-            return lastSuccess.getResult().required("content").asString();
-        }
-
-        public boolean isCancelled() {
-            return task != null && task.isCancelled();
-        }
-
-        public void checkCancelled() {
-            if (isCancelled()) {
-                throw new CancellationException();
-            }
-        }
+        private String previousDraft;
     }
 
     @Getter
@@ -111,77 +77,78 @@ public class ActionExecutor {
         private ActionResponse actionResponse;
     }
 
-    /** 执行操作并提交结果与终态。 */
+    /** 执行已受理的操作并返回提交后的结果。 */
     public ActionResult execute(ActionContext actionContext) {
-        // 1. 按操作类型取得实现和对应的 Request 类型
+        // 1. 通知会话开始执行本次操作
         ActionRecord actionRecord = actionContext.getActionRecord();
+        String actionId = actionRecord.getId();
         String sessionId = actionRecord.getSessionId();
         ActionType actionType = actionRecord.getActionType();
-        @SuppressWarnings("unchecked")
-        Action<ActionRequest> action = (Action<ActionRequest>) actions.get(actionType.getValue());
-        Class<?> requestType = GenericTypeResolver.resolveTypeArgument(action.getClass(), Action.class);
-
-        // 2. 通知操作开始，在写入事务之外执行模型和 Git 调用
-        Event<ActionChanged> event = ActionChanged.event(actionRecord.getId());
+        Event<ActionChanged> event = ActionChanged.event(actionId);
         eventPublisher.publishSession(sessionId, event);
 
-        ActionResponse response = null;
+        // 2. 按操作类型还原请求，在事务外执行一次
+        Action<ActionRequest, ActionResponse> action = (Action<ActionRequest, ActionResponse>) actions.get(actionType.getValue());
+        ActionResponse candidate = null;
         try {
-            actionContext.checkCancelled();
-            ActionRequest request;
+            threadService.checkCancelled();
+
+            // 2.1 从记录中读取业务输入，再注入执行上下文和输出 Schema
+            Class<?>[] types = GenericTypeResolver.resolveTypeArguments(action.getClass(), Action.class);
+            ActionRequest actionRequest;
             try {
-                request = (ActionRequest) objectMapper.treeToValue(actionRecord.getInput(), requestType);
+                actionRequest = objectMapper.treeToValue(actionRecord.getInput(), types[0].asSubclass(ActionRequest.class));
             } catch (JacksonException ex) {
                 throw invalid("操作参数格式无效：" + ex.getMessage());
             }
-            request.setActionContext(actionContext);
-            response = action.execute(request);
-            actionRecord.setActionStatus(ActionStatus.DONE);
-            actionRecord.setResult(objectMapper.valueToTree(response));
+            actionRequest.setActionContext(actionContext);
+            actionRequest.setOutputSchema(actionRegistry.getOutputSchema(actionType));
+
+            // 2.2 执行操作，取消和业务失败直接进入终态
+            candidate = action.execute(actionRequest);
         } catch (CancellationException ex) {
             actionRecord.setActionStatus(ActionStatus.CANCELLED);
-        } catch (BusinessException | GatewayException ex) {
-            ErrorCode code = ex instanceof BusinessException business
-                    ? business.getErrorCode() : ((GatewayException) ex).getErrorCode();
+        } catch (AppException ex) {
             actionRecord.setActionStatus(ActionStatus.FAILED);
             actionRecord.setError(objectMapper.createObjectNode()
-                    .put("code", code.getValue())
+                    .put("code", ex.getErrorCode().getValue())
                     .put("message", ex.getMessage()));
         }
 
-        // 3. 同事务复核写回依据、保存产物和终态、推进会话版本。已确认的 Git 提交不再响应取消
-        boolean committed = response instanceof CommitAction.Response commit && !commit.isEmpty();
-        String newTitle = response instanceof RenameAction.Response rename && !rename.isKeep() ? rename.getTitle() : null;
-        int revision = transaction.execute(status -> {
-            if (actionRecord.getActionStatus() == ActionStatus.DONE) {
-                boolean stale = switch (actionType) {
-                    case RENAME -> !actionContext.getOriginalTitle().equals(agentRepository.findSessionTitle(sessionId));
-                    case SUGGEST -> !agentRepository.isLatestSuggestion(sessionId, actionRecord.getId(), actionContext.getLastInstructionId());
-                    default -> false;
-                };
-                if (stale || (!committed && actionContext.isCancelled())) {
+        // 3. 在同一事务中复核产物、保存终态并递增会话版本
+        ActionResponse actionResponse = candidate;
+        String newTitle = actionResponse instanceof RenameAction.Response rename && !rename.isKeep() ? rename.getTitle() : null;
+        int revision = transactionTemplate.execute(transactionStatus -> {
+            if (actionRecord.getActionStatus() == ActionStatus.RUNNING) {
+                if (action.tryApply(actionContext, actionResponse)) {
+                    actionRecord.setActionStatus(ActionStatus.COMPLETED);
+                    actionRecord.setResult(objectMapper.valueToTree(actionResponse));
+                } else {
                     actionRecord.setActionStatus(ActionStatus.CANCELLED);
                     actionRecord.setResult(null);
                 }
             }
+
             return agentRepository.updateAction(actionRecord, ActionStatus.RUNNING,
-                    actionRecord.getActionStatus() == ActionStatus.DONE ? newTitle : null);
+                    actionRecord.getActionStatus() == ActionStatus.COMPLETED ? newTitle : null);
         });
 
-        // 4. 提交后通知受影响的区域，写回标题时刷新项目会话列表
-        boolean done = actionRecord.getActionStatus() == ActionStatus.DONE;
+        // 4. 提交后通知会话和操作变更，写回标题时刷新项目会话列表
+        boolean completed = actionRecord.getActionStatus() == ActionStatus.COMPLETED;
         List<SessionChangeArea> areas = switch (actionType) {
             case RENAME, SUGGEST -> List.of(SessionChangeArea.STATE);
             default -> List.of(SessionChangeArea.STATE, SessionChangeArea.HISTORY);
         };
         eventPublisher.publishSession(sessionId, SessionChanged.event(revision, areas));
         eventPublisher.publishSession(sessionId, event);
-        if (done && newTitle != null) {
-            eventPublisher.publishProject(actionContext.getProjectId(), ProjectChanged.event(List.of(ProjectChangeArea.SESSIONS)));
+        if (completed && newTitle != null) {
+            eventPublisher.publishProject(actionRecord.getProjectId(), ProjectChanged.event(List.of(ProjectChangeArea.SESSIONS)));
         }
+
+        // 5. 仅返回已成功提交的业务产物
         return ActionResult.builder()
                 .actionStatus(actionRecord.getActionStatus())
-                .actionResponse(done ? response : null)
+                .actionResponse(completed ? actionResponse : null)
                 .build();
     }
 }

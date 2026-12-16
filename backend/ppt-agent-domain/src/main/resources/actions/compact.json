@@ -1,0 +1,20 @@
+{
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "pattern": "^\\S[^\\r\\n]*$",
+      "description": "Single-line title identifying the current task or stage."
+    },
+    "content": {
+      "type": "string",
+      "pattern": "\\S",
+      "description": "Complete Markdown summary covering the goal and constraints, progress, key decisions, open issues and next steps."
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "title",
+    "content"
+  ]
+}

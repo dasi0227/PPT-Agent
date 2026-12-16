@@ -12,6 +12,7 @@ import tools.jackson.databind.JsonNode;
 public class ActionRecord {
     private String id;
     private String operationId;
+    private String projectId;
     private String sessionId;
     private String runId;
     private int seq;
