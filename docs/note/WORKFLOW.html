@@ -2252,7 +2252,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>已受理的操作类型与业务上下文</td>
 <td>可校验的操作产物、关联变更及外部执行事实</td>
-<td>模型只返回一个 JSON 对象。解析时拒绝工具调用、媒体和额外文本。除 <code>commit</code> 外，其他操作还需拒绝重复键。先用 <code>outputSchema</code> 校验 JSON，再读取模型产物 <code>Output</code>。Schema 已约束的必填字段、类型、枚举和文本格式无需在 Java 中重复检查。仅写在 <code>description</code> 中的要求不会自动生效。涉及多个字段、原始材料或当前状态的规则由具体 Action 复核，通过后才能应用产物。终态由 <code>ActionExecutor</code> 保存。</td>
+<td>模型只返回一个 JSON 对象。<code>ActionOutput.read</code> 拒绝工具调用和媒体，使用 <code>ObjectMapper.readTree</code> 按 Jackson 默认配置解析正文。额外文本会导致解析失败。通过 <code>outputSchema</code> 校验后，再将 JSON 转为对应操作的 <code>Output</code>。Schema 已约束的必填字段、类型、枚举和文本格式无需在 Java 中重复检查。仅写在 <code>description</code> 中的要求不会自动生效。涉及多个字段、原始材料或当前状态的规则由具体 Action 复核，通过后才能应用产物。终态由 <code>ActionExecutor</code> 保存。</td>
 </tr>
 </tbody>
 <tbody>
@@ -2305,7 +2305,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid rgb(var(--ui-accent)
 </th>
 <td>提交请求、项目 Git 状态</td>
 <td>无变更的空回执或已确认的 Git 提交回执</td>
-<td>通过 <code>IGitGateway</code> 暂存项目变更。无差异时直接返回空回执。有差异时调用 <code>CommitPrompt</code> 与 <code>ILlmGateway</code> 生成说明。拒绝工具调用和媒体。直接使用 <code>ObjectMapper.readTree</code> 解析正文，沿用 Jackson 默认配置。额外文本会导致解析失败，重复键取最后一个值，空白正文由 Schema 拒绝。<code>commit.json</code> 限定标题为 <code>类型: 摘要</code>，冒号后恰好一个半角空格，摘要和每条明细必须以非空白字符开头。标题与明细禁止 CR、LF、VT、FF、NEL、行分隔符及段落分隔符。<code>items</code> 可为空。提示词要求明细互不重复且不重复标题。Java 去除标题和明细的首尾空白，保留明细原顺序。<code>IGitGateway</code> 核对原暂存快照后提交并返回回执。<code>tryApply</code> 直接返回 <code>true</code>，接受两种回执。</td>
+<td>通过 <code>IGitGateway</code> 暂存项目变更。无差异时直接返回空回执。有差异时调用 <code>CommitPrompt</code> 与 <code>ILlmGateway</code> 生成说明。通过 <code>ActionOutput.read</code> 校验并读取提交说明。<code>commit.json</code> 限定标题为 <code>类型: 摘要</code>，冒号后恰好一个半角空格，摘要和每条明细必须以非空白字符开头。标题与明细禁止 CR、LF、VT、FF、NEL、行分隔符及段落分隔符。<code>items</code> 可为空。提示词要求明细互不重复且不重复标题。Java 去除标题和明细的首尾空白，保留明细原顺序。<code>IGitGateway</code> 核对原暂存快照后提交并返回回执。<code>tryApply</code> 直接返回 <code>true</code>，接受两种回执。</td>
 </tr>
 </tbody>
 <tbody>
